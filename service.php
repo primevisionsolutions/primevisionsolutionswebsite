@@ -5,7 +5,7 @@ require_once __DIR__.'/includes/services-content.php';
 $k = (string)($_GET['s'] ?? '');
 if (!isset($svc[$k], $services[$k], $slugs[$k])) { http_response_code(404); require __DIR__.'/404.php'; exit; }
 // Une seule URL par page : /service?s=web ou /service.php sont renvoyés vers l'URL propre.
-if (preg_match('#^/service(\.php)?$#', (string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH))) { header('Location: /'.$slugs[$k], true, 301); exit; }
+if (preg_match('#^'.preg_quote(PVS_BASE, '#').'/service(\.php)?$#', (string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH))) { header('Location: '.PVS_BASE.'/'.$slugs[$k], true, 301); exit; }
 $c = $svc[$k]; [$unit, $offers] = $tarifs[$k];
 $page = 'services'; $canonicalPath = '/'.$slugs[$k]; $title = $c['title']; $desc = $c['desc']; $crumbLabel = $services[$k][0];
 // Schéma Service : les prix viennent de $tarifs, donc toujours identiques à ceux affichés sur la page.

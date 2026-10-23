@@ -5,14 +5,14 @@ require_once __DIR__.'/../includes/blog-data.php';
 define('ROOT', dirname(__DIR__));
 header('X-Robots-Tag: noindex, nofollow'); header('Cache-Control: no-store'); header('X-Frame-Options: DENY');
 session_name('pvs_admin');
-session_set_cookie_params(['path'=>'/admin', 'httponly'=>true, 'samesite'=>'Strict', 'secure'=>!empty($_SERVER['HTTPS'])]);
+session_set_cookie_params(['path'=>PVS_BASE.'/admin', 'httponly'=>true, 'samesite'=>'Strict', 'secure'=>!empty($_SERVER['HTTPS'])]);
 session_start();
 
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function p(string $k): string { return trim((string)($_POST[$k] ?? '')); }
 function csrf(): string { return $_SESSION['csrf'] ??= bin2hex(random_bytes(16)); }
 function csrf_ok(): bool { return hash_equals((string)($_SESSION['csrf'] ?? ''), (string)($_POST['csrf'] ?? '')); }
-function go(string $u): void { header('Location: '.$u); exit; }
+function go(string $u): void { header('Location: '.(strpos($u, '/') === 0 ? PVS_BASE : '').$u); exit; }
 function flash(?string $m = null, string $t = 'ok') {
   if ($m !== null) { $_SESSION['fl'] = [$m, $t]; return null; }
   $f = $_SESSION['fl'] ?? null; unset($_SESSION['fl']); return $f;

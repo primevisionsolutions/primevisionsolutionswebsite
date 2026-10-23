@@ -9,6 +9,7 @@
   const form = root.querySelector('#pvs-chat-lead');
   const status = root.querySelector('#pvs-chat-form-status');
   const services = window.PVS_CHAT_SERVICES || {};
+  const base = String(root.dataset.endpoint || '').replace(/\/chatbot-lead$/, '');
   let chosen = null;
   let started = false;
   // Badge « nouveau message » sur le lanceur tant que le chatbot n’a pas été ouvert.
@@ -26,14 +27,14 @@
     const row = document.createElement('div'); row.className = 'pvs-chat-message-row ' + who;
     if (who === 'bot') {
       const avatar = document.createElement('img'); avatar.className = 'pvs-chat-message-avatar';
-      avatar.src = '/assets/img/logo-mark.png'; avatar.alt = 'Prime Vision Solutions'; avatar.loading = 'lazy'; row.appendChild(avatar);
+      avatar.src = base + '/assets/img/logo-mark.png'; avatar.alt = 'Prime Vision Solutions'; avatar.loading = 'lazy'; row.appendChild(avatar);
     }
     const p = document.createElement('p'); p.className = 'pvs-chat-bubble ' + who; p.textContent = text; row.appendChild(p);
     messages.appendChild(row); messages.scrollTop = messages.scrollHeight;
   }
   function botThinking() {
     const row = document.createElement('div'); row.className = 'pvs-chat-message-row bot pvs-chat-thinking';
-    const avatar = document.createElement('img'); avatar.className = 'pvs-chat-message-avatar'; avatar.src = '/assets/img/logo-mark.png'; avatar.alt = 'Prime Vision Solutions'; row.appendChild(avatar);
+    const avatar = document.createElement('img'); avatar.className = 'pvs-chat-message-avatar'; avatar.src = base + '/assets/img/logo-mark.png'; avatar.alt = 'Prime Vision Solutions'; row.appendChild(avatar);
     const dots = document.createElement('p'); dots.className = 'pvs-chat-bubble pvs-chat-typing'; dots.setAttribute('aria-label', 'Le bot est en train d’écrire');
     for (let i=0;i<3;i++) { const dot=document.createElement('span'); dot.setAttribute('aria-hidden','true'); dots.appendChild(dot); }
     row.appendChild(dots); messages.appendChild(row); messages.scrollTop = messages.scrollHeight; return row;

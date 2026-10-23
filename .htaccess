@@ -1,37 +1,73 @@
-# URLs propres : /services au lieu de /services.php (Apache, mod_rewrite requis)
+
+# URLs propres : /services au lieu de /services.php
+# Fonctionne en production (racine du domaine) ET en local (ex. http://localhost/PrimeVisionSolutionsweb)
 Options -MultiViews
 DirectoryIndex index.php
 ErrorDocument 404 /404.php
+
 RewriteEngine On
 
-# Une seule version canonique du domaine (HTTPS et sans www)
-RewriteCond %{HTTPS} !=on [OR]
-RewriteCond %{HTTP_HOST} !^primevisionsolutions\.fr$ [NC]
-RewriteRule ^ https://primevisionsolutions.fr%{REQUEST_URI} [R=301,L,NE]
+# ==================================================
+# 0. CHEMIN DE BASE (vide en production, ex. /PrimeVisionSolutionsweb en local)
+# ==================================================
 
+RewriteCond %{REQUEST_URI}::$1 ^(.*?)/(.*)::\2$
+RewriteRule ^(.*)$ - [E=BASE:%1]
 
-# 0) /sitemap.xml est généré par sitemap.php
+# ==================================================
+# 1. REDIRECTION CANONIQUE : PRODUCTION UNIQUEMENT
+# Ne jamais rediriger localhost ou les domaines locaux
+# ==================================================
+
+# Domaine public sans www : forcer HTTPS
+RewriteCond %{HTTP_HOST} ^primevisionsolutions\.fr$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://primevisionsolutions.fr%{REQUEST_URI} [R=302,L,NE]
+
+# Domaine public avec www : rediriger vers le domaine sans www en HTTPS
+RewriteCond %{HTTP_HOST} ^www\.primevisionsolutions\.fr$ [NC]
+RewriteRule ^ https://primevisionsolutions.fr%{REQUEST_URI} [R=302,L,NE]
+
+# ==================================================
+# 2. SITEMAP
+# ==================================================
+
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
-# 1) Bloquer l'accès direct aux fichiers internes
+# ==================================================
+# 3. BLOQUER L'ACCÈS AUX FICHIERS INTERNES
+# ==================================================
+
 RewriteRule ^admin(/|$) - [L]
 RewriteRule ^(includes|data|config|database|scripts|storage|app)/ - [F,L]
 
-# 1b) Fichiers de dépôt et de documentation : jamais servis (robots.txt reste public)
+# Fichiers Git et documentation
 RewriteRule ^\.git(hub|ignore)?(/|$) - [F,L]
-RewriteCond %{REQUEST_URI} !^/robots\.txt$
+RewriteCond %{REQUEST_URI} !/robots\.txt$
 RewriteRule \.(md|sql|yml|yaml|txt)$ - [F,L]
 
-# 2) Rediriger /page.php vers /page (301) pour éviter les doublons
-RewriteCond %{THE_REQUEST} \s/index\.php[\s?] [NC]
-RewriteRule ^index\.php$ / [R=301,L]
-RewriteCond %{THE_REQUEST} \s/([^\s?]+?)\.php[\s?] [NC]
-RewriteRule ^ /%1 [R=301,L,NE]
+# ==================================================
+# 4. REDIRIGER LES URL .PHP VERS LES URL PROPRES
+# ==================================================
 
-# 3) Retirer le slash final
-RewriteRule ^(.+)/$ /$1 [R=301,L]
+# index.php vers la racine
+RewriteCond %{THE_REQUEST} \s[^\s?]*/index\.php[\s?] [NC]
+RewriteRule ^index\.php$ %{ENV:BASE}/ [R=301,L]
 
-# 3b) Pages de service : URL propre -> service.php?s=clé
+# Exemple : /services.php vers /services
+RewriteCond %{THE_REQUEST} \s[^\s?]*/[^\s?/]+\.php[\s?] [NC]
+RewriteRule ^(.+)\.php$ %{ENV:BASE}/$1 [R=301,L,NE]
+
+# ==================================================
+# 5. SUPPRIMER LE SLASH FINAL
+# ==================================================
+
+RewriteRule ^(.+)/$ %{ENV:BASE}/$1 [R=301,L]
+
+# ==================================================
+# 6. PAGES DE SERVICES
+# ==================================================
+
 RewriteRule ^creation-site-web$ service.php?s=web [L,QSA]
 RewriteRule ^creation-boutique-en-ligne$ service.php?s=shop [L,QSA]
 RewriteRule ^application-sur-mesure$ service.php?s=app [L,QSA]
@@ -39,25 +75,40 @@ RewriteRule ^chatbot-ia-et-automatisation$ service.php?s=ai [L,QSA]
 RewriteRule ^design-ui-ux$ service.php?s=ux [L,QSA]
 RewriteRule ^maintenance-site-web$ service.php?s=maint [L,QSA]
 
-# 3c) Articles du blog : /blog/mon-article -> article.php?a=mon-article
+# ==================================================
+# 7. ARTICLES DU BLOG
+# ==================================================
+
 RewriteRule ^blog/([a-z0-9-]+)$ article.php?a=$1 [L,QSA]
 
-# 4) Servir /page depuis page.php
+# ==================================================
+# 8. PAGES PHP EXISTANTES
+# ==================================================
+
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{DOCUMENT_ROOT}/$1.php -f
+RewriteCond %{REQUEST_FILENAME}.php -f
 RewriteRule ^([^.]+)$ $1.php [L,QSA]
 
-# 5) Pages créées depuis le tableau de bord : /ma-page -> page.php?p=ma-page (404 si elle n'existe pas)
+# ==================================================
+# 9. PAGES CRÉÉES DEPUIS LE TABLEAU DE BORD
+# ==================================================
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^([a-z0-9-]+)$ page.php?p=$1 [L,QSA]
 
-# Type MIME du manifeste
+# ==================================================
+# 10. TYPE MIME DU MANIFESTE
+# ==================================================
+
 AddType application/manifest+json .webmanifest
 
-# Sécurité de base
+# ==================================================
+# 11. EN-TÊTES DE SÉCURITÉ
+# ==================================================
+
 <IfModule mod_headers.c>
-Header set X-Content-Type-Options "nosniff"
-Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>

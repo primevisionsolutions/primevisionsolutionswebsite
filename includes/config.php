@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/base.php';
 // Configuration du site : textes, services, tarifs et FAQ.
 const SITE = 'Prime Vision Solutions';
 require_once __DIR__.'/cms.php';

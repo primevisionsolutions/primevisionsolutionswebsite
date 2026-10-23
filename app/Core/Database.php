@@ -15,6 +15,10 @@ final class Database
             && !empty(self::$config['db']['user']);
         self::$checked = true;
         $path = dirname(__DIR__, 2) . '/config/app.php';
+        // LOCAL : jamais la base de production. Mode JSON par défaut, ou config/app.local.php si présent.
+        if (function_exists('pvs_is_local') && pvs_is_local()) {
+            $path = dirname(__DIR__, 2) . '/config/app.local.php';
+        }
         if (!is_file($path)) return false;
         $c = require $path;
         if (!is_array($c)) return false;
