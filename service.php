@@ -19,8 +19,8 @@ $extraSchema = ['@type'=>'Service','@id'=>'https://primevisionsolutions.fr/'.$sl
 $key = $k; // le menu de header.php réutilise $k : on le restaure juste après
 include __DIR__.'/includes/header.php'; $k = $key; ?>
 <section class="band dark center" style="padding-bottom:4rem"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
-<div class="wrap" style="position:relative"><h1 data-r><?= $c['h1'] ?></h1><p class="lead" data-r style="--i:1"><?= $services[$k][1] ?></p>
-<div class="actions" data-r style="--i:2"><a class="btn" href="/contact?service=<?= $k ?>">Demander un devis</a><a class="btn alt" href="#tarifs">Voir les tarifs</a></div></div></section>
+<div class="wrap" style="position:relative"><h1 data-r><?= $c['h1'] ?></h1><p class="lead" data-r style="--i:1"><?= e($services[$k][1]) ?></p>
+<div class="actions" data-r style="--i:2"><a class="btn" href="/contact?service=<?= e($k) ?>">Demander un devis</a><a class="btn alt" href="#tarifs">Voir les tarifs</a></div></div></section>
 
 <section class="band svc"><div class="wrap">
   <div data-r><h2><?= $c['h2'] ?></h2>
@@ -41,16 +41,16 @@ include __DIR__.'/includes/header.php'; $k = $key; ?>
 </div></section>
 
 <section class="psec" id="tarifs"><div class="wrap">
-  <h2 data-r>Tarifs : <?= mb_strtolower(mb_substr($services[$k][0], 0, 1)).mb_substr($services[$k][0], 1) ?></h2>
+  <h2 data-r>Tarifs : <?= e(mb_strtolower(mb_substr($services[$k][0], 0, 1)).mb_substr($services[$k][0], 1)) ?></h2>
   <p class="lead" data-r>Prix de départ hors taxes et délai indicatif. Le devis écrit fixe le prix exact, sans engagement.</p>
   <div class="pcards"><?php foreach ($offers as $j => $o): ?>
-    <article class="pcard<?= !empty($o[4]) ? ' feat' : '' ?>" data-r style="--i:<?= $j ?>">
+    <article class="pcard<?= !empty($o[4]) ? ' feat' : '' ?>" data-r style="--i:<?= (int)$j ?>">
       <?php if (!empty($o[4])): ?><span class="badge">Le plus demandé</span><?php endif; ?>
-      <h3><?= $o[0] ?></h3>
-      <p class="price"><small>À partir de</small><br><?= euro($o[1]) ?><small><?= $unit ?> HT</small></p>
-      <p class="delay"><?= $o[2] ? 'Délai indicatif : '.$o[2] : 'Sans durée minimale imposée' ?></p>
-      <ul class="checks"><?php foreach ($o[3] as $f): ?><li><?= $f ?></li><?php endforeach; ?></ul>
-      <a class="btn<?= empty($o[4]) ? ' alt' : '' ?>" href="/contact?service=<?= $k ?>&amp;offre=<?= urlencode($o[0]) ?>">Demander un devis<span class="sr"> pour <?= $services[$k][0] ?>, offre <?= $o[0] ?></span></a>
+      <h3><?= e($o[0]) ?></h3>
+      <p class="price"><small>À partir de</small><br><?= euro((int)$o[1]) ?><small><?= e($unit) ?> HT</small></p>
+      <p class="delay"><?= $o[2] ? 'Délai indicatif : '.e($o[2]) : 'Sans durée minimale imposée' ?></p>
+      <ul class="checks"><?php foreach ($o[3] as $f): ?><li><?= e($f) ?></li><?php endforeach; ?></ul>
+      <a class="btn<?= empty($o[4]) ? ' alt' : '' ?>" href="/contact?service=<?= e($k) ?>&amp;offre=<?= urlencode($o[0]) ?>">Demander un devis<span class="sr"> pour <?= e($services[$k][0]) ?>, offre <?= e($o[0]) ?></span></a>
     </article><?php endforeach; ?></div>
 </div></section>
 
@@ -59,8 +59,8 @@ include __DIR__.'/includes/header.php'; $k = $key; ?>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap center"><h2 data-r>Nos autres services</h2>
-  <div class="actions" data-r><?php foreach ($c['rel'] as $r): ?><a class="btn alt" href="/<?= $slugs[$r] ?>"><?= $services[$r][0] ?></a><?php endforeach; ?><a class="btn alt" href="/services">Tous nos services</a></div>
+  <div class="actions" data-r><?php foreach ($c['rel'] as $r): ?><a class="btn alt" href="/<?= e($slugs[$r]) ?>"><?= e($services[$r][0]) ?></a><?php endforeach; ?><a class="btn alt" href="/services">Tous nos services</a></div>
 </div></section>
 
-<section class="band cta-band dark center"><img class="bgimg" src="/assets/img/photos/parallax-2.jpg" alt="" loading="lazy" data-par="-.05"><div class="wrap"><h2 data-r>Un projet en tête ?</h2><p class="lead" data-r style="--i:1">Décrivez-le en quelques lignes. Vous recevez une première analyse et un devis écrit.</p><div class="actions" data-r style="--i:2"><a class="btn" href="/contact?service=<?= $k ?>">Demander un devis</a><a class="btn alt" href="/tarifs">Voir tous les tarifs</a></div></div></section>
+<section class="band cta-band dark center"><img class="bgimg" src="/assets/img/photos/parallax-2.jpg" alt="" loading="lazy" data-par="-.05"><div class="wrap"><h2 data-r>Un projet en tête ?</h2><p class="lead" data-r style="--i:1">Décrivez-le en quelques lignes. Vous recevez une première analyse et un devis écrit.</p><div class="actions" data-r style="--i:2"><a class="btn" href="/contact?service=<?= e($k) ?>">Demander un devis</a><a class="btn alt" href="/tarifs">Voir tous les tarifs</a></div></div></section>
 <?php include __DIR__.'/includes/footer.php'; ?>

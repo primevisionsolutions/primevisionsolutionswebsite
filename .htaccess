@@ -17,6 +17,11 @@ RewriteRule ^sitemap\.xml$ sitemap.php [L]
 RewriteRule ^admin(/|$) - [L]
 RewriteRule ^(includes|data|config|database|scripts|storage|app)/ - [F,L]
 
+# 1b) Fichiers de dépôt et de documentation : jamais servis (robots.txt reste public)
+RewriteRule ^\.git(hub|ignore)?(/|$) - [F,L]
+RewriteCond %{REQUEST_URI} !^/robots\.txt$
+RewriteRule \.(md|sql|yml|yaml|txt)$ - [F,L]
+
 # 2) Rediriger /page.php vers /page (301) pour éviter les doublons
 RewriteCond %{THE_REQUEST} \s/index\.php[\s?] [NC]
 RewriteRule ^index\.php$ / [R=301,L]

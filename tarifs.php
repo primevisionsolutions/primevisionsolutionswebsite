@@ -3,19 +3,19 @@ include 'includes/header.php'; ?>
 <section class="band dark center" style="padding-bottom:0"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
 <div class="wrap" style="position:relative"><h1 data-r>Tarifs de création de site web, boutique en ligne, application et chatbot IA</h1><p class="lead" data-r style="--i:1">Des prix clairs, dès le départ. Chaque offre indique un prix de départ et un délai indicatif. Votre devis fixe le prix exact, sans engagement.</p>
 <?= photo('tarifs','Aperçu de trois offres de tarifs','stage-img') ?></div></section>
-<nav class="pills" aria-label="Choisir un service"><?php foreach ($services as $k=>$s): ?><a class="pill" href="#<?= $k ?>"><?= $s[0] ?></a><?php endforeach; ?></nav>
+<nav class="pills" aria-label="Choisir un service"><?php foreach ($services as $k=>$s): ?><a class="pill" href="#<?= e($k) ?>"><?= e($s[0]) ?></a><?php endforeach; ?></nav>
 <?php foreach ($services as $k=>$s): [$unit,$offers]=$tarifs[$k]; ?>
-<section class="psec" id="<?= $k ?>"><div class="wrap">
-  <h2 data-r><?= $s[0] ?></h2><p class="lead" data-r><?= $s[1] ?></p>
-  <p data-r><a href="/<?= $slugs[$k] ?>">Découvrir le service : <?= mb_strtolower(mb_substr($s[0],0,1)).mb_substr($s[0],1) ?></a></p>
+<section class="psec" id="<?= e($k) ?>"><div class="wrap">
+  <h2 data-r><?= e($s[0]) ?></h2><p class="lead" data-r><?= e($s[1]) ?></p>
+  <p data-r><a href="/<?= e($slugs[$k]) ?>">Découvrir le service : <?= e(mb_strtolower(mb_substr($s[0],0,1)).mb_substr($s[0],1)) ?></a></p>
   <div class="pcards"><?php foreach ($offers as $j=>$o): ?>
-    <article class="pcard<?= !empty($o[4])?' feat':'' ?>" data-r style="--i:<?= $j ?>">
+    <article class="pcard<?= !empty($o[4])?' feat':'' ?>" data-r style="--i:<?= (int)$j ?>">
       <?php if (!empty($o[4])): ?><span class="badge">Le plus demandé</span><?php endif; ?>
-      <h3><?= $o[0] ?></h3>
-      <p class="price"><small>À partir de</small><br><?= euro($o[1]) ?><small><?= $unit ?> HT</small></p>
-      <p class="delay"><?= $o[2] ? 'Délai indicatif : '.$o[2] : 'Sans durée minimale imposée' ?></p>
-      <ul class="checks"><?php foreach ($o[3] as $f): ?><li><?= $f ?></li><?php endforeach; ?></ul>
-      <a class="btn<?= empty($o[4])?' alt':'' ?>" href="/contact?service=<?= $k ?>&amp;offre=<?= urlencode($o[0]) ?>">Demander un devis<span class="sr"> pour <?= $s[0] ?>, offre <?= $o[0] ?></span></a>
+      <h3><?= e($o[0]) ?></h3>
+      <p class="price"><small>À partir de</small><br><?= euro((int)$o[1]) ?><small><?= e($unit) ?> HT</small></p>
+      <p class="delay"><?= $o[2] ? 'Délai indicatif : '.e($o[2]) : 'Sans durée minimale imposée' ?></p>
+      <ul class="checks"><?php foreach ($o[3] as $f): ?><li><?= e($f) ?></li><?php endforeach; ?></ul>
+      <a class="btn<?= empty($o[4])?' alt':'' ?>" href="/contact?service=<?= e($k) ?>&amp;offre=<?= urlencode($o[0]) ?>">Demander un devis<span class="sr"> pour <?= e($s[0]) ?>, offre <?= e($o[0]) ?></span></a>
     </article><?php endforeach; ?></div>
 </div></section>
 <?php endforeach; ?>
