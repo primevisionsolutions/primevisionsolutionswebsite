@@ -1,6 +1,6 @@
 <?php
 // Assistant guidé (sans IA générative) : les réponses et tarifs viennent du catalogue du site.
-if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+require_once __DIR__.'/session.php'; pvs_session_start();
 if (empty($_SESSION['pvs_chat_csrf'])) $_SESSION['pvs_chat_csrf'] = bin2hex(random_bytes(32));
 $chatServices = [];
 foreach ($services as $code => $service) {

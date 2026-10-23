@@ -92,6 +92,10 @@ if (function_exists('cms_json') && function_exists('cms_db_enabled') && cms_db_e
 }
 
 // ---- Aides d'affichage
+// Échappement HTML (protégé : ne plante pas si e() existe déjà ailleurs)
+if (!function_exists('e')) {
+  function e($s): string { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+}
 function svg(string $n, string $cls = ''): string {
   $f = __DIR__.'/../assets/img/'.$n.'.svg';
   if (!is_file($f)) return '';

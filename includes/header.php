@@ -1,4 +1,4 @@
-<?php if (session_status() !== PHP_SESSION_ACTIVE) session_start(); require_once __DIR__.'/config.php';
+<?php require_once __DIR__.'/session.php'; pvs_session_start(); require_once __DIR__.'/config.php';
 $nav = [
     'index'    => ['Accueil', '/'],
     'about'    => ['À propos', '/about'],
@@ -103,7 +103,7 @@ if (isset($extraSchema)) $graph[] = $extraSchema;
   <a class="brand" href="/" aria-label="<?= SITE ?>, accueil"><picture><source srcset="/assets/img/logo-mark-dark.png" media="(prefers-color-scheme: dark)"><img src="/assets/img/logo-mark.png" alt="" width="556" height="368"></picture><span>Prime Vision Solutions</span></a>
   <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav id="nav" aria-label="Navigation principale">
-    <?php foreach ($nav as $k=>[$l,$u]): ?><a href="<?= $u ?>"<?= $page===$k?' aria-current="page"':'' ?>><?= $l ?></a><?php endforeach; ?>
+    <?php foreach ($nav as $k=>[$l,$u]): ?><a href="<?= e($u) ?>"<?= $page===$k?' aria-current="page"':'' ?>><?= e($l) ?></a><?php endforeach; ?>
     <a class="btn" href="/contact">Demander un devis</a>
   </nav>
 </div></header>

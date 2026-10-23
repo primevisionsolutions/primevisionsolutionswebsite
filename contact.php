@@ -1,8 +1,8 @@
 <?php
 
-
-session_start();
-require_once 'includes/config.php';
+require_once __DIR__.'/includes/session.php';
+pvs_session_start();
+require_once __DIR__.'/includes/config.php';
 if (empty($_SESSION['t'])) $_SESSION['t'] = bin2hex(random_bytes(16));
 $v = ['nom'=>'','email'=>'','tel'=>'','entreprise'=>'','service'=>$_GET['service'] ?? '','message'=>''];
 $err = []; $sent = false;
@@ -64,7 +64,7 @@ $m = fn($k) => isset($err[$k]) ? '<span class="msg-err" id="e-'.$k.'">'.$err[$k]
     <label>Entreprise <small>Facultatif</small><input name="entreprise" autocomplete="organization" value="<?= htmlspecialchars($v['entreprise']) ?>"></label>
     <label>Service concerné <small>Obligatoire</small><select name="service" required<?= $e('service') ?>>
       <option value="">Choisir un service</option>
-      <?php foreach ($services as $k=>$s): ?><option value="<?= $k ?>"<?= $v['service']===$k?' selected':'' ?>><?= $s[0] ?></option><?php endforeach; ?>
+      <?php foreach ($services as $k=>$s): ?><option value="<?= htmlspecialchars((string)$k) ?>"<?= $v['service']===$k?' selected':'' ?>><?= htmlspecialchars($s[0]) ?></option><?php endforeach; ?>
       <option value="autre"<?= $v['service']==='autre'?' selected':'' ?>>Autre ou je ne sais pas</option></select><?= $m('service') ?></label>
     <label>Votre projet <small>Obligatoire</small><textarea name="message" required<?= $e('message') ?>><?= htmlspecialchars($v['message']) ?></textarea><?= $m('message') ?></label>
     <div class="hp" aria-hidden="true"><label>Laisser vide<input name="website" tabindex="-1" autocomplete="off"></label></div>
