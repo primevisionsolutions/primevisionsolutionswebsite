@@ -43,30 +43,26 @@ jobs:
           USER: ${{ secrets.IONOS_USER }}
           PASSWORD: ${{ secrets.IONOS_PASSWORD }}
           REMOTE_DIR: ${{ vars.IONOS_REMOTE_DIR }}
-        run: |
-          set -eu
-          test -n "$HOST"
-          test -n "$PORT"
-          test -n "$USER"
-          test -n "$PASSWORD"
-          test -n "$REMOTE_DIR"
+          run: |
+            set -eu
+            HOST=$(printf %s "$HOST" | tr -d '[:space:]')
+            PORT=$(printf %s "$PORT" | tr -d '[:space:]')
+            USER=$(printf %s "$USER" | tr -d '\r\n')
+            PASSWORD=$(printf %s "$PASSWORD" | tr -d '\r\n')
+            REMOTE_DIR=$(printf %s "$REMOTE_DIR" | tr -d '\r\n')
+            test -n "$HOST"
+            test -n "$PORT"
+            test -n "$USER"
+            test -n "$PASSWORD"
+            test -n "$REMOTE_DIR"
 
-          lftp -u "$USER","$PASSWORD" "sftp://$HOST:$PORT" -e "
-            set sftp:connect-program 'ssh -a -x -p $PORT -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts';
-            cd \"$REMOTE_DIR\";
-            mirror --reverse --verbose \
-              --exclude-glob .git/ \
-              --exclude-glob .github/ \
-              --exclude-glob .gitignore \
-              --exclude-glob docs/ \
-              --exclude-glob migrate.php \
-              --exclude-glob config/app.php \
-              --exclude-glob config/app.local.php \
-              --exclude-glob storage/data/ \
-              --exclude-glob storage/logs/ \
-              --exclude-glob storage/sessions/ \
-              --exclude-glob storage/cache/ \
-              --exclude-glob public/assets/img/clients/ \
-              ./ .;
+            cat > "$RUNNER_TEMP/deploy.lftp" <<LFTP
+            set cmd:fail-exit yes
+            set sftp:connect-program "ssh -a -x -p $PORT -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+            cd "$REMOTE_DIR"
+            pwd
+            mirror --reverse --verbose --exclude-glob .git/ --exclude-glob .github/ --exclude-glob .gitignore --exclude-glob docs/ --exclude-glob migrate.php --exclude-glob config/app.php --exclude-glob config/app.local.php --exclude-glob storage/data/ --exclude-glob storage/logs/ --exclude-glob storage/sessions/ --exclude-glob storage/cache/ --exclude-glob public/assets/img/clients/ ./ .
             bye
-          "
+            LFTP
+
+            lftp -u "$USER","$PASSWORD" "sftp://$HOST:$PORT" -f "$RUNNER_TEMP/deploy.lftp"
