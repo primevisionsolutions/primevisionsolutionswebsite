@@ -1,5 +1,11 @@
 <?php if (session_status() !== PHP_SESSION_ACTIVE) session_start(); require_once __DIR__.'/config.php';
-$nav = ['index'=>['Accueil','/'],'services'=>['Services','/services'],'tarifs'=>['Tarifs','/tarifs'],'blog'=>['Blog','/blog'],'about'=>['À propos','/about']];
+$nav = [
+    'index'    => ['Accueil', '/'],
+    'about'    => ['À propos', '/about'],
+    'services' => ['Services', '/services'],
+    'tarifs'   => ['Tarifs', '/tarifs'],
+    'blog'     => ['Blog', '/blog']
+];
 foreach (cms_pages() as $cp) if (!empty($cp['menu'])) $nav['p-'.$cp['slug']] = [($cp['nav'] ?? '') ?: $cp['title'], '/'.$cp['slug']]; ?>
 <?php
 $seoPaths = ['index'=>'/','services'=>'/services','tarifs'=>'/tarifs','blog'=>'/blog','about'=>'/about','contact'=>'/contact','legal'=>'/mentions-legales','privacy'=>'/confidentialite'];
