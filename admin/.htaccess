@@ -1,0 +1,7 @@
+Options -Indexes
+DirectoryIndex index.php
+RewriteEngine On
+# Connexion toujours en HTTPS, sur le domaine officiel
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} !^primevisionsolutions\.fr$ [NC]
+RewriteRule ^ https://primevisionsolutions.fr%{REQUEST_URI} [R=301,L,NE]

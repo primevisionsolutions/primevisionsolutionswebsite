@@ -1,0 +1,58 @@
+# URLs propres : /services au lieu de /services.php (Apache, mod_rewrite requis)
+Options -MultiViews
+DirectoryIndex index.php
+ErrorDocument 404 /404.php
+RewriteEngine On
+
+# Une seule version canonique du domaine (HTTPS et sans www)
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} !^primevisionsolutions\.fr$ [NC]
+RewriteRule ^ https://primevisionsolutions.fr%{REQUEST_URI} [R=301,L,NE]
+
+
+# 0) /sitemap.xml est généré par sitemap.php
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# 1) Bloquer l'accès direct aux fichiers internes
+RewriteRule ^admin(/|$) - [L]
+RewriteRule ^(includes|data|config|database|scripts|storage|app)/ - [F,L]
+
+# 2) Rediriger /page.php vers /page (301) pour éviter les doublons
+RewriteCond %{THE_REQUEST} \s/index\.php[\s?] [NC]
+RewriteRule ^index\.php$ / [R=301,L]
+RewriteCond %{THE_REQUEST} \s/([^\s?]+?)\.php[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L,NE]
+
+# 3) Retirer le slash final
+RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+# 3b) Pages de service : URL propre -> service.php?s=clé
+RewriteRule ^creation-site-web$ service.php?s=web [L,QSA]
+RewriteRule ^creation-boutique-en-ligne$ service.php?s=shop [L,QSA]
+RewriteRule ^application-sur-mesure$ service.php?s=app [L,QSA]
+RewriteRule ^chatbot-ia-et-automatisation$ service.php?s=ai [L,QSA]
+RewriteRule ^design-ui-ux$ service.php?s=ux [L,QSA]
+RewriteRule ^maintenance-site-web$ service.php?s=maint [L,QSA]
+
+# 3c) Articles du blog : /blog/mon-article -> article.php?a=mon-article
+RewriteRule ^blog/([a-z0-9-]+)$ article.php?a=$1 [L,QSA]
+
+# 4) Servir /page depuis page.php
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{DOCUMENT_ROOT}/$1.php -f
+RewriteRule ^([^.]+)$ $1.php [L,QSA]
+
+# 5) Pages créées depuis le tableau de bord : /ma-page -> page.php?p=ma-page (404 si elle n'existe pas)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([a-z0-9-]+)$ page.php?p=$1 [L,QSA]
+
+# Type MIME du manifeste
+AddType application/manifest+json .webmanifest
+
+# Sécurité de base
+<IfModule mod_headers.c>
+Header set X-Content-Type-Options "nosniff"
+Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

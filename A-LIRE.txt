@@ -1,0 +1,1 @@
+SUPPRIMER sur le serveur : sitemap.xml (remplace par sitemap.php, servi a /sitemap.xml via .htaccess).

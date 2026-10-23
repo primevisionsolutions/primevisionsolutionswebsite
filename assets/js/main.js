@@ -1,0 +1,34 @@
+(()=>{
+'use strict';
+const $=(s,r=document)=>[...r.querySelectorAll(s)],rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Menu mobile + en-tête
+const b=$('.menu-btn')[0],n=document.getElementById('nav'),hdr=$(".top")[0];
+b&&b.addEventListener('click',()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)});
+// Phrase révélée mot à mot
+$('.scrub').forEach(p=>{p.innerHTML=p.textContent.trim().split(/\s+/).map(w=>`<span>${w}</span>`).join(' ')});
+const words=$('.scrub span'),steps=$('.steps')[0],pars=$('[data-par]:not(.bgimg)');
+// Apparitions
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -6% 0px'});
+$('[data-r]').forEach(el=>rm?el.classList.add('in'):io.observe(el));
+// Chatbots : conversation fictive en boucle, lancée quand elle est visible
+$('.chatbox').forEach(box=>{const ms=$('.m',box),ty=$('.typing',box)[0],at=(f,t)=>setTimeout(f,t);
+  const play=()=>{ms.forEach(m=>m.classList.remove('on'));ty.classList.remove('on');let t=900;
+    ms.forEach(m=>{if(m.classList.contains('bot')){at(()=>{m.before(ty);ty.classList.add('on')},t);t+=1300;at(()=>{ty.classList.remove('on');m.classList.add('on')},t);t+=1800}else{at(()=>m.classList.add('on'),t);t+=1500}});
+    at(play,t+4500)};
+  if(rm){ms.forEach(m=>m.classList.add('on'));return}
+  new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();play()}}).observe(box)});
+// Carrousel d'articles (accueil) : boutons précédent / suivant, désactivés aux extrémités
+$('[data-news]').forEach(c=>{const tr=$('.news-track',c)[0],bs=$('.news-btn',c);
+  const upd=()=>{bs[0].disabled=tr.scrollLeft<4;bs[1].disabled=tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-4};
+  bs.forEach(b=>b.addEventListener('click',()=>{const k=$('.post-card',tr)[0];tr.scrollBy({left:b.dataset.dir*(k.offsetWidth+24),behavior:rm?'auto':'smooth'})}));
+  tr.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd()});
+// Défilement : parallaxe, mots, progression, en-tête
+const pills=$('.pill');
+if(pills.length){const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)pills.forEach(p=>p.setAttribute('aria-current',String(p.getAttribute('href')==='#'+e.target.id)))}),{rootMargin:'-40% 0px -55% 0px'});$('.psec').forEach(s=>so.observe(s))}
+let t=false;
+function tick(){t=false;const y=scrollY,h=innerHeight;hdr.classList.toggle('scrolled',y>8);
+  if(!rm)pars.forEach(e=>e.style.setProperty('--py',(y*parseFloat(e.dataset.par)).toFixed(1)+'px'));
+  $('.scrub').forEach(p=>{const r=p.getBoundingClientRect(),k=Math.min(1,Math.max(0,(h*.85-r.top)/(h*.55)));const ws=$('span',p);ws.forEach((w,i)=>w.classList.toggle('on',rm||i<k*ws.length))});
+  if(steps){const r=steps.getBoundingClientRect();steps.style.setProperty('--prog',rm?1:Math.min(1,Math.max(0,(h*.7-r.top)/r.height)))}}
+addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(tick)}},{passive:true});tick();
+})();

@@ -1,0 +1,4 @@
+config/app.php
+storage/logs/*
+storage/cache/*
+*.sql.gz
