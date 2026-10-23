@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
-require __DIR__.'/../app/Core/Database.php';
+require __DIR__.'/../src/Core/Database.php';
 if (!Database::configured()) { fwrite(STDERR, "Base non configuree : completez config/app.php.\n"); exit(2); }
 try {
   $db=Database::connection();

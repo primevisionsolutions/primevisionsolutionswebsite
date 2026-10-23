@@ -1,4 +1,9 @@
 config/app.php
+config/app.local.php
 storage/logs/*
 storage/cache/*
+storage/sessions/*
+!storage/logs/.gitkeep
+!storage/cache/.gitkeep
+!storage/sessions/.gitkeep
 *.sql.gz

@@ -1,0 +1,55 @@
+<?php
+// Amorçage unique : chemins, chargement du noyau, configuration, variables globales du site.
+// À inclure depuis la portée globale (public/index.php, public/admin/*, scripts/*).
+if (defined('ROOT_PATH')) return;
+
+define('ROOT_PATH',      dirname(__DIR__));
+define('SRC_PATH',       ROOT_PATH.'/src');
+define('CONFIG_PATH',    ROOT_PATH.'/config');
+define('PUBLIC_PATH',    ROOT_PATH.'/public');
+define('PAGES_PATH',     ROOT_PATH.'/pages');
+define('TEMPLATES_PATH', ROOT_PATH.'/templates');
+define('CONTENT_PATH',   ROOT_PATH.'/content');
+define('STORAGE_PATH',   ROOT_PATH.'/storage');
+define('DATA_DIR',       STORAGE_PATH.'/data');
+
+// Chargement automatique des classes du noyau (src/Core/<Classe>.php)
+spl_autoload_register(static function (string $c): void {
+  if (preg_match('/^[A-Za-z0-9_]+$/', $c) && is_file($f = SRC_PATH.'/Core/'.$c.'.php')) require_once $f;
+});
+
+require_once SRC_PATH.'/Core/base.php';       // PVS_BASE (sous-dossier local uniquement)
+require_once SRC_PATH.'/Core/session.php';    // sessions durcies
+require_once SRC_PATH.'/Support/helpers.php'; // e(), photo(), euro(), icon()…
+require_once SRC_PATH.'/Cms/cms.php';         // couche CMS (MySQL ou JSON)
+require_once SRC_PATH.'/Cms/blog-data.php';   // articles
+
+Security::boot();
+
+// ---- Identité du site : config/site.php + coordonnées éditées dans /admin
+$siteDefaults = require CONFIG_PATH.'/site.php';
+$siteCfg = cms_json('settings.json');
+define('SITE',        (string)$siteDefaults['name']);
+define('MAIL',        $siteCfg['email']  ?? $siteDefaults['email']);
+define('PHONE',       $siteCfg['phone']  ?? $siteDefaults['phone']);
+define('ADDR_STREET', $siteCfg['street'] ?? $siteDefaults['street']);
+define('ADDR_CITY',   $siteCfg['city']   ?? $siteDefaults['city']);
+// Données structurées : adresse envoyée à Google uniquement si le siège est confirmé (réglage /admin).
+define('SCHEMA_WITH_ADDRESS', !empty($siteCfg['schema_address']));
+
+$social = [];
+foreach ($siteDefaults['social'] as $k => [$label, $url]) $social[$k] = [$label, $siteCfg[$k] ?? $url];
+
+// Clés Turnstile : config/app.php (jamais dans le code public)
+$appPrivate = app_config();
+define('TURNSTILE_SITE',   (string)($appPrivate['turnstile']['site_key'] ?? ''));
+define('TURNSTILE_SECRET', (string)($appPrivate['turnstile']['secret_key'] ?? ''));
+
+// ---- Catalogue : config/catalog.php, remplacé par la base si elle est configurée
+$__catalog = require CONFIG_PATH.'/catalog.php';
+if (cms_db_enabled()) {
+  $stored = cms_json('catalog.json');
+  foreach (['services', 'slugs', 'tarifs', 'projects', 'faq'] as $k) if (isset($stored[$k]) && is_array($stored[$k])) $__catalog[$k] = $stored[$k];
+}
+['services' => $services, 'slugs' => $slugs, 'tarifs' => $tarifs, 'projects' => $projects, 'faq' => $faq] = $__catalog;
+unset($__catalog, $stored, $k, $label, $url);

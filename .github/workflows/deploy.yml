@@ -1,0 +1,72 @@
+name: Deploy Prime Vision Solutions
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install lftp
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lftp
+
+      - name: Configure SSH host verification
+        env:
+          KNOWN_HOSTS: ${{ secrets.IONOS_KNOWN_HOSTS }}
+        run: |
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "$KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+          test -s "$HOME/.ssh/known_hosts"
+
+      - name: Deploy over SFTP
+        env:
+          HOST: ${{ secrets.IONOS_HOST }}
+          PORT: ${{ secrets.IONOS_PORT }}
+          USER: ${{ secrets.IONOS_USER }}
+          PASSWORD: ${{ secrets.IONOS_PASSWORD }}
+          REMOTE_DIR: ${{ vars.IONOS_REMOTE_DIR }}
+        run: |
+          set -eu
+          test -n "$HOST"
+          test -n "$PORT"
+          test -n "$USER"
+          test -n "$PASSWORD"
+          test -n "$REMOTE_DIR"
+
+          lftp -u "$USER","$PASSWORD" "sftp://$HOST:$PORT" -e "
+            set sftp:connect-program 'ssh -a -x -p $PORT -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts';
+            cd \"$REMOTE_DIR\";
+            mirror --reverse --verbose \
+              --exclude-glob .git/ \
+              --exclude-glob .github/ \
+              --exclude-glob .gitignore \
+              --exclude-glob docs/ \
+              --exclude-glob migrate.php \
+              --exclude-glob config/app.php \
+              --exclude-glob config/app.local.php \
+              --exclude-glob storage/data/ \
+              --exclude-glob storage/logs/ \
+              --exclude-glob storage/sessions/ \
+              --exclude-glob storage/cache/ \
+              --exclude-glob public/assets/img/clients/ \
+              ./ .;
+            bye
+          "

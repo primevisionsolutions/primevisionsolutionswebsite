@@ -1,0 +1,39 @@
+Options -MultiViews -Indexes
+DirectoryIndex index.php
+RewriteEngine On
+
+# Chemin de base (vide en production, ex. /PrimeVisionSolutionsweb/public en local)
+RewriteCond %{REQUEST_URI}::$1 ^(.*?)/(.*)::\2$
+RewriteRule ^(.*)$ - [E=BASE:%1]
+
+# Redirections canoniques : production uniquement
+RewriteCond %{HTTP_HOST} ^primevisionsolutions\.fr$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://primevisionsolutions.fr%{REQUEST_URI} [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^www\.primevisionsolutions\.fr$ [NC]
+RewriteRule ^ https://primevisionsolutions.fr%{REQUEST_URI} [R=301,L,NE]
+
+# Administration : fichiers réels, gérés par public/admin/.htaccess
+RewriteRule ^admin(/|$) - [L]
+
+# Fichiers cachés interdits (sauf .well-known)
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+# /index.php vers /
+RewriteCond %{THE_REQUEST} \s[^\s?]*/index\.php[\s?] [NC]
+RewriteRule ^index\.php$ %{ENV:BASE}/ [R=301,L]
+
+# Slash final supprimé
+RewriteRule ^(.+)/$ %{ENV:BASE}/$1 [R=301,L]
+
+# Tout ce qui n'est pas un fichier réel passe par le contrôleur frontal
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L,QSA]
+
+AddType application/manifest+json .webmanifest
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

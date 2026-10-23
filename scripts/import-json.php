@@ -2,8 +2,7 @@
 declare(strict_types=1);
 // CLI uniquement. Import idempotent des contenus historiques vers cms_records.
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
-require __DIR__.'/../includes/config.php';
-require_once __DIR__.'/../includes/blog-data.php';
+require __DIR__.'/../src/bootstrap.php';
 if (!cms_db_enabled()) { fwrite(STDERR,"Configurez d'abord config/app.php avec les accès MySQL.\n"); exit(2); }
 $execute=in_array('--execute',$argv,true); $dry=!$execute;
 if (!$execute && !in_array('--dry-run',$argv,true)) { echo "Usage: php scripts/import-json.php --dry-run|--execute\n"; exit(2); }
