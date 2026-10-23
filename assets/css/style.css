@@ -10,7 +10,7 @@ p{margin:0 0 1em;max-width:65ch}a{color:var(--accent)}img,svg{max-width:100%}
 .wrap{width:min(1120px,100% - 2.5rem);margin-inline:auto}
 .skip{position:absolute;left:-999px;background:var(--ink);color:var(--bg);padding:.8rem 1rem;z-index:30}.skip:focus{left:1rem;top:1rem}
 /* En-tête translucide */
-.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid transparent;transition:border-color .3s}
+.top{position:sticky;top:0;z-index:20;background:#000;-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid transparent;transition:border-color .3s}
 .top.scrolled{border-color:var(--line)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4rem}
 .brand{display:flex;align-items:center;gap:.6rem;color:var(--ink);text-decoration:none;font:700 1.05rem "Bricolage Grotesque",sans-serif}
