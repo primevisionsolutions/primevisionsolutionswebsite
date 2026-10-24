@@ -1,89 +1,283 @@
 <?php
-
+// Page « Demander un devis » : formulaire de qualification en 3 étapes (service, projet, coordonnées).
+// Fonctionnement conservé : jeton de session, honeypot, Turnstile ou calcul anti-robot, enregistrement MySQL, e-mail.
+// Sans JavaScript, les 3 étapes restent affichées ensemble : le formulaire fonctionne comme avant.
+// Après envoi : redirection (POST/redirect/GET) vers /contact?envoye=1 pour éviter les doubles envois.
 
 pvs_session_start();
-
 if (empty($_SESSION['t'])) $_SESSION['t'] = bin2hex(random_bytes(16));
-$v = ['nom'=>'','email'=>'','tel'=>'','entreprise'=>'','service'=>$_GET['service'] ?? '','message'=>''];
-$err = []; $sent = false;
-if (isset($_GET['offre']) && $v['message']==='') $v['message'] = 'Offre qui m’intéresse : '.mb_substr(strip_tags((string)$_GET['offre']),0,60)."\n\n";
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  foreach ($v as $k=>$_) $v[$k] = trim((string)($_POST[$k] ?? $v[$k]));
-  if (!hash_equals($_SESSION['t'], (string)($_POST['t'] ?? ''))) $err['form'] = 'Votre session a expiré. Rechargez la page puis renvoyez le message.';
-  elseif (!empty($_POST['website'])) $sent = true; // robot : on ignore silencieusement
+
+// Options de qualification (stockées dans le message : aucune modification du schéma SQL).
+$types   = ['new'=>'Nouveau projet', 'refonte'=>'Refonte d’un existant', 'evol'=>'Évolution ou maintenance', 'nsp'=>'Pas encore défini'];
+$budgets = ['s'=>'Moins de '.euro(1500).' HT', 'm'=>euro(1500).' à '.euro(4000).' HT', 'l'=>euro(4000).' à '.euro(10000).' HT', 'xl'=>'Plus de '.euro(10000).' HT', 'nsp'=>'Je ne sais pas encore'];
+$delais  = ['asap'=>'Dès que possible', 'court'=>'Sous 1 à 2 mois', 'long'=>'Dans 3 mois ou plus', 'flex'=>'Pas de date précise'];
+$defaults = ['type'=>'nsp', 'budget'=>'nsp', 'delai'=>'flex'];
+
+$post = fn(string $k): string => isset($_POST[$k]) && is_scalar($_POST[$k]) ? (string)$_POST[$k] : '';
+$qget = fn(string $k): string => isset($_GET[$k]) && is_scalar($_GET[$k]) ? (string)$_GET[$k] : '';
+$one  = fn(string $s): string => trim((string)preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $s));
+
+$v = ['nom'=>'','email'=>'','tel'=>'','entreprise'=>'','service'=>'','message'=>'','site'=>'','offre'=>''] + $defaults;
+$g = $qget('service');
+if (isset($services[$g]) || $g === 'autre') $v['service'] = $g;
+if ($qget('offre') !== '') $v['offre'] = mb_substr(trim(strip_tags($one($qget('offre')))), 0, 60);
+$err = []; $ok = null;
+$go = function (): never { header('Location: '.PVS_BASE.'/contact?envoye=1', true, 303); exit; };
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+  foreach (['nom','email','tel','entreprise','service','site','offre'] as $k) $v[$k] = $one($post($k));
+  $v['message'] = trim((string)preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', str_replace("\r\n", "\n", $post('message'))));
+  $v['offre'] = mb_substr(trim(strip_tags($v['offre'])), 0, 60);
+  foreach (['type'=>$types, 'budget'=>$budgets, 'delai'=>$delais] as $k => $opts) { $x = $post($k); $v[$k] = isset($opts[$x]) ? $x : $defaults[$k]; }
+  if ($v['site'] !== '' && !preg_match('#^https?://#i', $v['site'])) $v['site'] = 'https://'.$v['site'];
+
+  if (!hash_equals((string)$_SESSION['t'], $post('t'))) $err['form'] = 'Votre session a expiré. Rechargez la page puis renvoyez le message.';
+  elseif (!empty($_POST['website'])) { $_SESSION['ct_ok'] = ['svc'=>'', 'email'=>'', 'mail'=>true]; $go(); } // robot : on ignore silencieusement
   else {
-    if ($v['nom']==='') $err['nom'] = 'Indiquez votre nom.';
-    if (!filter_var($v['email'], FILTER_VALIDATE_EMAIL)) $err['email'] = 'Indiquez une adresse e-mail valide, par exemple nom@entreprise.fr.';
-    if (!isset($services[$v['service']]) && $v['service']!=='autre') $err['service'] = 'Choisissez le service concerné.';
+    if ($v['nom'] === '') $err['nom'] = 'Indiquez votre nom.';
+    elseif (mb_strlen($v['nom']) > 190) $err['nom'] = 'Votre nom est trop long (190 caractères maximum).';
+    if (mb_strlen($v['email']) > 254 || !filter_var($v['email'], FILTER_VALIDATE_EMAIL)) $err['email'] = 'Indiquez une adresse e-mail valide, par exemple nom@entreprise.fr.';
+    if ($v['tel'] !== '' && !preg_match('/^[0-9 +().\-]{6,25}$/', $v['tel'])) $err['tel'] = 'Indiquez un numéro valide (chiffres, espaces, + . - ( ) uniquement).';
+    if (mb_strlen($v['entreprise']) > 190) $err['entreprise'] = 'Le nom de l’entreprise est trop long (190 caractères maximum).';
+    if (!isset($services[$v['service']]) && $v['service'] !== 'autre') $err['service'] = 'Choisissez le service concerné.';
     if (mb_strlen($v['message']) < 10) $err['message'] = 'Décrivez votre projet en quelques mots (10 caractères minimum).';
+    elseif (mb_strlen($v['message']) > 3000) $err['message'] = 'Votre message est trop long (3 000 caractères maximum).';
+    if ($v['site'] !== '' && (mb_strlen($v['site']) > 200 || !preg_match('#^https?://[^\s/]+\.[^\s/]{2,}(/\S*)?$#i', $v['site']))) $err['site'] = 'Indiquez une adresse valide, par exemple https://www.monsite.fr.';
     if (empty($_POST['consent'])) $err['consent'] = 'Cochez la case pour que nous puissions vous répondre.';
     if (TURNSTILE_SITE !== '') {
-      if (!turnstile_verify((string)($_POST['cf-turnstile-response'] ?? ''))) $err['captcha'] = 'La vérification anti-robot a échoué. Réessayez.';
+      if (!turnstile_verify($post('cf-turnstile-response'))) $err['captcha'] = 'La vérification anti-robot a échoué. Réessayez.';
     } else {
-      $ans = trim((string)($_POST['captcha'] ?? ''));
+      $ans = trim($post('captcha'));
       if (!isset($_SESSION['ca']) || !ctype_digit($ans) || (int)$ans !== (int)$_SESSION['ca']) $err['captcha'] = 'Réponse incorrecte. Réessayez avec le nouveau calcul.';
     }
+
     if (!$err) {
-      $clean = fn($s) => str_replace(["\r","\n"], ' ', $s);
       $svc = $services[$v['service']][0] ?? 'Autre';
-      $body = "Nom : {$clean($v['nom'])}\nE-mail : {$v['email']}\nTéléphone : {$clean($v['tel'])}\nEntreprise : {$clean($v['entreprise'])}\nService : $svc\n\n{$v['message']}";
+      $qual = [
+        'Type de projet : '.$types[$v['type']],
+        'Budget indicatif : '.$budgets[$v['budget']],
+        'Délai souhaité : '.$delais[$v['delai']],
+      ];
+      if ($v['site'] !== '')  $qual[] = 'Site actuel : '.$v['site'];
+      if ($v['offre'] !== '') $qual[] = 'Offre qui m’intéresse : '.$v['offre'];
+      $dbMessage = $v['message']."\n\n---\n".implode("\n", $qual);
+      $body = "Nom : {$v['nom']}\nE-mail : {$v['email']}\nTéléphone : {$v['tel']}\nEntreprise : {$v['entreprise']}\nService : $svc\n".implode("\n", $qual)."\n\n".$v['message'];
       $headers = "From: ".MAIL."\r\nReply-To: {$v['email']}\r\nContent-Type: text/plain; charset=UTF-8";
       $subject = mb_encode_mimeheader("Demande de devis : $svc", 'UTF-8');
-      $stored = true;
-      if (function_exists('cms_db_enabled') && cms_db_enabled()) {
+      $dbOn = function_exists('cms_db_enabled') && cms_db_enabled(); $stored = true;
+      if ($dbOn) {
         try {
           $db = Database::connection();
           $stmt = $db->prepare('INSERT INTO contact_requests (name,email,phone,company,subject,message,service_code,status,consent_at) VALUES (:name,:email,:phone,:company,:subject,:message,:service,:status,NOW())');
-          $stmt->execute(['name'=>$v['nom'],'email'=>$v['email'],'phone'=>$v['tel'] ?: null,'company'=>$v['entreprise'] ?: null,'subject'=>'Demande de devis : '.$svc,'message'=>$v['message'],'service'=>$v['service'],'status'=>'new']);
+          $stmt->execute(['name'=>$v['nom'],'email'=>$v['email'],'phone'=>$v['tel'] ?: null,'company'=>$v['entreprise'] ?: null,'subject'=>'Demande de devis : '.$svc,'message'=>$dbMessage,'service'=>$v['service'],'status'=>'new']);
         } catch (Throwable $e) { error_log('Contact request DB insert failed: '.$e->getMessage()); $stored = false; }
       }
       if (!$stored) $err['form'] = 'Votre demande n’a pas pu être enregistrée. Réessayez dans quelques instants ou écrivez-nous directement à '.MAIL.'.';
-      elseif (mail(MAIL, $subject, $body, $headers)) { $sent = true; $_SESSION['t'] = bin2hex(random_bytes(16)); }
-      else $err['form'] = 'La demande a été enregistrée, mais l’envoi de l’e-mail a échoué. Écrivez-nous directement à '.MAIL.'.';
+      else {
+        $mailSent = @mail(MAIL, $subject, $body, $headers);
+        if (!$mailSent) error_log('Contact request: mail() failed.');
+        if (!$dbOn && !$mailSent) $err['form'] = 'L’envoi a échoué. Écrivez-nous directement à '.MAIL.'.';
+        else {
+          $_SESSION['t'] = bin2hex(random_bytes(16));
+          $_SESSION['ct_ok'] = ['svc'=>$svc, 'email'=>$v['email'], 'mail'=>$mailSent];
+          $go();
+        }
+      }
     }
   }
 }
+
+// Confirmation affichée une seule fois après la redirection.
+if (!empty($_GET['envoye']) && !empty($_SESSION['ct_ok'])) { $ok = $_SESSION['ct_ok']; unset($_SESSION['ct_ok']); }
+$sent = $ok !== null;
+
 // Question de calcul (utilisée seulement si Turnstile n'est pas configuré), renouvelée à chaque affichage.
-if (TURNSTILE_SITE === '') { $qa = random_int(2, 9); $qb = random_int(2, 9); $_SESSION['ca'] = $qa + $qb; }
-$page='contact'; $title='Devis site web, application ou chatbot IA | Prime Vision'; $desc='Contactez Prime Vision Solutions pour votre projet de site internet, e-commerce, application métier ou chatbot IA. Expliquez votre besoin et demandez un devis.';
-include TEMPLATES_PATH.'/header.php';
-$e = fn($k) => isset($err[$k]) ? ' class="invalid" aria-invalid="true" aria-describedby="e-'.$k.'"' : '';
-$m = fn($k) => isset($err[$k]) ? '<span class="msg-err" id="e-'.$k.'">'.$err[$k].'</span>' : '';
-?>
-<div class="wrap">
-<div class="page-h"><h1>Demander un devis</h1><p>Décrivez votre projet. Nous répondons avec une première analyse et une proposition.</p></div>
-<?php if ($sent): ?>
-  <p class="notice" role="status">Merci, votre message est envoyé. Nous vous répondons rapidement à l’adresse indiquée.</p>
-<?php else: ?>
-  <?php if (isset($err['form'])): ?><p class="notice err" role="alert"><?= $err['form'] ?></p><?php endif; ?>
-  <form method="post" action="/contact" novalidate>
-    <input type="hidden" name="t" value="<?= $_SESSION['t'] ?>">
-    <label>Nom complet <small>Obligatoire</small><input name="nom" autocomplete="name" required value="<?= htmlspecialchars($v['nom']) ?>"<?= $e('nom') ?>><?= $m('nom') ?></label>
-    <label>Adresse e-mail <small>Obligatoire</small><input type="email" name="email" autocomplete="email" inputmode="email" placeholder="nom@entreprise.fr" required value="<?= htmlspecialchars($v['email']) ?>"<?= $e('email') ?>><?= $m('email') ?></label>
-    <label>Téléphone <small>Facultatif</small><input type="tel" name="tel" autocomplete="tel" value="<?= htmlspecialchars($v['tel']) ?>"></label>
-    <label>Entreprise <small>Facultatif</small><input name="entreprise" autocomplete="organization" value="<?= htmlspecialchars($v['entreprise']) ?>"></label>
-    <label>Service concerné <small>Obligatoire</small><select name="service" required<?= $e('service') ?>>
-      <option value="">Choisir un service</option>
-      <?php foreach ($services as $k=>$s): ?><option value="<?= htmlspecialchars((string)$k) ?>"<?= $v['service']===$k?' selected':'' ?>><?= htmlspecialchars($s[0]) ?></option><?php endforeach; ?>
-      <option value="autre"<?= $v['service']==='autre'?' selected':'' ?>>Autre ou je ne sais pas</option></select><?= $m('service') ?></label>
-    <label>Votre projet <small>Obligatoire</small><textarea name="message" required<?= $e('message') ?>><?= htmlspecialchars($v['message']) ?></textarea><?= $m('message') ?></label>
-    <div class="hp" aria-hidden="true"><label>Laisser vide<input name="website" tabindex="-1" autocomplete="off"></label></div>
-    <?php if (TURNSTILE_SITE !== ''): ?>
-    <div class="captcha">
-      <div class="cf-turnstile" data-sitekey="<?= htmlspecialchars(TURNSTILE_SITE) ?>" data-language="fr" data-theme="auto"></div>
-      <noscript><p class="notice err">Activez JavaScript pour valider la vérification anti-robot, ou écrivez-nous à <?= MAIL ?>.</p></noscript>
-      <?= $m('captcha') ?>
+if (!$sent && TURNSTILE_SITE === '') { $qa = random_int(2, 9); $qb = random_int(2, 9); $_SESSION['ca'] = $qa + $qb; }
+
+$page = 'contact'; $title = 'Devis site web, application ou chatbot IA | Prime Vision'; $desc = 'Contactez Prime Vision Solutions pour votre projet de site internet, e-commerce, application métier ou chatbot IA. Expliquez votre besoin et demandez un devis.';
+
+// Aides d'affichage
+$ico = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'ai'=>'spark', 'ux'=>'user', 'maint'=>'shield'];
+$anchor = ['nom'=>'f-nom', 'email'=>'f-email', 'tel'=>'f-tel', 'entreprise'=>'f-entreprise', 'service'=>'ct-g-service', 'message'=>'f-message', 'site'=>'f-site', 'consent'=>'f-consent', 'captcha'=>TURNSTILE_SITE !== '' ? 'ct-captcha' : 'f-captcha'];
+$inv = fn(string $k): string => isset($err[$k]) ? ' class="invalid" aria-invalid="true"' : '';
+$em  = fn(string $k): string => '<p class="ct-err" id="e-'.$k.'"'.(isset($err[$k]) ? ' role="alert">'.e($err[$k]) : ' hidden>').'</p>';
+$arrow = '<svg class="ct-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+$back  = '<svg class="ct-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+$chips = function (string $name, string $label, array $opts, string $cur): void { ?>
+  <div class="ct-field"><span class="ct-lab" id="ct-l-<?= e($name) ?>"><?= e($label) ?> <i class="ct-opt">Facultatif</i></span>
+    <div class="ct-chips" role="radiogroup" aria-labelledby="ct-l-<?= e($name) ?>"><?php foreach ($opts as $val => $txt): ?><label class="ct-chip"><input type="radio" name="<?= e($name) ?>" value="<?= e($val) ?>"<?= $cur === (string)$val ? ' checked' : '' ?>><span><?= e($txt) ?></span></label><?php endforeach; ?></div></div>
+<?php };
+$socialOn = array_filter($social, fn($s) => $s[1] !== '');
+$why = [['tag','Prix annoncés','Nos tarifs de départ sont publics. Le devis écrit fixe le prix exact, sans engagement.'], ['layers','Livraison par étapes','Vous validez chaque étape avant de passer à la suivante.'], ['shield','Vous gardez la main','Le code, les contenus et les accès vous sont remis à la livraison.']];
+
+include TEMPLATES_PATH.'/header.php'; ?>
+<link rel="stylesheet" href="/assets/css/contact.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/contact.css') ?>">
+
+<section class="band dark center ct-hero"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
+<div class="wrap" style="position:relative">
+  <p class="ct-kicker" data-r>Demande de devis</p>
+  <h1 class="post-h1" data-r style="--i:1">Demander un devis : parlons de votre projet</h1>
+  <p class="lead" data-r style="--i:2">Décrivez votre besoin en quelques lignes. Nous revenons vers vous avec une première analyse et une proposition claire.</p>
+  <ul class="ct-badges" data-r style="--i:3"><li><?= icon('check') ?>Devis écrit</li><li><?= icon('shield') ?>Sans engagement</li><li><?= icon('user') ?>Un seul interlocuteur</li></ul>
+  <?php if (!$sent): ?><div class="actions" data-r style="--i:4"><a class="btn" href="#devis">Remplir le formulaire</a><a class="btn alt" href="/tarifs">Voir les tarifs</a></div><?php endif; ?>
+</div></section>
+
+<section class="ct-sec" id="devis"><div class="ct-bg" aria-hidden="true"><span class="ct-aura a1"></span><span class="ct-aura a2"></span></div>
+<div class="wrap ct-layout">
+
+  <div class="ct-card" data-r>
+  <?php if ($sent): ?>
+    <div class="ct-done" id="ct-done" role="status" tabindex="-1">
+      <span class="ct-done-ic"><svg viewBox="0 0 52 52" aria-hidden="true" focusable="false"><circle class="ct-done-c" cx="26" cy="26" r="24"/><path class="ct-done-k" d="M15 27l8 8 14-16"/></svg></span>
+      <h2>Merci, votre demande est envoyée</h2>
+      <p><?php if ($ok['svc'] !== ''): ?>Nous avons bien reçu votre demande concernant « <?= e($ok['svc']) ?> ». <?php endif; ?><?= $ok['mail'] ? 'Nous l’étudions et revenons vers vous rapidement avec une première analyse.' : 'Elle est bien enregistrée dans notre outil de suivi et sera traitée rapidement.' ?></p>
+      <?php if ($ok['email'] !== ''): ?><ul class="ct-recap"><li><span>Réponse envoyée à</span><b><?= e($ok['email']) ?></b></li></ul><?php endif; ?>
+      <div class="actions"><a class="btn" href="/">Retour à l’accueil</a><a class="btn alt" href="/blog">Lire nos conseils</a></div>
     </div>
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-    <?php else: ?>
-    <label class="captcha">Vérification anti-robot <small>Obligatoire</small>
-      <span class="cq">Combien font <?= $qa ?> + <?= $qb ?> ?</span>
-      <input name="captcha" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required<?= $e('captcha') ?>><?= $m('captcha') ?></label>
+  <?php else: ?>
+    <header class="ct-head">
+      <div><h2>Votre projet en 3 étapes</h2><p>Les champs marqués d’un <span class="ct-star">*</span> sont obligatoires.</p></div>
+      <div class="ct-prog" id="ct-prog" aria-hidden="true"><span class="ct-pct" id="ct-pct">0 %</span><span class="ct-track"><span class="ct-fill"></span></span></div>
+    </header>
+
+    <ol class="ct-stepper" id="ct-stepper" aria-label="Étapes du formulaire" data-wiz hidden>
+      <li><button type="button" class="ct-sp" data-go="0" aria-current="step"><span class="ct-sp-n">1</span><span class="ct-sp-l">Service</span></button></li>
+      <li><button type="button" class="ct-sp" data-go="1"><span class="ct-sp-n">2</span><span class="ct-sp-l">Projet</span></button></li>
+      <li><button type="button" class="ct-sp" data-go="2"><span class="ct-sp-n">3</span><span class="ct-sp-l">Coordonnées</span></button></li>
+    </ol>
+    <p class="sr" id="ct-live" aria-live="polite"></p>
+
+    <div class="ct-alert" id="ct-sum" role="alert" tabindex="-1"<?= $err ? '' : ' hidden' ?>><p class="ct-alert-t">Merci de corriger les points suivants :</p><ul>
+      <?php foreach ($err as $k => $m): ?><li><?= isset($anchor[$k]) ? '<a href="#'.e($anchor[$k]).'">'.e($m).'</a>' : e($m) ?></li><?php endforeach; ?></ul></div>
+
+    <form id="ct-form" class="ct-form" method="post" action="/contact" novalidate>
+      <input type="hidden" name="t" value="<?= e($_SESSION['t']) ?>">
+      <input type="hidden" name="offre" value="<?= e($v['offre']) ?>">
+      <?php if ($v['offre'] !== ''): ?><p class="ct-offer"><svg class="ct-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l4 4 10-10"/></svg>Offre sélectionnée : <b><?= e($v['offre']) ?></b></p><?php endif; ?>
+
+      <div class="ct-step" id="ct-s1" data-step="1">
+        <h3 class="ct-t" id="ct-t1" tabindex="-1"><span class="ct-n">1</span>De quoi avez-vous besoin ? <span class="ct-star">*</span></h3>
+        <div class="ct-svcs" id="ct-g-service" role="radiogroup" aria-labelledby="ct-t1" aria-describedby="e-service" aria-required="true" tabindex="-1">
+          <?php foreach ($services as $code => $s): $first = $tarifs[$code][1][0] ?? null; ?>
+          <label class="ct-svc"><input type="radio" name="service" value="<?= e($code) ?>"<?= $v['service'] === $code ? ' checked' : '' ?>><span class="ct-svc-in"><span class="ct-svc-ic"><?= icon($ico[$code] ?? 'spark') ?></span><span class="ct-svc-n"><?= e($s[0]) ?></span><?php if ($first): ?><span class="ct-svc-p">À partir de <?= euro((int)$first[1]) ?><?= e($tarifs[$code][0]) ?> HT</span><?php endif; ?></span></label>
+          <?php endforeach; ?>
+          <label class="ct-svc"><input type="radio" name="service" value="autre"<?= $v['service'] === 'autre' ? ' checked' : '' ?>><span class="ct-svc-in"><span class="ct-svc-ic"><?= icon('message') ?></span><span class="ct-svc-n">Autre ou je ne sais pas</span><span class="ct-svc-p">Nous vous conseillons</span></span></label>
+        </div>
+        <?= $em('service') ?>
+        <div class="ct-nav" data-wiz hidden>
+          <p class="ct-hint">Un clic sur un service vous mène à l’étape suivante.</p>
+          <button type="button" class="btn ct-nx" data-next><span>Continuer</span><?= $arrow ?></button>
+        </div>
+      </div>
+
+      <div class="ct-step" id="ct-s2" data-step="2">
+        <h3 class="ct-t" id="ct-t2" tabindex="-1"><span class="ct-n">2</span>Décrivez votre projet</h3>
+        <div class="ct-field">
+          <label for="f-message">Votre projet <span class="ct-star">*</span></label>
+          <textarea id="f-message" name="message" rows="6" maxlength="3000" required placeholder="Objectif, public visé, fonctionnalités souhaitées, exemples de sites ou d’outils que vous aimez…" aria-describedby="e-message"<?= $inv('message') ?>><?= e($v['message']) ?></textarea>
+          <div class="ct-meta"><span>Plus vous êtes précis, plus notre première analyse sera utile.</span><span id="ct-count"><?= mb_strlen($v['message']) ?> / 3000</span></div>
+          <?= $em('message') ?>
+        </div>
+        <?php $chips('type', 'Type de projet', $types, $v['type']); $chips('budget', 'Budget indicatif', $budgets, $v['budget']); $chips('delai', 'Délai souhaité', $delais, $v['delai']); ?>
+        <div class="ct-field">
+          <label for="f-site">Site actuel <i class="ct-opt">Facultatif</i></label>
+          <input id="f-site" name="site" type="text" inputmode="url" autocomplete="url" placeholder="https://www.monsite.fr" maxlength="200" value="<?= e($v['site']) ?>" aria-describedby="e-site"<?= $inv('site') ?>>
+          <?= $em('site') ?>
+        </div>
+        <div class="ct-nav" data-wiz hidden>
+          <button type="button" class="btn alt ct-pv" data-prev><?= $back ?><span>Retour</span></button>
+          <button type="button" class="btn ct-nx" data-next><span>Continuer</span><?= $arrow ?></button>
+        </div>
+      </div>
+
+      <div class="ct-step" id="ct-s3" data-step="3">
+        <h3 class="ct-t" id="ct-t3" tabindex="-1"><span class="ct-n">3</span>Vos coordonnées</h3>
+        <div class="ct-row">
+          <div class="ct-field"><label for="f-nom">Nom complet <span class="ct-star">*</span></label><input id="f-nom" name="nom" autocomplete="name" maxlength="190" required value="<?= e($v['nom']) ?>" aria-describedby="e-nom"<?= $inv('nom') ?>><?= $em('nom') ?></div>
+          <div class="ct-field"><label for="f-email">Adresse e-mail <span class="ct-star">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="nom@entreprise.fr" required value="<?= e($v['email']) ?>" aria-describedby="e-email"<?= $inv('email') ?>><?= $em('email') ?></div>
+        </div>
+        <div class="ct-row">
+          <div class="ct-field"><label for="f-tel">Téléphone <i class="ct-opt">Facultatif</i></label><input id="f-tel" name="tel" type="tel" autocomplete="tel" maxlength="25" value="<?= e($v['tel']) ?>" aria-describedby="e-tel"<?= $inv('tel') ?>><?= $em('tel') ?></div>
+          <div class="ct-field"><label for="f-entreprise">Entreprise <i class="ct-opt">Facultatif</i></label><input id="f-entreprise" name="entreprise" autocomplete="organization" maxlength="190" value="<?= e($v['entreprise']) ?>" aria-describedby="e-entreprise"<?= $inv('entreprise') ?>><?= $em('entreprise') ?></div>
+        </div>
+
+        <div class="ct-foot">
+          <?php if (TURNSTILE_SITE !== ''): ?>
+          <div class="ct-field" id="ct-captcha" tabindex="-1">
+            <div class="cf-turnstile" data-sitekey="<?= e(TURNSTILE_SITE) ?>" data-language="fr" data-theme="auto"></div>
+            <noscript><p class="notice err">Activez JavaScript pour valider la vérification anti-robot, ou écrivez-nous à <?= e(MAIL) ?>.</p></noscript>
+            <?= $em('captcha') ?>
+          </div>
+          <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+          <?php else: ?>
+          <div class="ct-field ct-cap"><label for="f-captcha">Vérification anti-robot <span class="ct-star">*</span> <span class="ct-q">Combien font <?= $qa ?> + <?= $qb ?> ?</span></label>
+            <input id="f-captcha" name="captcha" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required aria-describedby="e-captcha"<?= $inv('captcha') ?>><?= $em('captcha') ?></div>
+          <?php endif; ?>
+
+          <div class="ct-field">
+            <label class="ct-consent"><input type="checkbox" id="f-consent" name="consent" value="1" required aria-describedby="e-consent"<?= $inv('consent') ?>><span>J’accepte que mes données servent à répondre à ma demande (<a href="/confidentialite">politique de confidentialité</a>).</span></label>
+            <?= $em('consent') ?>
+          </div>
+
+          <div class="ct-actions">
+            <button type="button" class="btn alt ct-pv" data-prev data-wiz hidden><?= $back ?><span>Retour</span></button>
+            <button class="btn ct-submit" type="submit"><span class="ct-submit-t">Envoyer ma demande</span><span class="ct-submit-l">Envoi en cours…</span><?= $arrow ?><span class="ct-spin" aria-hidden="true"></span></button>
+            <p class="ct-secure"><svg class="ct-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Vos informations restent confidentielles.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hp" aria-hidden="true"><label>Laisser vide<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    </form>
+  <?php endif; ?>
+  </div>
+
+  <aside class="ct-aside" aria-label="Coordonnées et suites de votre demande">
+    <?php if (ADDR_STREET !== '' || ADDR_CITY !== '' || MAIL !== '' || PHONE !== '' || $socialOn): ?>
+    <div class="ct-box" data-r style="--i:1">
+      <h2 class="ct-bt">Nos coordonnées</h2>
+      <address class="ct-addr">
+        <?php if (ADDR_STREET !== '' || ADDR_CITY !== ''): ?>
+        <a class="ct-line" href="https://www.google.com/maps/search/?api=1&amp;query=<?= urlencode(ADDR_STREET.', '.ADDR_CITY) ?>" target="_blank" rel="noopener noreferrer"><span class="ct-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 21s7-6.1 7-11.5A7 7 0 005 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="ct-txt"><?= e(ADDR_STREET) ?><br><?= e(ADDR_CITY) ?><span class="sr"> (voir sur la carte, nouvel onglet)</span></span></a>
+        <?php endif; ?>
+        <?php if (MAIL !== ''): ?>
+        <a class="ct-line" href="mailto:<?= e(MAIL) ?>"><span class="ct-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="ct-txt"><span class="sr">E-mail : </span><?= e(MAIL) ?></span></a>
+        <?php endif; ?>
+        <?php if (PHONE !== ''): ?>
+        <a class="ct-line" href="tel:<?= e(preg_replace('/[^+\d]/', '', PHONE)) ?>"><span class="ct-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></span><span class="ct-txt"><span class="sr">Téléphone : </span><?= e(PHONE) ?></span></a>
+        <?php endif; ?>
+      </address>
+      <?php if ($socialOn): ?>
+      <ul class="ct-social" aria-label="Réseaux sociaux">
+        <?php foreach ($socialOn as $sk => [$sl, $su]): ?><li><a class="ct-s ct-s-<?= e($sk) ?>" href="<?= e($su) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($sl) ?> (nouvel onglet)" title="<?= e($sl) ?>"><?= social_icon($sk) ?></a></li><?php endforeach; ?>
+      </ul>
+      <?php endif; ?>
+    </div>
     <?php endif; ?>
-    <label class="check"><input type="checkbox" name="consent" value="1" required<?= $e('consent') ?>><span>J’accepte que mes données servent à répondre à ma demande (<a href="/confidentialite">politique de confidentialité</a>).<?= $m('consent') ?></span></label>
-    <button class="btn" type="submit">Envoyer ma demande</button>
-  </form>
+
+    <div class="ct-next" data-r style="--i:2">
+      <h2 class="ct-bt">Et ensuite ?</h2>
+      <ol class="ct-steps">
+        <li><h3>Analyse de votre demande</h3><p>Nous étudions votre besoin et revenons vers vous avec les premières questions utiles.</p></li>
+        <li><h3>Devis écrit</h3><p>Vous recevez une proposition au prix exact, avec le périmètre et le planning.</p></li>
+        <li><h3>Vous décidez</h3><p>Sans engagement : le projet ne démarre qu’après votre accord.</p></li>
+      </ol>
+    </div>
+
+    <p class="ct-priv" data-r style="--i:3"><svg class="ct-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Vos données servent uniquement à répondre à votre demande. <a href="/confidentialite">En savoir plus</a></span></p>
+  </aside>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 data-r>Ce que vous pouvez attendre de nous</h2>
+  <div class="feats"><?php foreach ($why as $i => [$ic, $t, $d]): ?><div class="feat" data-r style="--i:<?= $i ?>"><div class="ic"><?= icon($ic) ?></div><h3><?= e($t) ?></h3><p><?= e($d) ?></p></div><?php endforeach; ?></div>
+</div></section>
+
+<?php if (!empty($faq)): ?>
+<section class="band" style="padding-top:0"><div class="wrap"><h2 class="center" data-r>Questions fréquentes</h2>
+  <div class="faq" data-r><?php foreach ($faq as [$q, $a]): ?><details><summary><?= e($q) ?></summary><p><?= e($a) ?></p></details><?php endforeach; ?></div>
+</div></section>
 <?php endif; ?>
-<p style="margin-top:2rem">Vous préférez écrire directement ? <a href="mailto:<?= MAIL ?>"><?= MAIL ?></a></p>
-</div>
+
+<script src="/assets/js/contact.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/contact.js') ?>" defer></script>
 <?php include TEMPLATES_PATH.'/footer.php'; ?>

@@ -1,44 +1,68 @@
 </main>
-<footer class="foot">
-  <div class="wrap foot-grid">
-    <div class="foot-brand">
-      <picture><source srcset="/assets/img/logo-full-dark.png" media="(prefers-color-scheme: dark)"><img class="flogo" src="/assets/img/logo-full.png" alt="<?= e(SITE) ?>" width="900" height="495" loading="lazy"></picture>
+<link rel="stylesheet" href="/assets/css/footer.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/footer.css') ?>">
+<footer class="ft">
+  <div class="wrap ft-grid">
+    <div class="ft-brand">
+      <a class="ft-logo" href="/" aria-label="<?= e(SITE) ?>, accueil"><img src="/assets/img/logo-full.png" alt="<?= e(SITE) ?>" width="900" height="495" loading="lazy"></a>
       <p>Sites web, applications, boutiques en ligne et assistants IA pour les TPE et PME.</p>
       <?php if (array_filter($social, fn($s) => $s[1] !== '')): ?>
-      <ul class="foot-social" aria-label="Réseaux sociaux">
+      <ul class="ft-social" aria-label="Réseaux sociaux">
         <?php foreach ($social as $k => [$label, $url]): if ($url === '') continue; ?>
-        <li><a href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($label) ?> (nouvel onglet)" title="<?= e($label) ?>"><?= social_icon($k) ?></a></li>
+        <li><a class="ft-s ft-s-<?= e($k) ?>" href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($label) ?> (nouvel onglet)" title="<?= e($label) ?>"><?= social_icon($k) ?></a></li>
         <?php endforeach; ?>
       </ul>
       <?php endif; ?>
     </div>
 
-    <nav class="foot-col" aria-labelledby="fh-nav">
-      <h2 class="foot-h" id="fh-nav">Navigation</h2>
-      <a href="/">Accueil</a><a href="/services">Services</a><a href="/tarifs">Tarifs</a><a href="/realisations">Réalisations</a><a href="/blog">Blog</a><a href="/about">À propos</a><a href="/contact">Contact</a>
+    <nav class="ft-col ft-nav" aria-labelledby="fh-nav">
+      <h2 class="ft-h" id="fh-nav">Navigation</h2>
+      <ul class="ft-list">
+        <li><a href="/">Accueil</a></li>
+        <li><a href="/services">Services</a></li>
+        <li><a href="/tarifs">Tarifs</a></li>
+        <li><a href="/realisations">Réalisations</a></li>
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="/about">À propos</a></li>
+        <li><a href="/contact">Contact</a></li>
+      </ul>
     </nav>
 
     <?php if (!empty($slugs)): ?>
-    <nav class="foot-col" aria-labelledby="fh-svc">
-      <h2 class="foot-h" id="fh-svc">Services</h2>
-      <?php foreach ($services as $fk => $fs): if (isset($slugs[$fk])): ?><a href="/<?= e($slugs[$fk]) ?>"><?= e($fs[0]) ?></a><?php endif; endforeach; ?>
+    <nav class="ft-col ft-svc" aria-labelledby="fh-svc">
+      <h2 class="ft-h" id="fh-svc">Services</h2>
+      <ul class="ft-list">
+        <?php foreach ($services as $fk => $fs): if (isset($slugs[$fk])): ?><li><a href="/<?= e($slugs[$fk]) ?>"><?= e($fs[0]) ?></a></li><?php endif; endforeach; ?>
+      </ul>
     </nav>
     <?php endif; ?>
 
-    <div class="foot-col" aria-labelledby="fh-contact">
-      <h2 class="foot-h" id="fh-contact">Contact</h2>
+    <div class="ft-col ft-contact" aria-labelledby="fh-contact">
+      <h2 class="ft-h" id="fh-contact">Contact</h2>
       <address>
-        <span class="foot-line"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s7-6.1 7-11.5A7 7 0 005 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><?= e(ADDR_STREET) ?><br><?= e(ADDR_CITY) ?></span></span>
-        <a class="foot-line" href="mailto:<?= e(MAIL) ?>"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span><?= e(MAIL) ?></span></a>
-        <?php if (PHONE !== ''): ?><a class="foot-line" href="tel:<?= e(preg_replace('/[^+\d]/', '', PHONE)) ?>"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg><span><?= e(PHONE) ?></span></a><?php endif; ?>
+        <a class="ft-line" href="https://www.google.com/maps/search/?api=1&amp;query=<?= urlencode(ADDR_STREET.', '.ADDR_CITY) ?>" target="_blank" rel="noopener noreferrer">
+          <span class="ft-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 21s7-6.1 7-11.5A7 7 0 005 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+          <span class="ft-txt"><?= e(ADDR_STREET) ?><br><?= e(ADDR_CITY) ?><span class="sr"> (voir sur la carte, nouvel onglet)</span></span>
+        </a>
+        <a class="ft-line" href="mailto:<?= e(MAIL) ?>">
+          <span class="ft-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+          <span class="ft-txt"><span class="sr">E-mail : </span><?= e(MAIL) ?></span>
+        </a>
+        <?php if (PHONE !== ''): ?>
+        <a class="ft-line" href="tel:<?= e(preg_replace('/[^+\d]/', '', PHONE)) ?>">
+          <span class="ft-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></span>
+          <span class="ft-txt"><span class="sr">Téléphone : </span><?= e(PHONE) ?></span>
+        </a>
+        <?php endif; ?>
       </address>
+      <a class="ft-cta" href="/contact"><span>Demander un devis</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
   </div>
 
-  <div class="foot-bar">
-    <div class="wrap foot-bar-in">
+  <div class="ft-bar">
+    <div class="wrap ft-bar-in">
       <p>© <?= date('Y') ?> <?= e(SITE) ?>. Tous droits réservés.</p>
-      <nav aria-label="Informations légales"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Politique de confidentialité</a><button type="button" class="foot-link" data-cookie-settings>Gérer les cookies</button></nav>
+      <nav class="ft-legal" aria-label="Informations légales"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Politique de confidentialité</a><button type="button" class="ft-link" data-cookie-settings>Gérer les cookies</button></nav>
+      <a class="ft-top" href="#main" aria-label="Retour en haut de page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
     </div>
   </div>
 </footer>
