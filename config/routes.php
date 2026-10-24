@@ -12,4 +12,5 @@ return [
   '/confidentialite'  => 'confidentialite',
   '/chatbot-lead'     => 'chatbot-lead',
   '/sitemap.xml'      => 'sitemap',
+  '/realisations'     => 'realisations',
 ];

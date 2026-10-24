@@ -15,7 +15,7 @@
 
     <nav class="foot-col" aria-labelledby="fh-nav">
       <h2 class="foot-h" id="fh-nav">Navigation</h2>
-      <a href="/">Accueil</a><a href="/services">Services</a><a href="/tarifs">Tarifs</a><a href="/blog">Blog</a><a href="/about">À propos</a><a href="/contact">Contact</a>
+      <a href="/">Accueil</a><a href="/services">Services</a><a href="/tarifs">Tarifs</a><a href="/realisations">Réalisations</a><a href="/blog">Blog</a><a href="/about">À propos</a><a href="/contact">Contact</a>
     </nav>
 
     <?php if (!empty($slugs)): ?>

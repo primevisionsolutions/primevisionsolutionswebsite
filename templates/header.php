@@ -3,12 +3,13 @@ $nav = [
     'index'    => ['Accueil', '/'],
     'about'    => ['À propos', '/about'],
     'services' => ['Services', '/services'],
+    'realisations' => ['Réalisations', '/realisations'],
     'tarifs'   => ['Tarifs', '/tarifs'],
-    'blog'     => ['Blog', '/blog']
+    'blog'     => ['Blog', '/blog'],
 ];
 foreach (cms_pages() as $cp) if (!empty($cp['menu'])) $nav['p-'.$cp['slug']] = [($cp['nav'] ?? '') ?: $cp['title'], '/'.$cp['slug']]; ?>
 <?php
-$seoPaths = ['index'=>'/','services'=>'/services','tarifs'=>'/tarifs','blog'=>'/blog','about'=>'/about','contact'=>'/contact','legal'=>'/mentions-legales','privacy'=>'/confidentialite'];
+$seoPaths = ['index'=>'/','services'=>'/services','realisations'=>'/realisations','tarifs'=>'/tarifs','blog'=>'/blog','about'=>'/about','contact'=>'/contact','legal'=>'/mentions-legales','privacy'=>'/confidentialite'];
 $canonical = 'https://primevisionsolutions.fr'.($canonicalPath ?? $seoPaths[$page] ?? '/');
 $seoDescription = $desc ?? '';
 $seoTitle = $title ?? SITE;
@@ -35,7 +36,7 @@ $schema = [
 if (PHONE !== '') $schema['telephone'] = PHONE;
 if ($withAddr) $schema['address'] = ['@type'=>'PostalAddress','streetAddress'=>ADDR_STREET,'postalCode'=>(preg_match('/\d{5}/', ADDR_CITY, $pc) ? $pc[0] : ''),'addressLocality'=>trim(preg_replace(['/\d{5}/', '/,.*$/'], '', ADDR_CITY)),'addressCountry'=>'FR'];
 $pageTypes = ['about'=>'AboutPage','contact'=>'ContactPage'];
-$crumbLabels = ['services'=>'Services','tarifs'=>'Tarifs','blog'=>'Blog','about'=>'À propos','contact'=>'Contact','legal'=>'Mentions légales','privacy'=>'Politique de confidentialité'];
+$crumbLabels = ['services'=>'Services','realisations'=>'Réalisations','tarifs'=>'Tarifs','blog'=>'Blog','about'=>'À propos','contact'=>'Contact','legal'=>'Mentions légales','privacy'=>'Politique de confidentialité'];
 $crumbs = [];
 if ($page !== 'index' && $page !== '404') {
   $crumbs[] = ['Accueil', $siteUrl.'/'];

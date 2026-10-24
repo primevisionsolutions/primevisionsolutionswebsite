@@ -23,6 +23,7 @@ require_once SRC_PATH.'/Core/session.php';    // sessions durcies
 require_once SRC_PATH.'/Support/helpers.php'; // e(), photo(), euro(), icon()…
 require_once SRC_PATH.'/Cms/cms.php';         // couche CMS (MySQL ou JSON)
 require_once SRC_PATH.'/Cms/blog-data.php';   // articles
+require_once SRC_PATH.'/Cms/realisations.php'; // réalisations
 
 Security::boot();
 

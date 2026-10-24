@@ -13,6 +13,7 @@ function cms_key(string $f): string {
   if ($f === 'hidden.json') return 'hidden';
   if (preg_match('#^pages/([a-z0-9-]+)\.json$#', $f, $m)) return 'page:'.$m[1];
   if (preg_match('#^articles/([a-z0-9-]+)\.json$#', $f, $m)) return 'article:'.$m[1];
+  if (preg_match('#^realisations/([a-z0-9-]+)\.json$#', $f, $m)) return 'realisation:'.$m[1];
   return 'legacy:'.$f;
 }
 function cms_json(string $f, array $default = []): array {

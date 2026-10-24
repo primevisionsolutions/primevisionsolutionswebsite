@@ -8,6 +8,7 @@ $urls = [
   '/'                 => ['pages/index.php', $cfg],
   '/services'         => ['pages/services.php', $cfg],
   '/tarifs'           => ['pages/tarifs.php', $cfg],
+  '/realisations'     => ['pages/realisations.php'],
   '/blog'             => ['pages/blog.php'],
   '/about'            => ['pages/about.php', $cfg],
   '/contact'          => ['pages/contact.php'],
@@ -23,5 +24,6 @@ foreach ($urls as $path => $files) {
   echo '  <url><loc>'.$base.$path.'</loc>'.($t ? '<lastmod>'.date('Y-m-d', $t).'</lastmod>' : '').'</url>'."\n";
 }
 foreach ($blog as $p) { echo '  <url><loc>'.$base.'/blog/'.$p['slug'].'</loc><lastmod>'.($p['updated'] ?? $p['date']).'</lastmod></url>'."\n"; }
+foreach (real_public() as $r) { echo '  <url><loc>'.$base.'/realisations/'.$r['slug'].'</loc><lastmod>'.$r['date'].'</lastmod></url>'."\n"; }
 foreach (cms_pages() as $p) { echo '  <url><loc>'.$base.'/'.$p['slug'].'</loc><lastmod>'.($p['updated'] ?? date('Y-m-d')).'</lastmod></url>'."\n"; }
 echo '</urlset>'."\n";

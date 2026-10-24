@@ -75,8 +75,17 @@ $why=[['user','Un seul interlocuteur','Une même personne vous répond, du premi
 </ul></div></section>
 <?php endif; ?>
 
-<?php if ($projects): ?>
-<section class="band"><div class="wrap"><h2 data-r>Réalisations</h2><div class="tiles"><?php foreach ($projects as $p): ?><article class="tile" data-r><h3><?= htmlspecialchars($p['titre']) ?></h3><p><?= htmlspecialchars($p['secteur']) ?></p><p><?= htmlspecialchars($p['resultat']) ?></p></article><?php endforeach; ?></div></div></section>
+<?php $rz = array_values(array_slice(real_public(), 0, 3)); if ($rz): $rzn = count($rz); ?>
+<section class="band dark rz-home" aria-labelledby="rz-h">
+  <span class="orb o1" data-par="-.06"></span><span class="orb o2" data-par=".05"></span><span class="orb o3" data-par="-.03"></span>
+  <div class="wrap">
+    <div class="rz-head">
+      <div><p class="rz-kicker" data-r>Réalisations</p><h2 id="rz-h" data-r style="--i:1">Des projets concrets, <span class="rz-grad">pensés pour durer.</span></h2><p class="lead" data-r style="--i:2">Découvrez nos derniers projets : sites, boutiques, applications et assistants IA.</p></div>
+      <a class="btn" href="/realisations" data-r style="--i:3">Toutes nos réalisations</a>
+    </div>
+    <div class="rz-show rz-n<?= $rzn ?>"><?php foreach ($rz as $i => $r) echo real_card($r, $services, $i); ?></div>
+  </div>
+</section>
 <?php endif; ?>
 
 <section class="band dark"><div class="wrap">
