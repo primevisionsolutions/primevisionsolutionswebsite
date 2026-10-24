@@ -7,7 +7,7 @@ function real_all(): array {
   $list = [];
   foreach ($stored as $r) {
     if (!is_array($r) || !isset($r['slug'], $r['title'], $r['service'])) continue;
-    $r += ['client'=>'','sector'=>'','year'=>'','duration'=>'','summary'=>'','body'=>'','results'=>[],'tech'=>[],'url'=>'','cover'=>'','gallery'=>[],'date'=>date('Y-m-d'),'draft'=>false];
+    $r += ['client'=>'','sector'=>'','year'=>'','duration'=>'','summary'=>'','body'=>'','results'=>[],'tech'=>[],'url'=>'','cover'=>'','logo'=>'','gallery'=>[],'date'=>date('Y-m-d'),'draft'=>false];
     $list[$r['slug']] = $r;
   }
   uasort($list, fn($a, $b) => strcmp((string)$b['date'], (string)$a['date']));
@@ -33,7 +33,7 @@ function real_card(array $r, array $services, $i = 0): string {
   return '<div class="rz-item" data-r style="--i:'.($i % 3).'"><a class="rz-card" href="/realisations/'.e($r['slug']).'">'
     .'<span class="rz-media">'.$media.'<span class="rz-chip">'.e($svc).'</span></span>'
     .'<span class="rz-body">'.($meta !== '' ? '<span class="rz-meta">'.e($meta).'</span>' : '')
-    .'<h3>'.e($r['title']).'</h3><p>'.e($r['summary']).'</p>'
+    .'<h3>'.e($r['title']).'</h3>'.(trim($r['summary']) !== '' ? '<p>'.e($r['summary']).'</p>' : '')
     .'<span class="rz-more">Voir la réalisation<span class="sr"> : '.e($r['title']).'</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>'
     .'</span></a></div>';
 }

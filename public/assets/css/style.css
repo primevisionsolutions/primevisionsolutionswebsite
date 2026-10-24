@@ -448,3 +448,6 @@ a.logo-item:hover img,a.logo-item:focus-visible img{filter:none;opacity:1}
 .rz-lb-x{top:1rem;right:1rem}.rz-lb-nav{top:50%;translate:0 -50%}.rz-lb-nav.prev{left:1rem}.rz-lb-nav.next{right:1rem}
 .rz-lb-n{position:absolute;bottom:1.2rem;left:0;right:0;text-align:center;font-size:.95rem;opacity:.8}
 @media (prefers-reduced-motion:reduce){.rz-card,.rz-img,.rz-ph,.rz-fig img,.rz-more svg,.rz-media::before{transition:none}.rz-kicker::before,.rz-grad{animation:none}.rz-card:hover{transform:none}}
+/* Logo client (fiche de la réalisation) */
+.rz-logo-box{display:grid;place-items:center;height:104px;padding:1rem 1.4rem;border-radius:1.3rem;background:#fff;border:1px solid var(--line)}
+.rz-logo-box img{display:block;max-width:100%;max-height:68px;width:auto;height:auto;object-fit:contain}
