@@ -451,3 +451,109 @@ a.logo-item:hover img,a.logo-item:focus-visible img{filter:none;opacity:1}
 /* Logo client (fiche de la réalisation) */
 .rz-logo-box{display:grid;place-items:center;height:104px;padding:1rem 1.4rem;border-radius:1.3rem;background:#fff;border:1px solid var(--line)}
 .rz-logo-box img{display:block;max-width:100%;max-height:68px;width:auto;height:auto;object-fit:contain}
+
+/* ===== Header v2 : barre d'infos + barre principale fixe ===== */
+:root{--hdr-h:4.5rem}
+html{scroll-padding-top:5.5rem}
+.pills{top:var(--hdr-h)}
+
+/* Barre du haut (défile avec la page) */
+.topbar{position:relative;z-index:21;background:linear-gradient(100deg,#050B1E,#0B1A44 55%,#050B1E);color:#C9D3EE;font-size:.88rem}
+.topbar::after{content:"";position:absolute;inset:auto 0 0 0;height:1px;background:linear-gradient(90deg,transparent,#0B5CFF,#00B8FF,#0B5CFF,transparent);background-size:200% 100%;animation:tbflow 8s linear infinite}
+@keyframes tbflow{to{background-position:-200% 0}}
+.topbar-in{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:2.75rem}
+.tb-contact,.tb-social{display:flex;align-items:center;gap:.25rem 1.1rem;list-style:none;margin:0;padding:0}
+.tb-social{gap:.5rem;margin-left:auto}
+.tb-link{display:inline-flex;align-items:center;gap:.6rem;min-height:2.75rem;color:#DCE5F8;text-decoration:none;transition:color .25s}
+.tb-link:hover,.tb-link:focus-visible{color:#fff}
+.tb-ico{position:relative;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#7FB0FF;transition:background .3s,color .3s,transform .3s,border-color .3s}
+.tb-ico svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tb-link:hover .tb-ico,.tb-link:focus-visible .tb-ico{background:var(--accent);border-color:var(--accent);color:var(--on-accent);transform:translateY(-2px)}
+/* Téléphone : halo pulsé + petite sonnerie */
+.tb-phone .tb-ico::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid #5B9BFF;opacity:0;animation:tbpulse 3.2s ease-out infinite}
+.tb-phone .tb-ico svg{animation:tbring 3.2s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes tbpulse{0%{transform:scale(1);opacity:.7}60%,100%{transform:scale(1.9);opacity:0}}
+@keyframes tbring{0%,55%,100%{transform:rotate(0)}60%{transform:rotate(-16deg)}66%{transform:rotate(14deg)}72%{transform:rotate(-10deg)}78%{transform:rotate(8deg)}84%{transform:rotate(0)}}
+/* Réseaux : pastille qui se remplit à la couleur de la marque */
+.tb-s{--c:var(--accent);position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;overflow:hidden;isolation:isolate;color:#E7EDFB;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);text-decoration:none;transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .35s,color .3s}
+.tb-s::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--c);transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.tb-s svg{width:17px;height:17px;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.tb-s:hover,.tb-s:focus-visible{transform:translateY(-3px);border-color:transparent;color:#fff;box-shadow:0 10px 20px -8px var(--sh,var(--accent))}
+.tb-s:hover::before,.tb-s:focus-visible::before{transform:translateY(0)}
+.tb-s:hover svg,.tb-s:focus-visible svg{transform:scale(1.18) rotate(-8deg)}
+.tb-s-facebook{--c:#1877F2;--sh:#1877F2}
+.tb-s-linkedin{--c:#0A66C2;--sh:#0A66C2}
+.tb-s-instagram{--c:linear-gradient(45deg,#F9A03F,#E1306C 50%,#7B3FE4);--sh:#E1306C}
+.tb-s:focus-visible,.tb-link:focus-visible{outline:2px solid #7FB0FF;outline-offset:2px}
+
+/* Barre principale (fixe au scroll) */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid var(--line);transition:background .35s,box-shadow .35s}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--accent),#00B8FF,transparent);transform:scaleX(0);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.top.scrolled{background:color-mix(in srgb,var(--bg) 93%,transparent);box-shadow:0 14px 34px -20px rgba(5,11,30,.55)}
+.top.scrolled::after{transform:scaleX(1)}
+.top .bar{min-height:var(--hdr-h)}
+.brand img{transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.brand:hover img,.brand:focus-visible img{transform:rotate(-6deg) scale(1.08)}
+
+/* Menu : pastille glissante */
+.top nav{position:relative;display:flex;align-items:center;gap:.1rem}
+.top nav a:not(.btn){position:relative;z-index:1;padding:.7rem 1.05rem;font-weight:500;font-size:.96rem;letter-spacing:.005em;border-radius:980px;opacity:1;text-decoration:none;background:none;color:color-mix(in srgb,var(--ink) 78%,transparent);transition:color .3s}
+.top nav a:not(.btn)::after{content:none}
+.top nav a:not(.btn):hover,.top nav a:not(.btn):focus-visible{color:var(--accent)}
+.top nav a:not(.btn)[aria-current]{color:var(--accent);text-decoration:none}
+
+.nav-glider{position:absolute;left:0;top:50%;z-index:0;width:var(--w,0);height:2.6rem;border-radius:980px;pointer-events:none;opacity:0;
+  transform:translate(var(--x,0),-50%);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 15%,transparent),color-mix(in srgb,var(--accent) 6%,transparent));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 24%,transparent),0 10px 24px -14px var(--accent);
+  transition:transform .5s cubic-bezier(.65,0,.2,1),width .5s cubic-bezier(.65,0,.2,1),opacity .3s}
+.nav-glider.on{opacity:1}
+.nav-glider::after{content:"";position:absolute;left:50%;bottom:-7px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent),0 0 12px var(--accent);
+  transform:scale(0);transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.nav-glider.rest::after{transform:scale(1)}
+
+/* Bouton « Demander un devis » */
+.top nav a.hdr-cta{position:relative;overflow:hidden;margin-left:.7rem;gap:.55rem;padding:.65rem 1.4rem;border-color:transparent;background:linear-gradient(110deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#00B8FF));box-shadow:0 12px 26px -12px var(--accent);transition:transform .3s,box-shadow .3s}
+.top nav a.hdr-cta::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-120%)}
+.top nav a.hdr-cta span,.top nav a.hdr-cta svg{position:relative}
+.top nav a.hdr-cta svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s}
+.top nav a.hdr-cta:hover,.top nav a.hdr-cta:focus-visible{transform:translateY(-2px);filter:none;box-shadow:0 18px 30px -12px var(--accent)}
+.top nav a.hdr-cta:hover::before{transform:translateX(120%);transition:transform .8s ease}
+.top nav a.hdr-cta:hover svg{transform:translateX(4px)}
+
+/* Bouton burger */
+.menu-btn{display:none;align-items:center;gap:.65rem;border-color:var(--line);transition:border-color .25s,background .25s}
+.menu-btn:hover,.menu-btn:focus-visible{border-color:var(--accent);background:var(--soft)}
+.menu-ico{position:relative;width:18px;height:12px;flex:none}
+.menu-ico i{position:absolute;left:0;width:100%;height:2px;border-radius:2px;background:currentColor;transition:transform .3s,top .3s,opacity .2s}
+.menu-ico i:nth-child(1){top:0}.menu-ico i:nth-child(2){top:5px}.menu-ico i:nth-child(3){top:10px}
+.menu-btn[aria-expanded="true"] .menu-ico i:nth-child(1){top:5px;transform:rotate(45deg)}
+.menu-btn[aria-expanded="true"] .menu-ico i:nth-child(2){opacity:0}
+.menu-btn[aria-expanded="true"] .menu-ico i:nth-child(3){top:5px;transform:rotate(-45deg)}
+
+/* Tablette et mobile */
+@media (max-width:1060px){
+  .js .menu-btn{display:inline-flex}
+  .js .top nav{display:flex;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:.2rem;padding:.75rem 1.25rem 1.25rem;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 24px 40px -24px rgba(5,11,30,.5);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .3s,transform .3s,visibility .3s}
+  .js .top nav.open{opacity:1;visibility:visible;transform:none}
+  .top nav a:not(.btn){padding:.85rem 1rem;border-radius:1rem}
+   .nav-glider{display:none}
+  .top nav a:not(.btn):hover{background:var(--soft)}
+  .top nav a:not(.btn)[aria-current]{background:var(--soft);box-shadow:inset 3px 0 0 var(--accent)}
+  .top nav a.hdr-cta{margin:.6rem 0 0;justify-content:center}
+  html:not(.js) .top nav{flex-wrap:wrap}
+  html:not(.js) .top nav a:not(.btn)[aria-current]{background:var(--soft)}
+}
+@media (max-width:640px){
+  .tb-mail{display:none}
+  .tb-s{width:34px;height:34px}
+  .topbar-in{gap:.5rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .topbar::after,.tb-phone .tb-ico::after,.tb-phone .tb-ico svg{animation:none}
+  .tb-s,.tb-s::before,.tb-s svg,.tb-ico,.top,.top::after,.brand img,.top nav,.top nav a,.top nav a::after,.hdr-cta svg,.menu-ico i{transition:none}
+  .top nav a.hdr-cta::before{display:none}
+  .tb-s:hover,.top nav a.hdr-cta:hover,.brand:hover img{transform:none}
+  .nav-glider,.nav-glider::after{transition:none}
+}

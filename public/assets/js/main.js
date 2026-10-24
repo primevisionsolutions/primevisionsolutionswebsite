@@ -4,6 +4,31 @@ const $=(s,r=document)=>[...r.querySelectorAll(s)],rm=matchMedia('(prefers-reduc
 // Menu mobile + en-tête
 const b=$('.menu-btn')[0],n=document.getElementById('nav'),hdr=$(".top")[0];
 b&&b.addEventListener('click',()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)});
+const closeMenu=()=>{n.classList.remove('open');b.setAttribute('aria-expanded','false')};
+n&&n.addEventListener('click',e=>{if(e.target.closest('a')&&n.classList.contains('open'))closeMenu()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains('open')){closeMenu();b.focus()}});
+
+// Menu : pastille glissante (desktop)
+if(n){
+  const links=$('a:not(.btn)',n),cur=links.find(a=>a.hasAttribute('aria-current')),
+        g=document.createElement('span'),mq=matchMedia('(min-width:1061px)');
+  g.className='nav-glider';g.setAttribute('aria-hidden','true');n.prepend(g);
+  const to=a=>{
+    if(!a||!mq.matches){g.classList.remove('on','rest');return}
+    g.style.setProperty('--x',a.offsetLeft+'px');g.style.setProperty('--w',a.offsetWidth+'px');
+    g.classList.add('on');g.classList.toggle('rest',a===cur)};
+  const rest=()=>to(cur);
+  links.forEach(a=>{
+    a.addEventListener('pointerenter',()=>to(a));a.addEventListener('focus',()=>to(a));
+    a.addEventListener('pointerleave',rest);a.addEventListener('blur',rest)});
+  n.addEventListener('pointerleave',rest);
+  addEventListener('resize',rest);
+  // Premier placement sans glissement, une fois les polices chargées
+  (document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{
+    g.style.transition='none';rest();void g.offsetWidth;g.style.transition=''});
+  rest();
+}
+
 // Phrase révélée mot à mot
 $('.scrub').forEach(p=>{p.innerHTML=p.textContent.trim().split(/\s+/).map(w=>`<span>${w}</span>`).join(' ')});
 const words=$('.scrub span'),steps=$('.steps')[0],pars=$('[data-par]:not(.bgimg)');
@@ -26,7 +51,7 @@ $('[data-news]').forEach(c=>{const tr=$('.news-track',c)[0],bs=$('.news-btn',c);
 const pills=$('.pill');
 if(pills.length){const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)pills.forEach(p=>p.setAttribute('aria-current',String(p.getAttribute('href')==='#'+e.target.id)))}),{rootMargin:'-40% 0px -55% 0px'});$('.psec').forEach(s=>so.observe(s))}
 let t=false;
-function tick(){t=false;const y=scrollY,h=innerHeight;hdr.classList.toggle('scrolled',y>8);
+function tick(){t=false;const y=scrollY,h=innerHeight;hdr.classList.toggle('scrolled',hdr.getBoundingClientRect().top<=0);
   if(!rm)pars.forEach(e=>e.style.setProperty('--py',(y*parseFloat(e.dataset.par)).toFixed(1)+'px'));
   $('.scrub').forEach(p=>{const r=p.getBoundingClientRect(),k=Math.min(1,Math.max(0,(h*.85-r.top)/(h*.55)));const ws=$('span',p);ws.forEach((w,i)=>w.classList.toggle('on',rm||i<k*ws.length))});
   if(steps){const r=steps.getBoundingClientRect();steps.style.setProperty('--prog',rm?1:Math.min(1,Math.max(0,(h*.7-r.top)/r.height)))}}

@@ -100,12 +100,36 @@ if (isset($extraSchema)) $graph[] = $extraSchema;
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
+<?php
+$tbTel = preg_replace('/[^+\d]/', '', PHONE);
+$tbSocial = array_filter($social, fn($s) => $s[1] !== '');
+if (PHONE !== '' || MAIL !== '' || $tbSocial): ?>
+<div class="topbar">
+  <div class="wrap topbar-in">
+    <ul class="tb-contact">
+      <?php if (PHONE !== ''): ?>
+      <li><a class="tb-link tb-phone" href="tel:<?= e($tbTel) ?>"><span class="tb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></span><span class="sr">Téléphone : </span><span><?= e(PHONE) ?></span></a></li>
+      <?php endif; ?>
+      <?php if (MAIL !== ''): ?>
+      <li class="tb-mail"><a class="tb-link" href="mailto:<?= e(MAIL) ?>"><span class="tb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="sr">E-mail : </span><span><?= e(MAIL) ?></span></a></li>
+      <?php endif; ?>
+    </ul>
+    <?php if ($tbSocial): ?>
+    <ul class="tb-social" aria-label="Réseaux sociaux">
+      <?php foreach ($tbSocial as $tbk => [$tbl, $tbu]): ?>
+      <li><a class="tb-s tb-s-<?= e($tbk) ?>" href="<?= e($tbu) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($tbl) ?> (nouvel onglet)" title="<?= e($tbl) ?>"><?= social_icon($tbk) ?></a></li>
+      <?php endforeach; ?>
+    </ul>
+    <?php endif; ?>
+  </div>
+</div>
+<?php endif; ?>
 <header class="top"><div class="wrap bar">
   <a class="brand" href="/" aria-label="<?= SITE ?>, accueil"><picture><source srcset="/assets/img/logo-mark-dark.png" media="(prefers-color-scheme: dark)"><img src="/assets/img/logo-mark.png" alt="" width="556" height="368"></picture><span>Prime Vision Solutions</span></a>
-  <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-ico" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></button>
   <nav id="nav" aria-label="Navigation principale">
     <?php foreach ($nav as $k=>[$l,$u]): ?><a href="<?= e($u) ?>"<?= $page===$k?' aria-current="page"':'' ?>><?= e($l) ?></a><?php endforeach; ?>
-    <a class="btn" href="/contact">Demander un devis</a>
+    <a class="btn hdr-cta" href="/contact"><span>Demander un devis</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </nav>
 </div></header>
 <main id="main">
