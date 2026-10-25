@@ -24,15 +24,28 @@ $html = preg_replace_callback('#<h2>(.*?)</h2>#su', function ($m) use (&$toc, &$
 $toc = array_values(array_filter($toc, fn($t) => $t[1] !== 'Parlons de votre projet'));
 $minutes = blog_minutes($html);
 
+$artImgUrl = $siteUrl.'/assets/img/og-image.png';
+if (!empty($a['img'])) {
+  if (is_file(PUBLIC_PATH.'/assets/img/photos/'.$a['img'].'.jpg')) {
+    $artImgUrl = $siteUrl.'/assets/img/photos/'.$a['img'].'.jpg';
+    $ogImage = $artImgUrl;
+    $ogImageAlt = $a['imgAlt'] ?? $a['h1'];
+  }
+  if (is_file(PUBLIC_PATH.'/assets/img/photos/'.$a['img'].'.webp')) {
+    $preloadWebp = '/assets/img/photos/'.$a['img'].'.webp';
+  }
+}
+
 $extraSchema = [
   '@type'=>'BlogPosting', '@id'=>$canonical.'#article', 'headline'=>$a['h1'], 'description'=>$desc,
   'datePublished'=>$a['date'], 'dateModified'=>$a['updated'] ?? $a['date'], 'inLanguage'=>'fr-FR',
   'mainEntityOfPage'=>['@id'=>$canonical.'#webpage'], 'url'=>$canonical,
-  'image'=>$siteUrl.'/assets/img/og-image.png',
+  'image'=>$artImgUrl,
   'author'=>['@id'=>$siteUrl.'/#organization'], 'publisher'=>['@id'=>$siteUrl.'/#organization'],
   'articleSection'=>$a['cat'], 'keywords'=>implode(', ', $a['keywords'] ?? []),
 ];
 $pubDate = $a['date']; $modDate = $a['updated'] ?? $a['date'];
+$extraCss = ['/assets/css/share.css'];
 
 // Partage : liens directs vers les réseaux (aucun script ni cookie tiers).
 $shU = rawurlencode($canonical); $shT = rawurlencode($a['h1']);
@@ -47,15 +60,14 @@ $shares = [
 $iconLink  = $stroke('<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>');
 $iconShare = $stroke('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>');
 include TEMPLATES_PATH.'/header.php'; ?>
-<link rel="stylesheet" href="/assets/css/share.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/share.css') ?>">
 <section class="band dark center" style="padding-bottom:3.5rem"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
-<div class="wrap" style="position:relative"><p class="post-meta center-meta" data-r><span class="post-cat"><?= htmlspecialchars($a['cat']) ?></span><time datetime="<?= $a['date'] ?>"><?= blog_date($a['date']) ?></time><span><?= $minutes ?> min de lecture</span></p>
-<h1 class="post-h1" data-r style="--i:1"><?= htmlspecialchars($a['h1']) ?></h1><p class="lead" data-r style="--i:2"><?= htmlspecialchars($desc) ?></p></div></section>
+<div class="wrap" style="position:relative"><p class="post-meta center-meta" data-r><span class="post-cat"><?= e($a['cat']) ?></span><time datetime="<?= e($a['date']) ?>"><?= e(blog_date($a['date'])) ?></time><span><?= $minutes ?> min de lecture</span></p>
+<h1 class="post-h1" data-r style="--i:1"><?= e($a['h1']) ?></h1><p class="lead" data-r style="--i:2"><?= e($desc) ?></p></div></section>
 
 <section class="band" style="padding-top:clamp(2rem,5vw,3.5rem)"><div class="wrap">
-  <nav class="crumbs" aria-label="Fil d’Ariane"><a href="/">Accueil</a> <span aria-hidden="true">/</span> <a href="/blog">Blog</a> <span aria-hidden="true">/</span> <span aria-current="page"><?= htmlspecialchars($a['short'] ?? $a['h1']) ?></span></nav>
+  <nav class="crumbs" aria-label="Fil d’Ariane"><a href="/">Accueil</a> <span aria-hidden="true">/</span> <a href="/blog">Blog</a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e($a['short'] ?? $a['h1']) ?></span></nav>
   <article class="article">
-    <?= photo($a['img'] ?? '', $a['imgAlt'] ?? '', 'banner post-banner') ?>
+    <?= photo($a['img'] ?? '', $a['imgAlt'] ?? '', 'banner post-banner', false) ?>
     <?php if (count($toc) > 2): ?>
     <nav class="toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">Dans cet article</p><ol><?php foreach ($toc as [$id, $t]): ?><li><a href="#<?= $id ?>"><?= htmlspecialchars($t) ?></a></li><?php endforeach; ?></ol></nav>
     <?php endif; ?>

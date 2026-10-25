@@ -5,6 +5,7 @@ pvs_session_start();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, max-age=0');
 header('X-Content-Type-Options: nosniff');
+header('X-Robots-Tag: noindex, nofollow');
 function pvs_chat_reply(int $status, array $data): never { http_response_code($status); echo json_encode($data, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') pvs_chat_reply(405, ['ok'=>false,'message'=>'Méthode non autorisée.']);
 

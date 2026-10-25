@@ -40,12 +40,12 @@ $('.nav-item.has-sub').forEach(it=>{
   it.addEventListener('keydown',e=>{if(e.key==='Escape'&&it.classList.contains('open')){e.stopPropagation();set(false);btn.focus()}});
 });
 
-// Phrase révélée mot à mot
-$('.scrub').forEach(p=>{p.innerHTML=p.textContent.trim().split(/\s+/).map(w=>`<span>${w}</span>`).join(' ')});
-const words=$('.scrub span'),steps=$('.steps')[0],pars=$('[data-par]:not(.bgimg)');
+// Phrase révélée mot à mot (spans mis en cache une seule fois au démarrage)
+const scrubs=$('.scrub').map(p=>{p.innerHTML=p.textContent.trim().split(/\s+/).map(w=>`<span>${w}</span>`).join(' ');return{el:p,ws:$('span',p),on:-1}});
+const steps=$('.steps')[0],pars=$('[data-par]:not(.bgimg)').map(el=>({el,k:parseFloat(el.dataset.par)||0}));
 // Apparitions
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -6% 0px'});
-$('[data-r]').forEach(el=>rm?el.classList.add('in'):io.observe(el));
+$('[data-r]').forEach(el=>rm||el.closest('main>.band:first-of-type')?el.classList.add('in'):io.observe(el));
 // Chatbots : conversation fictive en boucle, lancée quand elle est visible
 $('.chatbox').forEach(box=>{const ms=$('.m',box),ty=$('.typing',box)[0],at=(f,t)=>setTimeout(f,t);
   const play=()=>{ms.forEach(m=>m.classList.remove('on'));ty.classList.remove('on');let t=900;
@@ -61,11 +61,20 @@ $('[data-news]').forEach(c=>{const tr=$('.news-track',c)[0],bs=$('.news-btn',c);
 // Défilement : parallaxe, mots, progression, en-tête
 const pills=$('.pill');
 if(pills.length){const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)pills.forEach(p=>p.setAttribute('aria-current',String(p.getAttribute('href')==='#'+e.target.id)))}),{rootMargin:'-40% 0px -55% 0px'});$('.psec').forEach(s=>so.observe(s))}
-let t=false;
-function tick(){t=false;const y=scrollY,h=innerHeight;hdr.classList.toggle('scrolled',hdr.getBoundingClientRect().top<=0);
-  if(!rm)pars.forEach(e=>e.style.setProperty('--py',(y*parseFloat(e.dataset.par)).toFixed(1)+'px'));
-  $('.scrub').forEach(p=>{const r=p.getBoundingClientRect(),k=Math.min(1,Math.max(0,(h*.85-r.top)/(h*.55)));const ws=$('span',p);ws.forEach((w,i)=>w.classList.toggle('on',rm||i<k*ws.length))});
-  if(steps){const r=steps.getBoundingClientRect();steps.style.setProperty('--prog',rm?1:Math.min(1,Math.max(0,(h*.7-r.top)/r.height)))}}
+let t=false,wasScrolled=null;
+function tick(){
+  t=false;
+  // Phase 1 : lectures géométriques groupées (zéro layout thrashing)
+  const y=scrollY,h=innerHeight;
+  const hdrScrolled=hdr?hdr.getBoundingClientRect().top<=0:false;
+  const scrubReads=scrubs.map(s=>{const r=s.el.getBoundingClientRect();return{s,cnt:rm?s.ws.length:Math.round(Math.min(1,Math.max(0,(h*.85-r.top)/(h*.55)))*s.ws.length)}});
+  const stepProg=steps?(()=>{const r=steps.getBoundingClientRect();return rm?1:Math.min(1,Math.max(0,(h*.7-r.top)/r.height))})():null;
+  // Phase 2 : écritures DOM groupées uniquement quand la valeur change
+  if(hdr&&hdrScrolled!==wasScrolled){wasScrolled=hdrScrolled;hdr.classList.toggle('scrolled',hdrScrolled)}
+  if(!rm)pars.forEach(p=>p.el.style.setProperty('--py',(y*p.k).toFixed(1)+'px'));
+  scrubReads.forEach(({s,cnt})=>{if(cnt!==s.on){s.on=cnt;s.ws.forEach((w,i)=>w.classList.toggle('on',i<cnt))}});
+  if(steps&&stepProg!==null)steps.style.setProperty('--prog',stepProg.toFixed(3));
+}
 addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(tick)}},{passive:true});tick();
 // Réalisations : halo qui suit le curseur
 if(!rm&&matchMedia('(hover:hover)').matches)$('.rz-card').forEach(c=>{

@@ -26,14 +26,46 @@ function svg(string $n, string $cls = ''): string {
   if (!is_file($f)) return '';
   return preg_replace('/^<svg/', '<svg class="'.$cls.'" aria-hidden="true" focusable="false"', file_get_contents($f), 1);
 }
-function photo(string $n, string $alt = '', string $cls = ''): string {
-  foreach (['jpg','webp','png'] as $e) {
-    $p = "/assets/img/photos/$n.$e";
-    if (is_file(PUBLIC_PATH.$p)) return '<img class="'.$cls.' photo" src="'.$p.'" alt="'.htmlspecialchars($alt).'" loading="lazy" decoding="async">';
-  }
-  return '';
+// Dimensions intrinsèques d'une image publique (mises en cache en mémoire pour éviter tout CLS).
+function img_dims(string $relPath): string {
+  static $cache = [];
+  if (isset($cache[$relPath])) return $cache[$relPath];
+  $full = PUBLIC_PATH.$relPath;
+  $sz = is_file($full) ? @getimagesize($full) : false;
+  return $cache[$relPath] = ($sz && !empty($sz[0]) && !empty($sz[1]))
+    ? ' width="'.(int)$sz[0].'" height="'.(int)$sz[1].'"'
+    : '';
 }
-function vis(string $k, string $cls = ''): string { return photo("svc-$k", '', $cls) ?: svg("svc-$k", $cls); }
+function photo(string $n, string $alt = '', string $cls = '', bool $lazy = true): string {
+  if ($n === '') return '';
+  $webp = "/assets/img/photos/$n.webp";
+  $hasWebp = is_file(PUBLIC_PATH.$webp);
+  $fallback = '';
+  foreach (['jpg','png','webp'] as $ext) {
+    $cand = "/assets/img/photos/$n.$ext";
+    if (is_file(PUBLIC_PATH.$cand)) { $fallback = $cand; break; }
+  }
+  if ($fallback === '') return '';
+  $wh = img_dims($fallback);
+  $load = $lazy ? ' loading="lazy" decoding="async"' : ' fetchpriority="high" decoding="async"';
+  $cAttr = trim($cls.' photo');
+  $img = '<img class="'.e($cAttr).'" src="'.e($fallback).'" alt="'.e($alt).'"'.$wh.$load.'>';
+  if ($hasWebp && $fallback !== $webp) {
+    return '<picture class="pic-c"><source srcset="'.e($webp).'" type="image/webp">'.$img.'</picture>';
+  }
+  return $img;
+}
+function vis(string $k, string $cls = '', string $alt = ''): string { return photo("svc-$k", $alt, $cls) ?: svg("svc-$k", $cls); }
+function parallax_img(string $n, string $par = '-.05'): string {
+  $jpg  = "/assets/img/photos/$n.jpg";
+  $webp = "/assets/img/photos/$n.webp";
+  $wh   = img_dims($jpg);
+  $img  = '<img class="bgimg" src="'.e($jpg).'" alt=""'.$wh.' loading="lazy" decoding="async" data-par="'.e($par).'">';
+  if (is_file(PUBLIC_PATH.$webp)) {
+    return '<picture class="pic-c"><source srcset="'.e($webp).'" type="image/webp">'.$img.'</picture>';
+  }
+  return $img;
+}
 function icon(string $n): string {
   $p = ['user'=>'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>','tag'=>'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>','layers'=>'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>','shield'=>'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>','bolt'=>'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>','message'=>'<path d="M4 5h16v11H9l-5 4z"/>','globe'=>'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>','cart'=>'<path d="M3 4h3l2 11h10l2-8H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>','spark'=>'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>','check'=>'<path d="M5 12l4 4 10-10"/>'];
   return '<svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'.($p[$n] ?? '').'</svg>';

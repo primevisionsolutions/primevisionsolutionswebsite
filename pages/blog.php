@@ -28,8 +28,8 @@ function blg_card(array $p, array $tarifs, array $slugs, int $i): string {
     .'<h2><a href="'.$u.'">'.e($p['h1']).'</a></h2><p class="blg-desc">'.e($p['desc']).'</p>'
     .'<span class="blg-more" aria-hidden="true">Lire l’article<svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></article></li>';
 }
+$extraCss = $posts ? ['/assets/css/blog.css'] : [];
 include TEMPLATES_PATH.'/header.php'; ?>
-<?php if ($posts): ?><link rel="stylesheet" href="/assets/css/blog.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/blog.css') ?>"><?php endif; ?>
 <section class="band dark center blg-hero"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span><span class="orb o3" data-par="-.04"></span>
 <div class="wrap" style="position:relative"><p class="blg-kicker" data-r>Le blog</p><h1 class="post-h1" data-r style="--i:1">Le blog : conseils web, e-commerce et IA pour votre entreprise</h1><p class="lead" data-r style="--i:2">Des guides concrets, sans jargon, pour réussir votre site, votre boutique en ligne et vos outils numériques.</p></div></section>
 
@@ -63,5 +63,5 @@ include TEMPLATES_PATH.'/header.php'; ?>
 <section class="band"><div class="wrap center"><p class="lead">Les premiers articles arrivent bientôt.</p></div></section>
 <?php endif; ?>
 
-<section class="band cta-band dark center"><img class="bgimg" src="/assets/img/photos/parallax-2.jpg" alt="" loading="lazy" data-par="-.05"><div class="wrap"><h2 data-r>Un projet en tête ?</h2><p class="lead" data-r style="--i:1">Décrivez-nous votre besoin, nous revenons vers vous rapidement avec un devis écrit.</p><div class="actions" data-r style="--i:2"><a class="btn" href="/contact">Demander un devis</a></div></div></section>
+<section class="band cta-band dark center"><?= parallax_img('parallax-2', '-.05') ?><div class="wrap"><h2 data-r>Un projet en tête ?</h2><p class="lead" data-r style="--i:1">Décrivez-nous votre besoin, nous revenons vers vous rapidement avec un devis écrit.</p><div class="actions" data-r style="--i:2"><a class="btn" href="/contact">Demander un devis</a><a class="btn alt" href="/tarifs">Voir nos tarifs</a></div></div></section>
 <?php include TEMPLATES_PATH.'/footer.php'; ?>

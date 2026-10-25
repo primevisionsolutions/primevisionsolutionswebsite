@@ -18,10 +18,21 @@ function real_public(): array { return array_filter(real_all(), fn($r) => empty(
 function real_img_ok(string $f): bool { return (bool)preg_match('/^r-[a-z0-9-]+-[a-f0-9]{8}\.(jpg|png|webp)$/', $f); }
 function real_img_url(string $f): string { return '/assets/img/realisations/'.$f; }
 function real_img(string $f, string $alt = '', string $cls = '', bool $lazy = true): string {
-  $p = PUBLIC_PATH.'/assets/img/realisations/'.$f;
+  $u = real_img_url($f);
+  $p = PUBLIC_PATH.$u;
   if (!real_img_ok($f) || !is_file($p)) return '';
-  $sz = @getimagesize($p);
-  return '<img class="'.e($cls).'" src="'.real_img_url($f).'" alt="'.e($alt).'"'.($sz ? ' width="'.(int)$sz[0].'" height="'.(int)$sz[1].'"' : '').($lazy ? ' loading="lazy"' : '').' decoding="async">';
+  $wh = function_exists('img_dims') ? img_dims($u) : '';
+  if ($wh === '') {
+    $sz = @getimagesize($p);
+    $wh = $sz ? ' width="'.(int)$sz[0].'" height="'.(int)$sz[1].'"' : '';
+  }
+  $load = $lazy ? ' loading="lazy" decoding="async"' : ' fetchpriority="high" decoding="async"';
+  $img = '<img'.($cls !== '' ? ' class="'.e($cls).'"' : '').' src="'.e($u).'" alt="'.e($alt).'"'.$wh.$load.'>';
+  $webpRel = preg_replace('/\.(?:png|jpe?g)$/i', '.webp', $u);
+  if ($webpRel && $webpRel !== $u && is_file(PUBLIC_PATH.$webpRel)) {
+    return '<picture class="pic-c"><source srcset="'.e($webpRel).'" type="image/webp">'.$img.'</picture>';
+  }
+  return $img;
 }
 
 // Carte cliquable (page /realisations, accueil, réalisations liées).
