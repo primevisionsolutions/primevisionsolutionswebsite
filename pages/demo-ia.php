@@ -57,9 +57,9 @@ include TEMPLATES_PATH.'/header.php';
       </a>
     </nav>
 
-    <p class="dia-kicker" data-r style="--i:1"><span class="dia-dot" aria-hidden="true"></span>Showroom interactif IA — 4 secteurs métiers</p>
-    <h1 class="post-h1" data-r style="--i:2">Testez en direct un <span class="dia-grad">chatbot métier sur mesure</span> pensé pour votre activité</h1>
-    <p class="lead" data-r style="--i:3">Choisissez votre secteur et interagissez directement sur le smartphone : voyez comment l’assistant répond en 1 seconde et remplit la fiche client de votre équipe.</p>
+    <p class="dia-kicker" data-r style="--i:1"><span class="dia-dot" aria-hidden="true"></span><?= e(t('dia.kicker')) ?></p>
+    <h1 class="post-h1" data-r style="--i:2"><?= e(t('dia.h1_1')) ?> <span class="dia-grad"><?= e(t('dia.h1_2')) ?></span> <?= e(t('dia.h1_3')) ?></h1>
+    <p class="lead" data-r style="--i:3"><?= e(t('dia.lead')) ?></p>
   </div>
 </section>
 

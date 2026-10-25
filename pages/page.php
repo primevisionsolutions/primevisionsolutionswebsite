@@ -21,6 +21,14 @@ if (!preg_match('/^[a-z0-9-]+$/', $slug) || !isset($all[$slug])) {
   }
 }
 $p = $all[$slug];
+if (pvs_current_lang() !== 'fr') {
+  $pTr = pvs_entity_translation('page', $slug, pvs_current_lang());
+  if ($pTr) {
+    foreach (['title', 'h1', 'desc', 'nav', 'body'] as $pf) {
+      if (!empty($pTr[$pf]) && is_string($pTr[$pf])) $p[$pf] = $pTr[$pf];
+    }
+  }
+}
 $page = 'p-'.$slug; $canonicalPath = '/'.$slug;
 $title = $p['title']; $desc = $p['desc'] ?? '';
 $crumbTrail = [[($p['nav'] ?? '') ?: $p['title'], 'https://primevisionsolutions.fr/'.$slug]];

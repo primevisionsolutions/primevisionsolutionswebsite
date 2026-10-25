@@ -36,7 +36,7 @@ foreach ($services as $code => $svc) {
   <div class="pvs-chat-teaser" data-chat-teaser hidden>
     <button type="button" class="pvs-chat-teaser-body" data-chat-teaser-open>
       <span class="pvs-chat-teaser-dot" aria-hidden="true"></span>
-      <span><strong>Assistant IA &amp; Guidé</strong> · Tarifs, délais, conseils</span>
+      <span><strong><?= e(t('chat.teaser_b', 'Assistant IA & Guidé')) ?></strong> · <?= e(t('chat.teaser_s', 'Tarifs, délais, conseils')) ?></span>
     </button>
     <button type="button" class="pvs-chat-teaser-dismiss" data-chat-teaser-close aria-label="Masquer l’aperçu">×</button>
   </div>
@@ -60,9 +60,9 @@ foreach ($services as $code => $svc) {
       <div class="pvs-chat-heading">
         <div class="pvs-chat-title-row">
           <strong>Prime Vision Solutions</strong>
-          <span class="pvs-chat-ai-pill">IA + Guidé</span>
+          <span class="pvs-chat-ai-pill"><?= e(t('chat.pill', 'IA + Guidé')) ?></span>
         </div>
-        <small>Réponses instantanées · Offres, tarifs &amp; conseils</small>
+        <small><?= e(t('chat.sub', 'Réponses instantanées · Offres, tarifs & conseils')) ?></small>
       </div>
       <div class="pvs-chat-head-btns">
         <button type="button" class="pvs-chat-icon-btn pvs-chat-reset" data-chat-reset title="Recommencer la discussion" aria-label="Recommencer la discussion">
@@ -79,36 +79,36 @@ foreach ($services as $code => $svc) {
 
     <form class="pvs-chat-lead" id="pvs-chat-lead" data-chat-form hidden novalidate>
       <div class="pvs-chat-lead-top">
-        <strong data-chat-form-title>Être rappelé par un expert</strong>
+        <strong data-chat-form-title><?= e(t('chat.lead_h', 'Être rappelé par un expert')) ?></strong>
         <button type="button" class="pvs-chat-lead-back" data-chat-form-cancel>← Discussion</button>
       </div>
-      <p class="pvs-chat-form-intro" data-chat-form-intro>Laissez vos coordonnées : réponse sous 24 h ouvrées, sans engagement.</p>
+      <p class="pvs-chat-form-intro" data-chat-form-intro><?= e(t('chat.lead_p', 'Laissez vos coordonnées : réponse sous 24 h ouvrées, sans engagement.')) ?></p>
       <input type="hidden" name="service" value="" data-chat-service-input>
       <label class="pvs-chat-hp" aria-hidden="true">Site web <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
       <div class="pvs-chat-lead-grid">
-        <label>Nom et prénom *
+        <label><?= e(t('cnt.f_name', 'Nom et prénom')) ?> *
           <input type="text" name="name" required maxlength="190" autocomplete="name" placeholder="Ex. Claire Martin">
         </label>
-        <label>Téléphone *
+        <label><?= e(t('cnt.f_phone', 'Téléphone')) ?> *
           <input type="tel" name="phone" required maxlength="50" autocomplete="tel" placeholder="Ex. 06 12 34 56 78">
         </label>
       </div>
-      <label>Adresse e-mail *
+      <label><?= e(t('cnt.f_email', 'Adresse e-mail')) ?> *
         <input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="vous@entreprise.fr">
       </label>
       <label class="pvs-chat-consent">
         <input type="checkbox" name="consent" value="1" required>
-        <span>J’accepte d’être recontacté au sujet de ma demande (<a href="/confidentialite" target="_blank" rel="noopener noreferrer">confidentialité</a>).</span>
+        <span>J’accepte d’être recontacté au sujet de ma demande (<a href="/confidentialite" target="_blank" rel="noopener noreferrer"><?= e(t('ft.privacy', 'Politique de confidentialité')) ?></a>).</span>
       </label>
       <button type="submit" class="pvs-chat-submit" data-chat-submit>
-        <span>Demander mon rappel gratuit</span>
+        <span><?= e(t('chat.lead_btn', 'Demander mon rappel gratuit')) ?></span>
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
       <p class="pvs-chat-form-status" id="pvs-chat-form-status" data-chat-status role="status" aria-live="polite"></p>
     </form>
 
     <form class="pvs-chat-composer" data-chat-composer novalidate>
-      <label class="sr-only" for="pvs-chat-q">Posez votre question</label>
+      <label class="sr-only" for="pvs-chat-q"><?= e(t('chat.input_ph', 'Posez votre question (tarifs, délais, SEO…)')) ?></label>
       <input
         id="pvs-chat-q"
         type="text"
@@ -116,7 +116,7 @@ foreach ($services as $code => $svc) {
         data-chat-input
         maxlength="400"
         autocomplete="off"
-        placeholder="Posez votre question (tarifs, délais, SEO…)"
+        placeholder="<?= e(t('chat.input_ph', 'Posez votre question (tarifs, délais, SEO…)')) ?>"
       >
       <button type="submit" class="pvs-chat-send" data-chat-send aria-label="Envoyer ma question">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
@@ -125,7 +125,7 @@ foreach ($services as $code => $svc) {
 
     <footer class="pvs-chat-foot">
       <span class="pvs-chat-foot-spark" aria-hidden="true">✦</span>
-      Assistant hybride Prime Vision · Gratuit &amp; ancré sur nos offres
+      <?= e(t('chat.foot', 'Assistant hybride Prime Vision · Gratuit & ancré sur nos offres')) ?>
     </footer>
   </section>
   <script type="application/json" data-chat-catalog><?= json_encode($chatCatalog, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>

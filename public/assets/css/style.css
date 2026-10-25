@@ -1056,9 +1056,14 @@ html{scroll-padding-top:5.5rem}
 .topbar::after{content:"";position:absolute;inset:auto 0 0 0;height:1px;background:linear-gradient(90deg,transparent,#0B5CFF,#00B8FF,#0B5CFF,transparent);background-size:200% 100%;animation:tbflow 8s linear infinite}
 @keyframes tbflow{to{background-position:-200% 0}}
 .topbar-in{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:2.75rem}
-.tb-contact,.tb-social{display:flex;align-items:center;gap:.25rem 1.1rem;list-style:none;margin:0;padding:0}
+.tb-contact,.tb-social,.tb-langs{display:flex;align-items:center;gap:.25rem 1.1rem;list-style:none;margin:0;padding:0}
 .tb-right{display:flex;align-items:center;gap:.75rem;margin-left:auto}
 .tb-social{gap:.5rem}
+.tb-langs{gap:.28rem}
+.tb-lang{display:inline-flex;align-items:center;gap:.32rem;padding:.24rem .48rem;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#C9D3EE;font-size:.73rem;font-weight:700;letter-spacing:.03em;text-decoration:none;line-height:1;transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease}
+.tb-lang:hover,.tb-lang:focus-visible{background:rgba(255,255,255,.12);border-color:rgba(127,176,255,.5);color:#fff;transform:translateY(-1px)}
+.tb-lang.is-active{background:linear-gradient(135deg,rgba(11,92,255,.45),rgba(0,184,255,.32));border-color:#38BDF8;color:#fff;box-shadow:0 0 12px rgba(56,189,248,.28)}
+@media (max-width:520px){.tb-lang span{display:none}.tb-lang{padding:.26rem .36rem}}
 .tb-sep{width:1px;height:15px;background:rgba(255,255,255,.16);flex:none}
 .tb-login{position:relative;display:inline-flex;align-items:center;gap:.38rem;padding:.25rem .1rem;background:none;border:0;color:#C9D3EE;font-size:.82rem;font-weight:500;letter-spacing:.01em;text-decoration:none;white-space:nowrap;cursor:pointer;transition:color .25s ease,transform .2s cubic-bezier(.3,1.5,.5,1)}
 .tb-login svg{width:14px;height:14px;fill:none;stroke:#7FB0FF;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:stroke .25s ease,transform .3s cubic-bezier(.3,1.6,.5,1),filter .25s ease}

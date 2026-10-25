@@ -42,9 +42,9 @@ include TEMPLATES_PATH.'/header.php';
       <a class="atelier-pill" href="/demo-ia"><?= icon('spark') ?> <span>Démo Chatbot Métier</span></a>
       <a class="atelier-pill is-on" href="/configurateur-style" aria-current="page"><?= icon('layers') ?> <span>Configurateur de Style Web</span></a>
     </nav>
-    <p class="sc-kicker" data-r style="--i:1"><span class="sc-dot" aria-hidden="true"></span> Studio visuel &amp; fonctionnel en temps réel</p>
-    <h1 class="post-h1" data-r style="--i:2">Composez le style et les options de votre <span class="sc-grad">futur site web</span></h1>
-    <p class="lead" data-r style="--i:3">Couleurs, typographie, navigation, avis Google, galerie photos, prise de RDV ou bulle IA : façonnez une maquette réaliste de votre site ou laissez le générateur aléatoire vous inspirer.</p>
+    <p class="sc-kicker" data-r style="--i:1"><span class="sc-dot" aria-hidden="true"></span> <?= e(t('sc.kicker')) ?></p>
+    <h1 class="post-h1" data-r style="--i:2"><?= e(t('sc.h1_1')) ?> <span class="sc-grad"><?= e(t('sc.h1_2')) ?></span></h1>
+    <p class="lead" data-r style="--i:3"><?= e(t('sc.lead')) ?></p>
   </div>
 </section>
 

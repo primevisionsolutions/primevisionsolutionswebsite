@@ -32,8 +32,12 @@ function cms_json(string $f, array $default = []): array {
 function cms_save(string $f, array $d): bool {
   if (cms_db_enabled()) {
     try {
+      $db = cms_db();
       $key = cms_key($f); $json = json_encode($d, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
-      $st = cms_db()->prepare('INSERT INTO cms_records (record_key, record_value, updated_at) VALUES (:k, :v, NOW()) ON DUPLICATE KEY UPDATE record_value = VALUES(record_value), updated_at = NOW()');
+      $sql = ((string)$db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite')
+        ? 'INSERT INTO cms_records (record_key, record_value, updated_at) VALUES (:k, :v, CURRENT_TIMESTAMP) ON CONFLICT(record_key) DO UPDATE SET record_value = excluded.record_value, updated_at = CURRENT_TIMESTAMP'
+        : 'INSERT INTO cms_records (record_key, record_value, updated_at) VALUES (:k, :v, NOW()) ON DUPLICATE KEY UPDATE record_value = VALUES(record_value), updated_at = NOW()';
+      $st = $db->prepare($sql);
       return $st->execute(['k'=>$key, 'v'=>$json]);
     } catch (Throwable $e) { error_log('CMS save failed: '.$e->getMessage()); return false; }
   }

@@ -1,7 +1,7 @@
 <?php
 $page  = 'services';
-$title = 'Services digitaux : sites web, applications, IA et DevOps | Prime Vision';
-$desc  = 'Découvrez nos services digitaux pour TPE et PME : création de site internet, boutique en ligne, application métier sur mesure, chatbot IA, UX/UI et DevOps.';
+$title = t('svc.seo.title');
+$desc  = t('svc.seo.desc');
 $extraCss = ['/assets/css/services.css'];
 
 $det = [
@@ -87,16 +87,16 @@ include TEMPLATES_PATH.'/header.php';
 
 <section class="band dark center sv-hero"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
 <div class="wrap" style="position:relative">
-  <p class="sv-kicker" data-r>Nos services</p>
-  <h1 class="post-h1" data-r style="--i:1">Services digitaux pour entreprises : sites web, applications, IA et DevOps</h1>
-  <p class="lead" data-r style="--i:2">Un interlocuteur unique, des prix de départ publiés et un devis écrit sans engagement. Du site vitrine professionnel à l’automatisation de vos processus métiers.</p>
-  <div class="actions" data-r style="--i:3"><a class="btn" href="/contact">Demander un devis</a><a class="btn alt" href="/tarifs">Comparer nos tarifs</a></div>
+  <p class="sv-kicker" data-r><?= e(t('svc.kicker')) ?></p>
+  <h1 class="post-h1" data-r style="--i:1"><?= e(t('svc.h1')) ?></h1>
+  <p class="lead" data-r style="--i:2"><?= e(t('svc.lead')) ?></p>
+  <div class="actions" data-r style="--i:3"><a class="btn" href="/contact"><?= e(t('nav.cta')) ?></a><a class="btn alt" href="/tarifs"><?= e(t('home.hero.cta2')) ?></a></div>
 </div></section>
 
 <section class="band sv-over"><div class="wrap">
-  <h2 data-r>Des solutions concrètes pour chaque enjeu numérique de votre PME</h2>
+  <h2 data-r><?= e(t('svc.over.h2')) ?></h2>
   <div class="sv-grid sv-g4"><?php $i = 0; foreach ($det as $k => $d): if (!isset($services[$k], $slugs[$k])) continue; ?>
-    <a class="sv-card" href="#<?= e($k) ?>" data-r style="--i:<?= $i++ % 4 ?>"><span class="sv-ic"><?= icon($d[0]) ?></span><h3><?= e($labels[$k]) ?></h3><p><?= e($services[$k][1]) ?></p><span class="sv-more">Voir le détail<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="sv-card" href="#<?= e($k) ?>" data-r style="--i:<?= $i++ % 4 ?>"><span class="sv-ic"><?= icon($d[0]) ?></span><h3><?= e($services[$k][0]) ?></h3><p><?= e($services[$k][1]) ?></p><span class="sv-more"><?= e(t('ck.detail_btn')) ?><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
   <?php endforeach; ?></div>
 </div></section>
 
@@ -125,18 +125,18 @@ include TEMPLATES_PATH.'/header.php';
 </div></section>
 
 <section class="band dark sv-need"><div class="wrap">
-  <h2 data-r>Quel service digital choisir selon votre priorité ?</h2>
+  <h2 data-r><?= e(t('svc.need.h2')) ?></h2>
   <ul class="sv-needs"><?php foreach ($needs as $j => [$t, $k]): if (!isset($slugs[$k])) continue; ?>
     <li data-r style="--i:<?= $j % 3 ?>"><a href="/<?= e($slugs[$k]) ?>"><span><?= e($t) ?></span><b><?= e($services[$k][0]) ?></b><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
   <?php endforeach; ?></ul>
-  <p data-r>Vous hésitez entre deux approches ? <a href="/contact">Décrivez-nous votre contexte</a> : nous vous orientons honnêtement vers l’offre la plus pertinente.</p>
+  <p data-r><a href="/contact"><?= e(t('nav.cta')) ?></a></p>
 </div></section>
 
 <?php if (!empty($faq)): ?>
-<section class="band"><div class="wrap"><h2 class="center" data-r>Questions fréquentes</h2>
+<section class="band"><div class="wrap"><h2 class="center" data-r><?= e(t('home.faq.h2')) ?></h2>
   <div class="faq" data-r><?php foreach ($faq as [$q, $a]): ?><details><summary><?= e($q) ?></summary><p><?= e($a) ?></p></details><?php endforeach; ?></div>
 </div></section>
 <?php endif; ?>
 
-<section class="band cta-band dark center"><?= parallax_img('parallax-2', '-.05') ?><div class="wrap"><h2 data-r>Un besoin précis ?</h2><p class="lead" data-r style="--i:1">Indiquez-nous votre projet : vous recevez une première analyse et un devis écrit, sans engagement.</p><div class="actions" data-r style="--i:2"><a class="btn" href="/contact">Demander un devis</a><a class="btn alt" href="/tarifs">Voir les tarifs</a></div></div></section>
+<section class="band cta-band dark center"><?= parallax_img('parallax-2', '-.05') ?><div class="wrap"><h2 data-r><?= e(t('svc.cta.h2')) ?></h2><p class="lead" data-r style="--i:1"><?= e(t('svc.cta.lead')) ?></p><div class="actions" data-r style="--i:2"><a class="btn" href="/contact"><?= e(t('nav.cta')) ?></a><a class="btn alt" href="/tarifs"><?= e(t('home.hero.cta2')) ?></a></div></div></section>
 <?php include TEMPLATES_PATH.'/footer.php'; ?>

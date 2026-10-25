@@ -99,12 +99,19 @@ function nl_form(string $id, string $source): string {
   pvs_session_start();
   $_SESSION['nl_t'] ??= bin2hex(random_bytes(16));
   $t = e($_SESSION['nl_t']);
+  $ph = function_exists('t') ? t('ft.news_ph', 'nom@entreprise.fr') : 'nom@entreprise.fr';
+  $bt = function_exists('t') ? t('ft.news_btn', 'S’inscrire') : 'S’inscrire';
+  $pr = function_exists('t') ? t('ft.privacy', 'Confidentialité') : 'Confidentialité';
+  $curL = function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr';
+  $consentTxt = $curL === 'en'
+    ? 'I agree to receive the Prime Vision Solutions newsletter. Unsubscribe anytime.'
+    : 'J’accepte de recevoir la newsletter de Prime Vision Solutions. Je peux me désinscrire à tout moment.';
   return '<form class="nl-form" method="post" action="/newsletter" data-nl novalidate>'
     .'<input type="hidden" name="t" value="'.$t.'"><input type="hidden" name="src" value="'.e($source).'">'
-    .'<div class="nl-row"><label class="sr" for="nl-e-'.e($id).'">Adresse e-mail</label>'
-    .'<input id="nl-e-'.e($id).'" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="nom@entreprise.fr" required>'
-    .'<button class="btn nl-btn" type="submit">S’inscrire</button></div>'
-    .'<label class="nl-consent"><input type="checkbox" name="consent" value="1" required><span>J’accepte de recevoir la newsletter de Prime Vision Solutions. Je peux me désinscrire à tout moment. <a href="/confidentialite#newsletter">Confidentialité</a></span></label>'
+    .'<div class="nl-row"><label class="sr" for="nl-e-'.e($id).'">E-mail</label>'
+    .'<input id="nl-e-'.e($id).'" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="'.e($ph).'" required>'
+    .'<button class="btn nl-btn" type="submit">'.e($bt).'</button></div>'
+    .'<label class="nl-consent"><input type="checkbox" name="consent" value="1" required><span>'.e($consentTxt).' <a href="/confidentialite#newsletter">'.e($pr).'</a></span></label>'
     .'<div class="hp" aria-hidden="true"><label>Laisser vide<input name="website" tabindex="-1" autocomplete="off"></label></div>'
     .'<p class="nl-status" role="status" aria-live="polite"></p></form>';
 }

@@ -3,6 +3,11 @@ require dirname(__DIR__, 2).'/src/Admin/lib.php'; need_login();
 $all = blog_all(); $today = date('Y-m-d'); $ph = ROOT.'/assets/img/photos'; $errs = [];
 $meAdmin = current_admin();
 
+$activeLangs = pvs_active_languages();
+$multiOn     = count($activeLangs) > 1;
+$editLang    = strtolower(trim((string)($_GET['lang'] ?? $_POST['lang'] ?? 'fr')));
+if (!isset($activeLangs[$editLang])) $editLang = 'fr';
+
 function art_status(array $a, string $today): string {
   return !empty($a['draft']) ? ($a['_src'] === 'code' ? 'Masqué' : 'Brouillon') : ($a['date'] > $today ? 'Programmé' : 'Publié');
 }
@@ -28,9 +33,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if ($op === 'delete' && ok_slug($s) && ($all[$s]['_src'] ?? '') === 'admin') {
     cms_delete("articles/$s.json");
     cms_delete("revisions/articles/$s.json");
+    pvs_delete_entity_translations('article', $s);
     foreach (glob("$ph/blog-$s.*") ?: [] as $o) @unlink($o);
     set_hidden($s, true); // si un article du code porte la même adresse, il ne réapparaît pas
     flash('Article supprimé.'); go('/admin/articles.php');
+  }
+
+  if ($op === 'delete_tr' && ok_slug($s) && isset($all[$s]) && $editLang !== 'fr') {
+    pvs_delete_entity_translations('article', $s, $editLang);
+    flash('Traduction '.($activeLangs[$editLang]['label'] ?? strtoupper($editLang)).' supprimée (l’article s’affichera en français pour cette langue).');
+    go('/admin/articles.php?a='.urlencode($s).'&lang='.urlencode($editLang));
+  }
+
+  if ($op === 'save_tr' && ok_slug($s) && isset($all[$s]) && $editLang !== 'fr') {
+    $trH1    = pvs_clean_plain_text(p('h1'), false, 140);
+    $trTitle = pvs_clean_plain_text(p('title'), false, 120);
+    $trDesc  = pvs_clean_plain_text(p('desc'), true, 200);
+    $trCat   = pvs_clean_plain_text(p('cat'), false, 60) ?: (string)($all[$s]['cat'] ?? 'Blog');
+    $trAlt   = pvs_clean_plain_text(p('imgAlt'), false, 180);
+    $trKw    = array_values(array_filter(array_map(static fn($w) => pvs_clean_plain_text($w, false, 50), explode(',', p('keywords')))));
+    $trBody  = clean_html((string)($_POST['body'] ?? ''));
+
+    $trPayload = [
+      'h1'       => $trH1,
+      'title'    => $trTitle !== '' ? $trTitle : mb_substr($trH1, 0, 60).' | Prime Vision',
+      'short'    => $trH1,
+      'desc'     => $trDesc,
+      'cat'      => $trCat,
+      'keywords' => $trKw,
+      'imgAlt'   => $trAlt,
+      'body'     => $trBody,
+    ];
+
+    if ($trH1 === '') $errs[] = 'Le titre traduit (H1) est obligatoire.';
+    if ($trDesc === '' || mb_strlen($trDesc) > 200) $errs[] = 'Le résumé traduit est obligatoire (200 caractères maximum).';
+    if ($trBody === '') $errs[] = 'Le contenu traduit de l’article est vide.';
+
+    if (!$errs) {
+      if (pvs_save_entity_translation('article', $s, $editLang, $trPayload)) {
+        flash('Traduction « '.($activeLangs[$editLang]['label'] ?? strtoupper($editLang)).' » enregistrée en base de données.');
+        go('/admin/articles.php?a='.urlencode($s).'&lang='.urlencode($editLang));
+      }
+      $errs[] = 'Impossible d’enregistrer la traduction en base de données.';
+    }
+    $trForm = $trPayload;
   }
 
   if ($op === 'toggle' && ok_slug($s) && ($all[$s]['_src'] ?? '') === 'code') {
@@ -72,7 +118,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       go('/admin/articles.php?a='.$s);
     }
     $currentArt = $all[$s];
-    // Sauvegarde de sécurité de l'état courant avant restauration
     blog_revision_push($s, $currentArt, 'Avant restauration', $meAdmin);
 
     $snap = $rev['snapshot'];
@@ -152,7 +197,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$errs) {
-      // Conserve l'état précédent si aucun historique n'existait encore pour cet article
       if (!$new && $old && !blog_revisions($s)) {
         blog_revision_push($s, $old, 'Version initiale archivée', $meAdmin);
       }
@@ -171,16 +215,137 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $slug = (string)($_GET['a'] ?? ''); $cur = null;
 if (isset($form)) $cur = $form;
-elseif (isset($_GET['new'])) $cur = ['slug'=>'', 'title'=>'', 'h1'=>'', 'short'=>'', 'desc'=>'', 'cat'=>'Blog', 'date'=>$today, 'keywords'=>[], 'img'=>'', 'imgAlt'=>'', 'draft'=>true, 'body'=>'', '_new'=>true];
+elseif (isset($_GET['new'])) { $cur = ['slug'=>'', 'title'=>'', 'h1'=>'', 'short'=>'', 'desc'=>'', 'cat'=>'Blog', 'date'=>$today, 'keywords'=>[], 'img'=>'', 'imgAlt'=>'', 'draft'=>true, 'body'=>'', '_new'=>true]; $editLang = 'fr'; }
 elseif ($slug !== '' && isset($all[$slug])) $cur = $all[$slug];
+
+// Cas 1b : Traduction d'un article existant dans une langue secondaire active ($editLang !== 'fr')
+if ($cur && empty($cur['_new']) && $multiOn && $editLang !== 'fr'):
+  $doneLangs = pvs_entity_translated_langs('article', $cur['slug']);
+  $savedTr   = pvs_entity_translation('article', $cur['slug'], $editLang);
+  $tr        = $trForm ?? $savedTr ?? ['h1'=>'', 'title'=>'', 'desc'=>'', 'cat'=>'', 'keywords'=>[], 'imgAlt'=>'', 'body'=>''];
+  $langLabel = $activeLangs[$editLang]['label'] ?? strtoupper($editLang);
+  $isPublic  = empty($cur['draft']) && $cur['date'] <= $today;
+  $pvHref    = $isPublic
+    ? '/blog/'.$cur['slug'].'?lang='.urlencode($editLang)
+    : '/blog/'.$cur['slug'].'?preview='.pvs_preview_token('article', $cur['slug']).'&lang='.urlencode($editLang);
+  $coverUrl  = art_cover_url((string)($cur['img'] ?? ''));
+
+  $frHtmlBody = ($cur['_src'] ?? 'admin') === 'code'
+    ? clean_html(blog_html($cur, $tarifs, $slugs))
+    : (string)($cur['body'] ?? '');
+  $frCopySnap = json_encode([
+    'h1'       => (string)($cur['h1'] ?? ''),
+    'title'    => (string)($cur['title'] ?? ''),
+    'desc'     => (string)($cur['desc'] ?? ''),
+    'cat'      => (string)($cur['cat'] ?? 'Blog'),
+    'keywords' => array_values($cur['keywords'] ?? []),
+    'imgAlt'   => (string)($cur['imgAlt'] ?? ''),
+    'body'     => $frHtmlBody,
+  ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+
+  head('Traduire l’article ('.$langLabel.')', 'articles');
+  admin_lang_tabs($editLang, static fn(string $lc): string => '/admin/articles.php?a='.urlencode($cur['slug']).'&lang='.urlencode($lc), $doneLangs);
+?>
+<?php foreach ($errs as $e): ?><p class="fl err" role="alert"><?= aico('alert') ?><span><?= h($e) ?></span></p><?php endforeach; ?>
+
+<form method="post" class="card" data-seo-form>
+  <input type="hidden" name="csrf" value="<?= csrf() ?>">
+  <input type="hidden" name="op" value="save_tr">
+  <input type="hidden" name="slug" value="<?= h($cur['slug']) ?>">
+  <input type="hidden" name="lang" value="<?= h($editLang) ?>">
+
+  <div class="ch" style="margin-bottom:.8rem;flex-wrap:wrap">
+    <div>
+      <h2 style="display:flex;align-items:center;gap:.55rem">
+        <?= pvs_flag_svg($editLang, 20) ?>
+        <span>Traduction <?= h($langLabel) ?></span>
+        <?php if ($savedTr): ?><span class="tag t-ok">Enregistrée en base</span><?php else: ?><span class="tag t-warn">Non traduit</span><?php endif; ?>
+      </h2>
+      <p class="mut" style="margin:.2rem 0 0">L’adresse URL (<code>/blog/<?= h($cur['slug']) ?></code>), la date et l’image de couverture sont partagées avec l’article français.</p>
+    </div>
+    <button type="button" class="btn alt sm" data-load-revision="<?= h((string)$frCopySnap) ?>">Pré-remplir avec le texte français</button>
+  </div>
+
+  <label>Titre de l’article traduit (H1)
+    <span class="ref-fr">FR : <?= h($cur['h1']) ?></span>
+    <input name="h1" value="<?= h((string)($tr['h1'] ?? '')) ?>" maxlength="140" required placeholder="<?= h($cur['h1']) ?>">
+  </label>
+  <?= seo_counter_html('h1') ?>
+
+  <div class="row">
+    <div>
+      <label>Catégorie traduite
+        <span class="ref-fr">FR : <?= h($cur['cat'] ?? 'Blog') ?></span>
+        <input name="cat" value="<?= h((string)($tr['cat'] ?? '')) ?>" placeholder="<?= h($cur['cat'] ?? 'Blog') ?>">
+      </label>
+    </div>
+    <div>
+      <label>Mots-clés traduits <small>séparés par des virgules</small>
+        <?php if (!empty($cur['keywords'])): ?><span class="ref-fr">FR : <?= h(implode(', ', $cur['keywords'])) ?></span><?php endif; ?>
+        <input name="keywords" value="<?= h(implode(', ', $tr['keywords'] ?? [])) ?>">
+      </label>
+    </div>
+  </div>
+
+  <label>Titre SEO Google (<code>&lt;title&gt;</code>)
+    <span class="ref-fr">FR : <?= h($cur['title']) ?></span>
+    <input name="title" value="<?= h((string)($tr['title'] ?? '')) ?>" maxlength="120" placeholder="<?= h($cur['title']) ?>">
+  </label>
+  <?= seo_counter_html('title') ?>
+
+  <label>Résumé / Méta-description (200 car. max)
+    <span class="ref-fr">FR : <?= h($cur['desc']) ?></span>
+    <textarea name="desc" rows="3" maxlength="200" data-no-cc required placeholder="<?= h($cur['desc']) ?>"><?= h((string)($tr['desc'] ?? '')) ?></textarea>
+  </label>
+  <?= seo_counter_html('desc') ?>
+
+  <?php
+  $pvData = array_merge($cur, array_filter([
+    'h1'    => $tr['h1'] ?? '',
+    'title' => $tr['title'] ?? '',
+    'desc'  => $tr['desc'] ?? '',
+  ]));
+  seo_preview_panel('/blog/', $pvData, $coverUrl);
+  ?>
+
+  <label>Description de l’image traduite (attribut <code>alt</code>)
+    <?php if (!empty($cur['imgAlt'])): ?><span class="ref-fr">FR : <?= h($cur['imgAlt']) ?></span><?php endif; ?>
+    <input name="imgAlt" value="<?= h((string)($tr['imgAlt'] ?? '')) ?>" placeholder="<?= h($cur['imgAlt'] ?? '') ?>">
+  </label>
+
+  <?php editor((string)($tr['body'] ?? '')); ?>
+
+  <div class="bar">
+    <button class="btn"><?= aico('check') ?>Enregistrer la traduction (<?= strtoupper(h($editLang)) ?>)</button>
+    <a class="btn alt" href="/admin/articles.php">Retour à la liste</a>
+    <a class="btn alt" href="<?= h($pvHref) ?>" target="_blank" rel="noopener"><?= aico('ext') ?><?= $isPublic ? 'Voir en '.h($langLabel).' ↗' : 'Aperçu en '.h($langLabel).' ↗' ?></a>
+  </div>
+</form>
+
+<?php if ($savedTr): ?>
+<form method="post" class="card" onsubmit="return confirm('Supprimer uniquement la traduction <?= h($langLabel) ?> de cet article ?')">
+  <input type="hidden" name="csrf" value="<?= csrf() ?>">
+  <input type="hidden" name="op" value="delete_tr">
+  <input type="hidden" name="slug" value="<?= h($cur['slug']) ?>">
+  <input type="hidden" name="lang" value="<?= h($editLang) ?>">
+  <button class="btn red sm"><?= aico('trash') ?>Supprimer la traduction <?= h($langLabel) ?></button>
+</form>
+<?php endif;
+
+foot(); exit; endif;
 
 // Cas 1 : Article historique en fichier PHP (convertible)
 if ($cur && ($cur['_src'] ?? 'admin') === 'code'):
   $codePvUrl = '/blog/'.$cur['slug'].'?preview='.pvs_preview_token('article', $cur['slug']);
-  head('Article intégré au code', 'articles'); ?>
+  $doneLangs = $multiOn ? pvs_entity_translated_langs('article', $cur['slug']) : [];
+  head('Article intégré au code', 'articles');
+  if ($multiOn) {
+    admin_lang_tabs('fr', static fn(string $lc): string => '/admin/articles.php?a='.urlencode($cur['slug']).'&lang='.urlencode($lc), $doneLangs);
+  }
+?>
 <div class="card">
   <h2><?= h($cur['h1']) ?></h2>
-  <p>Cet article est stocké dans un fichier du site (<code>content/articles/</code>) afin de lire dynamiquement vos grilles tarifaires. Vous pouvez le <strong>masquer</strong>, le <strong>prévisualiser</strong> ou le <strong>convertir</strong> en article éditable dans le tableau de bord (avec historique des versions et éditeur riche).</p>
+  <p>Cet article est stocké dans un fichier du site (<code>content/articles/</code>) afin de lire dynamiquement vos grilles tarifaires. Vous pouvez le <strong>masquer</strong>, le <strong>prévisualiser</strong><?= $multiOn ? ', le <strong>traduire</strong> via les onglets de langue ci-dessus,' : '' ?> ou le <strong>convertir</strong> en article éditable dans le tableau de bord (avec historique des versions et éditeur riche).</p>
   <div class="bar">
     <form method="post"><input type="hidden" name="csrf" value="<?= csrf() ?>"><input type="hidden" name="slug" value="<?= h($cur['slug']) ?>"><input type="hidden" name="op" value="convert"><button class="btn">Convertir pour le modifier</button></form>
     <form method="post"><input type="hidden" name="csrf" value="<?= csrf() ?>"><input type="hidden" name="slug" value="<?= h($cur['slug']) ?>"><input type="hidden" name="op" value="toggle"><button class="btn alt"><?= empty($cur['draft']) ? 'Masquer du site' : 'Afficher sur le site' ?></button></form>
@@ -194,15 +359,19 @@ if ($cur && ($cur['_src'] ?? 'admin') === 'code'):
 </div>
 <?php foot(); exit; endif;
 
-// Cas 2 : Création ou édition d'un article
+// Cas 2 : Création ou édition d'un article (Français)
 if ($cur):
   $isNew     = !empty($cur['_new']);
   $isPublic  = !$isNew && empty($cur['draft']) && $cur['date'] <= $today;
   $pvHref    = !$isNew && $cur['slug'] !== '' ? '/blog/'.$cur['slug'].'?preview='.pvs_preview_token('article', $cur['slug']) : '';
   $coverUrl  = art_cover_url((string)($cur['img'] ?? ''));
   $revisions = !$isNew && $cur['slug'] !== '' ? blog_revisions($cur['slug']) : [];
+  $doneLangs = (!$isNew && $multiOn && $cur['slug'] !== '') ? pvs_entity_translated_langs('article', $cur['slug']) : [];
 
   head($isNew ? 'Nouvel article' : 'Modifier l’article', 'articles');
+  if (!$isNew && $multiOn) {
+    admin_lang_tabs('fr', static fn(string $lc): string => '/admin/articles.php?a='.urlencode($cur['slug']).'&lang='.urlencode($lc), $doneLangs);
+  }
 ?>
 <?php foreach ($errs as $e): ?><p class="fl err" role="alert"><?= aico('alert') ?><span><?= h($e) ?></span></p><?php endforeach; ?>
 
@@ -370,33 +539,61 @@ foot(); exit; endif;
 // Cas 3 : Liste de tous les articles
 $rows = $all; uasort($rows, fn($x, $y) => strcmp($y['date'], $x['date']));
 head('Articles', 'articles'); ?>
-<div class="bar" style="margin:0 0 1rem"><a class="btn" href="/admin/articles.php?new=1"><?= aico('plus') ?>Nouvel article</a></div>
+<div class="bar" style="margin:0 0 1rem;justify-content:space-between">
+  <a class="btn" href="/admin/articles.php?new=1"><?= aico('plus') ?>Nouvel article</a>
+  <?php if ($multiOn): ?>
+    <span class="mut" style="font-size:.88rem;display:inline-flex;align-items:center;gap:.45rem">
+      <?= aico('globe') ?> Multilingue actif : cliquez sur un drapeau pour traduire un article.
+    </span>
+  <?php endif; ?>
+</div>
 <div class="card">
   <table>
-    <tr><th>Titre</th><th>Date</th><th>Statut</th><th style="text-align:right">Actions</th></tr>
+    <tr>
+      <th>Titre</th>
+      <th>Date</th>
+      <th>Statut</th>
+      <?php if ($multiOn): ?><th>Traductions</th><?php endif; ?>
+      <th style="text-align:right">Actions</th>
+    </tr>
     <?php foreach ($rows as $a):
-      $stLabel  = art_status($a, $today);
-      $isLive   = empty($a['draft']) && $a['date'] <= $today;
-      $rowPvUrl = '/blog/'.$a['slug'].'?preview='.pvs_preview_token('article', $a['slug']);
+      $stLabel   = art_status($a, $today);
+      $isLive    = empty($a['draft']) && $a['date'] <= $today;
+      $rowPvUrl  = '/blog/'.$a['slug'].'?preview='.pvs_preview_token('article', $a['slug']);
+      $rowLangs  = $multiOn ? pvs_entity_translated_langs('article', $a['slug']) : [];
     ?>
     <tr>
       <td>
-        <a href="/admin/articles.php?a=<?= h($a['slug']) ?>"><?= h($a['h1']) ?></a>
+        <a href="/admin/articles.php?a=<?= h($a['slug']) ?><?= $editLang !== 'fr' ? '&amp;lang='.urlencode($editLang) : '' ?>"><?= h($a['h1']) ?></a>
         <?= $a['_src'] === 'code' ? ' <span class="tag">code</span>' : '' ?>
       </td>
       <td class="mut"><?= blog_date($a['date']) ?></td>
       <td><span class="tag"><?= $stLabel ?></span></td>
+      <?php if ($multiOn): ?>
+      <td>
+        <div style="display:flex;align-items:center;gap:.35rem;flex-wrap:wrap">
+          <?php foreach ($activeLangs as $lc => $lm):
+            $hasTr = ($lc === 'fr') || in_array($lc, $rowLangs, true);
+          ?>
+            <a class="btn alt sm" style="padding:.22rem .5rem;opacity:<?= $hasTr ? '1' : '.62' ?>" href="/admin/articles.php?a=<?= urlencode($a['slug']) ?>&amp;lang=<?= urlencode($lc) ?>" title="<?= h($lm['label']).' : '.($hasTr ? 'Traduit (modifier)' : 'Traduire cet article') ?>">
+              <?= pvs_flag_svg($lc, 15) ?>
+              <span style="font-size:.76rem"><?= strtoupper(h($lc)) ?><?= $hasTr ? ' ✓' : '' ?></span>
+            </a>
+          <?php endforeach; ?>
+        </div>
+      </td>
+      <?php endif; ?>
       <td class="bar">
         <?php if ($isLive): ?>
           <a class="btn alt sm" href="/blog/<?= h($a['slug']) ?>" target="_blank" rel="noopener" title="Voir l’article publié"><?= aico('ext') ?>Voir</a>
         <?php else: ?>
           <a class="btn alt sm" href="<?= h($rowPvUrl) ?>" target="_blank" rel="noopener" title="Prévisualiser ce brouillon ou article programmé"><?= aico('ext') ?>Aperçu</a>
         <?php endif; ?>
-        <a class="btn sm" href="/admin/articles.php?a=<?= h($a['slug']) ?>">Ouvrir</a>
+        <a class="btn sm" href="/admin/articles.php?a=<?= h($a['slug']) ?><?= $editLang !== 'fr' ? '&amp;lang='.urlencode($editLang) : '' ?>">Ouvrir</a>
       </td>
     </tr>
     <?php endforeach; ?>
-    <?php if (!$rows): ?><tr><td colspan="4" class="mut">Aucun article.</td></tr><?php endif; ?>
+    <?php if (!$rows): ?><tr><td colspan="<?= $multiOn ? 5 : 4 ?>" class="mut">Aucun article.</td></tr><?php endif; ?>
   </table>
 </div>
 <?php foot();

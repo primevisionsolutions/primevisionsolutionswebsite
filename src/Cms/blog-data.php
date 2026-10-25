@@ -25,19 +25,34 @@ function blog_all(): array {
 }
 
 // Articles visibles sur le site : ni brouillon ni masqué, date atteinte (une date future programme la publication).
-function blog_articles(): array {
-  static $list = null;
-  if ($list !== null) return $list;
+function blog_articles(?string $lang = null): array {
+  static $cache = [];
+  $lang ??= function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr';
+  if (isset($cache[$lang])) return $cache[$lang];
   $list = array_filter(blog_all(), fn($a) => empty($a['draft']) && $a['date'] <= date('Y-m-d'));
   uasort($list, fn($x, $y) => strcmp($y['date'], $x['date']));
-  return $list;
+  if ($lang !== 'fr' && function_exists('blog_localize_article')) {
+    foreach ($list as $k => $a) $list[$k] = blog_localize_article($a, $lang);
+  }
+  return $cache[$lang] = $list;
 }
 
-function blog_date(string $d): string {
-  $m = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function blog_date(string $d, ?string $lang = null): string {
+  $lang ??= function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr';
   $t = strtotime($d);
   $j = (int)date('j', $t);
-  return ($j === 1 ? '1er' : $j).' '.$m[(int)date('n', $t) - 1].' '.date('Y', $t);
+  $n = (int)date('n', $t) - 1;
+  $y = date('Y', $t);
+  return match ($lang) {
+    'en' => ['January','February','March','April','May','June','July','August','September','October','November','December'][$n].' '.$j.', '.$y,
+    'es' => $j.' de '.['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][$n].' de '.$y,
+    'de' => $j.'. '.['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][$n].' '.$y,
+    'it' => $j.' '.['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'][$n].' '.$y,
+    'pt' => $j.' de '.['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][$n].' de '.$y,
+    'nl' => $j.' '.['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'][$n].' '.$y,
+    'ar' => $j.' '.['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][$n].' '.$y,
+    default => ($j === 1 ? '1er' : $j).' '.['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][$n].' '.$y,
+  };
 }
 
 function blog_html(array $a, array $tarifs, array $slugs): string {

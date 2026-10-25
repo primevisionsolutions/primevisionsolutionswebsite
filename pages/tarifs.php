@@ -3,8 +3,8 @@
 // critères de chiffrage et FAQ structurée. Sans JavaScript, toutes les offres restent visibles.
 $page    = 'tarifs';
 $webType = 'CollectionPage';
-$title   = 'Tarifs création site web, application et chatbot IA | Prime Vision';
-$desc    = 'Consultez nos tarifs indicatifs HT : création de site internet professionnel, boutique en ligne, application sur mesure, chatbot IA et maintenance. Devis gratuit.';
+$title   = t('trf.seo.title');
+$desc    = t('trf.seo.desc');
 $extraCss = ['/assets/css/tarifs.css'];
 
 $ico = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'ai'=>'spark', 'ux'=>'user', 'maint'=>'shield'];
@@ -17,18 +17,12 @@ $eyebrows = [
   'maint' => 'Suivi & sécurité',
 ];
 $factors = [
-  ['layers',  'L’ampleur du projet',      'Nombre de pages, d’écrans, de gabarits sur mesure ou de références produits à prévoir dans votre catalogue.'],
-  ['bolt',    'Les fonctions spécifiques', 'Paiement en ligne, comptes et droits d’accès, espace client ou connexions à vos logiciels existants.'],
-  ['message', 'Les contenus',              'Textes et visuels fournis par vos soins, ou rédigés, structurés et préparés avec notre accompagnement.'],
-  ['spark',   'Les délais souhaités',      'Un calendrier standard planifié ensemble, ou une échéance serrée demandant une organisation dédiée.'],
+  ['layers',  t('trf.fac.1.t'), t('trf.fac.1.d')],
+  ['bolt',    t('trf.fac.2.t'), t('trf.fac.2.d')],
+  ['message', t('trf.fac.3.t'), t('trf.fac.3.d')],
+  ['spark',   t('trf.fac.4.t'), t('trf.fac.4.d')],
 ];
-$pricingFaq = [
-  ['Pourquoi les prix sont-ils indiqués « à partir de » ?', 'Chaque projet est différent. Le prix de départ correspond au périmètre de base détaillé dans la formule ; le devis écrit fixe ensuite le prix exact après un premier échange.'],
-  ['Le devis est-il gratuit et sans engagement ?', 'Oui, intégralement. Vous recevez une première analyse et un devis écrit détaillé avant tout démarrage, puis vous décidez librement.'],
-  ['Les prix affichés incluent-ils la TVA ?', 'Non, tous les montants publiés sur cette page sont indiqués hors taxes (HT). Le devis précise le montant HT et TTC.'],
-  ['Comment choisir entre deux formules ?', 'Décrivez simplement votre besoin : nous vous orientons vers la formule la plus juste, ou vers une proposition sur mesure si votre projet sort du cadre standard.'],
-  ['La maintenance est-elle obligatoire après la mise en ligne ?', 'Non. Vous êtes propriétaire du code et des accès : vous pouvez gérer votre outil en interne ou nous confier son suivi via un forfait mensuel sans durée minimale imposée.'],
-];
+$pricingFaq = !empty($faq) ? $faq : [];
 
 $totalOffers = 0;
 foreach ($services as $sk => $_s) {
@@ -56,14 +50,14 @@ include TEMPLATES_PATH.'/header.php'; ?>
   <span class="orb o2" data-par=".06"></span>
   <span class="orb o3" data-par="-.04"></span>
   <div class="wrap" style="position:relative">
-    <p class="trf-kicker" data-r>Grille tarifaire</p>
-    <h1 class="post-h1" data-r style="--i:1">Tarifs de création de site web, boutique en ligne, application et <span class="trf-grad">chatbot IA</span></h1>
-    <p class="lead" data-r style="--i:2">Des prix clairs, dès le départ. Chaque formule indique un prix de départ HT et un délai indicatif. Votre devis écrit fixe le prix exact, sans engagement.</p>
-    <ul class="trf-badges" data-r style="--i:3" aria-label="Nos garanties tarifaires">
-      <li><?= icon('tag') ?><span>Tarifs publics hors taxes</span></li>
-      <li><?= icon('check') ?><span>Devis gratuit &amp; sans engagement</span></li>
-      <li><?= icon('layers') ?><span>Validation étape par étape</span></li>
-      <li><?= icon('shield') ?><span>Code &amp; accès 100 % à vous</span></li>
+    <p class="trf-kicker" data-r><?= e(t('trf.kicker')) ?></p>
+    <h1 class="post-h1" data-r style="--i:1"><?= e(t('trf.h1_1')) ?> <span class="trf-grad"><?= e(t('trf.h1_2')) ?></span></h1>
+    <p class="lead" data-r style="--i:2"><?= e(t('trf.lead')) ?></p>
+    <ul class="trf-badges" data-r style="--i:3" aria-label="Garanties">
+      <li><?= icon('tag') ?><span><?= e(t('trf.bdg.1')) ?></span></li>
+      <li><?= icon('check') ?><span><?= e(t('trf.bdg.2')) ?></span></li>
+      <li><?= icon('layers') ?><span><?= e(t('trf.bdg.3')) ?></span></li>
+      <li><?= icon('shield') ?><span><?= e(t('trf.bdg.4')) ?></span></li>
     </ul>
   </div>
 </section>
@@ -75,16 +69,16 @@ include TEMPLATES_PATH.'/header.php'; ?>
     <aside class="trf-side" aria-label="Filtrer les offres et tarifs">
       <div class="trf-panel">
         <label class="trf-search">
-          <span class="sr">Rechercher une offre ou une fonctionnalité</span>
+          <span class="sr"><?= e(t('trf.search_ph')) ?></span>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input type="search" id="trf-q" placeholder="Rechercher une offre…" autocomplete="off">
+          <input type="search" id="trf-q" placeholder="<?= e(t('trf.search_ph')) ?>" autocomplete="off">
         </label>
 
-        <p class="trf-h" id="trf-hc">Catégories</p>
+        <p class="trf-h" id="trf-hc"><?= e(t('nav.services')) ?></p>
         <div class="trf-cats" role="group" aria-labelledby="trf-hc">
           <button type="button" class="trf-cat" data-cat="all" aria-pressed="true">
             <span class="trf-ic"><?= icon('layers') ?></span>
-            <span class="trf-lab">Toutes les offres</span>
+            <span class="trf-lab"><?= e(t('trf.all_offers')) ?></span>
             <span class="trf-n"><?= (int)$totalOffers ?></span>
           </button>
           <?php foreach ($services as $k => $s): $cnt = count($tarifs[$k][1] ?? []); if (!$cnt) continue; ?>
@@ -119,9 +113,9 @@ include TEMPLATES_PATH.'/header.php'; ?>
       </div>
 
       <div class="trf-cta">
-        <h2>Projet sur mesure ?</h2>
-        <p>Décrivez-le en quelques lignes : première analyse et devis écrit, sans engagement.</p>
-        <a class="btn" href="/contact">Demander un devis</a>
+        <h2><?= e(t('trf.side_h2')) ?></h2>
+        <p><?= e(t('trf.side_p')) ?></p>
+        <a class="btn" href="/contact"><?= e(t('nav.cta')) ?></a>
       </div>
     </aside>
 
@@ -130,9 +124,8 @@ include TEMPLATES_PATH.'/header.php'; ?>
         <p class="trf-count" role="status" aria-live="polite">
           <b id="trf-num"><?= (int)$totalOffers ?></b>
           <span id="trf-word">offre<?= $totalOffers > 1 ? 's' : '' ?></span>
-          <span class="trf-sub" id="trf-sub">réparties sur <?= count($services) ?> expertises</span>
         </p>
-        <span class="trf-ht-pill">Prix de départ hors taxes (HT)</span>
+        <span class="trf-ht-pill"><?= e(t('trf.ht_pill')) ?></span>
       </div>
 
       <div class="trf-groups" id="trf-groups">
@@ -250,9 +243,9 @@ include TEMPLATES_PATH.'/header.php'; ?>
 
 <section class="band dark trf-factors">
   <div class="wrap">
-    <p class="trf-eyebrow" data-r>Transparence</p>
-    <h2 data-r>Ce qui fait varier le prix d’un projet</h2>
-    <p class="lead" data-r style="--i:1">Les prix affichés sont des tarifs de départ correspondant à un périmètre précis. Votre devis tient compte de quatre éléments principaux.</p>
+    <p class="trf-eyebrow" data-r><?= e(t('trf.fac.eye')) ?></p>
+    <h2 data-r><?= e(t('trf.fac.h2')) ?></h2>
+    <p class="lead" data-r style="--i:1"><?= e(t('trf.fac.lead')) ?></p>
     <div class="trf-fgrid">
       <?php foreach ($factors as $fi => [$fic, $ft, $fd]): ?>
       <article class="trf-fcard" data-r style="--i:<?= $fi % 4 ?>">
@@ -263,8 +256,8 @@ include TEMPLATES_PATH.'/header.php'; ?>
       <?php endforeach; ?>
     </div>
     <div class="trf-note-bar" data-r>
-      <p><strong>Bon à savoir :</strong> tous les prix sont indiqués hors taxes. Les frais de tiers éventuels (nom de domaine, hébergement, licences, commissions de paiement) sont systématiquement précisés dans le devis.</p>
-      <a class="btn" href="/contact">Chiffrer mon projet</a>
+      <p><?= e(t('trf.note')) ?></p>
+      <a class="btn" href="/contact"><?= e(t('nav.cta')) ?></a>
     </div>
   </div>
 </section>
@@ -272,8 +265,8 @@ include TEMPLATES_PATH.'/header.php'; ?>
 <section class="band trf-faq-sec">
   <div class="wrap trf-faq-wrap">
     <div class="trf-faq-intro" data-r>
-      <p class="trf-eyebrow">Questions fréquentes</p>
-      <h2>Tout savoir sur nos tarifs</h2>
+      <p class="trf-eyebrow"><?= e(t('home.faq.h2')) ?></p>
+      <h2><?= e(t('trf.faq.h2')) ?></h2>
       <p>Une hésitation entre deux formules ou une question sur le déroulement ? Échangeons simplement avant tout engagement.</p>
       <div class="actions">
         <a class="btn alt" href="/contact">Nous poser une question</a>

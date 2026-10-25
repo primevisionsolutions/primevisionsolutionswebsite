@@ -9,8 +9,8 @@ $auditCsrf = $_SESSION['pvs_audit_csrf'];
 
 $page    = 'audit-gratuit';
 $webType = 'WebApplication';
-$title   = 'Audit gratuit de site web en direct (SEO, Vitesse, Sécurité & IA) | Prime Vision';
-$desc    = 'Analysez gratuitement votre site internet en quelques secondes : score sur 100, vitesse serveur, référencement SEO, sécurité HTTPS/RGPD, mobile et rapport PDF complet.';
+$title   = t('aud.seo.title');
+$desc    = t('aud.seo.desc');
 $extraCss = ['/assets/css/audit.css'];
 
 $auditFaq = [
@@ -44,9 +44,9 @@ include TEMPLATES_PATH.'/header.php';
   <span class="orb o2" data-par=".06"></span>
   <span class="orb o3" data-par="-.04"></span>
   <div class="wrap aud-hero-wrap">
-    <p class="aud-kicker" data-r><span class="aud-kicker-dot" aria-hidden="true"></span>Diagnostic technique &amp; commercial en direct</p>
-    <h1 class="post-h1" data-r style="--i:1">Auditez gratuitement votre site web et obtenez votre <span class="aud-grad">score sur 100 &amp; rapport PDF</span></h1>
-    <p class="lead" data-r style="--i:2">Entrez l’adresse de votre site : en quelques secondes, nous analysons sa vitesse, son référencement Google, sa sécurité HTTPS/RGPD, son adaptation mobile et sa capacité à convertir vos visiteurs.</p>
+    <p class="aud-kicker" data-r><span class="aud-kicker-dot" aria-hidden="true"></span><?= e(t('aud.kicker')) ?></p>
+    <h1 class="post-h1" data-r style="--i:1"><?= e(t('aud.h1_1')) ?> <span class="aud-grad"><?= e(t('aud.h1_2')) ?></span></h1>
+    <p class="lead" data-r style="--i:2"><?= e(t('aud.lead')) ?></p>
 
     <div class="aud-search-card" data-r style="--i:3">
       <form class="aud-form" id="aud-form" novalidate>
@@ -54,14 +54,14 @@ include TEMPLATES_PATH.'/header.php';
           <span class="aud-globe" aria-hidden="true">
             <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18"/></svg>
           </span>
-          <label class="sr" for="aud-url">Adresse du site internet à auditer</label>
+          <label class="sr" for="aud-url">URL</label>
           <input type="url" id="aud-url" name="url" placeholder="Ex. votresite.fr ou https://www.entreprise.fr" autocomplete="url" spellcheck="false" required>
         </div>
         <button type="submit" class="btn aud-submit" id="aud-submit">
           <span class="aud-submit-ic" aria-hidden="true">
             <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M21 12h-3M12 21v-3M3 12h3"/></svg>
           </span>
-          <span>Lancer l’audit gratuit</span>
+          <span><?= e(t('aud.btn')) ?></span>
         </button>
       </form>
 

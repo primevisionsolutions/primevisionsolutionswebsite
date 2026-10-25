@@ -26,7 +26,7 @@ if (isset($published[$slug])) {
     require __DIR__.'/404.php';
     exit;
   }
-  $a         = $allWithDrafts[$slug];
+  $a         = blog_localize_article($allWithDrafts[$slug], pvs_current_lang());
   $isPreview = true;
   $noindex   = true;
   header('X-Robots-Tag: noindex, nofollow');
@@ -36,7 +36,7 @@ $siteUrl = 'https://primevisionsolutions.fr';
 $page = 'blog'; $webType = 'WebPage'; $ogType = 'article';
 $canonicalPath = '/blog/'.$slug; $canonical = $siteUrl.$canonicalPath;
 $title = $a['title']; $desc = $a['desc'];
-$crumbTrail = [['Blog', $siteUrl.'/blog'], [$a['short'] ?? $a['h1'], $canonical]];
+$crumbTrail = [[t('nav.blog', 'Blog'), $siteUrl.'/blog'], [$a['short'] ?? $a['h1'], $canonical]];
 
 // Corps de l'article : on ajoute un identifiant à chaque titre h2 et on construit le sommaire.
 $html = blog_html($a, $tarifs, $slugs);
@@ -101,20 +101,20 @@ include TEMPLATES_PATH.'/header.php'; ?>
 </div>
 <?php endif; ?>
 <section class="band dark center" style="padding-bottom:3.5rem"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
-<div class="wrap" style="position:relative"><p class="post-meta center-meta" data-r><span class="post-cat"><?= e($a['cat']) ?></span><time datetime="<?= e($a['date']) ?>"><?= e(blog_date($a['date'])) ?></time><span><?= $minutes ?> min de lecture</span></p>
+<div class="wrap" style="position:relative"><p class="post-meta center-meta" data-r><span class="post-cat"><?= e($a['cat']) ?></span><time datetime="<?= e($a['date']) ?>"><?= e(blog_date($a['date'])) ?></time><span><?= $minutes ?> <?= e(t('blg.read_min', 'min de lecture')) ?></span></p>
 <h1 class="post-h1" data-r style="--i:1"><?= e($a['h1']) ?></h1><p class="lead" data-r style="--i:2"><?= e($desc) ?></p></div></section>
 
 <section class="band" style="padding-top:clamp(2rem,5vw,3.5rem)"><div class="wrap">
-  <nav class="crumbs" aria-label="Fil d’Ariane"><a href="/">Accueil</a> <span aria-hidden="true">/</span> <a href="/blog">Blog</a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e($a['short'] ?? $a['h1']) ?></span></nav>
+  <nav class="crumbs" aria-label="Fil d’Ariane"><a href="/"><?= e(t('nav.home')) ?></a> <span aria-hidden="true">/</span> <a href="/blog"><?= e(t('nav.blog')) ?></a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e($a['short'] ?? $a['h1']) ?></span></nav>
   <article class="article">
     <?= photo($a['img'] ?? '', $a['imgAlt'] ?? '', 'banner post-banner', false) ?>
     <?php if (count($toc) > 2): ?>
-    <nav class="toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">Dans cet article</p><ol><?php foreach ($toc as [$id, $t]): ?><li><a href="#<?= $id ?>"><?= htmlspecialchars($t) ?></a></li><?php endforeach; ?></ol></nav>
+    <nav class="toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h"><?= e(t('blg.toc', 'Dans cet article')) ?></p><ol><?php foreach ($toc as [$id, $tocT]): ?><li><a href="#<?= $id ?>"><?= htmlspecialchars($tocT) ?></a></li><?php endforeach; ?></ol></nav>
     <?php endif; ?>
     <div class="article-body"><?= $html ?></div>
 
     <aside class="sh" data-share data-url="<?= e($canonical) ?>" data-title="<?= e($a['h1']) ?>" aria-labelledby="sh-h">
-      <p class="sh-h" id="sh-h">Cet article vous a été utile ? Partagez-le</p>
+      <p class="sh-h" id="sh-h"><?= e(t('blg.share', 'Cet article vous a été utile ? Partagez-le')) ?></p>
       <ul class="sh-list">
         <?php foreach ($shares as $k => [$label, $href, $svg, $pop]): ?>
         <li><a class="sh-b sh-<?= $k ?>" href="<?= e($href) ?>"<?= $pop ? ' data-pop target="_blank" rel="noopener noreferrer"' : '' ?> aria-label="Partager sur <?= e($label) ?><?= $pop ? ' (nouvel onglet)' : '' ?>"><?= $svg ?><span><?= e($label) ?></span></a></li>
@@ -127,7 +127,7 @@ include TEMPLATES_PATH.'/header.php'; ?>
 
     <p class="post-updated">Publié le <time datetime="<?= $a['date'] ?>"><?= blog_date($a['date']) ?></time><?php if (($a['updated'] ?? $a['date']) !== $a['date']): ?>, mis à jour le <time datetime="<?= $a['updated'] ?>"><?= blog_date($a['updated']) ?></time><?php endif; ?> par l’équipe Prime Vision Solutions.</p>
   </article>
-  <p class="back"><a href="/blog">← Tous les articles</a></p>
+  <p class="back"><a href="/blog"><?= e(t('blg.back', '← Tous les articles')) ?></a></p>
 </div></section>
 <script src="/assets/js/share.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/share.js') ?>" defer></script>
 <?php include TEMPLATES_PATH.'/footer.php'; ?>

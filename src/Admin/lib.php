@@ -104,6 +104,7 @@ function aico(string $n): string {
     'edit'   => '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
     'trash'  => '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/>',
     'shield' => '<path d="M12 3l8 3.5V12c0 5-3.4 8.2-8 9.8-4.6-1.6-8-4.8-8-9.8V6.5z"/>',
+    'globe'  => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18"/>',
   ];
   return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'.($p[$n] ?? '').'</svg>';
 }
@@ -349,6 +350,25 @@ body.l{display:grid;place-items:center;min-height:100vh;padding:1.5rem;backgroun
   #menu{display:inline-grid}.top{padding:.6rem 1rem}main{padding:1.3rem 1rem 1.5rem}.vis span{display:none}.vis{width:40px;padding:0;justify-content:center}
 }
 @media(max-width:700px){.row{grid-template-columns:1fr}.ql{grid-template-columns:1fr}.pipe li{grid-template-columns:6rem 1fr 1.6rem}.hero{padding:1.3rem}.card{padding:1.1rem}}
+/* ---------- Onglets multilingues & Éditeur des textes du site ---------- */
+.lang-tabs{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;padding:.65rem .8rem;margin:0 0 1.1rem;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
+.lang-tab{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .85rem;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--mut);font-size:.86rem;font-weight:600;text-decoration:none;transition:all .16s ease}
+.lang-tab:hover{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.lang-tab.on{background:var(--surface);color:var(--ac);border-color:var(--ac);box-shadow:0 2px 10px -4px rgba(11,92,255,.25)}
+.lang-tab .ldot{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.lang-tab .ldot.ok{background:var(--ok)}
+.lang-tabs .lang-manage{margin-left:auto;font-size:.8rem;color:var(--mut);text-decoration:none;display:inline-flex;align-items:center;gap:.3rem;padding:.35rem .6rem;border-radius:8px}
+.lang-tabs .lang-manage:hover{color:var(--ac);background:var(--soft)}
+.sec-pills{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}
+.sec-pill{display:inline-flex;align-items:center;gap:.4rem;padding:.48rem .85rem;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--mut);font-size:.83rem;font-weight:600;text-decoration:none;transition:all .15s}
+.sec-pill:hover{border-color:var(--ac);color:var(--ink)}
+.sec-pill.on{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.ref-fr{display:block;margin:.22rem 0 .55rem;padding:.35rem .6rem;border-left:2px solid var(--ac);background:var(--surface2);border-radius:0 8px 8px 0;font-size:.79rem;color:var(--mut)}
+.txt-grp{padding:1.1rem;border-radius:12px;border:1px solid var(--line);background:var(--surface2);margin:0 0 1rem}
+.txt-grp h3{margin:0 0 .85rem;font-size:.98rem;color:var(--ink)}
+.offer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.85rem;margin-top:.75rem}
+.offer-box{padding:.9rem;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.offer-box h4{margin:0 0 .6rem;font-size:.9rem;display:flex;align-items:center;justify-content:space-between;gap:.4rem}
 CSS;
 
 // Gabarit : barre latérale groupée, barre du haut, notifications, palette de commandes (Ctrl+K).
@@ -360,15 +380,17 @@ function head(string $t, string $on = '', string $sub = ''): void {
       'newsletter' => ['Newsletter',          '/admin/newsletter.php',       'mail'],
     ],
     'Contenu' => [
-      'articles'     => ['Articles',      '/admin/articles.php',     'doc'],
-      'realisations' => ['Réalisations',  '/admin/realisations.php', 'image'],
-      'pages'        => ['Pages',         '/admin/pages.php',        'layers'],
-      'clients'      => ['Logos clients', '/admin/clients.php',      'users'],
+      'texts'        => ['Textes & prix du site', '/admin/texts.php',        'edit'],
+      'articles'     => ['Articles',              '/admin/articles.php',     'doc'],
+      'realisations' => ['Réalisations',          '/admin/realisations.php', 'image'],
+      'pages'        => ['Pages',                 '/admin/pages.php',        'layers'],
+      'clients'      => ['Logos clients',         '/admin/clients.php',      'users'],
     ],
     'Configuration' => [
-      'users'    => ['Comptes utilisateurs',  '/admin/users.php',    'user'],
-      'catalog'  => ['Services et tarifs',    '/admin/catalog.php',  'tag'],
-      'settings' => ['Coordonnées et accès',  '/admin/settings.php', 'cog'],
+      'languages' => ['Langues (Multilingue)', '/admin/languages.php', 'globe'],
+      'users'     => ['Comptes utilisateurs',  '/admin/users.php',     'user'],
+      'catalog'   => ['Services et tarifs',    '/admin/catalog.php',   'tag'],
+      'settings'  => ['Coordonnées et accès',  '/admin/settings.php',  'cog'],
     ],
   ];
   $me = current_admin();
@@ -376,7 +398,7 @@ function head(string $t, string $on = '', string $sub = ''): void {
   $newReq = $in ? admin_new_requests() : 0;
   $group = ''; $label = $t; $pal = [];
   foreach ($groups as $g => $items) foreach ($items as $k => [$l, $u, $ic]) { $pal[] = ['l'=>$l, 'u'=>PVS_BASE.$u, 'g'=>$g]; if ($k === $on) { $group = $g; $label = $l; } }
-  foreach ([['Ajouter un utilisateur', '/admin/users.php?new=1'], ['Nouvel article', '/admin/articles.php?new=1'], ['Nouvelle page', '/admin/pages.php?new=1'], ['Nouvelle réalisation', '/admin/realisations.php?new=1'], ['Ajouter un logo client', '/admin/clients.php?new=1']] as [$l, $u]) $pal[] = ['l'=>$l, 'u'=>PVS_BASE.$u, 'g'=>'Créer'];
+  foreach ([['Modifier les textes et prix du site', '/admin/texts.php'], ['Gérer les langues (Multilingue)', '/admin/languages.php'], ['Ajouter un utilisateur', '/admin/users.php?new=1'], ['Nouvel article', '/admin/articles.php?new=1'], ['Nouvelle page', '/admin/pages.php?new=1'], ['Nouvelle réalisation', '/admin/realisations.php?new=1'], ['Ajouter un logo client', '/admin/clients.php?new=1']] as [$l, $u]) $pal[] = ['l'=>$l, 'u'=>PVS_BASE.$u, 'g'=>'Créer'];
   $pal[] = ['l'=>'Voir le site', 'u'=>PVS_BASE.'/', 'g'=>'Site'];
   ?>
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
@@ -478,6 +500,24 @@ if(open&&items.length&&window.HTMLDialogElement){const d=document.createElement(
 <?php endif; ?>
 </body></html>
 <?php }
+
+// Barre d'onglets de langues (Français + toute langue activée dans /admin/languages.php).
+function admin_lang_tabs(string $currentLang, callable $urlBuilder, array $doneLangs = [], bool $showWhenSingle = false): void {
+  $active = pvs_active_languages();
+  if (!$showWhenSingle && count($active) <= 1) return;
+  echo '<div class="lang-tabs" role="tablist" aria-label="Langue d’édition">';
+  foreach ($active as $code => $meta) {
+    $isOn = ($code === $currentLang);
+    $hasDone = ($code === 'fr') || in_array($code, $doneLangs, true);
+    echo '<a class="lang-tab'.($isOn ? ' on' : '').'" role="tab" aria-selected="'.($isOn ? 'true' : 'false').'" href="'.h((string)$urlBuilder($code)).'">'
+      .pvs_flag_svg($code, 18)
+      .'<span>'.h($meta['label']).($meta['native_label'] !== $meta['label'] ? ' ('.h($meta['native_label']).')' : '').'</span>'
+      .(!empty($doneLangs) ? '<i class="ldot'.($hasDone ? ' ok' : '').'" title="'.($hasDone ? 'Traduit' : 'À traduire').'"></i>' : '')
+      .'</a>';
+  }
+  echo '<a class="lang-manage" href="/admin/languages.php">'.aico('globe').'<span>'.(count($active) > 1 ? 'Gérer les langues' : '+ Activer une langue').'</span></a>';
+  echo '</div>';
+}
 
 // Jauge + compteur temps réel pour les champs SEO (h1, title, desc).
 function seo_counter_html(string $key): string {

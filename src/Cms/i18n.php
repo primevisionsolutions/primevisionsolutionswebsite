@@ -1,0 +1,897 @@
+<?php
+// Système d'édition intégrale des textes/prix du site + Multilingue piloté depuis le tableau de bord.
+// Source de vérité : MySQL (tables site_languages, site_texts, site_article_translations + cms_records),
+// avec repli transparent sur fichiers JSON locaux si aucune base MySQL n'est configurée en développement.
+
+define('PVS_LANG_COOKIE', 'pv_lang');
+
+/**
+ * Catalogue des langues sélectionnables par l'administrateur dans /admin/languages.php.
+ * @return array<string, array{code:string,label:string,native:string,flag:string,dir:string,og:string,sort:int}>
+ */
+function pvs_available_languages(): array {
+  return [
+    'fr' => ['code'=>'fr', 'label'=>'Français',    'native'=>'Français',   'flag'=>'fr', 'dir'=>'ltr', 'og'=>'fr_FR', 'sort'=>1],
+    'en' => ['code'=>'en', 'label'=>'Anglais',     'native'=>'English',    'flag'=>'gb', 'dir'=>'ltr', 'og'=>'en_US', 'sort'=>2],
+    'es' => ['code'=>'es', 'label'=>'Espagnol',    'native'=>'Español',    'flag'=>'es', 'dir'=>'ltr', 'og'=>'es_ES', 'sort'=>3],
+    'de' => ['code'=>'de', 'label'=>'Allemand',    'native'=>'Deutsch',    'flag'=>'de', 'dir'=>'ltr', 'og'=>'de_DE', 'sort'=>4],
+    'it' => ['code'=>'it', 'label'=>'Italien',     'native'=>'Italiano',   'flag'=>'it', 'dir'=>'ltr', 'og'=>'it_IT', 'sort'=>5],
+    'pt' => ['code'=>'pt', 'label'=>'Portugais',   'native'=>'Português',  'flag'=>'pt', 'dir'=>'ltr', 'og'=>'pt_PT', 'sort'=>6],
+    'nl' => ['code'=>'nl', 'label'=>'Néerlandais', 'native'=>'Nederlands', 'flag'=>'nl', 'dir'=>'ltr', 'og'=>'nl_NL', 'sort'=>7],
+    'ar' => ['code'=>'ar', 'label'=>'Arabe',       'native'=>'العربية',    'flag'=>'ar', 'dir'=>'rtl', 'og'=>'ar_AR', 'sort'=>8],
+  ];
+}
+
+/**
+ * Drapeau SVG vectoriel net sur tous les systèmes (y compris Windows où les émojis drapeaux ne s'affichent pas).
+ */
+function pvs_flag_svg(string $langOrFlag, int $w = 20): string {
+  $avail = pvs_available_languages();
+  $flag = $avail[$langOrFlag]['flag'] ?? $langOrFlag;
+  $h = (int)round($w * 2 / 3);
+  $shapes = match ($flag) {
+    'fr' => '<rect width="8" height="16" fill="#002395"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#ED2939"/>',
+    'gb', 'en' => '<rect width="24" height="16" fill="#012169"/>'
+      .'<path d="M0 0l24 16M24 0L0 16" stroke="#fff" stroke-width="3.2"/>'
+      .'<path d="M0 0l24 16M24 0L0 16" stroke="#C8102E" stroke-width="1.6"/>'
+      .'<path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="5.2"/>'
+      .'<path d="M12 0v16M0 8h24" stroke="#C8102E" stroke-width="3"/>',
+    'es' => '<rect width="24" height="16" fill="#AA151B"/><rect y="4" width="24" height="8" fill="#F1BF00"/>',
+    'de' => '<rect width="24" height="5.34" fill="#000"/><rect y="5.33" width="24" height="5.34" fill="#DD0000"/><rect y="10.66" width="24" height="5.34" fill="#FFCE00"/>',
+    'it' => '<rect width="8" height="16" fill="#009246"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#CE2B37"/>',
+    'pt' => '<rect width="24" height="16" fill="#FF0000"/><rect width="9.5" height="16" fill="#006600"/><circle cx="9.5" cy="8" r="3.1" fill="#FFCC00"/>',
+    'nl' => '<rect width="24" height="5.34" fill="#AE1C28"/><rect y="5.33" width="24" height="5.34" fill="#fff"/><rect y="10.66" width="24" height="5.34" fill="#21468B"/>',
+    'ar' => '<rect width="24" height="16" fill="#006C35"/><rect x="5" y="10.8" width="14" height="1.5" rx=".7" fill="#fff"/><circle cx="12" cy="6.6" r="2.6" fill="none" stroke="#fff" stroke-width="1.4"/>',
+    default => '<rect width="24" height="16" fill="#0B5CFF"/><circle cx="12" cy="8" r="4.5" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M7.5 8h9M12 3.5v9" stroke="#fff" stroke-width="1.2"/>',
+  };
+  return '<svg class="pvs-flag" width="'.$w.'" height="'.$h.'" viewBox="0 0 24 16" aria-hidden="true" focusable="false" style="border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.14);flex:none;display:inline-block;vertical-align:middle">'.$shapes.'</svg>';
+}
+
+/**
+ * Création automatique des tables dédiées si MySQL est configuré.
+ */
+function pvs_i18n_ensure_tables(): bool {
+  static $ready = null;
+  if ($ready !== null) return $ready;
+  if (!cms_db_enabled()) return $ready = false;
+  try {
+    $db = cms_db();
+    $driver = (string)$db->getAttribute(PDO::ATTR_DRIVER_NAME);
+    if ($driver === 'sqlite') {
+      $db->exec('CREATE TABLE IF NOT EXISTS site_languages (
+        code TEXT NOT NULL PRIMARY KEY,
+        label TEXT NOT NULL,
+        native_label TEXT NOT NULL,
+        flag_code TEXT NOT NULL DEFAULT "",
+        is_default INTEGER NOT NULL DEFAULT 0,
+        is_active INTEGER NOT NULL DEFAULT 0,
+        sort_order INTEGER NOT NULL DEFAULT 10,
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+      )');
+      $db->exec('CREATE TABLE IF NOT EXISTS site_texts (
+        text_key TEXT NOT NULL,
+        lang_code TEXT NOT NULL,
+        text_value TEXT NOT NULL,
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (text_key, lang_code)
+      )');
+      $db->exec('CREATE TABLE IF NOT EXISTS site_article_translations (
+        entity_type TEXT NOT NULL DEFAULT "article",
+        slug TEXT NOT NULL,
+        lang_code TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (entity_type, slug, lang_code)
+      )');
+    } else {
+      $db->exec("CREATE TABLE IF NOT EXISTS site_languages (
+        code VARCHAR(10) NOT NULL PRIMARY KEY,
+        label VARCHAR(80) NOT NULL,
+        native_label VARCHAR(80) NOT NULL,
+        flag_code VARCHAR(10) NOT NULL DEFAULT '',
+        is_default TINYINT(1) NOT NULL DEFAULT 0,
+        is_active TINYINT(1) NOT NULL DEFAULT 0,
+        sort_order INT NOT NULL DEFAULT 10,
+        updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+      $db->exec("CREATE TABLE IF NOT EXISTS site_texts (
+        text_key VARCHAR(190) NOT NULL,
+        lang_code VARCHAR(10) NOT NULL,
+        text_value MEDIUMTEXT NOT NULL,
+        updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        PRIMARY KEY (text_key, lang_code),
+        INDEX idx_site_texts_lang (lang_code)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+      $db->exec("CREATE TABLE IF NOT EXISTS site_article_translations (
+        entity_type ENUM('article','page') NOT NULL DEFAULT 'article',
+        slug VARCHAR(120) NOT NULL,
+        lang_code VARCHAR(10) NOT NULL,
+        payload LONGTEXT NOT NULL,
+        updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        PRIMARY KEY (entity_type, slug, lang_code),
+        INDEX idx_art_trans_lang (lang_code)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    }
+    return $ready = true;
+  } catch (Throwable $e) {
+    error_log('i18n table init error: '.$e->getMessage());
+    return $ready = false;
+  }
+}
+
+/**
+ * Réinitialise les caches mémoire (utile après un POST d'enregistrement dans l'administration).
+ */
+function pvs_i18n_reset_cache(): void {
+  unset($GLOBALS['__pvs_langs_cache'], $GLOBALS['__pvs_texts_cache']);
+}
+
+/**
+ * Retourne toutes les langues ajoutées par l'administrateur (Français toujours présent et actif par défaut).
+ * @return array<string, array{code:string,label:string,native_label:string,flag_code:string,is_default:bool,is_active:bool,sort_order:int,dir:string,og:string}>
+ */
+function pvs_languages(): array {
+  if (isset($GLOBALS['__pvs_langs_cache']) && is_array($GLOBALS['__pvs_langs_cache'])) {
+    return $GLOBALS['__pvs_langs_cache'];
+  }
+  $avail = pvs_available_languages();
+  $rows  = [];
+
+  if (pvs_i18n_ensure_tables()) {
+    try {
+      $st = cms_db()->query('SELECT code, label, native_label, flag_code, is_default, is_active, sort_order FROM site_languages ORDER BY is_default DESC, sort_order ASC, code ASC');
+      $rows = $st ? $st->fetchAll() : [];
+    } catch (Throwable $e) {
+      error_log('pvs_languages read failed: '.$e->getMessage());
+    }
+  } else {
+    $j = cms_json('i18n/languages.json');
+    if (isset($j['items']) && is_array($j['items'])) $rows = $j['items'];
+  }
+
+  $out = [
+    'fr' => [
+      'code'         => 'fr',
+      'label'        => 'Français',
+      'native_label' => 'Français',
+      'flag_code'    => 'fr',
+      'is_default'   => true,
+      'is_active'    => true,
+      'sort_order'   => 1,
+      'dir'          => 'ltr',
+      'og'           => 'fr_FR',
+    ],
+  ];
+
+  foreach ($rows as $r) {
+    $c = strtolower(trim((string)($r['code'] ?? '')));
+    if ($c === '' || !isset($avail[$c])) continue;
+    if ($c === 'fr') continue;
+    $meta = $avail[$c];
+    $out[$c] = [
+      'code'         => $c,
+      'label'        => (string)($r['label'] ?? $meta['label']),
+      'native_label' => (string)($r['native_label'] ?? $meta['native']),
+      'flag_code'    => (string)($r['flag_code'] ?: $meta['flag']),
+      'is_default'   => false,
+      'is_active'    => !empty($r['is_active']),
+      'sort_order'   => (int)($r['sort_order'] ?? $meta['sort']),
+      'dir'          => $meta['dir'],
+      'og'           => $meta['og'],
+    ];
+  }
+
+  // S'assure que le français est aussi inscrit en base lors de la première initialisation
+  if (pvs_i18n_ensure_tables() && empty($rows)) {
+    try {
+      $db = cms_db();
+      $driver = (string)$db->getAttribute(PDO::ATTR_DRIVER_NAME);
+      $sql = $driver === 'sqlite'
+        ? 'INSERT OR IGNORE INTO site_languages (code, label, native_label, flag_code, is_default, is_active, sort_order) VALUES ("fr","Français","Français","fr",1,1,1)'
+        : "INSERT IGNORE INTO site_languages (code, label, native_label, flag_code, is_default, is_active, sort_order) VALUES ('fr','Français','Français','fr',1,1,1)";
+      $db->exec($sql);
+    } catch (Throwable $e) {}
+  }
+
+  return $GLOBALS['__pvs_langs_cache'] = $out;
+}
+
+/**
+ * Retourne uniquement les langues actuellement ACTIVÉES (Français + langues activées dans /admin/languages.php).
+ */
+function pvs_active_languages(): array {
+  return array_filter(pvs_languages(), static fn(array $l): bool => !empty($l['is_active']));
+}
+
+function pvs_has_multilingual(): bool {
+  return count(pvs_active_languages()) > 1;
+}
+
+function pvs_add_language(string $code, bool $activate = true): bool {
+  $avail = pvs_available_languages();
+  $code  = strtolower(trim($code));
+  if ($code === 'fr' || !isset($avail[$code])) return false;
+  $meta = $avail[$code];
+
+  if (pvs_i18n_ensure_tables()) {
+    try {
+      $db = cms_db();
+      $driver = (string)$db->getAttribute(PDO::ATTR_DRIVER_NAME);
+      if ($driver === 'sqlite') {
+        $st = $db->prepare('INSERT INTO site_languages (code, label, native_label, flag_code, is_default, is_active, sort_order)
+                            VALUES (:c, :l, :n, :f, 0, :a, :s)
+                            ON CONFLICT(code) DO UPDATE SET is_active = excluded.is_active');
+      } else {
+        $st = $db->prepare('INSERT INTO site_languages (code, label, native_label, flag_code, is_default, is_active, sort_order)
+                            VALUES (:c, :l, :n, :f, 0, :a, :s)
+                            ON DUPLICATE KEY UPDATE is_active = VALUES(is_active)');
+      }
+      $ok = $st->execute([
+        'c' => $code,
+        'l' => $meta['label'],
+        'n' => $meta['native'],
+        'f' => $meta['flag'],
+        'a' => $activate ? 1 : 0,
+        's' => $meta['sort'],
+      ]);
+      pvs_i18n_reset_cache();
+      return $ok;
+    } catch (Throwable $e) {
+      error_log('pvs_add_language failed: '.$e->getMessage());
+      return false;
+    }
+  }
+
+  $cur = pvs_languages();
+  $cur[$code] = [
+    'code'         => $code,
+    'label'        => $meta['label'],
+    'native_label' => $meta['native'],
+    'flag_code'    => $meta['flag'],
+    'is_default'   => false,
+    'is_active'    => $activate,
+    'sort_order'   => $meta['sort'],
+    'dir'          => $meta['dir'],
+    'og'           => $meta['og'],
+  ];
+  $ok = cms_save('i18n/languages.json', ['items' => array_values($cur)]);
+  pvs_i18n_reset_cache();
+  return $ok;
+}
+
+function pvs_toggle_language(string $code, bool $active): bool {
+  $code = strtolower(trim($code));
+  if ($code === 'fr') return false;
+  $langs = pvs_languages();
+  if (!isset($langs[$code])) return false;
+
+  if (pvs_i18n_ensure_tables()) {
+    try {
+      $st = cms_db()->prepare('UPDATE site_languages SET is_active = :a WHERE code = :c');
+      $ok = $st->execute(['a' => $active ? 1 : 0, 'c' => $code]);
+      pvs_i18n_reset_cache();
+      return $ok;
+    } catch (Throwable $e) {
+      error_log('pvs_toggle_language failed: '.$e->getMessage());
+      return false;
+    }
+  }
+
+  $langs[$code]['is_active'] = $active;
+  $ok = cms_save('i18n/languages.json', ['items' => array_values($langs)]);
+  pvs_i18n_reset_cache();
+  return $ok;
+}
+
+function pvs_delete_language(string $code): bool {
+  $code = strtolower(trim($code));
+  if ($code === 'fr') return false;
+  if (pvs_i18n_ensure_tables()) {
+    try {
+      $st = cms_db()->prepare('DELETE FROM site_languages WHERE code = :c AND is_default = 0');
+      $ok = $st->execute(['c' => $code]);
+      pvs_i18n_reset_cache();
+      return $ok;
+    } catch (Throwable $e) {
+      error_log('pvs_delete_language failed: '.$e->getMessage());
+      return false;
+    }
+  }
+  $langs = pvs_languages();
+  unset($langs[$code]);
+  $ok = cms_save('i18n/languages.json', ['items' => array_values($langs)]);
+  pvs_i18n_reset_cache();
+  return $ok;
+}
+
+/**
+ * Détecte et mémorise la langue du visiteur sur les pages publiques uniquement.
+ * Si une langue est désactivée par l'administrateur, tout visiteur retombe automatiquement sur 'fr'.
+ */
+function pvs_boot_locale(): string {
+  $script = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
+  $isAdmin = str_contains($script, '/admin/');
+  if ($isAdmin) {
+    return $GLOBALS['__pvs_cur_lang'] = 'fr';
+  }
+
+  $active = pvs_active_languages();
+  $chosen = '';
+
+  if (isset($_GET['lang']) && is_scalar($_GET['lang'])) {
+    $req = strtolower(trim((string)$_GET['lang']));
+    if (isset($active[$req])) {
+      $chosen = $req;
+      $_COOKIE[PVS_LANG_COOKIE] = $chosen;
+      if (!headers_sent()) {
+        setcookie(PVS_LANG_COOKIE, $chosen, [
+          'expires'  => time() + 180 * 86400,
+          'path'     => (defined('PVS_BASE') && PVS_BASE !== '') ? PVS_BASE : '/',
+          'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+          'httponly' => true,
+          'samesite' => 'Lax',
+        ]);
+      }
+    }
+  }
+
+  if ($chosen === '' && !empty($_COOKIE[PVS_LANG_COOKIE]) && is_string($_COOKIE[PVS_LANG_COOKIE])) {
+    $ck = strtolower(trim($_COOKIE[PVS_LANG_COOKIE]));
+    if (isset($active[$ck])) $chosen = $ck;
+  }
+
+  if ($chosen === '' || !isset($active[$chosen])) {
+    $chosen = 'fr';
+  }
+
+  return $GLOBALS['__pvs_cur_lang'] = $chosen;
+}
+
+function pvs_current_lang(): string {
+  return (string)($GLOBALS['__pvs_cur_lang'] ?? 'fr');
+}
+
+function pvs_lang_dir(?string $lang = null): string {
+  $lang ??= pvs_current_lang();
+  $avail = pvs_available_languages();
+  return $avail[$lang]['dir'] ?? 'ltr';
+}
+
+function pvs_og_locale(?string $lang = null): string {
+  $lang ??= pvs_current_lang();
+  $avail = pvs_available_languages();
+  return $avail[$lang]['og'] ?? 'fr_FR';
+}
+
+/**
+ * Construit le lien de bascule de langue sur la page courante (compatible sous-dossier Laragon et IONOS).
+ */
+function pvs_lang_switch_url(string $targetLang): string {
+  $uri  = (string)($_SERVER['REQUEST_URI'] ?? '/');
+  $path = (string)parse_url($uri, PHP_URL_PATH);
+  if (defined('PVS_BASE') && PVS_BASE !== '' && strncmp($path, PVS_BASE, strlen(PVS_BASE)) === 0) {
+    $path = substr($path, strlen(PVS_BASE));
+  }
+  if ($path === '' || !preg_match('#^/[A-Za-z0-9/_.-]*$#', $path)) $path = '/';
+
+  $qs = [];
+  if (!empty($_SERVER['QUERY_STRING'])) parse_str((string)$_SERVER['QUERY_STRING'], $qs);
+  // Ne conserve que les paramètres utiles (ex. service/offre sur /contact, preview sur un article)
+  $allowedParams = ['service', 'offre', 'preview', 's'];
+  $filtered = [];
+  foreach ($allowedParams as $k) {
+    if (isset($qs[$k]) && is_scalar($qs[$k]) && (string)$qs[$k] !== '') {
+      $filtered[$k] = (string)$qs[$k];
+    }
+  }
+  $filtered['lang'] = strtolower($targetLang);
+  return $path.'?'.http_build_query($filtered);
+}
+
+/**
+ * Charge le registre statique des textes et ses valeurs par défaut.
+ */
+function pvs_texts_registry(): array {
+  static $reg = null;
+  if ($reg !== null) return $reg;
+  $f = CONFIG_PATH.'/site-texts.php';
+  return $reg = is_file($f) ? (require $f) : ['sections' => [], 'catalog_defaults' => []];
+}
+
+/**
+ * Index à plat de toutes les définitions de champs du registre [key => meta].
+ */
+function pvs_texts_flat_defs(): array {
+  static $flat = null;
+  if ($flat !== null) return $flat;
+  $flat = [];
+  $reg = pvs_texts_registry();
+  foreach (($reg['sections'] ?? []) as $secKey => $sec) {
+    foreach (($sec['groups'] ?? []) as $grpName => $fields) {
+      foreach ($fields as $tKey => $meta) {
+        $flat[$tKey] = $meta + ['section' => $secKey, 'group' => $grpName];
+      }
+    }
+  }
+  return $flat;
+}
+
+/**
+ * Nettoyage strict d'un texte ou titre éditable : AUCUN HTML ni CSS autorisé pour préserver le style du site.
+ */
+function pvs_clean_plain_text(string $val, int $maxLen = 500, bool $singleLine = true): string {
+  // Supprime tout bloc <script> ou <style> et son contenu avant strip_tags
+  $val = (string)preg_replace('#<(script|style)\b[^>]*>.*?</\1>#isu', '', $val);
+  $val = strip_tags($val);
+  $val = str_replace(["\r\n", "\r"], "\n", $val);
+  if ($singleLine) {
+    $val = (string)preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $val);
+    $val = trim((string)preg_replace('/\s{2,}/u', ' ', $val));
+  } else {
+    $val = (string)preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/u', '', $val);
+    $val = trim($val);
+  }
+  if ($maxLen > 0 && mb_strlen($val) > $maxLen) {
+    $val = mb_substr($val, 0, $maxLen);
+  }
+  return $val;
+}
+
+/**
+ * Charge en une seule requête SQL tous les textes enregistrés en base pour une langue donnée.
+ * @return array<string, string>
+ */
+function pvs_db_texts_for_lang(string $lang): array {
+  $lang = strtolower(trim($lang));
+  if (isset($GLOBALS['__pvs_texts_cache'][$lang])) {
+    return $GLOBALS['__pvs_texts_cache'][$lang];
+  }
+  $map = [];
+  if (pvs_i18n_ensure_tables()) {
+    try {
+      $st = cms_db()->prepare('SELECT text_key, text_value FROM site_texts WHERE lang_code = :l');
+      $st->execute(['l' => $lang]);
+      foreach ($st->fetchAll() as $r) {
+        $map[(string)$r['text_key']] = (string)$r['text_value'];
+      }
+    } catch (Throwable $e) {
+      error_log('pvs_db_texts_for_lang failed: '.$e->getMessage());
+    }
+  } else {
+    $j = cms_json("i18n/texts-$lang.json");
+    foreach ($j as $k => $v) {
+      if (is_string($k) && is_string($v)) $map[$k] = $v;
+    }
+  }
+  return $GLOBALS['__pvs_texts_cache'][$lang] = $map;
+}
+
+/**
+ * Enregistre un lot de paires [text_key => text_value] pour une langue donnée dans la base de données.
+ * Une valeur vide supprime la surcharge pour revenir proprement au texte par défaut.
+ */
+function pvs_save_site_texts(string $lang, array $entries): bool {
+  $avail = pvs_available_languages();
+  $lang  = strtolower(trim($lang));
+  if (!isset($avail[$lang])) return false;
+
+  if (pvs_i18n_ensure_tables()) {
+    try {
+      $db = cms_db();
+      $driver = (string)$db->getAttribute(PDO::ATTR_DRIVER_NAME);
+      $db->beginTransaction();
+      $del = $db->prepare('DELETE FROM site_texts WHERE text_key = :k AND lang_code = :l');
+      if ($driver === 'sqlite') {
+        $ins = $db->prepare('INSERT INTO site_texts (text_key, lang_code, text_value, updated_at)
+                             VALUES (:k, :l, :v, CURRENT_TIMESTAMP)
+                             ON CONFLICT(text_key, lang_code) DO UPDATE SET text_value = excluded.text_value, updated_at = CURRENT_TIMESTAMP');
+      } else {
+        $ins = $db->prepare('INSERT INTO site_texts (text_key, lang_code, text_value, updated_at)
+                             VALUES (:k, :l, :v, NOW())
+                             ON DUPLICATE KEY UPDATE text_value = VALUES(text_value), updated_at = NOW()');
+      }
+      foreach ($entries as $key => $val) {
+        if (!is_string($key) || !preg_match('/^[a-z0-9_.-]{2,190}$/i', $key)) continue;
+        $val = (string)$val;
+        if ($val === '') {
+          $del->execute(['k' => $key, 'l' => $lang]);
+        } else {
+          $ins->execute(['k' => $key, 'l' => $lang, 'v' => $val]);
+        }
+      }
+      $db->commit();
+      pvs_i18n_reset_cache();
+      return true;
+    } catch (Throwable $e) {
+      if (isset($db) && $db->inTransaction()) $db->rollBack();
+      error_log('pvs_save_site_texts failed: '.$e->getMessage());
+      return false;
+    }
+  }
+
+  $existing = pvs_db_texts_for_lang($lang);
+  foreach ($entries as $key => $val) {
+    if (!is_string($key) || !preg_match('/^[a-z0-9_.-]{2,190}$/i', $key)) continue;
+    $val = (string)$val;
+    if ($val === '') unset($existing[$key]);
+    else $existing[$key] = $val;
+  }
+  $ok = cms_save("i18n/texts-$lang.json", $existing);
+  pvs_i18n_reset_cache();
+  return $ok;
+}
+
+/**
+ * Récupère un texte ou titre du site dans la langue active (avec repli automatique sur la langue par défaut).
+ */
+function t(string $key, ?string $fallback = null, ?string $lang = null): string {
+  $lang ??= pvs_current_lang();
+  $defs = pvs_texts_flat_defs();
+
+  // 1. Surcharge enregistrée en base pour la langue demandée
+  $langDb = pvs_db_texts_for_lang($lang);
+  if (isset($langDb[$key]) && $langDb[$key] !== '') {
+    return $langDb[$key];
+  }
+
+  // 2. Valeur par défaut intégrée dans le registre pour cette langue (ex. 'en' ou 'fr')
+  if (isset($defs[$key][$lang]) && is_string($defs[$key][$lang]) && $defs[$key][$lang] !== '') {
+    return $defs[$key][$lang];
+  }
+
+  // 3. Repli sur la version française enregistrée en base
+  if ($lang !== 'fr') {
+    $frDb = pvs_db_texts_for_lang('fr');
+    if (isset($frDb[$key]) && $frDb[$key] !== '') {
+      return $frDb[$key];
+    }
+  }
+
+  // 4. Repli sur le français de référence ou $fallback
+  if ($fallback !== null) return $fallback;
+  return (string)($defs[$key]['fr'] ?? $key);
+}
+
+/**
+ * Localise dynamiquement le catalogue ($services, $tarifs, $faq) selon les textes & prix sauvegardés en base.
+ */
+function pvs_localized_catalog(array $baseCatalog, string $lang): array {
+  $reg     = pvs_texts_registry();
+  $catDefs = $reg['catalog_defaults'][$lang] ?? [];
+  $langDb  = pvs_db_texts_for_lang($lang);
+  $frDb    = $lang === 'fr' ? $langDb : pvs_db_texts_for_lang('fr');
+
+  $pick = static function (string $key, string $defaultVal) use ($lang, $langDb, $frDb): string {
+    if (isset($langDb[$key]) && $langDb[$key] !== '') return $langDb[$key];
+    if ($lang === 'fr' && isset($frDb[$key]) && $frDb[$key] !== '') return $frDb[$key];
+    return $defaultVal;
+  };
+
+  // 1. Services [nom, description, [points]]
+  foreach ($baseCatalog['services'] as $code => $s) {
+    $defS = $catDefs['services'][$code] ?? null;
+    $nameDef = $lang !== 'fr' && isset($defS[0]) ? $defS[0] : (string)$s[0];
+    $descDef = $lang !== 'fr' && isset($defS[1]) ? $defS[1] : (string)$s[1];
+    $baseCatalog['services'][$code][0] = $pick("cat.svc.$code.name", $nameDef);
+    $baseCatalog['services'][$code][1] = $pick("cat.svc.$code.desc", $descDef);
+    foreach (($s[2] ?? []) as $pi => $pt) {
+      $ptDef = $lang !== 'fr' && isset($defS[2][$pi]) ? $defS[2][$pi] : (string)$pt;
+      $baseCatalog['services'][$code][2][$pi] = $pick("cat.svc.$code.pt.$pi", $ptDef);
+    }
+  }
+
+  // 2. Tarifs [unité, [[nom, prix_entier, délai, [points], feat?], ...]]
+  foreach ($baseCatalog['tarifs'] as $code => [$unit, $offers]) {
+    if ($lang !== 'fr' && isset($catDefs['units'][$unit])) {
+      $unit = $catDefs['units'][$unit];
+    }
+    $unit = $pick("cat.trf.$code.unit", (string)$unit);
+    foreach ($offers as $oi => $o) {
+      $defO = $catDefs['tarifs'][$code][$oi] ?? null;
+      $oNameDef  = $lang !== 'fr' && isset($defO[0]) ? $defO[0] : (string)$o[0];
+      $oDelayDef = $lang !== 'fr' && isset($defO[1]) ? $defO[1] : (string)$o[2];
+      $offers[$oi][0] = $pick("cat.trf.$code.$oi.name", $oNameDef);
+      $offers[$oi][2] = $pick("cat.trf.$code.$oi.delay", $oDelayDef);
+      foreach (($o[3] ?? []) as $fi => $ft) {
+        $ftDef = $lang !== 'fr' && isset($defO[2][$fi]) ? $defO[2][$fi] : (string)$ft;
+        $offers[$oi][3][$fi] = $pick("cat.trf.$code.$oi.ft.$fi", $ftDef);
+      }
+    }
+    $baseCatalog['tarifs'][$code] = [$unit, $offers];
+  }
+
+  // 3. FAQ globale [[question, réponse], ...]
+  foreach ($baseCatalog['faq'] as $qi => $qa) {
+    $defQ = $catDefs['faq'][$qi] ?? null;
+    $qDef = $lang !== 'fr' && isset($defQ[0]) ? $defQ[0] : (string)$qa[0];
+    $aDef = $lang !== 'fr' && isset($defQ[1]) ? $defQ[1] : (string)$qa[1];
+    $baseCatalog['faq'][$qi] = [
+      $pick("cat.faq.$qi.q", $qDef),
+      $pick("cat.faq.$qi.a", $aDef),
+    ];
+  }
+
+  return $baseCatalog;
+}
+
+/**
+ * Applique les surcharges de textes (FR ou langue secondaire) sur les 6 fiches détaillées de content/services-content.php.
+ */
+function pvs_localize_services_detail(array $svcMap, ?string $lang = null): array {
+  $lang ??= pvs_current_lang();
+  $langDb = pvs_db_texts_for_lang($lang);
+  $frDb   = $lang === 'fr' ? $langDb : pvs_db_texts_for_lang('fr');
+
+  $pick = static function (string $k, string $def) use ($lang, $langDb, $frDb): string {
+    if (isset($langDb[$k]) && $langDb[$k] !== '') return $langDb[$k];
+    if ($lang !== 'fr' && isset($frDb[$k]) && $frDb[$k] !== '') return $frDb[$k];
+    return $def;
+  };
+
+  foreach ($svcMap as $code => &$c) {
+    foreach (['title', 'desc', 'h1', 'h2', 'imgAlt'] as $f) {
+      if (isset($c[$f]) && is_string($c[$f])) {
+        $c[$f] = $pick("svcd.$code.$f", $c[$f]);
+      }
+    }
+    foreach (($c['intro'] ?? []) as $i => $p) {
+      $c['intro'][$i] = $pick("svcd.$code.intro.$i", (string)$p);
+    }
+    foreach (($c['who'] ?? []) as $i => $w) {
+      $c['who'][$i] = $pick("svcd.$code.who.$i", (string)$w);
+    }
+    foreach (($c['inc'] ?? []) as $i => $pair) {
+      $c['inc'][$i][0] = $pick("svcd.$code.inc.$i.t", (string)$pair[0]);
+      $c['inc'][$i][1] = $pick("svcd.$code.inc.$i.d", (string)$pair[1]);
+    }
+    foreach (($c['how'] ?? []) as $i => $pair) {
+      $c['how'][$i][0] = $pick("svcd.$code.how.$i.t", (string)$pair[0]);
+      $c['how'][$i][1] = $pick("svcd.$code.how.$i.d", (string)$pair[1]);
+    }
+    foreach (($c['faq'] ?? []) as $i => $qa) {
+      $c['faq'][$i][0] = $pick("svcd.$code.faq.$i.q", (string)$qa[0]);
+      $c['faq'][$i][1] = $pick("svcd.$code.faq.$i.a", (string)$qa[1]);
+    }
+  }
+  unset($c);
+  return $svcMap;
+}
+
+// =============================================================================
+// TRADUCTIONS D'ARTICLES DE BLOG & DE PAGES CMS
+// =============================================================================
+
+function pvs_entity_translation(string $entityType, string $slug, string $lang): ?array {
+  $lang = strtolower(trim($lang));
+  if ($lang === 'fr' || !preg_match('/^[a-z0-9-]+$/', $slug)) return null;
+  if (!in_array($entityType, ['article', 'page'], true)) return null;
+
+  if (pvs_i18n_ensure_tables()) {
+    try {
+      $st = cms_db()->prepare('SELECT payload FROM site_article_translations WHERE entity_type = :t AND slug = :s AND lang_code = :l LIMIT 1');
+      $st->execute(['t' => $entityType, 's' => $slug, 'l' => $lang]);
+      $raw = $st->fetchColumn();
+      if ($raw !== false) {
+        $d = json_decode((string)$raw, true);
+        return is_array($d) ? $d : null;
+      }
+      return null;
+    } catch (Throwable $e) {
+      error_log('pvs_entity_translation read failed: '.$e->getMessage());
+      return null;
+    }
+  }
+
+  $d = cms_json("i18n/{$entityType}s/$lang/$slug.json");
+  return $d ? $d : null;
+}
+
+/**
+ * Retourne la liste des codes de langues dans lesquelles une entité possède déjà une traduction enregistrée.
+ * @return string[]
+ */
+function pvs_entity_translated_langs(string $entityType, string $slug): array {
+  if (!preg_match('/^[a-z0-9-]+$/', $slug)) return [];
+  if (pvs_i18n_ensure_tables()) {
+    try {
+      $st = cms_db()->prepare('SELECT lang_code FROM site_article_translations WHERE entity_type = :t AND slug = :s');
+      $st->execute(['t' => $entityType, 's' => $slug]);
+      return array_values(array_map('strval', $st->fetchAll(PDO::FETCH_COLUMN)));
+    } catch (Throwable $e) {
+      return [];
+    }
+  }
+  $langs = [];
+  foreach (array_keys(pvs_languages()) as $lc) {
+    if ($lc === 'fr') continue;
+    if (cms_json("i18n/{$entityType}s/$lc/$slug.json")) $langs[] = $lc;
+  }
+  return $langs;
+}
+
+function pvs_save_entity_translation(string $entityType, string $slug, string $lang, array $payload): bool {
+  $avail = pvs_available_languages();
+  $lang  = strtolower(trim($lang));
+  if ($lang === 'fr' || !isset($avail[$lang]) || !preg_match('/^[a-z0-9-]+$/', $slug)) return false;
+  if (!in_array($entityType, ['article', 'page'], true)) return false;
+
+  $payload['updated_at'] = date('Y-m-d H:i:s');
+
+  if (pvs_i18n_ensure_tables()) {
+    try {
+      $db   = cms_db();
+      $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+      $driver = (string)$db->getAttribute(PDO::ATTR_DRIVER_NAME);
+      if ($driver === 'sqlite') {
+        $st = $db->prepare('INSERT INTO site_article_translations (entity_type, slug, lang_code, payload, updated_at)
+                            VALUES (:t, :s, :l, :p, CURRENT_TIMESTAMP)
+                            ON CONFLICT(entity_type, slug, lang_code) DO UPDATE SET payload = excluded.payload, updated_at = CURRENT_TIMESTAMP');
+      } else {
+        $st = $db->prepare('INSERT INTO site_article_translations (entity_type, slug, lang_code, payload, updated_at)
+                            VALUES (:t, :s, :l, :p, NOW())
+                            ON DUPLICATE KEY UPDATE payload = VALUES(payload), updated_at = NOW()');
+      }
+      return $st->execute(['t' => $entityType, 's' => $slug, 'l' => $lang, 'p' => $json]);
+    } catch (Throwable $e) {
+      error_log('pvs_save_entity_translation failed: '.$e->getMessage());
+      return false;
+    }
+  }
+
+  return cms_save("i18n/{$entityType}s/$lang/$slug.json", $payload);
+}
+
+function pvs_delete_entity_translations(string $entityType, string $slug, ?string $onlyLang = null): bool {
+  if (!preg_match('/^[a-z0-9-]+$/', $slug)) return false;
+  if (pvs_i18n_ensure_tables()) {
+    try {
+      if ($onlyLang !== null) {
+        $st = cms_db()->prepare('DELETE FROM site_article_translations WHERE entity_type = :t AND slug = :s AND lang_code = :l');
+        return $st->execute(['t' => $entityType, 's' => $slug, 'l' => strtolower($onlyLang)]);
+      }
+      $st = cms_db()->prepare('DELETE FROM site_article_translations WHERE entity_type = :t AND slug = :s');
+      return $st->execute(['t' => $entityType, 's' => $slug]);
+    } catch (Throwable $e) {
+      return false;
+    }
+  }
+  if ($onlyLang !== null) {
+    return cms_delete("i18n/{$entityType}s/".strtolower($onlyLang)."/$slug.json");
+  }
+  foreach (array_keys(pvs_available_languages()) as $lc) {
+    cms_delete("i18n/{$entityType}s/$lc/$slug.json");
+  }
+  return true;
+}
+
+/**
+ * Applique la traduction disponible sur un article de blog pour la langue demandée (repli gracieux sur le français).
+ */
+function blog_localize_article(array $a, ?string $lang = null): array {
+  $lang ??= pvs_current_lang();
+  if ($lang === 'fr' || empty($a['slug'])) return $a;
+  $tr = pvs_entity_translation('article', (string)$a['slug'], $lang);
+  if (!$tr) return $a;
+
+  foreach (['h1', 'title', 'short', 'desc', 'cat', 'imgAlt'] as $f) {
+    if (!empty($tr[$f]) && is_string($tr[$f])) {
+      $a[$f] = $tr[$f];
+    }
+  }
+  if (!empty($tr['h1']) && empty($tr['short'])) {
+    $a['short'] = $tr['h1'];
+  }
+  if (!empty($tr['keywords']) && is_array($tr['keywords'])) {
+    $a['keywords'] = $tr['keywords'];
+  }
+  if (!empty($tr['body']) && is_string($tr['body'])) {
+    $a['body'] = $tr['body'];
+    $a['_localized_body'] = true;
+  }
+  $a['_lang'] = $lang;
+  return $a;
+}
+
+/**
+ * Pré-enregistre en base de données (site_texts) les textes par défaut manquants d'une langue ('fr' ou 'en'),
+ * sans jamais écraser les textes déjà modifiés par l'administrateur.
+ */
+function pvs_seed_default_texts(string $lang): int {
+  $lang = strtolower(trim($lang));
+  $existing = pvs_db_texts_for_lang($lang);
+  $toSave = [];
+
+  foreach (pvs_texts_flat_defs() as $key => $meta) {
+    if (isset($existing[$key]) && $existing[$key] !== '') continue;
+    if (!empty($meta[$lang]) && is_string($meta[$lang])) {
+      $toSave[$key] = $meta[$lang];
+    }
+  }
+
+  $rawCat = $GLOBALS['__pvs_raw_catalog'] ?? null;
+  if ($lang === 'fr' && is_array($rawCat)) {
+    foreach (($rawCat['services'] ?? []) as $code => $s) {
+      if (!isset($existing["cat.svc.$code.name"])) $toSave["cat.svc.$code.name"] = (string)($s[0] ?? '');
+      if (!isset($existing["cat.svc.$code.desc"])) $toSave["cat.svc.$code.desc"] = (string)($s[1] ?? '');
+      foreach (($s[2] ?? []) as $pi => $pt) {
+        if (!isset($existing["cat.svc.$code.pt.$pi"])) $toSave["cat.svc.$code.pt.$pi"] = (string)$pt;
+      }
+    }
+    foreach (($rawCat['tarifs'] ?? []) as $code => [$unit, $offers]) {
+      if (!isset($existing["cat.trf.$code.unit"]) && (string)$unit !== '') $toSave["cat.trf.$code.unit"] = (string)$unit;
+      foreach ($offers as $oi => $o) {
+        if (!isset($existing["cat.trf.$code.$oi.name"])) $toSave["cat.trf.$code.$oi.name"] = (string)($o[0] ?? '');
+        if (!isset($existing["cat.trf.$code.$oi.delay"])) $toSave["cat.trf.$code.$oi.delay"] = (string)($o[2] ?? '');
+        foreach (($o[3] ?? []) as $fi => $ft) {
+          if (!isset($existing["cat.trf.$code.$oi.ft.$fi"])) $toSave["cat.trf.$code.$oi.ft.$fi"] = (string)$ft;
+        }
+      }
+    }
+    foreach (($rawCat['faq'] ?? []) as $qi => $qa) {
+      if (!isset($existing["cat.faq.$qi.q"])) $toSave["cat.faq.$qi.q"] = (string)($qa[0] ?? '');
+      if (!isset($existing["cat.faq.$qi.a"])) $toSave["cat.faq.$qi.a"] = (string)($qa[1] ?? '');
+    }
+    $svcFile = dirname(__DIR__, 2).'/content/services-content.php';
+    if (is_file($svcFile)) {
+      $svc = [];
+      require $svcFile;
+      foreach ($svc as $code => $c) {
+        foreach (['title', 'desc', 'h1', 'h2', 'imgAlt'] as $f) {
+          if (!empty($c[$f]) && !isset($existing["svcd.$code.$f"])) $toSave["svcd.$code.$f"] = (string)$c[$f];
+        }
+        foreach (($c['intro'] ?? []) as $i => $p) {
+          if (!isset($existing["svcd.$code.intro.$i"])) $toSave["svcd.$code.intro.$i"] = (string)$p;
+        }
+        foreach (($c['who'] ?? []) as $i => $w) {
+          if (!isset($existing["svcd.$code.who.$i"])) $toSave["svcd.$code.who.$i"] = (string)$w;
+        }
+        foreach (($c['inc'] ?? []) as $i => $pair) {
+          if (!isset($existing["svcd.$code.inc.$i.t"])) $toSave["svcd.$code.inc.$i.t"] = (string)$pair[0];
+          if (!isset($existing["svcd.$code.inc.$i.d"])) $toSave["svcd.$code.inc.$i.d"] = (string)$pair[1];
+        }
+        foreach (($c['how'] ?? []) as $i => $pair) {
+          if (!isset($existing["svcd.$code.how.$i.t"])) $toSave["svcd.$code.how.$i.t"] = (string)$pair[0];
+          if (!isset($existing["svcd.$code.how.$i.d"])) $toSave["svcd.$code.how.$i.d"] = (string)$pair[1];
+        }
+        foreach (($c['faq'] ?? []) as $i => $qa) {
+          if (!isset($existing["svcd.$code.faq.$i.q"])) $toSave["svcd.$code.faq.$i.q"] = (string)$qa[0];
+          if (!isset($existing["svcd.$code.faq.$i.a"])) $toSave["svcd.$code.faq.$i.a"] = (string)$qa[1];
+        }
+      }
+    }
+  } elseif (is_array($rawCat)) {
+    $reg = pvs_texts_registry();
+    $catDefs = $reg['catalog_defaults'][$lang] ?? [];
+    foreach (($catDefs['services'] ?? []) as $code => $defS) {
+      if (!isset($existing["cat.svc.$code.name"]) && !empty($defS[0])) $toSave["cat.svc.$code.name"] = (string)$defS[0];
+      if (!isset($existing["cat.svc.$code.desc"]) && !empty($defS[1])) $toSave["cat.svc.$code.desc"] = (string)$defS[1];
+      foreach (($defS[2] ?? []) as $pi => $pt) {
+        if (!isset($existing["cat.svc.$code.pt.$pi"])) $toSave["cat.svc.$code.pt.$pi"] = (string)$pt;
+      }
+    }
+    foreach (($catDefs['tarifs'] ?? []) as $code => $defOffers) {
+      $rawUnit = (string)($rawCat['tarifs'][$code][0] ?? '');
+      if ($rawUnit !== '' && isset($catDefs['units'][$rawUnit]) && !isset($existing["cat.trf.$code.unit"])) {
+        $toSave["cat.trf.$code.unit"] = (string)$catDefs['units'][$rawUnit];
+      }
+      foreach ($defOffers as $oi => $defO) {
+        if (!isset($existing["cat.trf.$code.$oi.name"]) && !empty($defO[0])) $toSave["cat.trf.$code.$oi.name"] = (string)$defO[0];
+        if (!isset($existing["cat.trf.$code.$oi.delay"]) && !empty($defO[1])) $toSave["cat.trf.$code.$oi.delay"] = (string)$defO[1];
+        foreach (($defO[2] ?? []) as $fi => $ft) {
+          if (!isset($existing["cat.trf.$code.$oi.ft.$fi"])) $toSave["cat.trf.$code.$oi.ft.$fi"] = (string)$ft;
+        }
+      }
+    }
+    foreach (($catDefs['faq'] ?? []) as $qi => $qa) {
+      if (!isset($existing["cat.faq.$qi.q"]) && !empty($qa[0])) $toSave["cat.faq.$qi.q"] = (string)$qa[0];
+      if (!isset($existing["cat.faq.$qi.a"]) && !empty($qa[1])) $toSave["cat.faq.$qi.a"] = (string)$qa[1];
+    }
+  }
+
+  $toSave = array_filter($toSave, static fn($v): bool => is_string($v) && $v !== '');
+  if ($toSave) {
+    pvs_save_site_texts($lang, $toSave);
+  }
+  return count($toSave);
+}
+

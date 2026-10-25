@@ -100,8 +100,8 @@ $sent = $ok !== null;
 if (!$sent && TURNSTILE_SITE === '') { $qa = random_int(2, 9); $qb = random_int(2, 9); $_SESSION['ca'] = $qa + $qb; }
 
 $page  = 'contact';
-$title = 'Demander un devis site web, application ou chatbot IA | Prime Vision';
-$desc  = 'Demandez votre devis gratuit et sans engagement : création de site internet professionnel, boutique en ligne, application métier ou chatbot IA. Réponse rapide.';
+$title = t('ct.seo.title');
+$desc  = t('ct.seo.desc');
 $extraCss = ['/assets/css/contact.css'];
 if (!empty($faq)) {
   $extraSchema = [
@@ -136,11 +136,11 @@ include TEMPLATES_PATH.'/header.php'; ?>
 
 <section class="band dark center ct-hero"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
 <div class="wrap" style="position:relative">
-  <p class="ct-kicker" data-r>Demande de devis</p>
-  <h1 class="post-h1" data-r style="--i:1">Demander un devis : parlons de votre projet</h1>
-  <p class="lead" data-r style="--i:2">Décrivez votre besoin en quelques lignes. Nous revenons vers vous avec une première analyse et une proposition claire.</p>
-  <ul class="ct-badges" data-r style="--i:3"><li><?= icon('check') ?>Devis écrit</li><li><?= icon('shield') ?>Sans engagement</li><li><?= icon('user') ?>Un seul interlocuteur</li></ul>
-  <?php if (!$sent): ?><div class="actions" data-r style="--i:4"><a class="btn" href="#devis">Remplir le formulaire</a><a class="btn alt" href="/tarifs">Voir les tarifs</a></div><?php endif; ?>
+  <p class="ct-kicker" data-r><?= e(t('ct.kicker')) ?></p>
+  <h1 class="post-h1" data-r style="--i:1"><?= e(t('ct.h1')) ?></h1>
+  <p class="lead" data-r style="--i:2"><?= e(t('ct.lead')) ?></p>
+  <ul class="ct-badges" data-r style="--i:3"><li><?= icon('check') ?><?= e(t('ct.bdg.1')) ?></li><li><?= icon('shield') ?><?= e(t('ct.bdg.2')) ?></li><li><?= icon('user') ?><?= e(t('ct.bdg.3')) ?></li></ul>
+  <?php if (!$sent): ?><div class="actions" data-r style="--i:4"><a class="btn" href="#devis"><?= e(t('nav.cta')) ?></a><a class="btn alt" href="/tarifs"><?= e(t('home.hero.cta2')) ?></a></div><?php endif; ?>
 </div></section>
 
 <section class="ct-sec" id="devis"><div class="ct-bg" aria-hidden="true"><span class="ct-aura a1"></span><span class="ct-aura a2"></span></div>
@@ -150,14 +150,14 @@ include TEMPLATES_PATH.'/header.php'; ?>
   <?php if ($sent): ?>
     <div class="ct-done" id="ct-done" role="status" tabindex="-1">
       <span class="ct-done-ic"><svg viewBox="0 0 52 52" aria-hidden="true" focusable="false"><circle class="ct-done-c" cx="26" cy="26" r="24"/><path class="ct-done-k" d="M15 27l8 8 14-16"/></svg></span>
-      <h2>Merci, votre demande est envoyée</h2>
+      <h2><?= e(t('ct.done_h2')) ?></h2>
       <p><?php if ($ok['svc'] !== ''): ?>Nous avons bien reçu votre demande concernant « <?= e($ok['svc']) ?> ». <?php endif; ?><?= $ok['mail'] ? 'Nous l’étudions et revenons vers vous rapidement avec une première analyse.' : 'Elle est bien enregistrée dans notre outil de suivi et sera traitée rapidement.' ?></p>
-      <?php if ($ok['email'] !== ''): ?><ul class="ct-recap"><li><span>Réponse envoyée à</span><b><?= e($ok['email']) ?></b></li></ul><?php endif; ?>
-      <div class="actions"><a class="btn" href="/">Retour à l’accueil</a><a class="btn alt" href="/blog">Lire nos conseils</a></div>
+      <?php if ($ok['email'] !== ''): ?><ul class="ct-recap"><li><span>E-mail</span><b><?= e($ok['email']) ?></b></li></ul><?php endif; ?>
+      <div class="actions"><a class="btn" href="/"><?= e(t('e404.home')) ?></a><a class="btn alt" href="/blog"><?= e(t('nav.blog')) ?></a></div>
     </div>
   <?php else: ?>
     <header class="ct-head">
-      <div><h2>Votre projet en 3 étapes</h2><p>Les champs marqués d’un <span class="ct-star">*</span> sont obligatoires.</p></div>
+      <div><h2><?= e(t('ct.form_h2')) ?></h2><p>Les champs marqués d’un <span class="ct-star">*</span> sont obligatoires.</p></div>
       <div class="ct-prog" id="ct-prog" aria-hidden="true"><span class="ct-pct" id="ct-pct">0 %</span><span class="ct-track"><span class="ct-fill"></span></span></div>
     </header>
 
