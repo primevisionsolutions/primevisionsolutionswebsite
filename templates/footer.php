@@ -33,6 +33,8 @@
         <li><a href="/tarifs">Tarifs</a></li>
         <li><a href="/simulateur">Simulateur de budget</a></li>
         <li><a href="/audit-gratuit">Audit gratuit de site</a></li>
+        <li><a href="/demo-ia">Démo Chatbot Métier</a></li>
+        <li><a href="/configurateur-style">Configurateur de Style</a></li>
         <li><a href="/realisations">Réalisations</a></li>
         <li><a href="/blog">Blog</a></li>
         <li><a href="/about">À propos</a></li>

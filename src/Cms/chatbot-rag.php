@@ -239,6 +239,30 @@ function pvs_rag_corpus(array $services, array $slugs, array $tarifs, array $faq
     'text'    => "Testez gratuitement votre site actuel sur notre **Outil d’Audit Instantané (`/audit-gratuit`)** :\n• **Score sur 100 en direct** sur 5 piliers : Performance & TTFB, SEO Google, Sécurité HTTPS/RGPD, Mobile & Accessibilité, Conversion & IA.\n• **Aperçu Google & LinkedIn** + détection technologique.\n• **Rapport PDF exécutif offert** aux couleurs de Prime Vision Solutions.",
   ];
 
+  $docs[] = [
+    'id'      => 'tool:demo-ia',
+    'type'    => 'tool',
+    'source'  => 'Démo Chatbot Métier',
+    'service' => 'ai',
+    'title'   => 'Bac à sable Démo Chatbot IA Métier par secteur (/demo-ia)',
+    'url'     => '/demo-ia',
+    'url_lbl' => 'Tester les 4 chatbots métiers',
+    'keywords'=> 'demo chatbot ia tester assistant exemple btp artisan renovation architecte avocat conseil ecommerce boutique immobilier b2b qualification',
+    'text'    => "Essayez en direct nos **4 assistants IA métiers sur `/demo-ia`** :\n• **Artisan / Rénovation BTP** (qualification chantier, surface & code postal).\n• **Cabinet d’architecte / Conseil / Avocat** (pré-qualification & prise de RDV).\n• **Boutique E-commerce** (suivi de colis 24h/24 & conseil produit).\n• **Immobilier / Services B2B** (qualification d’équipe & routage commercial).",
+  ];
+
+  $docs[] = [
+    'id'      => 'tool:style-config',
+    'type'    => 'tool',
+    'source'  => 'Configurateur de Style',
+    'service' => 'ux',
+    'title'   => 'Configurateur visuel de style pour votre futur site (/configurateur-style)',
+    'url'     => '/configurateur-style',
+    'url_lbl' => 'Composer le style de mon site',
+    'keywords'=> 'configurateur style design maquette couleurs palette typographie ambiance minimaliste corporate tech artisanal apercu futur site',
+    'text'    => "Composez gratuitement l’identité visuelle de votre futur site sur **`/configurateur-style`** :\n• Testez 4 ambiances (*Minimaliste*, *Corporate*, *Tech*, *Artisanal*), 6 palettes de couleurs et 4 typographies.\n• Visualisez la **maquette miniature changer en temps réel** (ordinateur & mobile) à votre nom et joignez ce style à votre devis.",
+  ];
+
   // 5. Articles de blog découpés par sections H2 pour un vrai RAG granulaire
   if (function_exists('blog_articles')) {
     foreach (blog_articles() as $slug => $art) {

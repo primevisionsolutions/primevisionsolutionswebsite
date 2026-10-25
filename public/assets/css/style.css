@@ -1198,12 +1198,17 @@ html{scroll-padding-top:5.5rem}
 
 @media (min-width:1061px){
   .top .nav-item{position:relative;display:flex;align-items:center}
-  .top .nav-item>.nav-l{padding-right:2.2rem}
-  .top .sub-btn{position:absolute;right:.5rem;top:50%;translate:0 -50%;z-index:2}
+  .top .nav-item>.nav-l{padding-right:2.1rem}
+  .top .sub-btn{position:absolute;right:.45rem;top:50%;translate:0 -50%;z-index:2}
   .top .nav-item:hover .sub-btn svg{transform:rotate(180deg)}
   .top .sub{position:absolute;left:0;top:calc(100% + .6rem);z-index:30;min-width:17rem;padding:.5rem;border-radius:1.3rem;background:var(--bg);border:1px solid var(--line);box-shadow:0 24px 48px -22px rgba(5,11,30,.55);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .25s,transform .3s cubic-bezier(.2,.7,.2,1),visibility .25s}
   .top .sub::before{content:"";position:absolute;left:0;right:0;top:-.7rem;height:.7rem} /* pont pour garder le survol */
   .top .nav-item:hover>.sub,.top .nav-item:focus-within>.sub,.top .nav-item.open>.sub{opacity:1;visibility:visible;transform:none}
+}
+@media (min-width:1061px) and (max-width:1260px){
+  .top nav a:not(.btn){padding:.62rem .72rem;font-size:.9rem}
+  .top .nav-item>.nav-l{padding-right:1.85rem}
+  .top nav a.hdr-cta{margin-left:.4rem;padding:.58rem 1.05rem;font-size:.88rem}
 }
 @media (max-width:1060px){
   .top .nav-item{display:flex;flex-wrap:wrap;align-items:center}
