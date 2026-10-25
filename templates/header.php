@@ -1,4 +1,6 @@
 <?php pvs_session_start();
+require_once SRC_PATH.'/Admin/users.php';
+$pubAdm = pvs_public_admin();
 $nav = [
     'index'        => ['Accueil', '/'],
     'about'        => ['À propos', '/about'],
@@ -231,10 +233,33 @@ $tbSocial = array_filter($social, fn($s) => $s[1] !== '');
       </ul>
       <span class="tb-sep" aria-hidden="true"></span>
       <?php endif; ?>
+      <?php if (!empty($pubAdm)):
+        $pubReqPath = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+        if (PVS_BASE !== '' && strncmp($pubReqPath, PVS_BASE, strlen(PVS_BASE)) === 0) $pubReqPath = substr($pubReqPath, strlen(PVS_BASE));
+        if ($pubReqPath === '' || !preg_match('#^/[A-Za-z0-9/_-]*$#', $pubReqPath)) $pubReqPath = '/';
+      ?>
+      <div class="tb-user">
+        <span class="tb-uname" title="<?= e($pubAdm['email']) ?>">
+          <i class="tb-udot" aria-hidden="true"></i>
+          <span><?= e($pubAdm['full_name']) ?></span>
+        </span>
+        <a class="tb-act tb-act-dash" href="/admin/index.php" rel="nofollow" aria-label="Accéder au tableau de bord" data-tip="Tableau de bord">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        </a>
+        <form class="tb-out-form" method="post" action="/admin/logout.php">
+          <input type="hidden" name="csrf" value="<?= e($pubAdm['csrf']) ?>">
+          <input type="hidden" name="return_to" value="<?= e($pubReqPath) ?>">
+          <button type="submit" class="tb-act tb-act-out" aria-label="Se déconnecter" data-tip="Se déconnecter">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </form>
+      </div>
+      <?php else: ?>
       <a class="tb-login" href="/admin" rel="nofollow">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <span>Se connecter</span>
       </a>
+      <?php endif; ?>
     </div>
   </div>
 </div>

@@ -5,8 +5,8 @@ require_once __DIR__.'/users.php';
 
 define('ROOT', PUBLIC_PATH);
 header('X-Robots-Tag: noindex, nofollow'); header('Cache-Control: no-store'); header('X-Frame-Options: DENY');
-session_name('pvs_admin');
-session_set_cookie_params(['path'=>PVS_BASE.'/admin', 'httponly'=>true, 'samesite'=>'Strict', 'secure'=>!empty($_SERVER['HTTPS'])]);
+session_name(PVS_AUTH_SESSION);
+session_set_cookie_params(['path'=>(PVS_BASE !== '' ? PVS_BASE : '/'), 'httponly'=>true, 'samesite'=>'Lax', 'secure'=>!empty($_SERVER['HTTPS'])]);
 pvs_session_path(); ini_set('session.use_strict_mode', '1'); session_start();
 
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }

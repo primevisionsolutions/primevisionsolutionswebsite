@@ -5,6 +5,51 @@ declare(strict_types=1);
 // La table et ses colonnes (first_name, last_name, updated_at) sont créées ou migrées automatiquement.
 
 const ADMIN_DUMMY_HASH = '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
+const PVS_AUTH_SESSION = 'pvs_auth';
+
+/**
+ * Retourne l'utilisateur administrateur actuellement connecté (avec son jeton CSRF)
+ * lorsqu'il visite le site public, sans perturber la session publique (PHPSESSID).
+ */
+function pvs_public_admin(): ?array {
+  static $cached = false;
+  if ($cached !== false) return $cached;
+  $sid = $_COOKIE[PVS_AUTH_SESSION] ?? '';
+  if (!is_string($sid) || !preg_match('/^[A-Za-z0-9,-]{16,128}$/', $sid)) return $cached = null;
+  if (!function_exists('cms_db_enabled') || !cms_db_enabled()) return $cached = null;
+
+  $wasActive = (session_status() === PHP_SESSION_ACTIVE);
+  $prevName  = session_name();
+  $prevId    = session_id();
+  if ($wasActive) session_write_close();
+
+  $ok = false; $uid = 0; $csrf = '';
+  try {
+    session_name(PVS_AUTH_SESSION);
+    session_id($sid);
+    if (function_exists('pvs_session_path')) pvs_session_path();
+    if (@session_start(['use_cookies' => false, 'use_only_cookies' => false, 'use_strict_mode' => false])) {
+      $ok = !empty($_SESSION['ok']);
+      $uid = (int)($_SESSION['uid'] ?? 0);
+      if ($ok && $uid > 0) {
+        $csrf = (string)($_SESSION['csrf'] ??= bin2hex(random_bytes(16)));
+      }
+      session_write_close();
+    }
+  } catch (Throwable $e) {
+    @session_write_close();
+  }
+
+  session_name($prevName);
+  if ($prevId !== '') session_id($prevId);
+  if ($wasActive) @session_start(['use_cookies' => false]);
+
+  if (!$ok || $uid <= 0) return $cached = null;
+  $user = admin_user_find($uid);
+  if ($user === null || !$user['is_active']) return $cached = null;
+  $user['csrf'] = $csrf;
+  return $cached = $user;
+}
 
 function admin_users_ready(): bool {
   static $ready = null;

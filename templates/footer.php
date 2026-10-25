@@ -35,7 +35,7 @@
         <li><a href="/blog">Blog</a></li>
         <li><a href="/about">À propos</a></li>
         <li><a href="/contact">Contact</a></li>
-        <li><a href="/admin" rel="nofollow">Se connecter</a></li>
+        <li><a href="<?= !empty($pubAdm) ? '/admin/index.php' : '/admin' ?>" rel="nofollow"><?= !empty($pubAdm) ? 'Tableau de bord' : 'Se connecter' ?></a></li>
       </ul>
     </nav>
 

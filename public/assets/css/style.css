@@ -484,6 +484,25 @@ html{scroll-padding-top:5.5rem}
 .tb-login:active{color:#7FD4FF;transform:scale(.94) translateY(1px);transition-duration:.08s}
 .tb-login:active svg{transform:scale(.92)}
 .tb-login:focus-visible{outline:2px solid #7FB0FF;outline-offset:3px;border-radius:4px}
+/* Utilisateur connecté dans la topbar */
+.tb-user{display:inline-flex;align-items:center;gap:.45rem}
+.tb-uname{display:inline-flex;align-items:center;gap:.4rem;color:#E6EEFF;font-size:.81rem;font-weight:500;letter-spacing:.005em;max-width:13rem}
+.tb-uname span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-udot{width:6px;height:6px;border-radius:50%;background:#34D399;box-shadow:0 0 8px rgba(52,211,153,.75);flex:none}
+.tb-out-form{display:inline-flex;gap:0;margin:0;padding:0;max-width:none}
+.tb-act{position:relative;display:inline-grid;place-items:center;width:28px;height:28px;padding:0;margin:0;background:none;border:0;color:#AFC4F5;cursor:pointer;text-decoration:none;transition:color .22s ease,transform .22s cubic-bezier(.3,1.6,.5,1)}
+.tb-act svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .28s cubic-bezier(.3,1.6,.5,1),filter .22s ease}
+.tb-act-dash:hover,.tb-act-dash:focus-visible{color:#fff;transform:translateY(-1.5px)}
+.tb-act-dash:hover svg,.tb-act-dash:focus-visible svg{stroke:#38BDF8;transform:scale(1.15) rotate(-4deg);filter:drop-shadow(0 0 6px rgba(56,189,248,.65))}
+.tb-act-out:hover,.tb-act-out:focus-visible{color:#FF7B89;transform:translateY(-1px)}
+.tb-act-out:hover svg,.tb-act-out:focus-visible svg{transform:translateX(2px) scale(1.12);filter:drop-shadow(0 0 6px rgba(255,107,122,.6))}
+.tb-act:active{transform:scale(.88);transition-duration:.08s}
+.tb-act:focus-visible{outline:2px solid #7FB0FF;outline-offset:2px;border-radius:6px}
+/* Info-bulle instantanée (tooltip) sur les icônes de la topbar */
+.tb-act[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 7px);right:-2px;z-index:50;padding:.3rem .6rem;border-radius:7px;background:#08122E;border:1px solid rgba(127,176,255,.28);color:#F1F5FF;font:500 .74rem/1.2 "Public Sans",system-ui,sans-serif;white-space:nowrap;box-shadow:0 10px 24px -8px rgba(0,0,0,.65);pointer-events:none;opacity:0;visibility:hidden;transform:translateY(-4px) scale(.96);transition:opacity .18s ease,transform .2s cubic-bezier(.2,.7,.2,1),visibility .18s}
+.tb-act[data-tip]::before{content:"";position:absolute;top:calc(100% + 3px);right:9px;z-index:51;width:7px;height:7px;background:#08122E;border-left:1px solid rgba(127,176,255,.28);border-top:1px solid rgba(127,176,255,.28);transform:rotate(45deg) translateY(-3px);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .2s ease,visibility .18s}
+.tb-act[data-tip]:hover::after,.tb-act[data-tip]:focus-visible::after{opacity:1;visibility:visible;transform:none}
+.tb-act[data-tip]:hover::before,.tb-act[data-tip]:focus-visible::before{opacity:1;visibility:visible;transform:rotate(45deg)}
 .tb-link{display:inline-flex;align-items:center;gap:.6rem;min-height:2.75rem;color:#DCE5F8;text-decoration:none;transition:color .25s}
 .tb-link:hover,.tb-link:focus-visible{color:#fff}
 .tb-ico{position:relative;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#7FB0FF;transition:background .3s,color .3s,transform .3s,border-color .3s}
@@ -570,13 +589,14 @@ html{scroll-padding-top:5.5rem}
   .tb-s{width:32px;height:32px}
   .tb-right{gap:.55rem}
   .tb-login{font-size:.78rem}
+  .tb-uname{font-size:.77rem;max-width:8.5rem}
   .topbar-in{gap:.5rem}
 }
 @media (prefers-reduced-motion:reduce){
   .topbar::after,.tb-phone .tb-ico::after,.tb-phone .tb-ico svg{animation:none}
-  .tb-s,.tb-s::before,.tb-s svg,.tb-login,.tb-login svg,.tb-login::after,.tb-ico,.top,.top::after,.brand img,.top nav,.top nav a,.top nav a::after,.hdr-cta svg,.menu-ico i{transition:none}
+  .tb-s,.tb-s::before,.tb-s svg,.tb-login,.tb-login svg,.tb-login::after,.tb-act,.tb-act svg,.tb-act[data-tip]::after,.tb-act[data-tip]::before,.tb-ico,.top,.top::after,.brand img,.top nav,.top nav a,.top nav a::after,.hdr-cta svg,.menu-ico i{transition:none}
   .top nav a.hdr-cta::before{display:none}
-  .tb-s:hover,.tb-login:hover,.tb-login:active,.tb-login:hover svg,.top nav a.hdr-cta:hover,.brand:hover img{transform:none}
+  .tb-s:hover,.tb-login:hover,.tb-login:active,.tb-login:hover svg,.tb-act:hover,.tb-act:active,.tb-act:hover svg,.top nav a.hdr-cta:hover,.brand:hover img{transform:none}
   .nav-glider,.nav-glider::after{transition:none}
 }
 /* ===== Menu : sous-menu des services ===== */
