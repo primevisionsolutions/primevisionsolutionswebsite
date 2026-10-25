@@ -8,6 +8,7 @@
   const endpoint  = root.getAttribute('data-endpoint') || '/atelier-lead';
   const appPrefix = endpoint.replace(/\/atelier-lead$/, '');
 
+  const controlsEl  = root.querySelector('.sc-controls') || root;
   const canvas      = document.getElementById('sc-canvas');
   const browser     = document.getElementById('sc-browser');
   const heroImgEl   = document.getElementById('pv-hero-img');
@@ -240,15 +241,22 @@
 
   function syncControlsUI() {
     ['sector', 'mood', 'palette', 'font', 'header', 'layout', 'radius'].forEach(function (attr) {
-      root.querySelectorAll('[data-' + attr + ']').forEach(function (btn) {
-        if (btn === canvas) return;
-        btn.classList.toggle('is-on', btn.getAttribute('data-' + attr) === state[attr]);
+      controlsEl.querySelectorAll('button[data-' + attr + ']').forEach(function (btn) {
+        const isActive = btn.getAttribute('data-' + attr) === state[attr];
+        btn.classList.toggle('is-on', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       });
     });
 
-    root.querySelectorAll('[data-feature]').forEach(function (cb) {
+    controlsEl.querySelectorAll('input[data-feature]').forEach(function (cb) {
       const key = cb.getAttribute('data-feature');
       cb.checked = !!state.features[key];
+    });
+
+    root.querySelectorAll('.sc-dev-btn').forEach(function (b) {
+      const isDev = b.getAttribute('data-device') === state.device;
+      b.classList.toggle('is-on', isDev);
+      b.setAttribute('aria-pressed', isDev ? 'true' : 'false');
     });
   }
 
@@ -416,14 +424,17 @@
 
   // Liaisons des boutons d'options
   ['sector', 'mood', 'palette', 'font', 'header', 'layout', 'radius'].forEach(function (attr) {
-    root.querySelectorAll('[data-' + attr + ']').forEach(function (btn) {
-      if (btn === canvas) return;
+    controlsEl.querySelectorAll('button[data-' + attr + ']').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state[attr] = btn.getAttribute('data-' + attr);
         if (attr === 'sector') {
           const projSel = document.getElementById('sc-proj-type');
           if (projSel && SECTORS[state.sector]) {
-            projSel.value = SECTORS[state.sector].projType;
+            const targetVal = SECTORS[state.sector].projType;
+            projSel.querySelectorAll('option').forEach(function (opt) {
+              opt.selected = (opt.value === targetVal);
+            });
+            try { projSel.value = targetVal; } catch (_e) {}
           }
         }
         syncControlsUI();
@@ -433,7 +444,7 @@
   });
 
   // Liaisons des checkboxes de fonctionnalités
-  root.querySelectorAll('[data-feature]').forEach(function (cb) {
+  controlsEl.querySelectorAll('input[data-feature]').forEach(function (cb) {
     cb.addEventListener('change', function () {
       const key = cb.getAttribute('data-feature');
       state.features[key] = cb.checked;

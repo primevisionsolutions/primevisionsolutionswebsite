@@ -81,6 +81,7 @@
   padding:2.3rem 0 3.6rem;
   background:linear-gradient(180deg,#eef4ff 0%,#f8faff 48%,#fff 100%);
 }
+.dia-sec [hidden]{display:none!important}
 .dia-container{
   max-width:980px;
 }

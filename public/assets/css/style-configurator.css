@@ -70,6 +70,7 @@
   padding:2.3rem 0 3.8rem;
   background:linear-gradient(180deg,#eef3fd 0%,#f7faff 50%,#fff 100%);
 }
+.sc-sec [hidden]{display:none!important}
 
 /* Grille Studio : Panneau gauche + Aperçu navigateur réaliste à droite */
 .sc-studio{
@@ -475,10 +476,11 @@
 .sc-canvas[data-palette="ocean"]{--pv-pri:#0284c7;--pv-sec:#06b6d4}
 
 /* 4 Duos typographiques */
-.sc-canvas[data-font="modern"]{--pv-head-font:"Bricolage Grotesque",sans-serif;--pv-body-font:"Plus Jakarta Sans",sans-serif}
-.sc-canvas[data-font="serif"]{--pv-head-font:Georgia,"Times New Roman",serif;--pv-body-font:"Plus Jakarta Sans",sans-serif}
-.sc-canvas[data-font="tech"]{--pv-head-font:system-ui,-apple-system,sans-serif;--pv-body-font:system-ui,-apple-system,sans-serif}
-.sc-canvas[data-font="warm"]{--pv-head-font:"Plus Jakarta Sans",sans-serif;--pv-body-font:"Plus Jakarta Sans",sans-serif}
+.sc-canvas[data-font="modern"]{--pv-head-font:"Bricolage Grotesque","Public Sans",sans-serif;--pv-body-font:"Public Sans",system-ui,sans-serif;--pv-head-ls:-.02em}
+.sc-canvas[data-font="serif"]{--pv-head-font:Georgia,"Times New Roman",serif;--pv-body-font:"Public Sans",system-ui,sans-serif;--pv-head-ls:-.01em}
+.sc-canvas[data-font="tech"]{--pv-head-font:ui-monospace,"Cascadia Code","Segoe UI Mono",Consolas,monospace;--pv-body-font:system-ui,-apple-system,sans-serif;--pv-head-ls:-.035em}
+.sc-canvas[data-font="warm"]{--pv-head-font:"Trebuchet MS","Public Sans",sans-serif;--pv-body-font:"Public Sans",system-ui,sans-serif;--pv-head-ls:.005em}
+.sc-canvas h3,.sc-canvas h4{letter-spacing:var(--pv-head-ls,-.02em)}
 
 /* 3 Formes de rayons */
 .sc-canvas[data-radius="rounded"]{--pv-radius:14px;--pv-btn-r:10px}

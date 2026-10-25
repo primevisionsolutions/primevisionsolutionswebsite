@@ -126,4 +126,7 @@ if ($showAuditFab || $showSimFab):
 <script src="/assets/js/consent.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/consent.js') ?>" defer></script>
 <script src="/assets/js/newsletter.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/newsletter.js') ?>" defer></script>
 <script src="/assets/js/main.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/main.js') ?>" defer></script>
+<?php if (!empty($extraJs) && is_array($extraJs)): foreach (array_values(array_unique($extraJs)) as $jsRel): $jsDisk = PUBLIC_PATH.$jsRel; if (!is_file($jsDisk)) continue; ?>
+<script src="<?= e($jsRel) ?>?v=<?= filemtime($jsDisk) ?>" defer></script>
+<?php endforeach; endif; ?>
 </body></html>

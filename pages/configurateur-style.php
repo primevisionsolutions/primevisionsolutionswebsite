@@ -1,37 +1,55 @@
 <?php
+declare(strict_types=1);
+
 pvs_session_start();
-if (empty($_SESSION['pvs_atelier_csrf'])) {
-  $_SESSION['pvs_atelier_csrf'] = bin2hex(random_bytes(24));
+if (empty($_SESSION['pvs_atelier_csrf']) || !is_string($_SESSION['pvs_atelier_csrf'])) {
+  $_SESSION['pvs_atelier_csrf'] = bin2hex(random_bytes(32));
 }
 $atelierCsrf = $_SESSION['pvs_atelier_csrf'];
 
-$page        = 'configurateur-style';
-$pageTitle   = 'Configurateur de Style Web — Composez votre futur site en direct | '.SITE;
-$pageDesc    = 'Personnalisez l’ambiance, la palette, la typographie, le menu et les fonctionnalités de votre futur site internet (avis Google, galerie, RDV, chatbot IA) avec régénération aléatoire et aperçu réaliste en temps réel.';
-$extraCss    = ['/assets/css/style-configurator.css'];
-$extraJs     = ['/assets/js/style-configurator.js'];
-$breadcrumbs = [
-  ['label' => 'Accueil',                'url' => '/'],
-  ['label' => 'Configurateur de Style', 'url' => '/configurateur-style'],
+$page     = 'configurateur-style';
+$webType  = 'WebApplication';
+$title    = 'Configurateur de Style Web — Composez votre futur site en direct | '.SITE;
+$desc     = 'Personnalisez l’ambiance, la palette, la typographie, le menu et les fonctionnalités de votre futur site internet (avis Google, galerie, RDV, chatbot IA) avec régénération aléatoire et aperçu réaliste en temps réel.';
+$extraCss = ['/assets/css/style-configurator.css'];
+$extraJs  = ['/assets/js/style-configurator.js'];
+
+$siteUrl = 'https://primevisionsolutions.fr';
+$extraSchema = [
+  '@type'               => 'WebApplication',
+  '@id'                 => $siteUrl.'/configurateur-style#app',
+  'name'                => 'Configurateur de Style Web — Prime Vision Solutions',
+  'url'                 => $siteUrl.'/configurateur-style',
+  'applicationCategory' => 'DesignApplication',
+  'operatingSystem'     => 'All',
+  'inLanguage'          => 'fr-FR',
+  'offers'              => [
+    '@type'         => 'Offer',
+    'price'         => '0',
+    'priceCurrency' => 'EUR',
+  ],
 ];
-require __DIR__.'/../templates/header.php';
+
+include TEMPLATES_PATH.'/header.php';
 ?>
 
-<section class="phead dark sc-hero">
-  <div class="phead-bg" aria-hidden="true"></div>
-  <div class="container center sc-hero-wrap">
-    <nav class="atelier-switch" aria-label="Outils de démonstration interactive">
-      <a class="atelier-pill" href="/demo-ia"><?= icon('message') ?> Démo Chatbot Métier</a>
-      <a class="atelier-pill is-on" href="/configurateur-style" aria-current="page"><?= icon('layers') ?> Configurateur de Style</a>
+<section class="band dark center sc-hero">
+  <span class="orb o1" data-par="-.08"></span>
+  <span class="orb o2" data-par=".06"></span>
+  <span class="orb o3" data-par="-.04"></span>
+  <div class="wrap sc-hero-wrap">
+    <nav class="atelier-switch" aria-label="Outils de démonstration interactive" data-r>
+      <a class="atelier-pill" href="/demo-ia"><?= icon('spark') ?> <span>Démo Chatbot Métier</span></a>
+      <a class="atelier-pill is-on" href="/configurateur-style" aria-current="page"><?= icon('layers') ?> <span>Configurateur de Style Web</span></a>
     </nav>
-    <p class="sc-kicker"><span class="sc-dot" aria-hidden="true"></span> Studio visuel & fonctionnel en temps réel</p>
-    <h1>Composez le style et les options de votre <span class="sc-grad">futur site web</span></h1>
-    <p class="lead">Couleurs, typographie, navigation, avis Google, galerie photos, prise de RDV ou bulle IA : façonnez une maquette réaliste de votre site ou laissez le générateur aléatoire vous inspirer.</p>
+    <p class="sc-kicker" data-r style="--i:1"><span class="sc-dot" aria-hidden="true"></span> Studio visuel &amp; fonctionnel en temps réel</p>
+    <h1 class="post-h1" data-r style="--i:2">Composez le style et les options de votre <span class="sc-grad">futur site web</span></h1>
+    <p class="lead" data-r style="--i:3">Couleurs, typographie, navigation, avis Google, galerie photos, prise de RDV ou bulle IA : façonnez une maquette réaliste de votre site ou laissez le générateur aléatoire vous inspirer.</p>
   </div>
 </section>
 
 <section class="band sc-sec" id="sc-app" data-csrf="<?= e($atelierCsrf) ?>" data-endpoint="/atelier-lead">
-  <div class="container">
+  <div class="wrap">
 
     <div class="sc-studio">
       <!-- COLONNE GAUCHE : Contrôles visuels & fonctionnels -->
@@ -627,4 +645,4 @@ require __DIR__.'/../templates/header.php';
   </div>
 </section>
 
-<?php require __DIR__.'/../templates/footer.php'; ?>
+<?php include TEMPLATES_PATH.'/footer.php'; ?>
