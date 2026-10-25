@@ -127,8 +127,27 @@ if (PHONE !== '' || MAIL !== '' || $tbSocial): ?>
 <header class="top"><div class="wrap bar">
   <a class="brand" href="/" aria-label="<?= SITE ?>, accueil"><picture><source srcset="/assets/img/logo-mark-dark.png" media="(prefers-color-scheme: dark)"><img src="/assets/img/logo-mark.png" alt="" width="556" height="368"></picture><span>Prime Vision Solutions</span></a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-ico" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></button>
+  <?php
+$svcIco = ['web'=>'globe','shop'=>'cart','app'=>'bolt','ai'=>'spark','ux'=>'user','maint'=>'shield'];
+// Service courant (uniquement sur les pages de service, où $k est défini par pages/service.php)
+$curSvc = ($page === 'services' && isset($canonicalPath, $k, $services[$k])) ? (string)$k : '';
+?>
   <nav id="nav" aria-label="Navigation principale">
-    <?php foreach ($nav as $k=>[$l,$u]): ?><a href="<?= e($u) ?>"<?= $page===$k?' aria-current="page"':'' ?>><?= e($l) ?></a><?php endforeach; ?>
+    <?php foreach ($nav as $nk=>[$nl,$nu]):
+      if ($nk === 'services' && !empty($slugs)):
+        $subCur = $page === 'services' ? ($curSvc === '' ? 'page' : 'true') : ''; ?>
+      <div class="nav-item has-sub">
+        <a class="nav-l" href="<?= e($nu) ?>"<?= $subCur !== '' ? ' aria-current="'.$subCur.'"' : '' ?>><?= e($nl) ?></a>
+        <button type="button" class="sub-btn" aria-expanded="false" aria-controls="sub-services"><span class="sr">Afficher les pages de services</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+        <ul class="sub" id="sub-services">
+          <?php foreach ($services as $sk2 => $sv2): if (!isset($slugs[$sk2])) continue; ?>
+          <li><a href="/<?= e($slugs[$sk2]) ?>"<?= $curSvc === $sk2 ? ' aria-current="page"' : '' ?>><span class="sub-ic"><?= icon($svcIco[$sk2] ?? 'spark') ?></span><span><?= e($sv2[0]) ?></span></a></li>
+          <?php endforeach; ?>
+        </ul>
+      </div>
+    <?php else: ?>
+      <a class="nav-l" href="<?= e($nu) ?>"<?= $page===$nk?' aria-current="page"':'' ?>><?= e($nl) ?></a>
+    <?php endif; endforeach; ?>
     <a class="btn hdr-cta" href="/contact"><span>Demander un devis</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </nav>
 </div></header>

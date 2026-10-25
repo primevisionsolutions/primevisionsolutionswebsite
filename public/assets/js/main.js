@@ -4,18 +4,20 @@ const $=(s,r=document)=>[...r.querySelectorAll(s)],rm=matchMedia('(prefers-reduc
 // Menu mobile + en-tête
 const b=$('.menu-btn')[0],n=document.getElementById('nav'),hdr=$(".top")[0];
 b&&b.addEventListener('click',()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)});
-const closeMenu=()=>{n.classList.remove('open');b.setAttribute('aria-expanded','false')};
+const closeMenu=()=>{n.classList.remove('open');b.setAttribute('aria-expanded','false');
+  $('.nav-item.open',n).forEach(i=>{i.classList.remove('open');$('.sub-btn',i)[0].setAttribute('aria-expanded','false')})};
 n&&n.addEventListener('click',e=>{if(e.target.closest('a')&&n.classList.contains('open'))closeMenu()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains('open')){closeMenu();b.focus()}});
 
 // Menu : pastille glissante (desktop)
 if(n){
-  const links=$('a:not(.btn)',n),cur=links.find(a=>a.hasAttribute('aria-current')),
+  const links=$('a.nav-l',n),cur=links.find(a=>a.hasAttribute('aria-current')),
         g=document.createElement('span'),mq=matchMedia('(min-width:1061px)');
   g.className='nav-glider';g.setAttribute('aria-hidden','true');n.prepend(g);
   const to=a=>{
     if(!a||!mq.matches){g.classList.remove('on','rest');return}
-    g.style.setProperty('--x',a.offsetLeft+'px');g.style.setProperty('--w',a.offsetWidth+'px');
+    const nr=n.getBoundingClientRect(),ar=a.getBoundingClientRect();
+    g.style.setProperty('--x',(ar.left-nr.left)+'px');g.style.setProperty('--w',ar.width+'px');
     g.classList.add('on');g.classList.toggle('rest',a===cur)};
   const rest=()=>to(cur);
   links.forEach(a=>{
@@ -28,6 +30,15 @@ if(n){
     g.style.transition='none';rest();void g.offsetWidth;g.style.transition=''});
   rest();
 }
+
+// Menu : sous-menu des services (bouton chevron, clic extérieur, Échap)
+$('.nav-item.has-sub').forEach(it=>{
+  const btn=$('.sub-btn',it)[0];
+  const set=o=>{it.classList.toggle('open',o);btn.setAttribute('aria-expanded',String(o))};
+  btn.addEventListener('click',e=>{e.stopPropagation();set(!it.classList.contains('open'))});
+  document.addEventListener('click',e=>{if(!it.contains(e.target))set(false)});
+  it.addEventListener('keydown',e=>{if(e.key==='Escape'&&it.classList.contains('open')){e.stopPropagation();set(false);btn.focus()}});
+});
 
 // Phrase révélée mot à mot
 $('.scrub').forEach(p=>{p.innerHTML=p.textContent.trim().split(/\s+/).map(w=>`<span>${w}</span>`).join(' ')});

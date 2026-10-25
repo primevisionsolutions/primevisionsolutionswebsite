@@ -557,3 +557,34 @@ html{scroll-padding-top:5.5rem}
   .tb-s:hover,.top nav a.hdr-cta:hover,.brand:hover img{transform:none}
   .nav-glider,.nav-glider::after{transition:none}
 }
+/* ===== Menu : sous-menu des services ===== */
+.sub-btn{display:grid;place-items:center;width:2rem;height:2rem;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;transition:color .25s,background .25s}
+.sub-btn:hover{color:var(--accent)}
+.sub-btn svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
+.sub-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.sub{list-style:none;margin:0;padding:0}
+.sub-ic{display:grid;place-items:center;flex:none;width:2rem;height:2rem;border-radius:.65rem;background:var(--soft);color:var(--accent);transition:background .25s,color .25s}
+.sub-ic .ico-s{width:1.05rem;height:1.05rem}
+.top nav .sub a:not(.btn){display:flex;align-items:center;gap:.7rem;padding:.5rem .7rem;border-radius:.9rem;font-size:.94rem;font-weight:500;white-space:nowrap;color:var(--ink)}
+.top nav .sub a:not(.btn):hover,.top nav .sub a:not(.btn):focus-visible,.top nav .sub a:not(.btn)[aria-current]{background:var(--soft);color:var(--accent);box-shadow:none}
+.top nav .sub a:not(.btn):hover .sub-ic,.top nav .sub a:not(.btn):focus-visible .sub-ic,.top nav .sub a:not(.btn)[aria-current] .sub-ic{background:var(--accent);color:var(--on-accent)}
+
+@media (min-width:1061px){
+  .top .nav-item{position:relative;display:flex;align-items:center}
+  .top .nav-item>.nav-l{padding-right:2.2rem}
+  .top .sub-btn{position:absolute;right:.5rem;top:50%;translate:0 -50%;z-index:2}
+  .top .nav-item:hover .sub-btn svg{transform:rotate(180deg)}
+  .top .sub{position:absolute;left:0;top:calc(100% + .6rem);z-index:30;min-width:17rem;padding:.5rem;border-radius:1.3rem;background:var(--bg);border:1px solid var(--line);box-shadow:0 24px 48px -22px rgba(5,11,30,.55);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .25s,transform .3s cubic-bezier(.2,.7,.2,1),visibility .25s}
+  .top .sub::before{content:"";position:absolute;left:0;right:0;top:-.7rem;height:.7rem} /* pont pour garder le survol */
+  .top .nav-item:hover>.sub,.top .nav-item:focus-within>.sub,.top .nav-item.open>.sub{opacity:1;visibility:visible;transform:none}
+}
+@media (max-width:1060px){
+  .top .nav-item{display:flex;flex-wrap:wrap;align-items:center}
+  .top .nav-item>.nav-l{flex:1}
+  .sub-btn{width:44px;height:44px}
+  .top .sub{display:none;flex-basis:100%;margin:.1rem 0 .4rem;padding:0 0 0 1rem}
+  .top .nav-item.open>.sub,html:not(.js) .top .sub{display:block}
+}
+@media (prefers-reduced-motion:reduce){
+  .top .sub,.sub-btn svg,.sub-ic{transition:none}
+}
