@@ -10,6 +10,7 @@ $urls = [
   '/'                 => ['pages/index.php', $cfg],
   '/services'         => ['pages/services.php', $cfg],
   '/tarifs'           => ['pages/tarifs.php', $cfg],
+  '/simulateur'       => ['pages/simulateur.php', 'templates/budget-simulator.php', 'src/Cms/simulator.php', $cfg],
   '/realisations'     => ['pages/realisations.php'],
   '/blog'             => ['pages/blog.php'],
   '/about'            => ['pages/about.php', $cfg],

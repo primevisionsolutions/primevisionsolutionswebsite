@@ -31,6 +31,7 @@
         <li><a href="/">Accueil</a></li>
         <li><a href="/services">Services</a></li>
         <li><a href="/tarifs">Tarifs</a></li>
+        <li><a href="/simulateur">Simulateur de budget</a></li>
         <li><a href="/realisations">Réalisations</a></li>
         <li><a href="/blog">Blog</a></li>
         <li><a href="/about">À propos</a></li>
