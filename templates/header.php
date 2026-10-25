@@ -1,4 +1,6 @@
 <?php pvs_session_start();
+require_once SRC_PATH.'/Admin/users.php';
+$pubAdm = pvs_public_admin();
 $nav = [
     'index'        => ['Accueil', '/'],
     'about'        => ['À propos', '/about'],
@@ -209,9 +211,10 @@ $fontsUrl = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,w
 <?php
 $tbTel = preg_replace('/[^+\d]/', '', PHONE);
 $tbSocial = array_filter($social, fn($s) => $s[1] !== '');
-if (PHONE !== '' || MAIL !== '' || $tbSocial): ?>
+?>
 <div class="topbar">
   <div class="wrap topbar-in">
+    <?php if (PHONE !== '' || MAIL !== ''): ?>
     <ul class="tb-contact">
       <?php if (PHONE !== ''): ?>
       <li><a class="tb-link tb-phone" href="tel:<?= e($tbTel) ?>"><span class="tb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></span><span class="sr">Téléphone : </span><span><?= e(PHONE) ?></span></a></li>
@@ -220,16 +223,46 @@ if (PHONE !== '' || MAIL !== '' || $tbSocial): ?>
       <li class="tb-mail"><a class="tb-link" href="mailto:<?= e(MAIL) ?>"><span class="tb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="sr">E-mail : </span><span><?= e(MAIL) ?></span></a></li>
       <?php endif; ?>
     </ul>
-    <?php if ($tbSocial): ?>
-    <ul class="tb-social" aria-label="Réseaux sociaux">
-      <?php foreach ($tbSocial as $tbk => [$tbl, $tbu]): ?>
-      <li><a class="tb-s tb-s-<?= e($tbk) ?>" href="<?= e($tbu) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($tbl) ?> (nouvel onglet)" title="<?= e($tbl) ?>"><?= social_icon($tbk) ?></a></li>
-      <?php endforeach; ?>
-    </ul>
     <?php endif; ?>
+    <div class="tb-right">
+      <?php if ($tbSocial): ?>
+      <ul class="tb-social" aria-label="Réseaux sociaux">
+        <?php foreach ($tbSocial as $tbk => [$tbl, $tbu]): ?>
+        <li><a class="tb-s tb-s-<?= e($tbk) ?>" href="<?= e($tbu) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($tbl) ?> (nouvel onglet)" title="<?= e($tbl) ?>"><?= social_icon($tbk) ?></a></li>
+        <?php endforeach; ?>
+      </ul>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <?php endif; ?>
+      <?php if (!empty($pubAdm)):
+        $pubReqPath = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+        if (PVS_BASE !== '' && strncmp($pubReqPath, PVS_BASE, strlen(PVS_BASE)) === 0) $pubReqPath = substr($pubReqPath, strlen(PVS_BASE));
+        if ($pubReqPath === '' || !preg_match('#^/[A-Za-z0-9/_-]*$#', $pubReqPath)) $pubReqPath = '/';
+      ?>
+      <div class="tb-user">
+        <span class="tb-uname" title="<?= e($pubAdm['email']) ?>">
+          <i class="tb-udot" aria-hidden="true"></i>
+          <span><?= e($pubAdm['full_name']) ?></span>
+        </span>
+        <a class="tb-act tb-act-dash" href="/admin/index.php" rel="nofollow" aria-label="Accéder au tableau de bord" data-tip="Tableau de bord">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        </a>
+        <form class="tb-out-form" method="post" action="/admin/logout.php">
+          <input type="hidden" name="csrf" value="<?= e($pubAdm['csrf']) ?>">
+          <input type="hidden" name="return_to" value="<?= e($pubReqPath) ?>">
+          <button type="submit" class="tb-act tb-act-out" aria-label="Se déconnecter" data-tip="Se déconnecter">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </form>
+      </div>
+      <?php else: ?>
+      <a class="tb-login" href="/admin" rel="nofollow">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Se connecter</span>
+      </a>
+      <?php endif; ?>
+    </div>
   </div>
 </div>
-<?php endif; ?>
 <header class="top"><div class="wrap bar">
   <a class="brand" href="/" aria-label="<?= e(SITE) ?>, accueil"><picture class="pic-c"><source srcset="/assets/img/logo-mark-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp"><source srcset="/assets/img/logo-mark-dark.png" media="(prefers-color-scheme: dark)"><source srcset="/assets/img/logo-mark.webp" type="image/webp"><img src="/assets/img/logo-mark.png" alt="" width="556" height="368" decoding="async" fetchpriority="high"></picture><span>Prime Vision Solutions</span></a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-ico" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></button>

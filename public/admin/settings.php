@@ -12,11 +12,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach (['facebook','instagram','linkedin'] as $k) if ($v[$k] !== '' && !preg_match('#^https://[^\s<>"\']+$#', $v[$k])) $errs[] = ucfirst($k).' : indiquez une adresse complète commençant par https:// (ou laissez vide pour masquer l’icône).';
     if (!$errs) { if (cms_save('settings.json', $v)) { flash('Coordonnées enregistrées : elles sont mises à jour sur tout le site.'); go('/admin/settings.php'); } $errs[] = 'Écriture impossible dans le dossier data/ : vérifiez ses droits.'; }
   } elseif (p('op') === 'password') {
-    $adm = cms_json('admin.json'); $new = (string)($_POST['new'] ?? '');
-    if (!password_verify((string)($_POST['cur'] ?? ''), (string)($adm['hash'] ?? ''))) $errs[] = 'Mot de passe actuel incorrect.';
-    elseif (strlen($new) < 10) $errs[] = 'Le nouveau mot de passe doit faire au moins 10 caractères.';
+    $me = current_admin(); $new = (string)($_POST['new'] ?? '');
+    if ($me === null || !password_verify((string)($_POST['cur'] ?? ''), (string)($me['password_hash'] ?? ''))) $errs[] = 'Mot de passe actuel incorrect.';
+    elseif (strlen($new) < 8) $errs[] = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
     elseif ($new !== (string)($_POST['new2'] ?? '')) $errs[] = 'Les deux nouveaux mots de passe sont différents.';
-    else { $adm['hash'] = password_hash($new, PASSWORD_DEFAULT); $adm['updated'] = date('c'); cms_save('admin.json', $adm); session_regenerate_id(true); flash('Mot de passe modifié.'); go('/admin/settings.php'); }
+    else {
+      admin_user_update((int)$me['id'], $me['first_name'], $me['last_name'], $me['email'], $new);
+      session_regenerate_id(true);
+      flash('Votre mot de passe a été modifié.');
+      go('/admin/settings.php');
+    }
   }
 }
 head('Coordonnées et accès', 'settings'); ?>
@@ -30,8 +35,11 @@ head('Coordonnées et accès', 'settings'); ?>
 <h2 style="margin-top:1.4rem">Réseaux sociaux <small>(vide = icône masquée)</small></h2>
 <label>Facebook<input name="facebook" value="<?= h($v['facebook']) ?>" placeholder="https://"></label><label>Instagram<input name="instagram" value="<?= h($v['instagram']) ?>" placeholder="https://"></label><label>LinkedIn<input name="linkedin" value="<?= h($v['linkedin']) ?>" placeholder="https://"></label>
 <div class="bar"><button class="btn">Enregistrer</button></div></form>
-<form method="post" class="card" autocomplete="off"><input type="hidden" name="csrf" value="<?= csrf() ?>"><input type="hidden" name="op" value="password"><h2>Changer le mot de passe</h2>
-<label>Mot de passe actuel<input type="password" name="cur" autocomplete="current-password" required></label>
-<div class="row"><div><label>Nouveau mot de passe <small>10 caractères minimum</small><input type="password" name="new" autocomplete="new-password" required></label></div><div><label>Confirmer<input type="password" name="new2" autocomplete="new-password" required></label></div></div>
-<div class="bar"><button class="btn">Changer le mot de passe</button></div></form>
+<?php $me = current_admin(); ?>
+<form method="post" class="card" autocomplete="off"><input type="hidden" name="csrf" value="<?= csrf() ?>"><input type="hidden" name="op" value="password">
+<div class="ch"><h2>Mon mot de passe</h2><a href="/admin/users.php">Gérer tous les comptes →</a></div>
+<?php if ($me): ?><p class="mut">Connecté en tant que <b><?= h($me['full_name']) ?></b> (<?= h($me['email']) ?>).</p><?php endif; ?>
+<label>Mot de passe actuel</label><div class="pw-wrap"><input type="password" name="cur" autocomplete="current-password" required><button type="button" class="pw-tog">Afficher</button></div>
+<div class="row"><div><label>Nouveau mot de passe <small>(8 caractères minimum)</small></label><div class="pw-wrap"><input type="password" name="new" minlength="8" autocomplete="new-password" required><button type="button" class="pw-tog">Afficher</button></div></div><div><label>Confirmer</label><div class="pw-wrap"><input type="password" name="new2" minlength="8" autocomplete="new-password" required><button type="button" class="pw-tog">Afficher</button></div></div></div>
+<div class="bar"><button class="btn" type="submit">Changer mon mot de passe</button><a class="btn alt" href="/admin/users.php"><?= aico('user') ?><span>Comptes utilisateurs</span></a></div></form>
 <?php foot();

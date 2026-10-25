@@ -13,6 +13,7 @@ final class Router
 
         if (!preg_match('#^/[A-Za-z0-9/_.-]*$#', $path) || str_contains($path, '..')) return self::notFound();
         if ($path === '/index.php') return ['redirect' => '/'];
+        if ($path === '/admin' || $path === '/admin/') return ['redirect' => '/admin/index.php'];
         if ($path !== '/' && str_ends_with($path, '/')) return ['redirect' => rtrim($path, '/')];
 
         if (isset($routes[$path])) return ['page' => $routes[$path], 'get' => []];

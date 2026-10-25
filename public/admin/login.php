@@ -1,25 +1,76 @@
 <?php
 require dirname(__DIR__, 2).'/src/Admin/lib.php';
-if (!cms_json('admin.json')) go('/admin/setup.php');
-if (!empty($_SESSION['ok'])) go('/admin/index.php');
-// Limite les essais : 5 erreurs par adresse IP, puis blocage 15 minutes.
-$k = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? '?'); $now = time();
-$att = array_filter(cms_json('attempts.json'), fn($a) => ($a['t'] ?? 0) > $now - 900);
-$a = $att[$k] ?? ['n'=>0, 't'=>0]; $err = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  if ($a['n'] >= 5) $err = 'Trop d’essais. Réessayez dans 15 minutes.';
-  elseif (csrf_ok() && password_verify((string)($_POST['pw'] ?? ''), (string)(cms_json('admin.json')['hash'] ?? ''))) {
-    unset($att[$k]); cms_save('attempts.json', $att);
-    session_regenerate_id(true); $_SESSION['ok'] = 1; unset($_SESSION['csrf']);
-    go('/admin/index.php');
-  } else {
-    $att[$k] = ['n'=>$a['n'] + 1, 't'=>$now]; cms_save('attempts.json', $att);
-    usleep(400000); $err = 'Mot de passe incorrect.';
+
+$dbReady = cms_db_enabled() && admin_users_ready();
+
+if ($dbReady) {
+  if (admin_users_count() === 0) go('/admin/setup.php');
+  if (!empty($_SESSION['ok']) && !empty($_SESSION['uid'])) {
+    $existing = admin_user_find((int)$_SESSION['uid']);
+    if ($existing !== null && $existing['is_active']) go('/admin/index.php');
   }
 }
-head('Connexion'); ?>
-<div class="card"><?php if ($err): ?><p class="fl err" role="alert"><?= h($err) ?></p><?php endif; ?>
-<form method="post"><input type="hidden" name="csrf" value="<?= csrf() ?>">
-<label>Mot de passe<input type="password" name="pw" autocomplete="current-password" autofocus required></label>
-<div class="bar"><button class="btn">Se connecter</button></div></form></div>
+
+$ipKey = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? '?');
+$now = time();
+$err = '';
+$emailVal = '';
+
+if ($dbReady && $_SERVER['REQUEST_METHOD'] === 'POST') {
+  $emailVal = trim((string)($_POST['email'] ?? ''));
+  $att = array_filter(cms_json('attempts.json'), fn($x) => is_array($x) && (($x['t'] ?? 0) > $now - 900));
+  $curAtt = $att[$ipKey] ?? ['n' => 0, 't' => 0];
+
+  if (!csrf_ok()) {
+    $err = 'La session a expiré, réessayez.';
+  } elseif (($curAtt['n'] ?? 0) >= 5) {
+    $err = 'Trop d’essais infructueux. Réessayez dans 15 minutes.';
+  } else {
+    $pw = (string)($_POST['pw'] ?? '');
+    $user = ($emailVal !== '' && $pw !== '') ? admin_user_authenticate($emailVal, $pw) : null;
+    if ($user !== null) {
+      unset($att[$ipKey]);
+      cms_save('attempts.json', $att);
+      session_regenerate_id(true);
+      $_SESSION['ok'] = 1;
+      $_SESSION['uid'] = $user['id'];
+      unset($_SESSION['csrf']);
+      $GLOBALS['__adm_user'] = $user;
+      admin_audit('user.login', (string)$user['id'], ['email' => $user['email']]);
+      flash('Bienvenue, '.($user['first_name'] !== '' ? $user['first_name'] : $user['full_name']).' !');
+      go('/admin/index.php');
+    }
+    $att[$ipKey] = ['n' => (int)($curAtt['n'] ?? 0) + 1, 't' => $now];
+    cms_save('attempts.json', $att);
+    usleep(300000);
+    $err = 'Adresse e-mail ou mot de passe incorrect.';
+  }
+}
+
+head('Connexion');
+if ($err) echo '<p class="fl err">'.aico('alert').'<span>'.h($err).'</span></p>';
+?>
+<?php if (!$dbReady): ?>
+<div class="card">
+  <h2>Base de données requise</h2>
+  <p class="mut" style="margin-top:.5rem">Les comptes utilisateurs sont enregistrés dans la base MySQL (table <code>admin_users</code>). Configurez la connexion dans <code><?= pvs_is_local() ? 'config/app.local.php' : 'config/app.php' ?></code> à partir de <code>config/app.example.php</code> pour activer la connexion.</p>
+  <p style="text-align:center;margin:1rem 0 0"><a href="/">← Retour au site</a></p>
+</div>
+<?php else: ?>
+<form class="card" method="post" novalidate>
+  <input type="hidden" name="csrf" value="<?= csrf() ?>">
+  <label for="login-email">Adresse e-mail</label>
+  <input id="login-email" type="email" name="email" value="<?= h($emailVal) ?>" placeholder="prenom.nom@primevisionsolutions.fr" required autofocus autocomplete="username">
+
+  <label for="login-pw">Mot de passe</label>
+  <div class="pw-wrap">
+    <input id="login-pw" type="password" name="pw" required autocomplete="current-password">
+    <button type="button" class="pw-tog">Afficher</button>
+  </div>
+
+  <div class="bar"><button class="btn" type="submit"><?= aico('shield') ?><span>Se connecter</span></button></div>
+  <p class="mut" style="font-size:.82rem;text-align:center;margin:.95rem 0 0">Accès réservé aux utilisateurs autorisés. L’ajout de nouveaux comptes s’effectue uniquement depuis le tableau de bord.</p>
+  <p style="text-align:center;margin:.75rem 0 0"><a href="/">← Retour au site</a></p>
+</form>
+<?php endif; ?>
 <?php foot();
