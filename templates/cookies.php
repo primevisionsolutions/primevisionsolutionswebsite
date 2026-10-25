@@ -1,25 +1,22 @@
-<?php // Bandeau de consentement aux cookies. Affiché par assets/js/consent.js tant qu'aucun choix n'est enregistré. ?>
+<?php // Bandeau d'information sur les cookies strictement nécessaires (aucun traceur d'audience ni publicitaire). ?>
 <div class="ck" id="ck" role="dialog" aria-labelledby="ck-title" aria-describedby="ck-desc" hidden>
   <div class="ck-in">
-    <h2 class="ck-title" id="ck-title">Vos choix concernant les cookies</h2>
-    <p class="ck-desc" id="ck-desc">Nous utilisons des cookies strictement nécessaires au fonctionnement du site. Avec votre accord, nous pourrions aussi en utiliser pour mesurer l’audience et améliorer le site. Vous pouvez changer d’avis à tout moment. <a href="/confidentialite#cookies">En savoir plus</a></p>
+    <h2 class="ck-title" id="ck-title">Information sur les cookies</h2>
+    <p class="ck-desc" id="ck-desc">Ce site dépose uniquement des cookies techniques strictement nécessaires à son fonctionnement et à la sécurité de ses formulaires. Aucun cookie de mesure d’audience ni traceur publicitaire n’est utilisé. <a href="/confidentialite#cookies">En savoir plus</a></p>
 
     <div class="ck-prefs" id="ck-prefs" hidden>
       <div class="ck-row">
-        <div><strong>Cookies nécessaires</strong><p>Indispensables au fonctionnement du site (par exemple la sécurité du formulaire de contact). Ils ne peuvent pas être désactivés.</p></div>
+        <div>
+          <strong>Cookies techniques nécessaires</strong>
+          <p>Indispensables au fonctionnement du site, à la protection des formulaires (<code>PHPSESSID</code>) et à la mémorisation de la fermeture de ce message (<code>pv_consent</code>).</p>
+        </div>
         <span class="ck-always">Toujours actifs</span>
-      </div>
-      <div class="ck-row">
-        <div><strong id="ck-an-l">Mesure d’audience</strong><p>Nous aident à comprendre quelles pages sont consultées, de façon statistique, pour améliorer le site.</p></div>
-        <label class="ck-sw"><input type="checkbox" id="ck-an" aria-labelledby="ck-an-l"><span aria-hidden="true"></span></label>
       </div>
     </div>
 
     <div class="ck-btns">
-      <button type="button" class="btn" data-ck="refuse">Tout refuser</button>
-      <button type="button" class="btn" data-ck="accept">Tout accepter</button>
-      <button type="button" class="btn alt" data-ck="custom" id="ck-custom" aria-expanded="false" aria-controls="ck-prefs">Personnaliser</button>
-      <button type="button" class="btn" data-ck="save" id="ck-save" hidden>Enregistrer mes choix</button>
+      <button type="button" class="btn" data-ck="close">J’ai compris</button>
+      <button type="button" class="btn alt" data-ck="custom" id="ck-custom" aria-expanded="false" aria-controls="ck-prefs">Voir le détail</button>
     </div>
   </div>
 </div>

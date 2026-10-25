@@ -30,27 +30,30 @@ if (empty($_SESSION['pvs_audit_csrf']) || !hash_equals((string)$_SESSION['pvs_au
   pvs_audit_json(403, ['ok' => false, 'message' => 'Votre session a expiré. Rechargez la page puis relancez l’analyse.']);
 }
 
-// Limitation anti-abus : 15 analyses par tranche de 5 minutes
-$now  = time();
-$runs = array_values(array_filter($_SESSION['pvs_audit_runs'] ?? [], static fn($t) => is_int($t) && $t > $now - 300));
-if (count($runs) >= 15) {
-  pvs_audit_json(429, ['ok' => false, 'message' => 'Vous avez lancé beaucoup d’analyses consécutives. Patientez une minute avant de continuer.']);
-}
-
 $urlInput = trim((string)($input['url'] ?? ''));
 if (mb_strlen($urlInput, 'UTF-8') > 400) {
   pvs_audit_json(422, ['ok' => false, 'message' => 'Adresse web trop longue.']);
 }
 
-$result = pvs_audit_analyze($urlInput);
+$normCheck = pvs_audit_normalize_url($urlInput);
+if (!$normCheck['ok']) {
+  pvs_audit_json(422, ['ok' => false, 'message' => (string)$normCheck['error']]);
+}
+
+// Limitation anti-abus par IP (15 analyses par tranche de 5 minutes, insensible au renouvellement de cookies)
+$clientIp = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+if (!pvs_audit_rate_allow($clientIp, 15, 300)) {
+  pvs_audit_json(429, ['ok' => false, 'message' => 'Vous avez lancé beaucoup d’analyses consécutives. Patientez quelques instants avant de continuer.']);
+}
+
+$result = pvs_audit_analyze($urlInput, $services ?? [], $tarifs ?? [], $slugs ?? [], 300);
 if (!$result['ok']) {
   pvs_audit_json(422, ['ok' => false, 'message' => (string)($result['error'] ?? 'Analyse impossible sur cette adresse.')]);
 }
-
-$_SESSION['pvs_audit_runs'] = array_merge($runs, [$now]);
 
 pvs_audit_json(200, [
   'ok'     => true,
   'report' => $result['report'],
   'sig'    => $result['sig'],
+  'cached' => !empty($result['cached']),
 ]);

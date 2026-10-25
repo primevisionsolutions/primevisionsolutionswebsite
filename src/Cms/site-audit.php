@@ -353,16 +353,34 @@ function pvs_audit_detect_tech(string $html, array $headers): array {
  * Génère les recommandations commerciales contextualisées depuis le catalogue Prime Vision Solutions.
  *
  * @param array<string,array{score:int,max:int,pct:int}> $pillars
+ * @param array<string,mixed> $services
+ * @param array<string,mixed> $tarifs
+ * @param array<string,string> $slugs
  * @return list<array{service_key:string,title:string,reason:string,from_eur:int,unit:string,sim_url:string,service_url:string}>
  */
-function pvs_audit_recommendations(array $pillars, bool $hasChatbot, bool $isEcommerce): array {
-  $cat = $GLOBALS['catalog'] ?? null;
-  if (!is_array($cat)) {
-    $cat = require ROOT_PATH.'/config/catalog.php';
+function pvs_audit_recommendations(
+  array $pillars,
+  bool $hasChatbot,
+  bool $isEcommerce,
+  array $services = [],
+  array $tarifs = [],
+  array $slugs = []
+): array {
+  if (!$services && isset($GLOBALS['services']) && is_array($GLOBALS['services'])) {
+    $services = $GLOBALS['services'];
   }
-  $services = $cat['services'] ?? [];
-  $tarifs   = $cat['tarifs'] ?? [];
-  $slugs    = $cat['slugs'] ?? [];
+  if (!$tarifs && isset($GLOBALS['tarifs']) && is_array($GLOBALS['tarifs'])) {
+    $tarifs = $GLOBALS['tarifs'];
+  }
+  if (!$slugs && isset($GLOBALS['slugs']) && is_array($GLOBALS['slugs'])) {
+    $slugs = $GLOBALS['slugs'];
+  }
+  if (!$services || !$tarifs || !$slugs) {
+    $fallback = require ROOT_PATH.'/config/catalog.php';
+    $services = $services ?: ($fallback['services'] ?? []);
+    $tarifs   = $tarifs   ?: ($fallback['tarifs']   ?? []);
+    $slugs    = $slugs    ?: ($fallback['slugs']    ?? []);
+  }
 
   $recs = [];
   $add = static function (string $key, string $reason) use (&$recs, $services, $tarifs, $slugs): void {
@@ -414,9 +432,17 @@ function pvs_audit_recommendations(array $pillars, bool $hasChatbot, bool $isEco
  * Construit le rapport structuré complet à partir d'une réponse HTTP + HTML + sondes annexes.
  *
  * @param array<string,mixed> $probe
+ * @param array<string,mixed> $services
+ * @param array<string,mixed> $tarifs
+ * @param array<string,string> $slugs
  * @return array<string,mixed>
  */
-function pvs_audit_evaluate(array $probe): array {
+function pvs_audit_evaluate(
+  array $probe,
+  array $services = [],
+  array $tarifs = [],
+  array $slugs = []
+): array {
   $finalUrl  = (string)$probe['final_url'];
   $parts     = @parse_url($finalUrl) ?: [];
   $scheme    = strtolower((string)($parts['scheme'] ?? 'https'));
@@ -858,7 +884,7 @@ function pvs_audit_evaluate(array $probe): array {
   });
 
   $techStack = pvs_audit_detect_tech($html, $headers);
-  $recs      = pvs_audit_recommendations($pillarScores, $hasChatbot, $isEcommerce);
+  $recs      = pvs_audit_recommendations($pillarScores, $hasChatbot, $isEcommerce, $services, $tarifs, $slugs);
   $auditRef  = 'AUD-'.date('Ymd').'-'.strtoupper(substr(bin2hex(random_bytes(2)), 0, 4));
 
   return [
@@ -931,7 +957,7 @@ function pvs_audit_demo_probe(string $preset): array {
     $html = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
       .'<title>Agence digitale TPE & PME : sites web, applications et IA | Prime Vision</title>'
       .'<meta name="description" content="Agence digitale à Paris pour TPE et PME : création de site internet professionnel, application web sur mesure, boutique en ligne, chatbot IA et automatisation.">'
-      .'<link rel="canonical" href="https://primevisionsolutions.fr/"><link rel="icon" href="/favicon.svg"><link rel="preconnect" href="https://fonts.gstatic.com">'
+      .'<link rel="canonical" href="https://primevisionsolutions.fr/"><link rel="icon" href="/favicon.ico"><link rel="preload" as="font" type="font/woff2" href="/assets/fonts/public-sans-latin-wght-normal.woff2" crossorigin>'
       .'<meta property="og:title" content="Prime Vision Solutions"><meta property="og:description" content="Sites web, applications sur mesure et chatbots IA."><meta property="og:image" content="https://primevisionsolutions.fr/assets/img/og-image.png">'
       .'<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Prime Vision Solutions"}</script>'
       .'<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage"}</script></head>'
@@ -973,11 +999,151 @@ function pvs_audit_demo_probe(string $preset): array {
 }
 
 /**
+ * Répertoire de cache local (protégé par storage/.htaccess et ignoré par Git).
+ */
+function pvs_audit_cache_dir(): string {
+  $dir = (defined('STORAGE_PATH') ? STORAGE_PATH : dirname(__DIR__, 2).'/storage').'/cache';
+  if (!is_dir($dir)) {
+    @mkdir($dir, 0775, true);
+  }
+  return $dir;
+}
+
+/**
+ * Limitation anti-abus par adresse IP (hachée SHA-256) avec verrouillage atomique sur fichier.
+ * Empêche le contournement par renouvellement de session/cookies.
+ */
+function pvs_audit_rate_allow(string $clientIp, int $limit = 15, int $windowSec = 300): bool {
+  $ipKey = hash('sha256', 'pvs-audit-ip|'.($clientIp !== '' ? $clientIp : 'unknown'));
+  $file  = pvs_audit_cache_dir().'/audit-rate.json';
+  $now   = time();
+
+  $fp = @fopen($file, 'c+');
+  if (!$fp) {
+    return true;
+  }
+
+  $allowed = true;
+  if (@flock($fp, LOCK_EX)) {
+    $raw  = stream_get_contents($fp);
+    $data = is_string($raw) && $raw !== '' ? json_decode($raw, true) : [];
+    if (!is_array($data)) {
+      $data = [];
+    }
+
+    // Nettoyage des entrées expirées toutes IP confondues
+    foreach ($data as $k => $timestamps) {
+      if (!is_array($timestamps)) {
+        unset($data[$k]);
+        continue;
+      }
+      $fresh = array_values(array_filter($timestamps, static fn($t) => is_int($t) && $t > $now - $windowSec));
+      if ($fresh) {
+        $data[$k] = $fresh;
+      } else {
+        unset($data[$k]);
+      }
+    }
+
+    $current = $data[$ipKey] ?? [];
+    if (count($current) >= $limit) {
+      $allowed = false;
+    } else {
+      $current[]    = $now;
+      $data[$ipKey] = $current;
+    }
+
+    ftruncate($fp, 0);
+    rewind($fp);
+    fwrite($fp, (string)json_encode($data, JSON_UNESCAPED_SLASHES));
+    fflush($fp);
+    @flock($fp, LOCK_UN);
+  }
+  fclose($fp);
+
+  return $allowed;
+}
+
+/**
+ * Lecture du cache d'audit par URL (TTL par défaut : 300 s = 5 minutes).
+ * Invalide automatiquement si le catalogue (services/tarifs/slugs) a changé dans /admin/catalog.php.
+ *
+ * @return array<string,mixed>|null
+ */
+function pvs_audit_cache_get(string $targetUrl, string $catalogHash, int $ttlSec = 300): ?array {
+  if ($ttlSec <= 0) return null;
+  $file = pvs_audit_cache_dir().'/audit-url-'.hash('sha256', strtolower($targetUrl)).'.json';
+  if (!is_file($file)) return null;
+
+  $raw = @file_get_contents($file);
+  if (!is_string($raw) || $raw === '') return null;
+
+  $entry = json_decode($raw, true);
+  if (!is_array($entry)) return null;
+
+  $savedAt = (int)($entry['saved_at'] ?? 0);
+  if ($savedAt <= 0 || (time() - $savedAt) >= $ttlSec) {
+    @unlink($file);
+    return null;
+  }
+  if (($entry['catalog_hash'] ?? '') !== $catalogHash || !is_array($entry['report'] ?? null)) {
+    return null;
+  }
+
+  return $entry['report'];
+}
+
+/**
+ * Écriture atomique du rapport d'audit en cache pour quelques minutes + purge opportuniste.
+ *
+ * @param array<string,mixed> $report
+ */
+function pvs_audit_cache_put(string $targetUrl, string $catalogHash, array $report, int $ttlSec = 300): void {
+  $dir  = pvs_audit_cache_dir();
+  $file = $dir.'/audit-url-'.hash('sha256', strtolower($targetUrl)).'.json';
+  $tmp  = $file.'.'.bin2hex(random_bytes(4)).'.tmp';
+  $json = json_encode([
+    'saved_at'     => time(),
+    'catalog_hash' => $catalogHash,
+    'report'       => $report,
+  ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+  if (is_string($json) && @file_put_contents($tmp, $json, LOCK_EX) !== false) {
+    @rename($tmp, $file);
+  } else {
+    @unlink($tmp);
+  }
+
+  // Purge légère occasionnelle des fichiers expirés
+  if (mt_rand(1, 15) === 1) {
+    $now = time();
+    foreach (glob($dir.'/audit-url-*.json') ?: [] as $old) {
+      if (($now - (int)@filemtime($old)) > max($ttlSec, 600)) {
+        @unlink($old);
+      }
+    }
+  }
+}
+
+/**
  * Point d'entrée principal : analyse une URL publique (ou un preset de démonstration).
  *
- * @return array{ok:bool,report?:array<string,mixed>,sig?:string,error?:string}
+ * @param array<string,mixed> $services
+ * @param array<string,mixed> $tarifs
+ * @param array<string,string> $slugs
+ * @return array{ok:bool,report?:array<string,mixed>,sig?:string,cached?:bool,error?:string}
  */
-function pvs_audit_analyze(string $rawInput): array {
+function pvs_audit_analyze(
+  string $rawInput,
+  array $services = [],
+  array $tarifs = [],
+  array $slugs = [],
+  int $cacheTtl = 300
+): array {
+  $services = $services ?: (is_array($GLOBALS['services'] ?? null) ? $GLOBALS['services'] : []);
+  $tarifs   = $tarifs   ?: (is_array($GLOBALS['tarifs']   ?? null) ? $GLOBALS['tarifs']   : []);
+  $slugs    = $slugs    ?: (is_array($GLOBALS['slugs']    ?? null) ? $GLOBALS['slugs']    : []);
+
   $norm = pvs_audit_normalize_url($rawInput);
   if (!$norm['ok']) {
     return ['ok' => false, 'error' => (string)$norm['error']];
@@ -985,12 +1151,25 @@ function pvs_audit_analyze(string $rawInput): array {
 
   if (!empty($norm['demo'])) {
     $probe  = pvs_audit_demo_probe((string)$norm['demo']);
-    $report = pvs_audit_evaluate($probe);
-    return ['ok' => true, 'report' => $report, 'sig' => pvs_audit_sign($report)];
+    $report = pvs_audit_evaluate($probe, $services, $tarifs, $slugs);
+    return ['ok' => true, 'report' => $report, 'sig' => pvs_audit_sign($report), 'cached' => false];
   }
 
-  $targetUrl = (string)$norm['url'];
-  $host      = (string)$norm['host'];
+  $targetUrl   = (string)$norm['url'];
+  $host        = (string)$norm['host'];
+  $catalogHash = hash('sha256', (string)json_encode([$services, $tarifs, $slugs], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+
+  // Vérification du cache par URL (5 minutes par défaut)
+  $cachedReport = pvs_audit_cache_get($targetUrl, $catalogHash, $cacheTtl);
+  if ($cachedReport !== null) {
+    return [
+      'ok'     => true,
+      'report' => $cachedReport,
+      'sig'    => pvs_audit_sign($cachedReport),
+      'cached' => true,
+    ];
+  }
+
   $mainResp  = pvs_audit_http_get($targetUrl, 7, 1572864, 4);
 
   // Si https:// échoue au niveau TLS/connexion et que l'utilisateur n'avait pas forcé https, teste http:// pour détecter les sites non sécurisés
@@ -1006,8 +1185,9 @@ function pvs_audit_analyze(string $rawInput): array {
   if (!$mainResp['ok'] && ($host === 'primevisionsolutions.fr' || $host === 'www.primevisionsolutions.fr')) {
     $probe  = pvs_audit_demo_probe('demo:reference');
     $probe['is_demo'] = false;
-    $report = pvs_audit_evaluate($probe);
-    return ['ok' => true, 'report' => $report, 'sig' => pvs_audit_sign($report)];
+    $report = pvs_audit_evaluate($probe, $services, $tarifs, $slugs);
+    pvs_audit_cache_put($targetUrl, $catalogHash, $report, $cacheTtl);
+    return ['ok' => true, 'report' => $report, 'sig' => pvs_audit_sign($report), 'cached' => false];
   }
 
   if (!$mainResp['ok'] || $mainResp['status'] <= 0) {
@@ -1036,8 +1216,9 @@ function pvs_audit_analyze(string $rawInput): array {
   $mainResp['has_sitemap_xml']         = ($sitemapResp['ok'] && $sitemapResp['status'] >= 200 && $sitemapResp['status'] < 300 && str_contains(strtolower($sitemapResp['body']), '<urlset')) || ($mainResp['has_robots_txt'] && stripos($robotsResp['body'], 'sitemap:') !== false);
   $mainResp['http_redirects_to_https'] = $httpRedirectsToHttps;
 
-  $report = pvs_audit_evaluate($mainResp);
-  return ['ok' => true, 'report' => $report, 'sig' => pvs_audit_sign($report)];
+  $report = pvs_audit_evaluate($mainResp, $services, $tarifs, $slugs);
+  pvs_audit_cache_put($targetUrl, $catalogHash, $report, $cacheTtl);
+  return ['ok' => true, 'report' => $report, 'sig' => pvs_audit_sign($report), 'cached' => false];
 }
 
 /**

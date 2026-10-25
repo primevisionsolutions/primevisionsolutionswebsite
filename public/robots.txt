@@ -2,5 +2,12 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /chatbot-lead
+Disallow: /chatbot-ask
+Disallow: /simulateur-lead
+Disallow: /simulateur-pdf
+Disallow: /audit-run
+Disallow: /audit-lead
+Disallow: /audit-pdf
+Disallow: /atelier-lead
 
 Sitemap: https://primevisionsolutions.fr/sitemap.xml

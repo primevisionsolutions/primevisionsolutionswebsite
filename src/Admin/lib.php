@@ -381,8 +381,7 @@ function head(string $t, string $on = '', string $sub = ''): void {
   ?>
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
 <title><?= h($t) ?> · Administration</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/fonts.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/fonts.css') ?>">
 <script>try{var __t=localStorage.getItem('pvs-admin-theme');document.documentElement.dataset.theme=__t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <style><?= ADMIN_CSS ?></style></head><body<?= $in ? '' : ' class="l"' ?>>
 <?php if ($f = flash()): ?><div class="toasts"><div class="toast<?= $f[1] === 'err' ? ' err' : '' ?>" role="status"><?= aico($f[1] === 'err' ? 'alert' : 'check') ?><p><?= h($f[0]) ?></p><button type="button" aria-label="Fermer">×</button></div></div><?php endif; ?>

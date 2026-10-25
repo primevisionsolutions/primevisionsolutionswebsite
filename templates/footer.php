@@ -77,7 +77,7 @@
   <div class="ft-bar">
     <div class="wrap ft-bar-in">
       <p>© <?= date('Y') ?> <?= e(SITE) ?>. Tous droits réservés.</p>
-      <nav class="ft-legal" aria-label="Informations légales"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Politique de confidentialité</a><button type="button" class="ft-link" data-cookie-settings>Gérer les cookies</button></nav>
+      <nav class="ft-legal" aria-label="Informations légales"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Politique de confidentialité</a><button type="button" class="ft-link" data-cookie-settings>Informations cookies</button></nav>
       <a class="ft-top" href="#main" aria-label="Retour en haut de page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
     </div>
   </div>

@@ -157,14 +157,13 @@ try {
 }
 
 // Feuilles de style additionnelles chargées proprement dans <head> (évite tout blocage et CLS en milieu de page).
-$cssFiles = ['/assets/css/style.css'];
+$cssFiles = ['/assets/css/fonts.css', '/assets/css/style.css'];
 if (!empty($extraCss) && is_array($extraCss)) {
   foreach ($extraCss as $cf) $cssFiles[] = $cf;
 }
 $cssFiles[] = '/assets/css/footer.css';
 $cssFiles[] = '/assets/css/newsletter.css';
 $cssFiles = array_values(array_unique($cssFiles));
-$fontsUrl = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600&display=swap';
 ?>
 <!doctype html>
 <html lang="fr">
@@ -204,11 +203,8 @@ $fontsUrl = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,w
 <meta name="theme-color" content="#050B1E" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <?php if (!empty($preloadWebp) && is_string($preloadWebp)): ?><link rel="preload" as="image" href="<?= e($preloadWebp) ?>" type="image/webp" fetchpriority="high"><?php endif; ?>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="<?= e($fontsUrl) ?>">
-<link rel="stylesheet" href="<?= e($fontsUrl) ?>" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="<?= e($fontsUrl) ?>"></noscript>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/public-sans-latin-wght-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2" crossorigin>
 <?php foreach ($cssFiles as $cssRel): $cssDisk = PUBLIC_PATH.$cssRel; if (!is_file($cssDisk)) continue; ?>
 <link rel="stylesheet" href="<?= e($cssRel) ?>?v=<?= filemtime($cssDisk) ?>">
 <?php endforeach; ?>

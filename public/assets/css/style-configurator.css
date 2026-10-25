@@ -126,7 +126,7 @@
   border:0;
   background:linear-gradient(135deg,#0b5cff,#6d28d9);
   color:#fff;
-  font:700 .76rem/1 "Plus Jakarta Sans",sans-serif;
+  font:700 .76rem/1 "Public Sans",sans-serif;
   cursor:pointer;
   box-shadow:0 10px 22px -10px rgba(11,92,255,.7);
   transition:transform .2s ease,filter .2s ease;
@@ -231,7 +231,7 @@
   border-radius:.68rem;
   border:1.5px solid #d7e3f7;
   background:#f9fbff;
-  font:500 .8rem/1.2 "Plus Jakarta Sans",sans-serif;
+  font:500 .8rem/1.2 "Public Sans",sans-serif;
   color:#0a1630;
 }
 .sc-brand-live input:focus{outline:none;border-color:#0b5cff;background:#fff}
@@ -361,7 +361,7 @@
   border:1px solid rgba(165,180,252,.4);
   background:rgba(99,102,241,.26);
   color:#eef2ff;
-  font:700 .71rem/1.1 "Plus Jakarta Sans",sans-serif;
+  font:700 .71rem/1.1 "Public Sans",sans-serif;
   cursor:pointer;
   transition:background .18s ease;
 }
@@ -381,7 +381,7 @@
   color:#9fb5dc;
   padding:.26rem .52rem;
   border-radius:.4rem;
-  font:600 .7rem/1 "Plus Jakarta Sans",sans-serif;
+  font:600 .7rem/1 "Public Sans",sans-serif;
   cursor:pointer;
 }
 .sc-dev-btn.is-on{background:#0b5cff;color:#fff}
@@ -424,7 +424,7 @@
   --pv-radius:14px;
   --pv-btn-r:10px;
   --pv-head-font:"Bricolage Grotesque",sans-serif;
-  --pv-body-font:"Plus Jakarta Sans",sans-serif;
+  --pv-body-font:"Public Sans",sans-serif;
 
   position:relative;
   width:100%;
@@ -1083,7 +1083,7 @@
   border-radius:.8rem;
   border:1.5px solid #d4e1f5;
   background:#f9fbff;
-  font:500 .9rem/1.4 "Plus Jakarta Sans",sans-serif;
+  font:500 .9rem/1.4 "Public Sans",sans-serif;
   color:#0a1630;
 }
 .sc-field input:focus,
