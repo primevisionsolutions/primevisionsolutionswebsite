@@ -1,0 +1,15 @@
+/* Partage d'un article (préfixe sh-) : boutons vers les réseaux, copie du lien, partage natif sur mobile */
+.sh{margin:2.5rem 0 0;padding:1.4rem 1.6rem;border-radius:1.6rem;background:var(--surface);border:1px solid var(--line)}
+.sh-h{margin:0 0 .9rem;font:700 1.1rem "Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+.sh-list{display:flex;flex-wrap:wrap;gap:.55rem;margin:0;padding:0;list-style:none}
+.sh-b{--c:var(--accent);position:relative;display:inline-flex;align-items:center;gap:.55rem;min-height:44px;padding:.45rem 1.05rem;border-radius:980px;overflow:hidden;isolation:isolate;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-weight:600;font-size:.93rem;text-decoration:none;cursor:pointer;transition:transform .3s cubic-bezier(.2,.7,.2,1),color .25s,border-color .25s,box-shadow .3s}
+.sh-b::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--c);transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.sh-b svg{flex:none}
+.sh-b:hover,.sh-b:focus-visible{transform:translateY(-2px);border-color:transparent;color:#fff;box-shadow:0 12px 22px -12px var(--c)}
+.sh-b:hover::before,.sh-b:focus-visible::before{transform:translateY(0)}
+.sh-facebook{--c:#1877F2}.sh-linkedin{--c:#0A66C2}.sh-x{--c:#000}.sh-whatsapp{--c:#1FA855}.sh-mail{--c:#475467}
+.sh-copy.is-done{border-color:var(--ok);color:var(--ok)}
+.sh-b[hidden]{display:none}
+.sh-st{min-height:1.4em;margin:.7rem 0 0;max-width:none;font-size:.9rem;font-weight:500;color:var(--ok)}
+@media (max-width:560px){.sh{padding:1.1rem}.sh-list{display:grid;grid-template-columns:1fr 1fr}.sh-b{justify-content:center}}
+@media (prefers-reduced-motion:reduce){.sh-b,.sh-b::before{transition:none}.sh-b:hover{transform:none}}

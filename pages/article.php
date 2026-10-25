@@ -33,7 +33,21 @@ $extraSchema = [
   'articleSection'=>$a['cat'], 'keywords'=>implode(', ', $a['keywords'] ?? []),
 ];
 $pubDate = $a['date']; $modDate = $a['updated'] ?? $a['date'];
+
+// Partage : liens directs vers les réseaux (aucun script ni cookie tiers).
+$shU = rawurlencode($canonical); $shT = rawurlencode($a['h1']);
+$stroke = fn(string $d) => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'.$d.'</svg>';
+$shares = [
+  'facebook' => ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u='.$shU, social_icon('facebook'), true],
+  'linkedin' => ['LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url='.$shU, social_icon('linkedin'), true],
+  'x'        => ['X', 'https://twitter.com/intent/tweet?url='.$shU.'&text='.$shT, '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>', true],
+  'whatsapp' => ['WhatsApp', 'https://wa.me/?text='.$shT.'%20'.$shU, $stroke('<path d="M3 21l1.7-5A9 9 0 1 1 8 19.4z"/><path d="M9 9.5c.3 2.2 2.3 4.2 4.5 4.5l1.2-1.2-1.8-.9-.8.6a3.6 3.6 0 01-1.6-1.6l.6-.8-.9-1.8z"/>'), true],
+  'mail'     => ['E-mail', 'mailto:?subject='.$shT.'&body='.$shU, $stroke('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'), false],
+];
+$iconLink  = $stroke('<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>');
+$iconShare = $stroke('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>');
 include TEMPLATES_PATH.'/header.php'; ?>
+<link rel="stylesheet" href="/assets/css/share.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/share.css') ?>">
 <section class="band dark center" style="padding-bottom:3.5rem"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
 <div class="wrap" style="position:relative"><p class="post-meta center-meta" data-r><span class="post-cat"><?= htmlspecialchars($a['cat']) ?></span><time datetime="<?= $a['date'] ?>"><?= blog_date($a['date']) ?></time><span><?= $minutes ?> min de lecture</span></p>
 <h1 class="post-h1" data-r style="--i:1"><?= htmlspecialchars($a['h1']) ?></h1><p class="lead" data-r style="--i:2"><?= htmlspecialchars($desc) ?></p></div></section>
@@ -46,8 +60,22 @@ include TEMPLATES_PATH.'/header.php'; ?>
     <nav class="toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">Dans cet article</p><ol><?php foreach ($toc as [$id, $t]): ?><li><a href="#<?= $id ?>"><?= htmlspecialchars($t) ?></a></li><?php endforeach; ?></ol></nav>
     <?php endif; ?>
     <div class="article-body"><?= $html ?></div>
+
+    <aside class="sh" data-share data-url="<?= e($canonical) ?>" data-title="<?= e($a['h1']) ?>" aria-labelledby="sh-h">
+      <p class="sh-h" id="sh-h">Cet article vous a été utile ? Partagez-le</p>
+      <ul class="sh-list">
+        <?php foreach ($shares as $k => [$label, $href, $svg, $pop]): ?>
+        <li><a class="sh-b sh-<?= $k ?>" href="<?= e($href) ?>"<?= $pop ? ' data-pop target="_blank" rel="noopener noreferrer"' : '' ?> aria-label="Partager sur <?= e($label) ?><?= $pop ? ' (nouvel onglet)' : '' ?>"><?= $svg ?><span><?= e($label) ?></span></a></li>
+        <?php endforeach; ?>
+        <li><button type="button" class="sh-b sh-copy" data-copy><?= $iconLink ?><span>Copier le lien</span></button></li>
+        <li><button type="button" class="sh-b sh-native" data-native hidden><?= $iconShare ?><span>Plus d’options</span></button></li>
+      </ul>
+      <p class="sh-st" role="status" aria-live="polite"></p>
+    </aside>
+
     <p class="post-updated">Publié le <time datetime="<?= $a['date'] ?>"><?= blog_date($a['date']) ?></time><?php if (($a['updated'] ?? $a['date']) !== $a['date']): ?>, mis à jour le <time datetime="<?= $a['updated'] ?>"><?= blog_date($a['updated']) ?></time><?php endif; ?> par l’équipe Prime Vision Solutions.</p>
   </article>
   <p class="back"><a href="/blog">← Tous les articles</a></p>
 </div></section>
+<script src="/assets/js/share.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/share.js') ?>" defer></script>
 <?php include TEMPLATES_PATH.'/footer.php'; ?>
