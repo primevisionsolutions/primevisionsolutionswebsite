@@ -35,9 +35,12 @@ if ($dbOn) {
 $handled = $total - $st['spam']; $winRate = $handled > 0 ? (int)round($st['won'] / $handled * 100) : 0;
 $maxW = max(1, ...$weeks);
 
+$me = current_admin();
+$usersCount = admin_users_count();
+
 // ---- Contrôles du site
 $checks = [];
-$checks[] = $dbOn ? ['ok', 'Base de données MySQL active', 'Les contenus et les demandes sont enregistrés dans MySQL.'] : ['wn', 'Mode fichiers JSON', 'MySQL n’est pas configuré : les demandes de devis ne sont pas suivies ici (config/app.php).'];
+$checks[] = $dbOn ? ['ok', 'Base de données MySQL active', 'Les contenus, demandes et comptes utilisateurs ('.$usersCount.') sont dans MySQL.'] : ['wn', 'Mode fichiers JSON', 'MySQL n’est pas configuré : les demandes de devis ne sont pas suivies ici (config/app.php).'];
 if (is_file(ROOT.'/diagnostic.php')) $checks[] = ['er', 'diagnostic.php présent', 'Ce fichier affiche des informations techniques à tout le monde. Supprimez-le du serveur.'];
 if (is_file(DATA_DIR.'/install-key.txt')) $checks[] = ['er', 'Code d’installation encore présent', 'Supprimez storage/data/install-key.txt du serveur.'];
 $checks[] = TURNSTILE_SITE !== '' ? ['ok', 'Anti-spam Cloudflare actif', 'Le formulaire de contact est protégé par Turnstile.'] : ['wn', 'Anti-spam simplifié', 'Renseignez les clés Turnstile dans config/app.php pour une meilleure protection.'];
@@ -51,11 +54,11 @@ head('Tableau de bord', 'index'); ?>
 
 <section class="hero">
   <div>
-    <h2><?= (int)date('G') < 18 ? 'Bonjour' : 'Bonsoir' ?>, voici l’état du site</h2>
+    <h2><?= (int)date('G') < 18 ? 'Bonjour' : 'Bonsoir' ?><?= ($me && $me['first_name'] !== '') ? ' '.h($me['first_name']) : '' ?>, voici l’état du site</h2>
     <p><?= h($ucfirst($jours[(int)date('w')]).' '.blog_date($today)) ?>.
       <?php if ($dbOn): ?><?= $st['new'] > 0 ? '<b>'.$st['new'].' nouvelle'.($st['new'] > 1 ? 's' : '').' demande'.($st['new'] > 1 ? 's' : '').'</b> à traiter.' : 'Aucune nouvelle demande en attente.' ?><?php else: ?>Configurez MySQL pour suivre vos demandes de devis.<?php endif; ?></p>
   </div>
-  <div class="bar"><a class="btn" href="/admin/articles.php?new=1"><?= aico('plus') ?>Nouvel article</a><a class="btn alt" href="/admin/contact-requests.php"><?= aico('inbox') ?>Voir les demandes</a></div>
+  <div class="bar"><a class="btn" href="/admin/articles.php?new=1"><?= aico('plus') ?>Nouvel article</a><a class="btn alt" href="/admin/users.php"><?= aico('user') ?>Comptes utilisateurs</a></div>
 </section>
 
 <div class="stats">
@@ -64,7 +67,7 @@ head('Tableau de bord', 'index'); ?>
   <a class="card kpi" href="/admin/newsletter.php"><span class="kpi-ic"><?= aico('mail') ?></span><b><?= $nl['confirmed'] ?></b><small>abonnés confirmés</small></a>
   <a class="card kpi" href="/admin/articles.php"><span class="kpi-ic"><?= aico('doc') ?></span><b><?= $n['pub'] ?></b><small>articles publiés</small></a>
   <a class="card kpi" href="/admin/realisations.php"><span class="kpi-ic"><?= aico('image') ?></span><b><?= $rzPub ?></b><small>réalisations en ligne</small></a>
-  <a class="card kpi" href="/admin/pages.php"><span class="kpi-ic"><?= aico('layers') ?></span><b><?= count($pages) ?></b><small>pages ajoutées</small></a>
+  <a class="card kpi" href="/admin/users.php"><span class="kpi-ic"><?= aico('user') ?></span><b><?= $usersCount ?></b><small>comptes utilisateurs</small></a>
 </div>
 
 <div class="g2">
@@ -119,12 +122,12 @@ head('Tableau de bord', 'index'); ?>
     <div class="card">
       <div class="ch"><h2>Raccourcis</h2></div>
       <div class="ql">
+        <a href="/admin/users.php"><?= aico('user') ?>Comptes utilisateurs</a>
         <a href="/admin/pages.php?new=1"><?= aico('layers') ?>Nouvelle page</a>
         <a href="/admin/realisations.php?new=1"><?= aico('image') ?>Réalisation</a>
         <a href="/admin/clients.php?new=1"><?= aico('users') ?>Logo client</a>
         <a href="/admin/catalog.php"><?= aico('tag') ?>Tarifs</a>
         <a href="/admin/settings.php"><?= aico('cog') ?>Coordonnées</a>
-        <a href="/admin/newsletter.php?export=1"><?= aico('down') ?>Export newsletter</a>
       </div>
     </div>
 

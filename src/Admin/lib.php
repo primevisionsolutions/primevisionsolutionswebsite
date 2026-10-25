@@ -1,6 +1,7 @@
 <?php
 // Tableau de bord : fonctions communes (session, protection CSRF, mise en page, nettoyage du HTML).
 require_once dirname(__DIR__, 2).'/src/bootstrap.php';
+require_once __DIR__.'/users.php';
 
 define('ROOT', PUBLIC_PATH);
 header('X-Robots-Tag: noindex, nofollow'); header('Cache-Control: no-store'); header('X-Frame-Options: DENY');
@@ -18,9 +19,19 @@ function flash(?string $m = null, string $t = 'ok') {
   $f = $_SESSION['fl'] ?? null; unset($_SESSION['fl']); return $f;
 }
 function ok_slug(string $s): bool { return (bool)preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $s) && strlen($s) <= 80; }
+function current_admin(): ?array { return $GLOBALS['__adm_user'] ?? null; }
 function need_login(): void {
-  if (!cms_json('admin.json')) go('/admin/setup.php');
-  if (empty($_SESSION['ok'])) go('/admin/login.php');
+  if (!cms_db_enabled() || !admin_users_ready()) go('/admin/login.php');
+  if (admin_users_count() === 0) go('/admin/setup.php');
+  $uid = (int)($_SESSION['uid'] ?? 0);
+  if (empty($_SESSION['ok']) || $uid <= 0) go('/admin/login.php');
+  $user = admin_user_find($uid);
+  if ($user === null || !$user['is_active']) {
+    $_SESSION = [];
+    session_regenerate_id(true);
+    go('/admin/login.php');
+  }
+  $GLOBALS['__adm_user'] = $user;
 }
 // Adresses que le site utilise déjà : une page du tableau de bord ne peut pas les prendre.
 function reserved(string $s): bool {
@@ -89,6 +100,10 @@ function aico(string $n): string {
     'phone'  => '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
     'clock'  => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     'trend'  => '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    'user'   => '<path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    'edit'   => '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
+    'trash'  => '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/>',
+    'shield' => '<path d="M12 3l8 3.5V12c0 5-3.4 8.2-8 9.8-4.6-1.6-8-4.8-8-9.8V6.5z"/>',
   ];
   return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'.($p[$n] ?? '').'</svg>';
 }
@@ -150,8 +165,27 @@ h1,h2,h3{font-family:"Bricolage Grotesque","Public Sans",system-ui,sans-serif;le
 .kbd-btn:hover{border-color:var(--ac)}
 .kbd-btn kbd{margin-left:auto;padding:.05rem .45rem;border-radius:6px;border:1px solid var(--line);background:var(--surface2);font:inherit;font-size:.78rem}
 #theme .sun{display:none}:root[data-theme=dark] #theme .sun{display:block}:root[data-theme=dark] #theme .moon{display:none}
-.vis{display:inline-flex;align-items:center;gap:.5rem;height:40px;padding:0 .95rem;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:.9rem;text-decoration:none;transition:border-color .2s,color .2s}
+.vis{display:inline-flex;align-items:center;gap:.5rem;height:40px;padding:0 .95rem;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:.9rem;text-decoration:none;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
 .vis:hover{border-color:var(--ac);color:var(--ac)}
+.top form{margin:0;display:inline-flex}
+.vis.out-top:hover{border-color:var(--danger);color:var(--danger);background:var(--dsoft)}
+.usr-chip{display:inline-flex;align-items:center;gap:.55rem;height:40px;padding:0 .75rem 0 .38rem;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-size:.86rem;font-weight:600;max-width:14rem;transition:border-color .2s,color .2s}
+.usr-chip:hover{border-color:var(--ac);color:var(--ac)}
+.usr-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.usr-av{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font:700 .76rem/1 "Bricolage Grotesque",sans-serif;letter-spacing:.02em;flex:none}
+.side-usr{display:flex;align-items:center;gap:.65rem;padding:.55rem .65rem;margin-bottom:.35rem;border-radius:11px;background:rgba(255,255,255,.05);color:#fff;text-decoration:none;min-width:0}
+.side-usr:hover{background:rgba(255,255,255,.09);color:#fff}
+.side-usr div{min-width:0;flex:1}
+.side-usr b{display:block;font-size:.86rem;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-usr small{display:block;font-size:.75rem;color:#8CA0CE;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u-cell{display:flex;align-items:center;gap:.75rem}
+.u-cell .usr-av{width:36px;height:36px;font-size:.84rem}
+.u-cell b{display:block;color:var(--ink);font-weight:600}
+.u-cell small{display:block;font-size:.82rem;color:var(--mut)}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:4.6rem}
+.pw-tog{position:absolute;right:.45rem;top:50%;translate:0 -50%;border:1px solid var(--line);background:var(--surface2);color:var(--mut);border-radius:8px;padding:.22rem .55rem;font:600 .76rem/1.2 inherit;cursor:pointer}
+.pw-tog:hover{border-color:var(--ac);color:var(--ac)}
 
 main{width:100%;max-width:1260px;margin:0 auto;padding:1.9rem 2rem 2rem;flex:1}
 .ph{margin:0 0 1.5rem}
@@ -309,7 +343,7 @@ body.l{display:grid;place-items:center;min-height:100vh;padding:1.5rem;backgroun
 .pal p{margin:0;padding:1.2rem;text-align:center;color:var(--mut)}
 
 /* ---------- Adaptatif ---------- */
-@media(max-width:1180px){.g2{grid-template-columns:1fr}.kbd-btn{min-width:0}.kbd-btn span,.kbd-btn kbd{display:none}.kbd-btn{width:40px;padding:0;justify-content:center}}
+@media(max-width:1180px){.g2{grid-template-columns:1fr}.kbd-btn{min-width:0}.kbd-btn span,.kbd-btn kbd{display:none}.kbd-btn{width:40px;padding:0;justify-content:center}.usr-chip span{display:none}.usr-chip{padding:0 .35rem}}
 @media(max-width:900px){
   .mw{margin-left:0}.side{transform:translateX(-100%)}.side.open{transform:none;box-shadow:0 0 60px rgba(0,0,0,.5)}
   #menu{display:inline-grid}.top{padding:.6rem 1rem}main{padding:1.3rem 1rem 1.5rem}.vis span{display:none}.vis{width:40px;padding:0;justify-content:center}
@@ -332,15 +366,17 @@ function head(string $t, string $on = '', string $sub = ''): void {
       'clients'      => ['Logos clients', '/admin/clients.php',      'users'],
     ],
     'Configuration' => [
+      'users'    => ['Comptes utilisateurs',  '/admin/users.php',    'user'],
       'catalog'  => ['Services et tarifs',    '/admin/catalog.php',  'tag'],
       'settings' => ['Coordonnées et accès',  '/admin/settings.php', 'cog'],
     ],
   ];
-  $in = !empty($_SESSION['ok']); $GLOBALS['__adm_in'] = $in;
+  $me = current_admin();
+  $in = !empty($_SESSION['ok']) && $me !== null; $GLOBALS['__adm_in'] = $in;
   $newReq = $in ? admin_new_requests() : 0;
   $group = ''; $label = $t; $pal = [];
   foreach ($groups as $g => $items) foreach ($items as $k => [$l, $u, $ic]) { $pal[] = ['l'=>$l, 'u'=>PVS_BASE.$u, 'g'=>$g]; if ($k === $on) { $group = $g; $label = $l; } }
-  foreach ([['Nouvel article', '/admin/articles.php?new=1'], ['Nouvelle page', '/admin/pages.php?new=1'], ['Nouvelle réalisation', '/admin/realisations.php?new=1'], ['Ajouter un logo client', '/admin/clients.php?new=1']] as [$l, $u]) $pal[] = ['l'=>$l, 'u'=>PVS_BASE.$u, 'g'=>'Créer'];
+  foreach ([['Ajouter un utilisateur', '/admin/users.php?new=1'], ['Nouvel article', '/admin/articles.php?new=1'], ['Nouvelle page', '/admin/pages.php?new=1'], ['Nouvelle réalisation', '/admin/realisations.php?new=1'], ['Ajouter un logo client', '/admin/clients.php?new=1']] as [$l, $u]) $pal[] = ['l'=>$l, 'u'=>PVS_BASE.$u, 'g'=>'Créer'];
   $pal[] = ['l'=>'Voir le site', 'u'=>PVS_BASE.'/', 'g'=>'Site'];
   ?>
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
@@ -352,15 +388,16 @@ function head(string $t, string $on = '', string $sub = ''): void {
 <?php if ($f = flash()): ?><div class="toasts"><div class="toast<?= $f[1] === 'err' ? ' err' : '' ?>" role="status"><?= aico($f[1] === 'err' ? 'alert' : 'check') ?><p><?= h($f[0]) ?></p><button type="button" aria-label="Fermer">×</button></div></div><?php endif; ?>
 <?php if ($in): ?><div class="app">
 <aside class="side" id="side" aria-label="Navigation de l’administration">
-  <a class="brand" href="<?= PVS_BASE ?>/admin/index.php"><img src="<?= PVS_BASE ?>/assets/img/logo-mark-dark.png" alt=""><span><b>Prime Vision</b><small>Administration</small></span></a>
+  <a class="brand" href="/admin/index.php"><img src="/assets/img/logo-mark-dark.png" alt=""><span><b>Prime Vision</b><small>Administration</small></span></a>
   <nav>
   <?php foreach ($groups as $g => $items): ?><p class="gh"><?= h($g) ?></p>
     <?php foreach ($items as $k => [$l, $u, $ic]): ?><a class="nl<?= $k === $on ? ' on' : '' ?>" href="<?= $u ?>"<?= $k === $on ? ' aria-current="page"' : '' ?>><?= aico($ic) ?><span><?= h($l) ?></span><?php if ($k === 'requests' && $newReq > 0): ?><span class="bd" title="Nouvelles demandes"><?= $newReq ?></span><?php endif; ?></a><?php endforeach; ?>
   <?php endforeach; ?>
   </nav>
   <div class="foot">
-    <a class="nl" href="<?= PVS_BASE ?>/" target="_blank" rel="noopener"><?= aico('ext') ?><span>Voir le site</span></a>
-    <form method="post" action="<?= PVS_BASE ?>/admin/logout.php"><input type="hidden" name="csrf" value="<?= csrf() ?>"><button class="nl" type="submit"><?= aico('out') ?><span>Se déconnecter</span></button></form>
+    <?php if ($me): ?><a class="side-usr" href="/admin/users.php?edit=<?= (int)$me['id'] ?>" title="Modifier mon profil"><span class="usr-av"><?= h($me['initials']) ?></span><div><b><?= h($me['full_name']) ?></b><small><?= h($me['email']) ?></small></div></a><?php endif; ?>
+    <a class="nl" href="/" target="_blank" rel="noopener"><?= aico('ext') ?><span>Voir le site</span></a>
+    <form method="post" action="/admin/logout.php"><input type="hidden" name="csrf" value="<?= csrf() ?>"><button class="nl" type="submit"><?= aico('out') ?><span>Se déconnecter</span></button></form>
   </div>
 </aside>
 <div class="scrim" hidden></div>
@@ -371,10 +408,12 @@ function head(string $t, string $on = '', string $sub = ''): void {
   <span class="sp"></span>
   <button type="button" class="kbd-btn" id="open-pal" aria-label="Rechercher une page ou une action"><?= aico('search') ?><span>Aller à…</span><kbd>Ctrl K</kbd></button>
   <button type="button" class="ib" id="theme" aria-label="Changer de thème"><span class="moon"><?= aico('moon') ?></span><span class="sun"><?= aico('sun') ?></span></button>
-  <a class="vis" href="<?= PVS_BASE ?>/" target="_blank" rel="noopener"><?= aico('ext') ?><span>Voir le site</span></a>
+  <a class="vis" href="/" target="_blank" rel="noopener"><?= aico('ext') ?><span>Voir le site</span></a>
+  <?php if ($me): ?><a class="usr-chip" href="/admin/users.php?edit=<?= (int)$me['id'] ?>" title="<?= h($me['full_name'].' · '.$me['email']) ?>"><i class="usr-av"><?= h($me['initials']) ?></i><span><?= h($me['first_name'] !== '' ? $me['first_name'] : $me['full_name']) ?></span></a><?php endif; ?>
+  <form method="post" action="/admin/logout.php"><input type="hidden" name="csrf" value="<?= csrf() ?>"><button type="submit" class="vis out-top" title="Se déconnecter"><?= aico('out') ?><span>Se déconnecter</span></button></form>
 </header>
 <main>
-<?php else: ?><main class="login"><div class="lb"><img src="<?= PVS_BASE ?>/assets/img/logo-mark.png" alt=""><b>Prime Vision Solutions</b><small>Espace d’administration</small></div>
+<?php else: ?><main class="login"><div class="lb"><img src="/assets/img/logo-mark.png" alt=""><b>Prime Vision Solutions</b><small>Espace d’administration</small></div>
 <?php endif; ?>
 <div class="ph"><h1><?= h($t) ?></h1><?= $sub !== '' ? '<p>'.h($sub).'</p>' : '' ?></div>
 <?php
@@ -410,6 +449,8 @@ $('main table').forEach(tb=>{const rows=$('tr',tb).filter(r=>r.querySelector('td
   inp.addEventListener('input',()=>{const q=inp.value.trim().toLowerCase();rows.forEach(r=>r.hidden=q&&!r.textContent.toLowerCase().includes(q))})});
 // Compteur de caractères
 $('textarea[maxlength]').forEach(t=>{const c=document.createElement('div');c.className='cc';t.after(c);const u=()=>c.textContent=t.value.length+' / '+t.maxLength;t.addEventListener('input',u);u()});
+// Afficher / masquer les champs mot de passe
+$('.pw-tog').forEach(b=>b.addEventListener('click',()=>{const i=b.parentElement.querySelector('input');if(!i)return;const s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Masquer':'Afficher'}));
 // Aperçu des images avant envoi
 $('input[type=file][accept*=image]').forEach(i=>{const b=document.createElement('div');b.className='pv';i.after(b);
   i.addEventListener('change',()=>{b.replaceChildren(...[...i.files].slice(0,12).map(f=>{const m=document.createElement('img');m.src=URL.createObjectURL(f);m.alt='';return m}))})});

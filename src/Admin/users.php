@@ -1,0 +1,243 @@
+<?php
+declare(strict_types=1);
+
+// Gestion des comptes utilisateurs du tableau de bord (stockés exclusivement dans MySQL : table admin_users).
+// La table et ses colonnes (first_name, last_name, updated_at) sont créées ou migrées automatiquement.
+
+const ADMIN_DUMMY_HASH = '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
+
+function admin_users_ready(): bool {
+  static $ready = null;
+  if ($ready !== null) return $ready;
+  if (!function_exists('cms_db_enabled') || !cms_db_enabled()) return $ready = false;
+  try {
+    $db = cms_db();
+    $db->exec("CREATE TABLE IF NOT EXISTS admin_users (
+      id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+      first_name VARCHAR(100) NOT NULL DEFAULT '',
+      last_name VARCHAR(100) NOT NULL DEFAULT '',
+      name VARCHAR(190) NOT NULL DEFAULT '',
+      email VARCHAR(190) NOT NULL UNIQUE,
+      password_hash VARCHAR(255) NOT NULL,
+      role ENUM('super_admin','editor') NOT NULL DEFAULT 'super_admin',
+      is_active TINYINT(1) NOT NULL DEFAULT 1,
+      last_login_at DATETIME NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    // Migration transparente si la table existait déjà avec l'ancien schéma (sans first_name / last_name / updated_at).
+    $cols = [];
+    foreach ($db->query('SHOW COLUMNS FROM admin_users') as $col) {
+      if (isset($col['Field'])) $cols[$col['Field']] = true;
+    }
+    if (!isset($cols['first_name'])) {
+      $db->exec("ALTER TABLE admin_users ADD COLUMN first_name VARCHAR(100) NOT NULL DEFAULT '' AFTER id");
+    }
+    if (!isset($cols['last_name'])) {
+      $db->exec("ALTER TABLE admin_users ADD COLUMN last_name VARCHAR(100) NOT NULL DEFAULT '' AFTER first_name");
+    }
+    if (!isset($cols['updated_at'])) {
+      $db->exec("ALTER TABLE admin_users ADD COLUMN updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER created_at");
+    }
+    if (!isset($cols['first_name']) || !isset($cols['last_name'])) {
+      foreach ($db->query("SELECT id, name, first_name, last_name FROM admin_users") as $row) {
+        if ($row['first_name'] === '' && $row['last_name'] === '' && trim((string)$row['name']) !== '') {
+          $parts = preg_split('/\s+/u', trim((string)$row['name']), 2) ?: [''];
+          $fn = mb_substr($parts[0] ?? '', 0, 100);
+          $ln = mb_substr($parts[1] ?? '', 0, 100);
+          $up = $db->prepare('UPDATE admin_users SET first_name = :fn, last_name = :ln WHERE id = :id');
+          $up->execute(['fn' => $fn, 'ln' => $ln, 'id' => (int)$row['id']]);
+        }
+      }
+    }
+    return $ready = true;
+  } catch (Throwable $e) {
+    error_log('Admin users schema check failed: '.$e->getMessage());
+    return $ready = false;
+  }
+}
+
+function admin_user_normalize(array $row): array {
+  $fn = trim((string)($row['first_name'] ?? ''));
+  $ln = trim((string)($row['last_name'] ?? ''));
+  $full = trim($fn.' '.$ln);
+  if ($full === '') $full = trim((string)($row['name'] ?? ''));
+  if ($fn === '' && $full !== '') {
+    $parts = preg_split('/\s+/u', $full, 2) ?: [''];
+    $fn = (string)($parts[0] ?? '');
+    $ln = (string)($parts[1] ?? '');
+  }
+  $i1 = $fn !== '' ? mb_strtoupper(mb_substr($fn, 0, 1)) : '';
+  $i2 = $ln !== '' ? mb_strtoupper(mb_substr($ln, 0, 1)) : '';
+  $initials = ($i1.$i2) !== '' ? ($i1.$i2) : mb_strtoupper(mb_substr((string)($row['email'] ?? 'U'), 0, 1));
+  return [
+    'id'            => (int)$row['id'],
+    'first_name'    => $fn,
+    'last_name'     => $ln,
+    'full_name'     => $full !== '' ? $full : (string)($row['email'] ?? ''),
+    'initials'      => $initials,
+    'email'         => mb_strtolower(trim((string)($row['email'] ?? ''))),
+    'password_hash' => (string)($row['password_hash'] ?? ''),
+    'role'          => (string)($row['role'] ?? 'super_admin'),
+    'is_active'     => (int)($row['is_active'] ?? 1) === 1,
+    'last_login_at' => $row['last_login_at'] ?? null,
+    'created_at'    => $row['created_at'] ?? null,
+    'updated_at'    => $row['updated_at'] ?? null,
+  ];
+}
+
+function admin_users_count(): int {
+  if (!admin_users_ready()) return 0;
+  try {
+    return (int)cms_db()->query('SELECT COUNT(*) FROM admin_users WHERE is_active = 1')->fetchColumn();
+  } catch (Throwable $e) {
+    error_log('admin_users_count failed: '.$e->getMessage());
+    return 0;
+  }
+}
+
+function admin_users_all(string $q = ''): array {
+  if (!admin_users_ready()) return [];
+  $db = cms_db();
+  $q = trim($q);
+  if ($q !== '') {
+    $like = '%'.addcslashes($q, '%_\\').'%';
+    $st = $db->prepare('SELECT * FROM admin_users WHERE first_name LIKE :q1 OR last_name LIKE :q2 OR name LIKE :q3 OR email LIKE :q4 ORDER BY created_at ASC, id ASC');
+    $st->execute(['q1' => $like, 'q2' => $like, 'q3' => $like, 'q4' => $like]);
+    $rows = $st->fetchAll();
+  } else {
+    $rows = $db->query('SELECT * FROM admin_users ORDER BY created_at ASC, id ASC')->fetchAll();
+  }
+  return array_map('admin_user_normalize', $rows ?: []);
+}
+
+function admin_user_find(int $id): ?array {
+  if ($id <= 0 || !admin_users_ready()) return null;
+  $st = cms_db()->prepare('SELECT * FROM admin_users WHERE id = :id LIMIT 1');
+  $st->execute(['id' => $id]);
+  $row = $st->fetch();
+  return is_array($row) ? admin_user_normalize($row) : null;
+}
+
+function admin_user_by_email(string $email): ?array {
+  $email = mb_strtolower(trim($email));
+  if ($email === '' || !admin_users_ready()) return null;
+  $st = cms_db()->prepare('SELECT * FROM admin_users WHERE LOWER(email) = :email LIMIT 1');
+  $st->execute(['email' => $email]);
+  $row = $st->fetch();
+  return is_array($row) ? admin_user_normalize($row) : null;
+}
+
+/** @return list<string> Liste des messages d'erreur en français (vide si tout est valide). */
+function admin_user_validate(array $in, ?int $ignoreId = null, bool $requirePassword = true): array {
+  $errs = [];
+  $ln = trim((string)($in['last_name'] ?? ''));
+  $fn = trim((string)($in['first_name'] ?? ''));
+  $em = mb_strtolower(trim((string)($in['email'] ?? '')));
+  $pw = (string)($in['password'] ?? '');
+  $pw2 = (string)($in['password_confirm'] ?? '');
+
+  if ($ln === '') $errs[] = 'Le nom est obligatoire.';
+  elseif (mb_strlen($ln) > 100 || preg_match('/[<>]/u', $ln)) $errs[] = 'Le nom est invalide (100 caractères maximum, sans < ni >).';
+
+  if ($fn === '') $errs[] = 'Le prénom est obligatoire.';
+  elseif (mb_strlen($fn) > 100 || preg_match('/[<>]/u', $fn)) $errs[] = 'Le prénom est invalide (100 caractères maximum, sans < ni >).';
+
+  if ($em === '' || mb_strlen($em) > 190 || !filter_var($em, FILTER_VALIDATE_EMAIL) || preg_match('/[<>"\'\s]/u', $em)) {
+    $errs[] = 'Indiquez une adresse e-mail valide (exemple : prenom.nom@entreprise.fr).';
+  } else {
+    $existing = admin_user_by_email($em);
+    if ($existing !== null && ($ignoreId === null || $existing['id'] !== $ignoreId)) {
+      $errs[] = 'Cette adresse e-mail est déjà utilisée par un autre compte.';
+    }
+  }
+
+  if ($requirePassword || $pw !== '' || $pw2 !== '') {
+    if (strlen($pw) < 8) $errs[] = 'Le mot de passe doit contenir au moins 8 caractères.';
+    elseif (strlen($pw) > 256) $errs[] = 'Le mot de passe est trop long (256 caractères maximum).';
+    elseif ($pw !== $pw2) $errs[] = 'La confirmation du mot de passe ne correspond pas.';
+  }
+
+  return $errs;
+}
+
+function admin_audit(string $action, ?string $entityKey = null, array $details = []): void {
+  if (!function_exists('cms_db_enabled') || !cms_db_enabled()) return;
+  try {
+    $actor = isset($GLOBALS['__adm_user']['email']) ? (string)$GLOBALS['__adm_user']['email'] : null;
+    $json = $details ? json_encode($details, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null;
+    $st = cms_db()->prepare('INSERT INTO audit_logs (admin_email, action, entity_type, entity_key, details) VALUES (:em, :ac, :et, :ek, :dt)');
+    $st->execute(['em' => $actor, 'ac' => $action, 'et' => 'admin_user', 'ek' => $entityKey, 'dt' => $json]);
+  } catch (Throwable $e) {
+    // Journal d'audit optionnel : ne bloque jamais l'action principale.
+  }
+}
+
+function admin_user_create(string $firstName, string $lastName, string $email, string $password): int {
+  $fn = trim(preg_replace('/\s+/u', ' ', $firstName));
+  $ln = trim(preg_replace('/\s+/u', ' ', $lastName));
+  $full = trim($fn.' '.$ln);
+  $em = mb_strtolower(trim($email));
+  $hash = password_hash($password, PASSWORD_DEFAULT);
+
+  $st = cms_db()->prepare('INSERT INTO admin_users (first_name, last_name, name, email, password_hash, role, is_active) VALUES (:fn, :ln, :nm, :em, :ph, :rl, 1)');
+  $st->execute(['fn' => $fn, 'ln' => $ln, 'nm' => $full, 'em' => $em, 'ph' => $hash, 'rl' => 'super_admin']);
+  $id = (int)cms_db()->lastInsertId();
+  admin_audit('user.create', (string)$id, ['email' => $em, 'first_name' => $fn, 'last_name' => $ln]);
+  return $id;
+}
+
+function admin_user_update(int $id, string $firstName, string $lastName, string $email, ?string $newPassword = null): bool {
+  $fn = trim(preg_replace('/\s+/u', ' ', $firstName));
+  $ln = trim(preg_replace('/\s+/u', ' ', $lastName));
+  $full = trim($fn.' '.$ln);
+  $em = mb_strtolower(trim($email));
+
+  if ($newPassword !== null && $newPassword !== '') {
+    $hash = password_hash($newPassword, PASSWORD_DEFAULT);
+    $st = cms_db()->prepare('UPDATE admin_users SET first_name = :fn, last_name = :ln, name = :nm, email = :em, password_hash = :ph WHERE id = :id');
+    $ok = $st->execute(['fn' => $fn, 'ln' => $ln, 'nm' => $full, 'em' => $em, 'ph' => $hash, 'id' => $id]);
+  } else {
+    $st = cms_db()->prepare('UPDATE admin_users SET first_name = :fn, last_name = :ln, name = :nm, email = :em WHERE id = :id');
+    $ok = $st->execute(['fn' => $fn, 'ln' => $ln, 'nm' => $full, 'em' => $em, 'id' => $id]);
+  }
+  if ($ok) {
+    admin_audit('user.update', (string)$id, ['email' => $em, 'first_name' => $fn, 'last_name' => $ln, 'password_changed' => ($newPassword !== null && $newPassword !== '')]);
+  }
+  return $ok;
+}
+
+/** @return array{ok:bool,msg:string} */
+function admin_user_delete(int $id, int $currentUserId): array {
+  if ($id <= 0) return ['ok' => false, 'msg' => 'Compte introuvable.'];
+  if ($id === $currentUserId) {
+    return ['ok' => false, 'msg' => 'Vous ne pouvez pas supprimer votre propre compte pendant que vous êtes connecté.'];
+  }
+  $target = admin_user_find($id);
+  if ($target === null) return ['ok' => false, 'msg' => 'Ce compte n’existe plus.'];
+  if (admin_users_count() <= 1) {
+    return ['ok' => false, 'msg' => 'Impossible de supprimer le dernier compte utilisateur actif.'];
+  }
+  $st = cms_db()->prepare('DELETE FROM admin_users WHERE id = :id');
+  $st->execute(['id' => $id]);
+  admin_audit('user.delete', (string)$id, ['email' => $target['email'], 'name' => $target['full_name']]);
+  return ['ok' => true, 'msg' => 'Le compte de '.$target['full_name'].' a été supprimé.'];
+}
+
+function admin_user_authenticate(string $email, string $password): ?array {
+  $user = admin_user_by_email($email);
+  if ($user === null || !$user['is_active']) {
+    password_verify($password, ADMIN_DUMMY_HASH); // temps constant contre l'énumération d'adresses e-mail
+    return null;
+  }
+  if (!password_verify($password, $user['password_hash'])) {
+    return null;
+  }
+  if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
+    $rehash = password_hash($password, PASSWORD_DEFAULT);
+    cms_db()->prepare('UPDATE admin_users SET password_hash = :ph WHERE id = :id')->execute(['ph' => $rehash, 'id' => $user['id']]);
+  }
+  cms_db()->prepare('UPDATE admin_users SET last_login_at = NOW() WHERE id = :id')->execute(['id' => $user['id']]);
+  return admin_user_find($user['id']);
+}

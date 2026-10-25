@@ -1,5 +1,5 @@
 <?php
-// Copier ce fichier en app.php et renseigner les informations fournies par IONOS.
+// Copier ce fichier en config/app.php (production IONOS) ou config/app.local.php (développement local Laragon/XAMPP).
 return [
   'db' => [
     'host' => 'DB_HOST_FOURNI_PAR_IONOS',

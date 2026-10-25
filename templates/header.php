@@ -253,6 +253,7 @@ $curSvc = ($page === 'services' && isset($canonicalPath, $k, $services[$k])) ? (
     <?php else: ?>
       <a class="nav-l" href="<?= e($nu) ?>"<?= $page===$nk?' aria-current="page"':'' ?>><?= e($nl) ?></a>
     <?php endif; endforeach; ?>
+    <a class="btn alt hdr-login" href="/admin" rel="nofollow"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Se connecter</span></a>
     <a class="btn hdr-cta" href="/contact"><span>Demander un devis</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </nav>
 </div></header>
