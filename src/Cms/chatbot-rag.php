@@ -136,6 +136,18 @@ function pvs_rag_corpus(array $services, array $slugs, array $tarifs, array $faq
     'text'    => "Prime Vision Solutions accompagne les TPE et PME sur 6 expertises complémentaires :\n".implode("\n", $overviewLines)."\nChaque projet débute par un cadrage gratuit et un devis écrit détaillé sans engagement.",
   ];
 
+  $docs[] = [
+    'id'      => 'tool:simulateur',
+    'type'    => 'catalogue',
+    'source'  => 'Simulateur de budget',
+    'service' => null,
+    'title'   => 'Simulateur interactif de budget & export devis PDF',
+    'url'     => '/simulateur',
+    'url_lbl' => 'Ouvrir le simulateur de budget',
+    'keywords'=> 'simulateur simulation estimer estimation calculer calculateur devis pdf telecharger en ligne temps reel',
+    'text'    => "Vous pouvez estimer votre projet en direct sur notre **Simulateur interactif de budget** (`/simulateur`) :\n• Choisissez votre besoin (site vitrine, e-commerce, application métier, chatbot IA) et vos options (pages, paiement, multilingue, SEO, maintenance).\n• Obtenez immédiatement votre **fourchette budgétaire HT/TTC** et votre **délai estimatif**.\n• **Téléchargez votre devis estimatif en PDF** ou transmettez-le en un clic à notre équipe.",
+  ];
+
   // 2. Fiches détaillées par service + grilles tarifaires + délais
   foreach ($services as $code => $s) {
     $url = '/'.($slugs[$code] ?? 'services');
@@ -213,6 +225,18 @@ function pvs_rag_corpus(array $services, array $slugs, array $tarifs, array $faq
     'url_lbl' => 'Ouvrir le formulaire de devis',
     'keywords'=> 'contact joindre email mail telephone adresse paris siege horaires parler humain expert rdv rendez vous',
     'text'    => "Vous pouvez nous joindre directement ou demander un rappel depuis cet assistant :\n• ".implode("\n• ", $contactParts)."\nNotre équipe répond rapidement avec une première analyse gratuite de votre besoin.",
+  ];
+
+  $docs[] = [
+    'id'      => 'tool:audit',
+    'type'    => 'tool',
+    'source'  => 'Audit Gratuit',
+    'service' => 'web',
+    'title'   => 'Outil d’Audit Gratuit Instantané de Site Web (Score /100 & PDF)',
+    'url'     => '/audit-gratuit',
+    'url_lbl' => 'Lancer mon audit gratuit',
+    'keywords'=> 'audit gratuit analyser mon site diagnostic seo vitesse performance securite https rgpd score rapport pdf refonte tester site',
+    'text'    => "Testez gratuitement votre site actuel sur notre **Outil d’Audit Instantané (`/audit-gratuit`)** :\n• **Score sur 100 en direct** sur 5 piliers : Performance & TTFB, SEO Google, Sécurité HTTPS/RGPD, Mobile & Accessibilité, Conversion & IA.\n• **Aperçu Google & LinkedIn** + détection technologique.\n• **Rapport PDF exécutif offert** aux couleurs de Prime Vision Solutions.",
   ];
 
   // 5. Articles de blog découpés par sections H2 pour un vrai RAG granulaire

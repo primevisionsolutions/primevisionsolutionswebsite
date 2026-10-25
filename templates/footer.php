@@ -31,6 +31,8 @@
         <li><a href="/">Accueil</a></li>
         <li><a href="/services">Services</a></li>
         <li><a href="/tarifs">Tarifs</a></li>
+        <li><a href="/simulateur">Simulateur de budget</a></li>
+        <li><a href="/audit-gratuit">Audit gratuit de site</a></li>
         <li><a href="/realisations">Réalisations</a></li>
         <li><a href="/blog">Blog</a></li>
         <li><a href="/about">À propos</a></li>
@@ -78,6 +80,45 @@
     </div>
   </div>
 </footer>
+<?php
+$curPage = $page ?? '';
+$showAuditFab = ($curPage !== 'audit-gratuit');
+$showSimFab   = ($curPage !== 'simulateur');
+if ($showAuditFab || $showSimFab):
+?>
+<div class="pvs-fab-dock<?= $curPage === 'simulateur' ? ' is-above-simbar' : '' ?>" data-sim-fab role="region" aria-label="Outils interactifs gratuits">
+  <?php if ($showAuditFab): ?>
+  <a class="pvs-sim-fab pvs-sim-fab--audit" href="/audit-gratuit" aria-label="Lancer un audit gratuit de mon site web">
+    <span class="pvs-sim-fab-rim" aria-hidden="true"></span>
+    <span class="pvs-sim-fab-ic" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M21 12h-3M12 21v-3M3 12h3"/></svg>
+    </span>
+    <span class="pvs-sim-fab-txt">
+      <strong>Audit gratuit de site</strong>
+      <small>Score /100, SEO &amp; PDF</small>
+    </span>
+    <span class="pvs-sim-fab-arr" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </span>
+  </a>
+  <?php endif; ?>
+  <?php if ($showSimFab): ?>
+  <a class="pvs-sim-fab pvs-sim-fab--sim" href="/simulateur" aria-label="Simuler mon budget en temps réel">
+    <span class="pvs-sim-fab-rim" aria-hidden="true"></span>
+    <span class="pvs-sim-fab-ic" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>
+    </span>
+    <span class="pvs-sim-fab-txt">
+      <strong>Simuler mon budget</strong>
+      <small>Temps réel &amp; PDF gratuit</small>
+    </span>
+    <span class="pvs-sim-fab-arr" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </span>
+  </a>
+  <?php endif; ?>
+</div>
+<?php endif; ?>
 <?php include __DIR__.'/chatbot-widget.php'; ?>
 <?php include __DIR__.'/cookies.php'; ?>
 <script src="/assets/js/consent.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/consent.js') ?>" defer></script>

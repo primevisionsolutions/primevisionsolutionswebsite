@@ -21,6 +21,11 @@ $v = ['nom'=>'','email'=>'','tel'=>'','entreprise'=>'','service'=>'','message'=>
 $g = $qget('service');
 if (isset($services[$g]) || $g === 'autre') $v['service'] = $g;
 if ($qget('offre') !== '') $v['offre'] = mb_substr(trim(strip_tags($one($qget('offre')))), 0, 60);
+if (isset($budgets[$qget('budget')])) $v['budget'] = $qget('budget');
+if (isset($delais[$qget('delai')]))   $v['delai']  = $qget('delai');
+if ($qget('msg') !== '' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+  $v['message'] = mb_substr(trim((string)preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', str_replace("\r\n", "\n", $qget('msg')))), 0, 1500);
+}
 $err = []; $ok = null;
 $go = function (): never { header('Location: '.PVS_BASE.'/contact?envoye=1', true, 303); exit; };
 
