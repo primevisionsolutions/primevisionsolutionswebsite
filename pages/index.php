@@ -19,7 +19,7 @@ if (!empty($faq)) {
   ];
 }
 include TEMPLATES_PATH.'/header.php';
-$dk = ['web', 'ai', 'maint'];
+$dk = ['web', 'mobile', 'ai', 'maint'];
 $why = [
   ['user',    t('home.why.1.t'), t('home.why.1.d')],
   ['tag',     t('home.why.2.t'), t('home.why.2.d')],
@@ -132,6 +132,39 @@ $why = [
           <h3><?= e(t('home.demo2.h3')) ?></h3>
           <p><?= e(t('home.demo2.p')) ?></p>
           <span class="hm-demo-go"><?= e(t('home.demo2.go')) ?> <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
+
+      <a class="hm-demo-card hm-demo-mobile" href="/simulateur-mobile" data-r style="--i:2">
+        <div class="hm-demo-vis" aria-hidden="true">
+          <div class="hm-mini-app">
+            <div class="hm-ma-dev ios">
+              <span class="hm-ma-top"></span>
+              <span class="hm-ma-os">iOS · App Store</span>
+              <div class="hm-ma-card"></div>
+              <div class="hm-ma-row"><i></i><i></i></div>
+              <div class="hm-ma-nav"><b></b><b></b><b></b></div>
+            </div>
+            <div class="hm-ma-dev and">
+              <span class="hm-ma-top"></span>
+              <span class="hm-ma-os">Android · Play</span>
+              <div class="hm-ma-card"></div>
+              <div class="hm-ma-row"><i></i><i></i></div>
+              <div class="hm-ma-nav"><b></b><b></b><b></b></div>
+            </div>
+          </div>
+          <div class="hm-demo-tags">
+            <span>iOS &amp; Android</span>
+            <span>Cross-plateforme</span>
+            <span>Push &amp; Offline</span>
+            <span>Budget HT en direct</span>
+          </div>
+        </div>
+        <div class="hm-demo-body">
+          <span class="hm-demo-badge"><?= icon('smartphone') ?> <?= e(t('home.demo3.bdg', 'Simulateur mobile')) ?></span>
+          <h3><?= e(t('home.demo3.h3', 'Simulateur d’Application Mobile')) ?></h3>
+          <p><?= e(t('home.demo3.p', 'Choisissez vos plateformes (iOS, Android, Flutter/React Native), vos écrans et vos fonctionnalités pour visualiser votre application sur smartphone et son budget marché en direct.')) ?></p>
+          <span class="hm-demo-go"><?= e(t('home.demo3.go', 'Simuler mon app mobile')) ?> <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </div>
       </a>
     </div>

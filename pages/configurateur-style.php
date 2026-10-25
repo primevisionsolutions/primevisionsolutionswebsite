@@ -41,6 +41,7 @@ include TEMPLATES_PATH.'/header.php';
     <nav class="atelier-switch" aria-label="Outils de démonstration interactive" data-r>
       <a class="atelier-pill" href="/demo-ia"><?= icon('spark') ?> <span>Démo Chatbot Métier</span></a>
       <a class="atelier-pill is-on" href="/configurateur-style" aria-current="page"><?= icon('layers') ?> <span>Configurateur de Style Web</span></a>
+      <a class="atelier-pill" href="/simulateur-mobile"><?= icon('smartphone') ?> <span>Simulateur d’App Mobile</span></a>
     </nav>
     <p class="sc-kicker" data-r style="--i:1"><span class="sc-dot" aria-hidden="true"></span> <?= e(t('sc.kicker')) ?></p>
     <h1 class="post-h1" data-r style="--i:2"><?= e(t('sc.h1_1')) ?> <span class="sc-grad"><?= e(t('sc.h1_2')) ?></span></h1>

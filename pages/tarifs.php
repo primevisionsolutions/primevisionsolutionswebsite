@@ -7,7 +7,7 @@ $title   = t('trf.seo.title');
 $desc    = t('trf.seo.desc');
 $extraCss = ['/assets/css/tarifs.css'];
 
-$ico = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'ai'=>'spark', 'ux'=>'user', 'maint'=>'shield'];
+$ico = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'mobile'=>'smartphone', 'ai'=>'spark', 'data'=>'database', 'ux'=>'user', 'maint'=>'shield'];
 $eyebrows = [
   'web'   => 'Présence & acquisition',
   'app'   => 'Outils métiers',

@@ -4,7 +4,16 @@ require dirname(__DIR__, 2).'/src/Admin/lib.php'; need_login();
 // Validation du catalogue avant enregistrement : structure, types, longueurs, pas de HTML.
 function catalog_check(array $c): array {
   $errs = [];
-  $fixed = ['web'=>'creation-site-web','shop'=>'creation-boutique-en-ligne','app'=>'application-sur-mesure','ai'=>'chatbot-ia-et-automatisation','ux'=>'design-ui-ux','maint'=>'maintenance-site-web'];
+  $fixed = [
+    'web'    => 'creation-site-web',
+    'shop'   => 'creation-boutique-en-ligne',
+    'app'    => 'application-sur-mesure',
+    'mobile' => 'developpement-application-mobile-ios-android',
+    'ai'     => 'chatbot-ia-et-automatisation',
+    'data'   => 'analyse-ingenierie-donnees-data-science',
+    'ux'     => 'design-ui-ux',
+    'maint'  => 'maintenance-site-web',
+  ];
   $codes = array_keys($fixed); sort($codes);
   $list = fn($v) => is_array($v) && array_is_list($v);
   $txt = function ($v, int $max, string $at, bool $empty = false) use (&$errs): void {
@@ -13,7 +22,7 @@ function catalog_check(array $c): array {
   };
   foreach (['services','slugs','tarifs'] as $sec) {
     $have = array_keys($c[$sec]); sort($have);
-    if ($have != $codes) $errs[] = "La section '$sec' doit contenir exactement les codes web, shop, app, ai, ux, maint.";
+    if ($have != $codes) $errs[] = "La section '$sec' doit contenir exactement les codes web, shop, app, mobile, ai, data, ux, maint.";
   }
   if ($errs) return $errs;
   foreach ($fixed as $k => $slug) {
@@ -38,7 +47,7 @@ function catalog_check(array $c): array {
   return $errs;
 }
 
-$errs=[]; $catalog=cms_json('catalog.json');
+$errs=[]; $catalog = $GLOBALS['__pvs_raw_catalog'] ?? cms_json('catalog.json');
 if (!$catalog) {
   $catalog=['services'=>$services,'slugs'=>$slugs,'tarifs'=>$tarifs,'projects'=>$projects,'faq'=>$faq];
 }

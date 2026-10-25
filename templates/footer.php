@@ -35,6 +35,7 @@
         <li><a href="/audit-gratuit"><?= e(t('ft.link_audit', 'Audit gratuit de site')) ?></a></li>
         <li><a href="/demo-ia"><?= e(t('ft.link_demo', 'Démo Chatbot Métier')) ?></a></li>
         <li><a href="/configurateur-style"><?= e(t('ft.link_style', 'Configurateur de Style')) ?></a></li>
+        <li><a href="/simulateur-mobile"><?= e(t('ft.link_mobile_sim', 'Simulateur d’App Mobile')) ?></a></li>
         <li><a href="/realisations"><?= e(t('nav.portfolio', 'Réalisations')) ?></a></li>
         <li><a href="/blog"><?= e(t('nav.blog', 'Blog')) ?></a></li>
         <li><a href="/about"><?= e(t('nav.about', 'À propos')) ?></a></li>

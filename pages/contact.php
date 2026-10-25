@@ -119,7 +119,7 @@ if (!empty($faq)) {
 }
 
 // Aides d'affichage
-$ico = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'ai'=>'spark', 'ux'=>'user', 'maint'=>'shield'];
+$ico = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'mobile'=>'smartphone', 'ai'=>'spark', 'data'=>'database', 'ux'=>'user', 'maint'=>'shield'];
 $anchor = ['nom'=>'f-nom', 'email'=>'f-email', 'tel'=>'f-tel', 'entreprise'=>'f-entreprise', 'service'=>'ct-g-service', 'message'=>'f-message', 'site'=>'f-site', 'consent'=>'f-consent', 'captcha'=>TURNSTILE_SITE !== '' ? 'ct-captcha' : 'f-captcha'];
 $inv = fn(string $k): string => isset($err[$k]) ? ' class="invalid" aria-invalid="true"' : '';
 $em  = fn(string $k): string => '<p class="ct-err" id="e-'.$k.'"'.(isset($err[$k]) ? ' role="alert">'.e($err[$k]) : ' hidden>').'</p>';

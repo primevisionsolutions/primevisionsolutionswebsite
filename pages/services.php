@@ -21,6 +21,22 @@ $det = [
     ['Un logiciel métier calqué sur vos processus réels', 'Comptes sécurisés et gestion des rôles par profil utilisateur', 'Tableaux de bord clairs pour piloter vos indicateurs en direct', 'Connexions API avec vos outils existants pour supprimer la double saisie'],
     ['Suivi de dossiers, d’études techniques ou de chantiers avec historique complet', 'Portail client sécurisé pour partager documents, devis et avancement', 'Outil interne centralisant demandes commerciales et opérations'],
   ],
+  'mobile' => [
+    'smartphone',
+    'Une application mobile iOS, Android ou cross-plateforme fluide dans la poche',
+    'Développement d’application mobile iOS et Android cross-plateforme publiée sur les stores',
+    'Vos clients veulent réserver, commander ou suivre leurs dossiers sur smartphone en un geste, ou vos équipes terrain travaillent dans des zones sans réseau où un simple site web ne suffit plus.',
+    ['Socle unique cross-plateforme (Flutter / React Native) ou natif Swift / Kotlin', 'Notifications push ciblées, biométrie, caméra/QR code, GPS et paiement mobile', 'Mode hors-ligne chiffré avec synchronisation automatique dès retour du réseau', 'API sécurisée, back-office web et publication App Store & Google Play accompagnée'],
+    ['Application client de réservation, fidélité, click & collect ou suivi en temps réel', 'Outil mobile terrain (interventions, chantiers, audits, livraisons) fonctionnant hors connexion', 'Lancement d’un produit SaaS mobile (MVP iOS & Android) à budget maîtrisé'],
+  ],
+  'data' => [
+    'database',
+    'Analyse, intégration et ingénierie des données (BI, ETL & Data Science)',
+    'Plateforme d’ingénierie des données, pipelines ETL, Business Intelligence et Data Science',
+    'Vos chiffres clés sont dispersés entre votre CRM, votre facturation, votre boutique et des dizaines de fichiers Excel retraités manuellement : consolider votre marge ou anticiper vos stocks prend des heures.',
+    ['Pipelines d’intégration automatisés (ETL / API) connectés à tous vos logiciels', 'Entrepôt de données centralisé (Data Warehouse SQL/Cloud), propre et conforme RGPD', 'Tableaux de bord décisionnels (BI) en temps réel avec alertes d’anomalies', 'Modèles de Data Science & Machine Learning (prévision des ventes/stocks, scoring, churn)'],
+    ['Direction & DAF souhaitant piloter marge, trésorerie et acquisition commerciale en direct', 'E-commerce, négoce ou logistique unifiant stocks, commandes, ERP et transporteurs', 'Entreprise exploitant son historique pour prédire la demande ou scorer ses opportunités'],
+  ],
   'ai' => [
     'spark',
     'Un chatbot IA et des automatisations métiers qui libèrent du temps',
@@ -39,22 +55,26 @@ $det = [
   ],
 ];
 $labels = [
-  'web'   => 'Création de sites internet',
-  'app'   => 'Applications web sur mesure',
-  'ai'    => 'Chatbots IA et automatisation',
-  'maint' => 'Services DevOps et maintenance',
+  'web'    => 'Création de sites internet',
+  'app'    => 'Applications web sur mesure',
+  'mobile' => 'Applications mobiles iOS & Android',
+  'data'   => 'Data Science & Ingénierie des données',
+  'ai'     => 'Chatbots IA et automatisation',
+  'maint'  => 'Services DevOps et maintenance',
 ];
 $others = [
   'shop' => ['cart', 'Ouvrez votre propre canal e-commerce avec catalogue structuré, paiement sécurisé, gestion des livraisons et suivi autonome des commandes.'],
   'ux'   => ['user', 'Clarifiez vos parcours utilisateurs et validez votre futur site ou logiciel sur prototype cliquable avant d’investir dans le code.'],
 ];
 $needs = [
-  ['Être visible sur Google et recevoir des demandes de devis', 'web'],
-  ['Vendre mes produits en ligne avec paiement sécurisé',       'shop'],
-  ['Remplacer mes tableurs par un logiciel métier adapté',     'app'],
-  ['Qualifier mes prospects 24h/24 et automatiser mes tâches', 'ai'],
-  ['Valider mes écrans sur maquette cliquable avant de coder', 'ux'],
-  ['Sécuriser, sauvegarder et faire évoluer mon site web',     'maint'],
+  ['Être visible sur Google et recevoir des demandes de devis',   'web'],
+  ['Vendre mes produits en ligne avec paiement sécurisé',         'shop'],
+  ['Lancer mon application mobile sur iPhone (iOS) et Android',   'mobile'],
+  ['Remplacer mes tableurs par un logiciel métier adapté',       'app'],
+  ['Unifier mes données (ETL/BI) et anticiper mes ventes',        'data'],
+  ['Qualifier mes prospects 24h/24 et automatiser mes tâches',   'ai'],
+  ['Valider mes écrans sur maquette cliquable avant de coder',   'ux'],
+  ['Sécuriser, sauvegarder et faire évoluer mon site web',       'maint'],
 ];
 
 $siteUrl = 'https://primevisionsolutions.fr';
@@ -95,8 +115,8 @@ include TEMPLATES_PATH.'/header.php';
 
 <section class="band sv-over"><div class="wrap">
   <h2 data-r><?= e(t('svc.over.h2')) ?></h2>
-  <div class="sv-grid sv-g4"><?php $i = 0; foreach ($det as $k => $d): if (!isset($services[$k], $slugs[$k])) continue; ?>
-    <a class="sv-card" href="#<?= e($k) ?>" data-r style="--i:<?= $i++ % 4 ?>"><span class="sv-ic"><?= icon($d[0]) ?></span><h3><?= e($services[$k][0]) ?></h3><p><?= e($services[$k][1]) ?></p><span class="sv-more"><?= e(t('ck.detail_btn')) ?><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+  <div class="sv-grid sv-g3"><?php $i = 0; foreach ($det as $k => $d): if (!isset($services[$k], $slugs[$k])) continue; ?>
+    <a class="sv-card" href="#<?= e($k) ?>" data-r style="--i:<?= $i++ % 3 ?>"><span class="sv-ic"><?= icon($d[0]) ?></span><h3><?= e($services[$k][0]) ?></h3><p><?= e($services[$k][1]) ?></p><span class="sv-more"><?= e(t('ck.detail_btn')) ?><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
   <?php endforeach; ?></div>
 </div></section>
 
@@ -110,7 +130,12 @@ include TEMPLATES_PATH.'/header.php';
     <h3 data-r>Ce que vous y gagnez</h3><ul class="checks" data-r><?php foreach ($ben as $b): ?><li><?= e($b) ?></li><?php endforeach; ?></ul>
     <h3 data-r>Exemples de cas d’usage</h3><ul class="sv-uses" data-r><?php foreach ($use as $u): ?><li><?= e($u) ?></li><?php endforeach; ?></ul>
     <?php if ($k === 'ai'): ?><p class="sv-note" data-r>Garde-fou systématique : chaque assistant s’appuie exclusivement sur vos informations vérifiées et prévoit un transfert vers votre équipe humaine.</p><?php endif; ?>
-    <div class="actions" data-r><a class="btn" href="/contact?service=<?= e($k) ?>">Demander un devis</a><a class="btn alt" href="/<?= e($slugs[$k]) ?>">En savoir plus<span class="sr"> sur <?= e(mb_strtolower($labels[$k])) ?></span></a><a class="btn alt" href="/tarifs#<?= e($k) ?>">Voir les tarifs<span class="sr"> : <?= e(mb_strtolower($labels[$k])) ?></span></a></div>
+    <div class="actions" data-r>
+      <a class="btn" href="/contact?service=<?= e($k) ?>">Demander un devis</a>
+      <?php if ($k === 'mobile'): ?><a class="btn alt" href="/simulateur-mobile"><?= icon('smartphone') ?> Tester le simulateur mobile</a><?php endif; ?>
+      <a class="btn alt" href="/<?= e($slugs[$k]) ?>">En savoir plus<span class="sr"> sur <?= e(mb_strtolower($labels[$k])) ?></span></a>
+      <a class="btn alt" href="/tarifs#<?= e($k) ?>">Voir les tarifs<span class="sr"> : <?= e(mb_strtolower($labels[$k])) ?></span></a>
+    </div>
   </div>
   <div data-r style="--i:1"><?php if ($k === 'ai'): ?><div class="ph-wrap2"><?php include TEMPLATES_PATH.'/chat.php'; ?></div><?php else: ?><?= vis($k, 'illus', $imgAlt) ?><?php endif; ?></div>
 </div></section>

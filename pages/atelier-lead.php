@@ -52,7 +52,7 @@ if (mb_strlen($note, 'UTF-8') > 1200) {
 }
 $consent = !empty($input['consent']);
 
-if (!in_array($source, ['demo_ia', 'style_config'], true)) {
+if (!in_array($source, ['demo_ia', 'style_config', 'mobile_sim'], true)) {
   pvs_atelier_reply(400, ['ok' => false, 'message' => 'Source d’outil inconnue.']);
 }
 if ($name === '' || mb_strlen($name, 'UTF-8') > 190) {
@@ -99,6 +99,50 @@ if ($source === 'demo_ia') {
   }
   $summaryText = implode("\n", $lines);
   $confirmMsg  = 'Votre projet d’assistant IA métier ('.$ref.') a bien été transmis ! Un expert Prime Vision Solutions vous recontactera sous 24 h ouvrées avec une proposition adaptée à votre secteur.';
+} elseif ($source === 'mobile_sim') {
+  $ref          = 'MOB-'.date('Ymd').'-'.$randCode;
+  $serviceCode  = 'mobile';
+  $appName      = mb_substr($cleanOne((string)($cfg['app_name'] ?? 'Mon Application Mobile')), 0, 120, 'UTF-8');
+  $platformLbl  = mb_substr($cleanOne((string)($cfg['platform_label'] ?? 'Cross-plateforme iOS + Android (Flutter / React Native)')), 0, 140, 'UTF-8');
+  $typeLbl      = mb_substr($cleanOne((string)($cfg['type_label'] ?? 'Réservation & Services')), 0, 120, 'UTF-8');
+  $accentLbl    = mb_substr($cleanOne((string)($cfg['accent_label'] ?? 'Bleu Prime (#0B5CFF)')), 0, 80, 'UTF-8');
+  $themeLbl     = mb_substr($cleanOne((string)($cfg['theme_label'] ?? 'Mode Clair')), 0, 60, 'UTF-8');
+  $screensCnt   = max(4, min(35, (int)($cfg['screens'] ?? 10)));
+  $budgetEst    = mb_substr($cleanOne((string)($cfg['budget_estimate'] ?? '')), 0, 120, 'UTF-8');
+  $delayEst     = mb_substr($cleanOne((string)($cfg['delay_estimate'] ?? '')), 0, 80, 'UTF-8');
+
+  $rawMods   = is_array($cfg['modules'] ?? null) ? $cfg['modules'] : [];
+  $cleanMods = [];
+  foreach (array_slice($rawMods, 0, 14) as $mItem) {
+    $mStr = mb_substr($cleanOne((string)$mItem), 0, 100, 'UTF-8');
+    if ($mStr !== '') $cleanMods[] = $mStr;
+  }
+
+  $subjectText = 'Simulateur App Mobile ('.$ref.') — '.$platformLbl.' · '.$typeLbl;
+  $lines = [
+    '=== SIMULATION D’APPLICATION MOBILE iOS / ANDROID ('.$ref.') ===',
+    'Nom du projet mobile : '.$appName,
+    'Plateforme & technologie : '.$platformLbl,
+    'Typologie d’application : '.$typeLbl,
+    'Volume estimé : '.$screensCnt.' écrans mobiles clés',
+    'Identité d’interface : '.$accentLbl.' · '.$themeLbl,
+  ];
+  if ($cleanMods) {
+    $lines[] = 'Fonctionnalités & stores activés : '.implode(', ', $cleanMods);
+  }
+  if ($budgetEst !== '') {
+    $lines[] = 'Estimation budgétaire affichée : '.$budgetEst;
+  }
+  if ($delayEst !== '') {
+    $lines[] = 'Planning indicatif affiché : '.$delayEst;
+  }
+  if ($note !== '') {
+    $lines[] = '';
+    $lines[] = 'Précisions du porteur de projet :';
+    $lines[] = $note;
+  }
+  $summaryText = implode("\n", $lines);
+  $confirmMsg  = 'Votre cahier des charges mobile et votre estimation ('.$ref.') ont bien été transmis ! Notre équipe vous recontactera sous 24 h ouvrées avec un chiffrage écrit détaillé.';
 } else {
   $ref         = 'STY-'.date('Ymd').'-'.$randCode;
   $projType    = $cleanOne((string)($cfg['project_type'] ?? 'web'));

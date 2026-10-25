@@ -47,7 +47,7 @@ function pvs_rag_tokens(string $text): array {
     'comment'=>1,'quel'=>1,'quelle'=>1,'quels'=>1,'quelles'=>1,'estce'=>1,'il'=>1,'ya'=>1,'ca'=>1,'cela'=>1,'cest'=>1,
   ];
   static $typoDict = [
-    'tarif','prix','devis','delai','site','vitrine','boutique','ecommerce','application','logiciel',
+    'tarif','prix','devis','delai','site','vitrine','boutique','ecommerce','application','logiciel','mobile','android','iphone','donnees','data',
     'chatbot','automatisation','design','maquette','maintenance','securite','referencement','contact','projet','realisation',
   ];
   $norm = pvs_rag_norm($text);
@@ -72,6 +72,8 @@ function pvs_rag_tokens(string $text): array {
     'boutiqu'    => ['ecommerce','e commerce','marchand','vendre','vente','panier','catalogue','stripe','paiement','shop','produit'],
     'site'       => ['vitrine','internet','web','landing','page','wordpress','refonte'],
     'applic'     => ['appli','logiciel','saas','metier','outil','crm','erp','portail','intranet','tableur','excel','dashboard'],
+    'mobil'      => ['ios','iphone','ipad','android','flutter','react native','cross plateforme','app store','google play','play store','smartphone'],
+    'data'       => ['donnees','data science','ingenierie','etl','pipeline','warehouse','entrepot','bi','power bi','analytique','predictif','machine learning','kpi'],
     'chatbot'    => ['ia','intelligence artificielle','assistant','bot','agent','automatis','rag','gpt'],
     'design'     => ['ux','ui','maquette','figma','prototype','ergonom','charte','interface'],
     'maintenanc' => ['securit','sauvegard','mise a jour','support','bug','panne','evolu','mensuel','devops','heberg'],
@@ -90,11 +92,13 @@ function pvs_rag_tokens(string $text): array {
 }
 
 function pvs_rag_detect_service(string $norm, ?string $fallback = null): ?string {
-  $scores = ['web'=>0, 'shop'=>0, 'app'=>0, 'ai'=>0, 'ux'=>0, 'maint'=>0];
+  $scores = ['web'=>0, 'shop'=>0, 'app'=>0, 'mobile'=>0, 'ai'=>0, 'data'=>0, 'ux'=>0, 'maint'=>0];
   $map = [
+    'mobile'=> ['application mobile'=>6,'appli mobile'=>6,'app mobile'=>6,'ios'=>5,'iphone'=>5,'android'=>5,'flutter'=>5,'react native'=>5,'cross plateforme'=>5,'app store'=>5,'google play'=>5,'play store'=>5,'mobile'=>3,'smartphone'=>3],
+    'data'  => ['data science'=>6,'ingenierie des donnees'=>6,'integration de donnees'=>6,'analyse de donnees'=>6,'etl'=>5,'pipeline'=>5,'data warehouse'=>5,'entrepot de donnees'=>5,'business intelligence'=>5,'power bi'=>5,'machine learning'=>5,'predictif'=>4,'donnees'=>4,'data'=>4,'kpi'=>3],
     'shop'  => ['boutique'=>4,'ecommerce'=>5,'e commerce'=>5,'vendre en ligne'=>5,'catalogue'=>3,'panier'=>4,'paiement en ligne'=>4,'marchand'=>4,'shop'=>3,'produit'=>2],
     'ai'    => ['chatbot'=>5,'intelligence artificielle'=>5,'ia'=>4,'assistant'=>4,'automatisation'=>5,'automatiser'=>5,'agent'=>3,'rag'=>4],
-    'app'   => ['application'=>5,'appli'=>4,'logiciel'=>5,'sur mesure'=>2,'metier'=>3,'saas'=>4,'portail'=>4,'espace client'=>3,'tableur'=>4,'excel'=>4,'tableau de bord'=>3,'crm'=>3],
+    'app'   => ['application'=>4,'appli'=>3,'logiciel'=>5,'sur mesure'=>2,'metier'=>3,'saas'=>4,'portail'=>4,'espace client'=>3,'tableur'=>4,'excel'=>4,'tableau de bord'=>3,'crm'=>3],
     'ux'    => ['ux'=>5,'ui'=>5,'maquette'=>5,'prototype'=>4,'figma'=>4,'design system'=>5,'audit ergonomique'=>5,'ergonomie'=>4,'design'=>3,'charte'=>3],
     'maint' => ['maintenance'=>5,'sauvegarde'=>4,'securite'=>3,'mise a jour'=>4,'forfait mensuel'=>4,'panne'=>3,'devops'=>4,'disponibilite'=>3],
     'web'   => ['site internet'=>5,'site vitrine'=>5,'site web'=>5,'creation de site'=>5,'refonte'=>3,'seo'=>2,'referencement'=>2,'site'=>2],
@@ -124,16 +128,17 @@ function pvs_rag_corpus(array $services, array $slugs, array $tarifs, array $faq
     $priceTxt = $firstOffer ? 'à partir de '.$fmtPrice((int)$firstOffer[1]).$suf : 'sur devis';
     $overviewLines[] = '• **'.$s[0].'** ('.$priceTxt.') : '.$s[1];
   }
+  $svcCount = count($services);
   $docs[] = [
     'id'      => 'overview:services',
     'type'    => 'catalogue',
     'source'  => 'Catalogue & Tarifs',
     'service' => null,
-    'title'   => 'Nos 6 domaines d’expertise et tarifs de départ',
+    'title'   => 'Nos '.$svcCount.' domaines d’expertise et tarifs de départ',
     'url'     => '/services',
     'url_lbl' => 'Explorer tous nos services',
-    'keywords'=> 'services offres prestations catalogue que faites vous tarifs prix agence prime vision solutions',
-    'text'    => "Prime Vision Solutions accompagne les TPE et PME sur 6 expertises complémentaires :\n".implode("\n", $overviewLines)."\nChaque projet débute par un cadrage gratuit et un devis écrit détaillé sans engagement.",
+    'keywords'=> 'services offres prestations catalogue que faites vous tarifs prix agence prime vision solutions mobile data science ios android',
+    'text'    => "Prime Vision Solutions accompagne les TPE et PME sur {$svcCount} expertises complémentaires :\n".implode("\n", $overviewLines)."\nChaque projet débute par un cadrage gratuit et un devis écrit détaillé sans engagement.",
   ];
 
   $docs[] = [
@@ -145,7 +150,19 @@ function pvs_rag_corpus(array $services, array $slugs, array $tarifs, array $faq
     'url'     => '/simulateur',
     'url_lbl' => 'Ouvrir le simulateur de budget',
     'keywords'=> 'simulateur simulation estimer estimation calculer calculateur devis pdf telecharger en ligne temps reel',
-    'text'    => "Vous pouvez estimer votre projet en direct sur notre **Simulateur interactif de budget** (`/simulateur`) :\n• Choisissez votre besoin (site vitrine, e-commerce, application métier, chatbot IA) et vos options (pages, paiement, multilingue, SEO, maintenance).\n• Obtenez immédiatement votre **fourchette budgétaire HT/TTC** et votre **délai estimatif**.\n• **Téléchargez votre devis estimatif en PDF** ou transmettez-le en un clic à notre équipe.",
+    'text'    => "Vous pouvez estimer votre projet en direct sur notre **Simulateur interactif de budget** (`/simulateur`) :\n• Choisissez votre besoin (site vitrine, e-commerce, application mobile iOS/Android, application métier, Data Science & BI, chatbot IA) et vos options.\n• Obtenez immédiatement votre **fourchette budgétaire HT/TTC** et votre **délai estimatif**.\n• **Téléchargez votre devis estimatif en PDF** ou transmettez-le en un clic à notre équipe.",
+  ];
+
+  $docs[] = [
+    'id'      => 'tool:simulateur-mobile',
+    'type'    => 'catalogue',
+    'source'  => 'Simulateur App Mobile',
+    'service' => 'mobile',
+    'title'   => 'Simulateur visuel d’application mobile iOS, Android & Cross-plateforme',
+    'url'     => '/simulateur-mobile',
+    'url_lbl' => 'Ouvrir le simulateur d’app mobile',
+    'keywords'=> 'simulateur mobile configurateur application ios iphone android flutter react native apercu ecran store budget',
+    'text'    => "Testez notre **Simulateur visuel d’application mobile** (`/simulateur-mobile`) :\n• Choisissez la cible (iOS + Android cross-plateforme Flutter/React Native, iOS seul, Android seul ou double natif Swift/Kotlin).\n• Activez vos écrans et modules (notifications push, mode hors-ligne, caméra/QR, GPS, paiement Apple/Google Pay, API & back-office, publication stores).\n• Visualisez l’aperçu en direct sur smartphone et obtenez instantanément le budget HT marché et le planning de livraison.",
   ];
 
   // 2. Fiches détaillées par service + grilles tarifaires + délais

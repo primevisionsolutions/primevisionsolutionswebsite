@@ -79,7 +79,7 @@ $recipient   = defined('MAIL') && MAIL !== '' ? MAIL : 'contact@primevisionsolut
 
 // Détermine le service principal recommandé
 $recKey = (string)($report['recommendations'][0]['service_key'] ?? 'web');
-if (!in_array($recKey, ['web', 'app', 'shop', 'ai', 'ux', 'maint', 'autre'], true)) {
+if (!in_array($recKey, ['web', 'app', 'shop', 'mobile', 'ai', 'data', 'ux', 'maint', 'autre'], true)) {
   $recKey = 'web';
 }
 

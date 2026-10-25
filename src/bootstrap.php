@@ -48,10 +48,17 @@ $appPrivate = app_config();
 define('TURNSTILE_SITE',   (string)($appPrivate['turnstile']['site_key'] ?? ''));
 define('TURNSTILE_SECRET', (string)($appPrivate['turnstile']['secret_key'] ?? ''));
 
-// ---- Catalogue : config/catalog.php, remplacé par la base (ou JSON local) puis localisé selon la langue active
+// ---- Catalogue : config/catalog.php, fusionné clé par clé avec la base (ou JSON local) puis localisé
 $__catalog = require CONFIG_PATH.'/catalog.php';
 $stored = cms_json('catalog.json');
-foreach (['services', 'slugs', 'tarifs', 'projects', 'faq'] as $k) {
+foreach (['services', 'tarifs'] as $k) {
+  if (isset($stored[$k]) && is_array($stored[$k])) {
+    foreach ($stored[$k] as $sk => $sv) {
+      if (isset($__catalog[$k][$sk])) $__catalog[$k][$sk] = $sv;
+    }
+  }
+}
+foreach (['projects', 'faq'] as $k) {
   if (isset($stored[$k]) && is_array($stored[$k])) $__catalog[$k] = $stored[$k];
 }
 $__rawCatalog = $__catalog; // copie brute (non traduite) accessible par l'administration

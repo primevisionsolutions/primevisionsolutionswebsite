@@ -6,7 +6,8 @@ if (empty($_SESSION['pvs_sim_csrf'])) {
 require_once SRC_PATH.'/Cms/simulator.php';
 
 $simSchema  = pvs_sim_schema($services, $tarifs, $slugs);
-$simDefault = pvs_sim_compute(['service' => 'web', 'tier' => 1, 'pages' => 5, 'options' => [], 'urgency' => 'standard', 'maintenance' => 'none'], $services, $tarifs, $slugs);
+$simDefSvc  = (isset($_GET['service']) && is_string($_GET['service']) && isset($simSchema['services'][$_GET['service']])) ? $_GET['service'] : 'web';
+$simDefault = pvs_sim_compute(['service' => $simDefSvc, 'tier' => (int)($simSchema['services'][$simDefSvc]['default_tier'] ?? 1), 'pages' => (int)($simSchema['services'][$simDefSvc]['pages_def'] ?? 5), 'options' => [], 'urgency' => 'standard', 'maintenance' => 'none'], $services, $tarifs, $slugs);
 $simInitRef = 'EST-'.date('Ymd').'-'.strtoupper(substr(bin2hex(random_bytes(2)), 0, 4));
 $simHeadingTag = $simHeadingTag ?? 'h2';
 ?>
@@ -125,12 +126,14 @@ $simHeadingTag = $simHeadingTag ?? 'h2';
           </div>
 
           <div class="sim-opt-grid" data-sim-options>
-            <?php foreach ($simSchema['options'] as $optKey => $optCfg): ?>
+            <?php foreach ($simSchema['options'] as $optKey => $optCfg):
+              $optHidden = !empty($optCfg['only_for']) && is_array($optCfg['only_for']) && !in_array($simDefSvc, $optCfg['only_for'], true);
+            ?>
             <button
               type="button"
               class="sim-opt-btn"
               aria-pressed="false"
-              data-sim-opt="<?= e($optKey) ?>"
+              data-sim-opt="<?= e($optKey) ?>"<?= $optHidden ? ' hidden' : '' ?>
             >
               <span class="sim-opt-box" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>

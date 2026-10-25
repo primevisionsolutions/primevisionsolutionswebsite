@@ -209,7 +209,77 @@ $svc = [
   ['Comment fonctionne la surveillance en cas de panne ?', 'Nos outils contrôlent la disponibilité du site en continu et alertent notre équipe en cas d’anomalie. Le forfait Premium inclut une prise en charge prioritaire.'],
   ['Y a-t-il une durée minimale d’engagement sur les forfaits ?', 'Non. Nos forfaits mensuels sont proposés sans durée minimale imposée : vous restez libre d’ajuster ou d’arrêter votre formule selon vos besoins.'],
  ],
- 'rel' => ['web', 'app', 'shop'],
+ 'rel' => ['web', 'mobile', 'app'],
+],
+
+'mobile' => [
+ 'title'  => 'Développement application mobile iOS, Android & Cross-plateforme | Prime Vision',
+ 'desc'   => 'Création d’applications mobiles iOS, Android et cross-plateforme (Flutter, React Native) pour TPE et PME : UX mobile, API, mode hors-ligne et publication stores.',
+ 'h1'     => 'Développement d’applications mobiles iOS, Android et cross-plateforme',
+ 'h2'     => 'Une application mobile fluide dans la poche de vos clients ou de vos équipes terrain',
+ 'imgAlt' => 'Développement d’application mobile iOS et Android cross-plateforme pour entreprise',
+ 'intro'  => [
+  'Fidéliser vos clients, simplifier la réservation, équiper vos techniciens sur le terrain ou lancer un nouveau service digital : nous concevons et développons des applications mobiles rapides, ergonomiques et fiables sur iPhone (iOS) et smartphones Android. Selon vos objectifs et votre budget, nous privilégions une base de code unique cross-plateforme (Flutter / React Native) ou un développement natif (Swift / Kotlin).',
+  'Du prototype interactif validé avec vous jusqu’à la soumission officielle sur l’Apple App Store et le Google Play Store, un interlocuteur unique pilote l’interface mobile, l’API serveur sécurisée, le back-office d’administration et les fonctionnalités natives (notifications push, mode hors-ligne, caméra/QR code, géolocalisation, paiement Apple Pay & Google Pay). Le code source complet vous appartient.',
+ ],
+ 'who' => [
+  'Commerces, réseaux de services, cliniques et enseignes souhaitant offrir la réservation, le click & collect, le suivi de commande ou un programme de fidélité mobile',
+  'PME du bâtiment, de la logistique, de la maintenance ou du conseil équipant leurs équipes terrain d’une application métier fonctionnant même hors connexion',
+  'Porteurs de projets et entreprises lançant un produit SaaS mobile (MVP cross-plateforme évolutif sur iOS et Android à budget maîtrisé)',
+ ],
+ 'inc' => [
+  ['Socle iOS & Android optimisé', 'Développement cross-plateforme (un seul code pour iOS et Android, budget réduit de 30 à 40 %) ou natif Swift/Kotlin selon vos exigences matérielles.'],
+  ['Fonctions natives & mode hors-ligne', 'Notifications push ciblées, biométrie (Face ID / empreinte), scan QR & caméra, GPS, synchronisation différée sans réseau et paiement in-app / Stripe.'],
+  ['API sécurisée & back-office web', 'Serveur robuste pour gérer vos utilisateurs, contenus, commandes et statistiques en temps réel, connecté à votre CRM ou ERP existant.'],
+  ['Publication App Store & Google Play', 'Préparation des captures, fiches stores, certificats de signature, conformité RGPD / Apple Review et mise en ligne accompagnée de bout en bout.'],
+ ],
+ 'how' => [
+  ['Cadrage & prototype mobile cliquable', 'Définition des parcours utilisateurs, choix technologique (cross-plateforme ou natif) et validation des écrans sur smartphone avant développement.'],
+  ['Développement agile & tests sur appareils réels', 'Livraisons intermédiaires testables directement sur votre iPhone et Android (TestFlight / piste interne Google Play).'],
+  ['Homologation Stores & suivi évolutif', 'Publication officielle sur l’App Store et Google Play, supervision des performances et évolutions au fil des retours utilisateurs.'],
+ ],
+ 'faq' => [
+  ['Faut-il choisir le cross-plateforme (Flutter / React Native) ou le natif (Swift / Kotlin) ?', 'Dans 85 % des projets TPE/PME, le cross-plateforme moderne offre des performances et un rendu quasi indiscernables du natif tout en mutualisant un seul code pour iOS et Android — ce qui réduit le budget initial et les coûts de maintenance. Le natif pur est réservé aux usages matériels très spécifiques (3D lourde, Bluetooth bas niveau, traitement vidéo intensif).'],
+  ['Combien coûte les comptes développeur Apple et Google pour publier sur les stores ?', 'Apple facture son programme développeur environ 99 $/an et Google Play demande des frais uniques d’ouverture de 25 $. Nous vous guidons pour les ouvrir directement au nom de votre entreprise afin que vous restiez 100 % propriétaire de vos fiches stores.'],
+  ['L’application peut-elle fonctionner sans connexion internet sur le terrain ?', 'Oui. Pour les applications métiers (chantiers, livraisons, audits, interventions en sous-sol ou zone blanche), nous intégrons un stockage local chiffré qui synchronise automatiquement les données et photos dès le retour du réseau.'],
+  ['Puis-je simuler le budget de mon application mobile avant de demander un devis ?', 'Oui ! Utilisez notre simulateur interactif d’application mobile en direct pour choisir vos plateformes, vos écrans et vos fonctionnalités et visualiser instantanément l’estimation budgétaire et le rendu sur smartphone.'],
+ ],
+ 'rel' => ['ux', 'app', 'data'],
+],
+
+'data' => [
+ 'title'  => 'Data Science, Ingénierie & Intégration de Données (BI, ETL, IA) | Prime Vision',
+ 'desc'   => 'Analyse, intégration et ingénierie des données pour PME : pipelines ETL, entrepôt de données, tableaux de bord BI temps réel et modèles prédictifs Data Science.',
+ 'h1'     => 'Analyse, intégration et ingénierie des données (Data Science & BI)',
+ 'h2'     => 'Transformez vos données dispersées en indicateurs fiables et en décisions rentables',
+ 'imgAlt' => 'Plateforme d’ingénierie des données, pipeline ETL, Business Intelligence et Data Science',
+ 'intro'  => [
+  'Vos données commerciales, financières, logistiques ou clients dorment souvent dans des silos séparés : CRM, logiciel de facturation, boutique e-commerce, ERP et dizaines de fichiers Excel retraités à la main chaque semaine. Nous concevons l’architecture complète qui collecte, nettoie, unifie et valorise vos données sans ressaisie.',
+  'De l’intégration multi-sources (pipelines ETL / API) et la création d’entrepôts de données (Data Warehouse SQL ou Cloud souverain) jusqu’aux tableaux de bord décisionnels en temps réel (Business Intelligence) et aux modèles prédictifs de Data Science (prévision des ventes et des stocks, détection d’attrition, scoring prospect), nous livrons des outils lisibles et directement actionnables par vos équipes.',
+ ],
+ 'who' => [
+  'Dirigeants de PME, DAF et responsables commerciaux souhaitant piloter leur marge, leur trésorerie et leur acquisition sur un tableau de bord unifié en temps réel',
+  'Entreprises e-commerce, retail, logistiques ou industrielles voulant automatiser la réconciliation de leurs flux (stocks, commandes, ERP, CRM, transporteurs)',
+  'Organisations disposant d’un historique de données et souhaitant anticiper la demande, optimiser leurs prix ou scorer automatiquement leurs opportunités commerciales',
+ ],
+ 'inc' => [
+  ['Intégration & pipelines ETL robustes', 'Connecteurs automatisés vers vos bases SQL, API métiers, CRM, ERP, comptabilité et fichiers plats avec nettoyage, dédoublonnage et contrôle qualité.'],
+  ['Entrepôt de données (Data Warehouse)', 'Modélisation structurée, performante et documentée de vos données métiers, hébergée dans le strict respect du RGPD et de la confidentialité.'],
+  ['Tableaux de bord BI & reporting automatisé', 'Indicateurs clés en direct par métier (direction, ventes, opérations), alertes automatiques d’anomalies et rapports périodiques prêts à partager.'],
+  ['Data Science & Machine Learning appliqué', 'Algorithmes prédictifs pragmatiques (prévision de chiffre d’affaires ou de rupture de stock, segmentation client RFM, détection de churn) connectés par API.'],
+ ],
+ 'how' => [
+  ['Audit des sources & cadrage des KPIs', 'Cartographie de vos logiciels existants, vérification de la qualité des données et définition précise des indicateurs ou prédictions utiles au métier.'],
+  ['Ingénierie des flux & entrepôt central', 'Développement des pipelines ETL automatisés, nettoyage/normalisation et mise en place de votre socle de données sécurisé.'],
+  ['Restitution BI, modèles IA & autonomie', 'Mise en ligne de vos tableaux de bord ou API prédictives, validation des chiffres avec vos équipes et formation complète.'],
+ ],
+ 'faq' => [
+  ['Nos données sont réparties dans plusieurs logiciels et fichiers Excel : est-ce un frein ?', 'Au contraire, c’est précisément le rôle de l’ingénierie des données. Nous connectons vos outils existants (API, exports planifiés, bases SQL, fichiers structurés) pour automatiser le nettoyage et centraliser une source unique de vérité.'],
+  ['Quelle est la différence entre Business Intelligence (BI), Data Engineering et Data Science ?', 'L’ingénierie des données (Data Engineering / ETL) collecte, nettoie et centralise vos données. La Business Intelligence (BI) explique ce qui se passe en temps réel via des tableaux de bord clairs. La Data Science utilise les statistiques et le Machine Learning pour prédire ce qui va se passer (ventes, stocks, départs clients) et recommander des actions.'],
+  ['Où sont hébergées nos données et restent-elles confidentielles ?', 'Vos données restent hébergées sur votre propre infrastructure ou sur un cloud européen conforme au RGPD, avec chiffrement des flux, gestion stricte des accès et propriété intégrale de vos bases, scripts et modèles.'],
+  ['Faut-il un gros volume de données pour démarrer ?', 'Pas pour la BI ni l’intégration ETL : dès quelques centaines de clients, commandes ou chantiers, automatiser vos tableaux de bord économise chaque mois des journées de consolidation manuelle. Pour les modèles prédictifs (Machine Learning), nous vérifions dès l’audit initial que votre historique est suffisant pour produire des prévisions fiables.'],
+ ],
+ 'rel' => ['ai', 'app', 'mobile'],
 ],
 
 ];

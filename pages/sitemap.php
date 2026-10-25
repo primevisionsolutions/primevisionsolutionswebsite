@@ -14,6 +14,7 @@ $urls = [
   '/audit-gratuit'       => ['pages/audit-gratuit.php', 'src/Cms/site-audit.php', $cfg],
   '/demo-ia'             => ['pages/demo-ia.php', $cfg],
   '/configurateur-style' => ['pages/configurateur-style.php', $cfg],
+  '/simulateur-mobile'   => ['pages/simulateur-mobile.php', $cfg],
   '/realisations'        => ['pages/realisations.php'],
   '/blog'             => ['pages/blog.php'],
   '/about'            => ['pages/about.php', $cfg],

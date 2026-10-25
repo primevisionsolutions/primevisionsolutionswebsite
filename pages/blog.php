@@ -11,7 +11,7 @@ foreach ($posts as $p) { $items[] = ['@type'=>'ListItem','position'=>++$n,'url'=
 $extraSchema = ['@type'=>'Blog','@id'=>$siteUrl.'/blog#blog','name'=>'Le blog Prime Vision Solutions','url'=>$siteUrl.'/blog','inLanguage'=>'fr-FR','publisher'=>['@id'=>$siteUrl.'/#organization'],'blogPost'=>array_map(fn($p) => ['@type'=>'BlogPosting','headline'=>$p['h1'],'url'=>$siteUrl.'/blog/'.$p['slug'],'datePublished'=>$p['date']], array_values($posts))];
 
 // Catégories : libellé, nombre d'articles, icône (déduite du service de l'article).
-$ico = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'ai'=>'spark', 'ux'=>'user', 'maint'=>'shield'];
+$ico = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'mobile'=>'smartphone', 'ai'=>'spark', 'data'=>'database', 'ux'=>'user', 'maint'=>'shield'];
 $cats = [];
 foreach ($posts as $p) { $s = blog_slug((string)$p['cat']); $cats[$s] = [(string)$p['cat'], ($cats[$s][1] ?? 0) + 1, $cats[$s][2] ?? ($ico[$p['service'] ?? ''] ?? 'spark')]; }
 

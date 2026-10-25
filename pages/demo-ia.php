@@ -55,6 +55,10 @@ include TEMPLATES_PATH.'/header.php';
         <?= icon('layers') ?>
         <span>Configurateur de Style Web</span>
       </a>
+      <a class="atelier-pill" href="/simulateur-mobile">
+        <?= icon('smartphone') ?>
+        <span>Simulateur d’App Mobile</span>
+      </a>
     </nav>
 
     <p class="dia-kicker" data-r style="--i:1"><span class="dia-dot" aria-hidden="true"></span><?= e(t('dia.kicker')) ?></p>

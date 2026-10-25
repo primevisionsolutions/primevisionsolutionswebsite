@@ -34,6 +34,7 @@ $seoPaths = [
   'audit-gratuit'       => '/audit-gratuit',
   'demo-ia'             => '/demo-ia',
   'configurateur-style' => '/configurateur-style',
+  'simulateur-mobile'   => '/simulateur-mobile',
   'blog'                => '/blog',
   'about'        => '/about',
   'contact'      => '/contact',
@@ -314,7 +315,7 @@ $tbSocial = array_filter($social, fn($s) => $s[1] !== '');
   <a class="brand" href="/" aria-label="<?= e(SITE) ?>"><picture class="pic-c"><source srcset="/assets/img/logo-mark-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp"><source srcset="/assets/img/logo-mark-dark.png" media="(prefers-color-scheme: dark)"><source srcset="/assets/img/logo-mark.webp" type="image/webp"><img src="/assets/img/logo-mark.png" alt="" width="556" height="368" decoding="async" fetchpriority="high"></picture><span>Prime Vision Solutions</span></a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-ico" aria-hidden="true"><i></i><i></i><i></i></span><span><?= e(t('nav.menu_btn', 'Menu')) ?></span></button>
   <?php
-$svcIco = ['web'=>'globe','shop'=>'cart','app'=>'bolt','ai'=>'spark','ux'=>'user','maint'=>'shield'];
+$svcIco = ['web'=>'globe','shop'=>'cart','app'=>'bolt','mobile'=>'smartphone','ai'=>'spark','data'=>'database','ux'=>'user','maint'=>'shield'];
 $curSvc = ($page === 'services' && isset($canonicalPath, $k, $services[$k])) ? (string)$k : '';
 ?>
   <nav id="nav" aria-label="<?= e(t('ft.col_nav', 'Navigation')) ?>">

@@ -17,7 +17,7 @@ foreach ($all as $r) foreach (array_filter(array_map('trim', (array)$r['tech']))
 arsort($tcount); $techs = array_slice(array_keys($tcount), 0, 12);
 $nClients = count(array_unique(array_filter(array_map(fn($r) => trim((string)$r['client']), $all))));
 $stats = array_filter([['Réalisations', count($all)], ['Services couverts', count($by)], ['Clients accompagnés', $nClients]], fn($s) => $s[1] > 0);
-$ico = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'ai'=>'spark', 'ux'=>'user', 'maint'=>'shield'];
+$ico = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'mobile'=>'smartphone', 'ai'=>'spark', 'data'=>'database', 'ux'=>'user', 'maint'=>'shield'];
 
 // Carte de réalisation (données de filtrage dans les attributs data-*).
 function rzp_card(array $r, array $services, int $i): string {

@@ -14,6 +14,7 @@ return [
   '/audit-lead'          => 'audit-lead',
   '/demo-ia'             => 'demo-ia',
   '/configurateur-style' => 'configurateur-style',
+  '/simulateur-mobile'   => 'simulateur-mobile',
   '/atelier-lead'        => 'atelier-lead',
   '/blog'             => 'blog',
   '/about'            => 'about',

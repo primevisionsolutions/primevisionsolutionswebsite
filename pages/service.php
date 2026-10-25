@@ -61,7 +61,15 @@ $k = $key;
   <nav class="crumbs-hero" aria-label="Fil d’Ariane" data-r><a href="/"><?= e(t('nav.home')) ?></a> <span aria-hidden="true">/</span> <a href="/services"><?= e(t('nav.services')) ?></a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e($services[$k][0]) ?></span></nav>
   <h1 class="post-h1" data-r style="--i:1"><?= e($c['h1']) ?></h1>
   <p class="lead" data-r style="--i:2"><?= e($services[$k][1]) ?></p>
-  <div class="actions" data-r style="--i:3"><a class="btn" href="/contact?service=<?= e($k) ?>"><?= e(t('home.hero.cta1')) ?></a><a class="btn alt" href="#tarifs"><?= e(t('home.hero.cta2')) ?></a></div>
+  <div class="actions" data-r style="--i:3">
+    <a class="btn" href="/contact?service=<?= e($k) ?>"><?= e(t('home.hero.cta1')) ?></a>
+    <?php if ($k === 'mobile'): ?>
+      <a class="btn alt" href="/simulateur-mobile"><?= icon('smartphone') ?> <?= e(t('msim.cta_short', 'Simulateur d’app mobile')) ?></a>
+    <?php elseif ($k === 'web'): ?>
+      <a class="btn alt" href="/configurateur-style"><?= icon('layers') ?> <?= e(t('ft.link_style', 'Configurateur de Style')) ?></a>
+    <?php endif; ?>
+    <a class="btn alt" href="#tarifs"><?= e(t('home.hero.cta2')) ?></a>
+  </div>
 </div></section>
 
 <section class="band svc"><div class="wrap">
@@ -94,7 +102,16 @@ $k = $key;
       <ul class="checks"><?php foreach ($o[3] as $f): ?><li><?= e($f) ?></li><?php endforeach; ?></ul>
       <a class="btn<?= empty($o[4]) ? ' alt' : '' ?>" href="/contact?service=<?= e($k) ?>&amp;offre=<?= urlencode($o[0]) ?>"><?= e(t('nav.cta')) ?></a>
     </article><?php endforeach; ?></div>
-  <div class="actions center" style="margin-top:2rem"><a class="btn alt" href="/tarifs#<?= e($k) ?>"><?= e(t('home.hero.cta2')) ?></a><a class="btn alt" href="/realisations"><?= e(t('home.rz.cta')) ?></a></div>
+  <div class="actions center" style="margin-top:2rem">
+    <?php if ($k !== 'maint'): ?>
+      <a class="btn" href="/simulateur?service=<?= e($k) ?>"><?= icon('bolt') ?> <?= e(t('fab.sim_title', 'Simuler mon budget')) ?></a>
+    <?php endif; ?>
+    <?php if ($k === 'mobile'): ?>
+      <a class="btn alt" href="/simulateur-mobile"><?= icon('smartphone') ?> <?= e(t('msim.cta_short', 'Simulateur visuel iOS / Android')) ?></a>
+    <?php endif; ?>
+    <a class="btn alt" href="/tarifs#<?= e($k) ?>"><?= e(t('home.hero.cta2')) ?></a>
+    <a class="btn alt" href="/realisations"><?= e(t('home.rz.cta')) ?></a>
+  </div>
 </div></section>
 
 <section class="band"><div class="wrap"><h2 class="center" data-r><?= e(t('svcp.faq_h2')) ?></h2>

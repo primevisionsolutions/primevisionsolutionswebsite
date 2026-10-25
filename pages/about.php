@@ -11,7 +11,7 @@ $val = [
   ['tag',     t('about.val.3.t'), t('about.val.3.d')],
   ['shield',  t('about.val.4.t'), t('about.val.4.d')],
 ];
-$svcIcons = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'ai'=>'spark', 'ux'=>'user', 'maint'=>'shield'];
+$svcIcons = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'mobile'=>'smartphone', 'ai'=>'spark', 'data'=>'database', 'ux'=>'user', 'maint'=>'shield'];
 $steps = [
   [t('home.step.1.t'), t('home.step.1.d')],
   [t('home.step.2.t'), t('home.step.2.d')],
@@ -82,8 +82,8 @@ $minWeb = (int)($tarifs['web'][1][0][1] ?? 0);
     <h2><?= e(t('svc.over.h2')) ?></h2>
     <ul class="checks">
       <li>Artisans, commerçants, cabinets d’architectes, agences de rénovation et professions libérales voulant renforcer leur visibilité et recevoir des demandes qualifiées</li>
-      <li>PME, bureaux d’études et sociétés de services souhaitant remplacer leurs tableurs par une application web métier sur mesure</li>
-      <li>Dirigeants et équipes opérationnelles désirant automatiser leurs tâches administratives et répondre plus vite grâce à un assistant IA cadré</li>
+      <li>PME, bureaux d’études et sociétés de services souhaitant remplacer leurs tableurs par une application web ou mobile (iOS &amp; Android) sur mesure</li>
+      <li>Dirigeants et équipes opérationnelles désirant centraliser leurs données (BI, ETL, Data Science), automatiser leurs tâches et répondre plus vite grâce à un assistant IA cadré</li>
     </ul>
   </div>
   <aside class="ab-promise" data-r style="--i:1" aria-label="<?= e(t('about.prom.h3')) ?>">

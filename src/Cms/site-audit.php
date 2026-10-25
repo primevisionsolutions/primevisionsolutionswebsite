@@ -422,6 +422,7 @@ function pvs_audit_recommendations(
 
   if (!$recs) {
     $add('ai', 'Aller encore plus loin en automatisant l’accueil client et la pré-qualification commerciale 24h/24.');
+    $add('data', 'Centraliser vos flux commerciaux et web sur un tableau de bord décisionnel (BI & Data Science) en temps réel.');
     $add('maint', 'Maintenir ce haut niveau de performance, de sécurité et de référencement dans la durée.');
   }
 
