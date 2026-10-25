@@ -597,6 +597,7 @@
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:.75rem;
+  align-items:end;
 }
 .dia-field{margin-bottom:.75rem}
 .dia-field label{display:block;margin-bottom:.26rem;font-size:.79rem;font-weight:700;color:#182c52}
@@ -615,10 +616,23 @@
 .dia-consent{
   display:flex;
   align-items:flex-start;
-  gap:.55rem;
+  gap:.6rem;
   margin:.2rem 0 .95rem;
-  font-size:.79rem;
+  font-size:.82rem;
+  line-height:1.45;
+  font-weight:500;
   color:#4f6284;
+  cursor:pointer;
+}
+.dia-consent input{
+  flex:none;
+  width:1.125rem;
+  height:1.125rem;
+  min-width:1.125rem;
+  min-height:0;
+  margin:.16rem 0 0;
+  padding:0;
+  accent-color:#0b5cff;
   cursor:pointer;
 }
 .dia-submit-btn{width:100%;justify-content:center}

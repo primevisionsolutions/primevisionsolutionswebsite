@@ -288,10 +288,15 @@
 }
 .sc-feat-item:hover{border-color:#9fc1ff;background:#fff}
 .sc-feat-item input{
-  margin-top:.18rem;
-  accent-color:#0b5cff;
-  width:15px;height:15px;
   flex:none;
+  width:1rem;
+  height:1rem;
+  min-width:1rem;
+  min-height:0;
+  margin:.16rem 0 0;
+  padding:0;
+  accent-color:#0b5cff;
+  cursor:pointer;
 }
 .sc-feat-item strong{display:block;font-size:.77rem;color:#0b1a38;line-height:1.22}
 .sc-feat-item small{display:block;font-size:.68rem;color:#5e7396;margin-top:.06rem}
@@ -1072,7 +1077,7 @@
   color:#274478;
 }
 .sc-config-pill strong{color:#0b5cff}
-.sc-frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.sc-frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;align-items:end}
 .sc-field{margin-bottom:.8rem}
 .sc-field label{display:block;margin-bottom:.28rem;font-size:.8rem;font-weight:700;color:#182c52}
 .sc-field input,
@@ -1092,10 +1097,23 @@
 .sc-consent{
   display:flex;
   align-items:flex-start;
-  gap:.55rem;
+  gap:.6rem;
   margin:.2rem 0 1rem;
-  font-size:.8rem;
+  font-size:.82rem;
+  line-height:1.45;
+  font-weight:500;
   color:#4f6284;
+  cursor:pointer;
+}
+.sc-consent input{
+  flex:none;
+  width:1.125rem;
+  height:1.125rem;
+  min-width:1.125rem;
+  min-height:0;
+  margin:.16rem 0 0;
+  padding:0;
+  accent-color:#0b5cff;
   cursor:pointer;
 }
 .sc-submit-btn{width:100%;justify-content:center}

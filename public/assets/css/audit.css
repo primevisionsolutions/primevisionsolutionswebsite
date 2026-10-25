@@ -822,6 +822,7 @@
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:.8rem;
+  align-items:end;
 }
 .aud-field{margin-bottom:.8rem}
 .aud-field label{
@@ -851,13 +852,25 @@
 .aud-consent{
   display:flex;
   align-items:flex-start;
-  gap:.55rem;
+  gap:.6rem;
   margin:.2rem 0 1rem;
-  font-size:.8rem;
+  font-size:.82rem;
+  line-height:1.45;
+  font-weight:500;
   color:#4f6284;
   cursor:pointer;
 }
-.aud-consent input{margin-top:.2rem}
+.aud-consent input{
+  flex:none;
+  width:1.125rem;
+  height:1.125rem;
+  min-width:1.125rem;
+  min-height:0;
+  margin:.16rem 0 0;
+  padding:0;
+  accent-color:#0b5cff;
+  cursor:pointer;
+}
 .aud-lead-actions{
   display:flex;
   flex-wrap:wrap;

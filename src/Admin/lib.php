@@ -241,7 +241,10 @@ td img.lg{display:block}
 
 /* ---------- Formulaires ---------- */
 label{display:block;margin:1.05rem 0 .35rem;font-size:.9rem;font-weight:600}
-.card>label:first-child,.card>form>label:first-child,.row>div:first-child>label:first-child{margin-top:0}
+.card>label:first-child,.card>form>label:first-child,.row>div>label:first-child{margin-top:0}
+label:has(>input:not([type=checkbox]):not([type=radio]),>select,>textarea){margin-bottom:0}
+label>input:not([type=checkbox]):not([type=radio]),label>select,label>textarea{margin-top:.35rem}
+label>.ref-fr+input,label>.ref-fr+select,label>.ref-fr+textarea{margin-top:0}
 label small{font-size:.84rem}
 label:has(>input[type=checkbox]){display:flex;align-items:center;gap:.6rem;font-weight:500}
 input,select,textarea{width:100%;padding:.65rem .85rem;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font:inherit;transition:border-color .2s,box-shadow .2s,background .2s}
@@ -254,7 +257,10 @@ input[type=file]{padding:.5rem;background:var(--surface2);border-style:dashed;cu
 input[type=file]::file-selector-button{margin-right:.8rem;padding:.35rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 select{appearance:none;padding-right:2.4rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A96B4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center;background-size:1.1rem}
 textarea{resize:vertical;min-height:5.5rem;line-height:1.5}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:0 1.2rem}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.95rem 1.2rem;margin-top:1.05rem;align-items:end}
+.row:has(>.offer-box){align-items:stretch}
+.row>div{min-width:0}
+:is(.card,form,div)>.row:first-child,:is(h2,h3,h4,.mut,label)+.row,form>input[type=hidden]+.row,form>input[type=hidden]+input[type=hidden]+.row,form>input[type=hidden]+input[type=hidden]+input[type=hidden]+.row,form>input[type=hidden]+input[type=hidden]+input[type=hidden]+input[type=hidden]+.row{margin-top:0}
 .bar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:1.2rem}.bar form{margin:0;display:inline}
 form.card>.bar,form>.bar:last-child{padding-top:1.2rem;border-top:1px solid var(--line)}
 .cc{margin-top:.25rem;font-size:.8rem;color:var(--mut);text-align:right}

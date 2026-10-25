@@ -314,7 +314,7 @@ admin_lang_tabs(
         <?php foreach ($s[2] as $pi => $pt):
           [$ptVal, $ptFr] = $valOf("cat.svc.$code.pt.$pi", (string)$pt, (string)($defS[2][$pi] ?? ''));
         ?>
-        <div style="margin-bottom:.55rem">
+        <div>
           <?php if ($editLang !== 'fr'): ?><span class="ref-fr">FR : <?= h($ptFr) ?></span><?php endif; ?>
           <input type="text" name="svc[<?= h($code) ?>][pt][<?= (int)$pi ?>]" value="<?= h($ptVal) ?>" maxlength="140" placeholder="<?= h($ptFr) ?>">
         </div>
@@ -461,7 +461,7 @@ admin_lang_tabs(
             [$vt, $frt] = $valOf("svcd.$code.inc.$i.t", (string)$pair[0]);
             [$vd, $frd] = $valOf("svcd.$code.inc.$i.d", (string)$pair[1]);
           ?>
-          <div class="offer-box" style="margin-bottom:.7rem">
+          <div class="offer-box">
             <label style="margin-top:0">Titre bloc <?= (int)($i + 1) ?></label>
             <?php if ($editLang !== 'fr'): ?><span class="ref-fr">FR : <?= h($frt) ?></span><?php endif; ?>
             <input type="text" name="svcd[<?= h($code) ?>][inc][<?= (int)$i ?>][t]" value="<?= h($vt) ?>" placeholder="<?= h($frt) ?>">
@@ -478,7 +478,7 @@ admin_lang_tabs(
             [$vt, $frt] = $valOf("svcd.$code.how.$i.t", (string)$pair[0]);
             [$vd, $frd] = $valOf("svcd.$code.how.$i.d", (string)$pair[1]);
           ?>
-          <div class="offer-box" style="margin-bottom:.7rem">
+          <div class="offer-box">
             <label style="margin-top:0">Étape <?= (int)($i + 1) ?> — Titre</label>
             <?php if ($editLang !== 'fr'): ?><span class="ref-fr">FR : <?= h($frt) ?></span><?php endif; ?>
             <input type="text" name="svcd[<?= h($code) ?>][how][<?= (int)$i ?>][t]" value="<?= h($vt) ?>" placeholder="<?= h($frt) ?>">

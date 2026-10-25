@@ -343,7 +343,7 @@
   width:32px;height:32px;border-radius:50%;border:1px solid var(--line);
   background:var(--bg);color:var(--ink);cursor:pointer;font-weight:700;
 }
-.msim-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
+.msim-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem;align-items:end}
 .msim-lead-drawer label{display:block;font-size:.8rem;font-weight:700;margin-bottom:.28rem}
 .msim-lead-drawer input[type="text"],
 .msim-lead-drawer input[type="email"],
@@ -353,8 +353,8 @@
   background:var(--bg);color:var(--ink);font:inherit;font-size:.88rem;
 }
 .msim-form-full{margin-bottom:.75rem}
-.msim-consent{display:flex!important;align-items:flex-start;gap:.55rem;font-weight:500!important;font-size:.79rem!important;color:var(--muted);margin-bottom:.85rem}
-.msim-consent input{margin-top:.2rem}
+.msim-consent{display:flex!important;align-items:flex-start;gap:.6rem;font-weight:500!important;font-size:.82rem!important;line-height:1.45;color:var(--muted);margin-bottom:.85rem;cursor:pointer}
+.msim-consent input{flex:none;width:1.125rem;height:1.125rem;min-width:1.125rem;min-height:0;margin:.16rem 0 0;padding:0;accent-color:var(--accent);cursor:pointer}
 .msim-form-msg{padding:.65rem .85rem;border-radius:.75rem;font-size:.84rem;font-weight:600;margin:0 0 .8rem}
 .msim-form-msg.is-ok{background:rgba(16,185,129,.14);color:#059669;border:1px solid rgba(16,185,129,.35)}
 .msim-form-msg.is-err{background:rgba(239,68,68,.12);color:#dc2626;border:1px solid rgba(239,68,68,.3)}
