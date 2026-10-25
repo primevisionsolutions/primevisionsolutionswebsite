@@ -26,6 +26,13 @@ final class Database
         return !empty($c['db']['host']) && !empty($c['db']['name']) && !empty($c['db']['user']);
     }
 
+    public static function config(?string $key = null, mixed $default = null): mixed
+    {
+        self::configured();
+        if (self::$config === null) return $key === null ? [] : $default;
+        return $key === null ? self::$config : (self::$config[$key] ?? $default);
+    }
+
     public static function connection(): PDO
     {
         if (self::$connection instanceof PDO) return self::$connection;

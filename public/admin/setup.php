@@ -9,7 +9,8 @@ if (admin_users_count() > 0) go('/admin/login.php');
 $legacyAdmin = cms_json('admin.json');
 $hasLegacyHash = !empty($legacyAdmin['hash']) && is_string($legacyAdmin['hash']);
 
-$cfgKey = trim((string)Database::config('install_key', ''));
+$private = app_config();
+$cfgKey = trim((string)($private['install_key'] ?? ''));
 $kf = STORAGE_PATH.'/data/install-key.txt';
 if ($cfgKey === '' && !$hasLegacyHash) {
   if (!is_file($kf) && pvs_is_local()) {
@@ -69,8 +70,8 @@ foreach ($errs as $e) echo '<p class="fl err">'.aico('alert').'<span>'.h($e).'</
 <form class="card" method="post" novalidate>
   <input type="hidden" name="csrf" value="<?= csrf() ?>">
   <p class="mut">Créez le premier compte utilisateur dans la base de données. Les comptes suivants pourront être ajoutés directement depuis le tableau de bord.</p>
-  <?php if (pvs_is_local() && $cfgKey === '' && is_file($kf)): ?>
-    <p class="fl"><?= aico('check') ?><span>Environnement local détecté : le code d’installation a été généré dans <code>storage/data/install-key.txt</code>.</span></p>
+  <?php if (pvs_is_local() && $cfgKey === '' && $expectedKey !== ''): ?>
+    <p class="fl"><?= aico('check') ?><span>Environnement local détecté : code d’installation généré dans <code>storage/data/install-key.txt</code> → <code><?= h($expectedKey) ?></code></span></p>
   <?php endif; ?>
 
   <label for="setup-key"><?= $hasLegacyHash ? 'Code d’installation ou ancien mot de passe admin' : 'Code d’installation' ?></label>

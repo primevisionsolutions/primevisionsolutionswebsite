@@ -11,35 +11,38 @@ if ($dbReady) {
   }
 }
 
-$ip = $_SERVER['REMOTE_ADDR'] ?? 'x';
+$ipKey = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? '?');
+$now = time();
 $err = '';
 $emailVal = '';
 
 if ($dbReady && $_SERVER['REQUEST_METHOD'] === 'POST') {
   $emailVal = trim((string)($_POST['email'] ?? ''));
-  $tr = cms_json('tries.json');
-  $tr[$ip] = array_values(array_filter($tr[$ip] ?? [], fn($t) => $t > time() - 900));
+  $att = array_filter(cms_json('attempts.json'), fn($x) => is_array($x) && (($x['t'] ?? 0) > $now - 900));
+  $curAtt = $att[$ipKey] ?? ['n' => 0, 't' => 0];
 
   if (!csrf_ok()) {
     $err = 'La session a expiré, réessayez.';
-  } elseif (count($tr[$ip]) >= 5) {
+  } elseif (($curAtt['n'] ?? 0) >= 5) {
     $err = 'Trop d’essais infructueux. Réessayez dans 15 minutes.';
   } else {
     $pw = (string)($_POST['pw'] ?? '');
     $user = ($emailVal !== '' && $pw !== '') ? admin_user_authenticate($emailVal, $pw) : null;
     if ($user !== null) {
-      unset($tr[$ip]);
-      cms_save('tries.json', $tr);
+      unset($att[$ipKey]);
+      cms_save('attempts.json', $att);
       session_regenerate_id(true);
       $_SESSION['ok'] = 1;
       $_SESSION['uid'] = $user['id'];
+      unset($_SESSION['csrf']);
       $GLOBALS['__adm_user'] = $user;
       admin_audit('user.login', (string)$user['id'], ['email' => $user['email']]);
       flash('Bienvenue, '.($user['first_name'] !== '' ? $user['first_name'] : $user['full_name']).' !');
       go('/admin/index.php');
     }
-    $tr[$ip][] = time();
-    cms_save('tries.json', $tr);
+    $att[$ipKey] = ['n' => (int)($curAtt['n'] ?? 0) + 1, 't' => $now];
+    cms_save('attempts.json', $att);
+    usleep(300000);
     $err = 'Adresse e-mail ou mot de passe incorrect.';
   }
 }
