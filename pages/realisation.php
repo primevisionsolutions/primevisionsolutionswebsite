@@ -13,7 +13,13 @@ $title = mb_substr($r['title'], 0, 70).' | Réalisation Prime Vision';
 $desc = $v('summary') !== '' ? $v('summary') : 'Réalisation '.mb_strtolower($svcName).' : '.$r['title'].'.';
 $crumbTrail = [['Réalisations', $siteUrl.'/realisations'], [$r['title'], $canonical]];
 $imgs = array_values(array_filter(array_merge([$v('cover')], (array)$r['gallery']), fn($f) => $f !== '' && real_img_ok($f) && is_file(PUBLIC_PATH.real_img_url($f))));
-$logoImg = real_img($v('logo'), 'Logo '.($v('client') !== '' ? $v('client') : $r['title']), '', false);
+if ($imgs) {
+  $ogImage = $siteUrl.real_img_url($imgs[0]);
+  $ogImageAlt = $r['title'];
+  $firstWebp = preg_replace('/\.(?:png|jpe?g)$/i', '.webp', real_img_url($imgs[0]));
+  if ($firstWebp && is_file(PUBLIC_PATH.$firstWebp)) $preloadWebp = $firstWebp;
+}
+$logoImg = real_img($v('logo'), 'Logo '.($v('client') !== '' ? $v('client') : $r['title']), '', true);
 $extraSchema = ['@type'=>'CreativeWork','@id'=>$canonical.'#work','name'=>$r['title'],'description'=>$desc,'url'=>$canonical,'inLanguage'=>'fr-FR',
   'creator'=>['@id'=>$siteUrl.'/#organization'],'about'=>$svcName,'datePublished'=>$r['date']]
   + ($imgs ? ['image'=>$siteUrl.real_img_url($imgs[0])] : []);
@@ -35,8 +41,12 @@ include TEMPLATES_PATH.'/header.php'; ?>
   <nav class="crumbs" aria-label="Fil d’Ariane" style="max-width:none"><a href="/">Accueil</a> <span aria-hidden="true">/</span> <a href="/realisations">Réalisations</a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e($r['title']) ?></span></nav>
   <div class="rz-detail">
     <div class="rz-main">
-      <?php if ($imgs): ?><div class="rz-gal"><?php foreach ($imgs as $i => $f): ?>
-        <a class="rz-fig" href="<?= e(real_img_url($f)) ?>" data-lb data-alt="<?= e($r['title'].' : image '.($i + 1)) ?>" data-r style="--i:<?= $i % 2 ?>"><?= real_img($f, $r['title'].' : image '.($i + 1), '', $i > 0) ?><span class="sr">Agrandir l’image <?= $i + 1 ?></span></a>
+      <?php if ($imgs): ?><div class="rz-gal"><?php foreach ($imgs as $i => $f):
+        $lbUrl = real_img_url($f);
+        $lbWebp = preg_replace('/\.(?:png|jpe?g)$/i', '.webp', $lbUrl);
+        if ($lbWebp && is_file(PUBLIC_PATH.$lbWebp)) $lbUrl = $lbWebp;
+      ?>
+        <a class="rz-fig" href="<?= e($lbUrl) ?>" data-lb data-alt="<?= e($r['title'].' : image '.($i + 1)) ?>" data-r style="--i:<?= $i % 2 ?>"><?= real_img($f, $r['title'].' : image '.($i + 1), '', $i > 0) ?><span class="sr">Agrandir l’image <?= $i + 1 ?></span></a>
       <?php endforeach; ?></div><?php endif; ?>
       <?php if (trim(strip_tags((string)$r['body'], '<img>')) !== ''): ?><div class="article-body rz-text" data-r><?= $r['body'] ?></div><?php endif; ?>
       <?php if ($results): ?><h2 data-r>Résultats</h2><ul class="rz-results"><?php foreach ($results as $i => $x): ?><li data-r style="--i:<?= $i % 3 ?>"><?= e($x) ?></li><?php endforeach; ?></ul><?php endif; ?>

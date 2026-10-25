@@ -38,10 +38,8 @@ function rzp_card(array $r, array $services, int $i): string {
   $h .= '<span class="sr">Voir la réalisation : '.e($r['title']).'</span></div></a></li>';
   return $h;
 }
+$extraCss = $all ? ['/assets/css/realisations.css'] : [];
 include TEMPLATES_PATH.'/header.php'; ?>
-<?php if ($all): ?>
-<link rel="stylesheet" href="/assets/css/realisations.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/realisations.css') ?>">
-<?php endif; ?>
 <section class="band dark center rzp-hero"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span><span class="orb o3" data-par="-.04"></span>
 <div class="wrap" style="position:relative"><p class="rzp-kicker" data-r>Portfolio</p><h1 class="post-h1" data-r style="--i:1">Nos réalisations : des projets concrets pour des entreprises comme la vôtre</h1><p class="lead" data-r style="--i:2">Sites, boutiques, applications et assistants IA. Filtrez par catégorie ou par technologie pour voir les objectifs et les résultats de chaque projet.</p>
 <?php if ($stats): ?><ul class="rzp-stats" data-r style="--i:3"><?php foreach ($stats as [$l, $v]): ?><li><b data-count="<?= (int)$v ?>"><?= (int)$v ?></b><span><?= e($l) ?></span></li><?php endforeach; ?></ul><?php endif; ?></div></section>
@@ -78,5 +76,5 @@ include TEMPLATES_PATH.'/header.php'; ?>
 <section class="band"><div class="wrap center"><p class="lead">Nos premières réalisations arrivent bientôt.</p><div class="actions"><a class="btn" href="/contact">Demander un devis</a></div></div></section>
 <?php endif; ?>
 
-<section class="band cta-band dark center"><img class="bgimg" src="/assets/img/photos/parallax-2.jpg" alt="" loading="lazy" data-par="-.05"><div class="wrap"><h2 data-r>Votre projet sera le prochain.</h2><p class="lead" data-r style="--i:1">Décrivez-le en quelques lignes. Vous recevez une première analyse et un devis écrit.</p><div class="actions" data-r style="--i:2"><a class="btn" href="/contact">Demander un devis</a><a class="btn alt" href="/tarifs">Voir les tarifs</a></div></div></section>
+<section class="band cta-band dark center"><?= parallax_img('parallax-2', '-.05') ?><div class="wrap"><h2 data-r>Votre projet sera le prochain.</h2><p class="lead" data-r style="--i:1">Décrivez-le en quelques lignes. Vous recevez une première analyse et un devis écrit.</p><div class="actions" data-r style="--i:2"><a class="btn" href="/contact">Demander un devis</a><a class="btn alt" href="/tarifs">Voir les tarifs</a></div></div></section>
 <?php include TEMPLATES_PATH.'/footer.php'; ?>

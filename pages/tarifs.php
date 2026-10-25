@@ -3,8 +3,9 @@
 // critères de chiffrage et FAQ structurée. Sans JavaScript, toutes les offres restent visibles.
 $page    = 'tarifs';
 $webType = 'CollectionPage';
-$title   = 'Tarifs site web, e-commerce et chatbot IA | Prime Vision';
-$desc    = 'Consultez les tarifs indicatifs de nos sites web, boutiques en ligne, applications sur mesure, chatbots IA et forfaits de maintenance. Devis personnalisé.';
+$title   = 'Tarifs création site web, application et chatbot IA | Prime Vision';
+$desc    = 'Consultez nos tarifs indicatifs HT : création de site internet professionnel, boutique en ligne, application sur mesure, chatbot IA et maintenance. Devis gratuit.';
+$extraCss = ['/assets/css/tarifs.css'];
 
 $ico = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'ai'=>'spark', 'ux'=>'user', 'maint'=>'shield'];
 $eyebrows = [
@@ -49,7 +50,6 @@ $extraSchema = [
 ];
 
 include TEMPLATES_PATH.'/header.php'; ?>
-<link rel="stylesheet" href="/assets/css/tarifs.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/tarifs.css') ?>">
 
 <section class="band dark center trf-hero">
   <span class="orb o1" data-par="-.08"></span>
@@ -291,7 +291,7 @@ include TEMPLATES_PATH.'/header.php'; ?>
 </section>
 
 <section class="band cta-band dark center">
-  <img class="bgimg" src="/assets/img/photos/parallax-2.jpg" alt="" loading="lazy" data-par="-.05">
+  <?= parallax_img('parallax-2', '-.05') ?>
   <div class="wrap">
     <h2 data-r>Besoin d’un prix précis ?</h2>
     <p class="lead" data-r style="--i:1">Tous les tarifs sont indicatifs et hors taxes. Décrivez votre projet en quelques lignes : nous vous répondons avec un devis écrit détaillé.</p>

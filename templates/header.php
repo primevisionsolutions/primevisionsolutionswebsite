@@ -1,89 +1,190 @@
-<?php pvs_session_start(); 
+<?php pvs_session_start();
 $nav = [
-    'index'    => ['Accueil', '/'],
-    'about'    => ['À propos', '/about'],
-    'services' => ['Services', '/services'],
+    'index'        => ['Accueil', '/'],
+    'about'        => ['À propos', '/about'],
+    'services'     => ['Services', '/services'],
     'realisations' => ['Réalisations', '/realisations'],
-    'tarifs'   => ['Tarifs', '/tarifs'],
-    'blog'     => ['Blog', '/blog'],
+    'tarifs'       => ['Tarifs', '/tarifs'],
+    'blog'         => ['Blog', '/blog'],
 ];
 foreach (cms_pages() as $cp) if (!empty($cp['menu'])) $nav['p-'.$cp['slug']] = [($cp['nav'] ?? '') ?: $cp['title'], '/'.$cp['slug']]; ?>
 <?php
-$seoPaths = ['index'=>'/','services'=>'/services','realisations'=>'/realisations','tarifs'=>'/tarifs','blog'=>'/blog','about'=>'/about','contact'=>'/contact','legal'=>'/mentions-legales','privacy'=>'/confidentialite'];
+$seoPaths = [
+  'index'        => '/',
+  'services'     => '/services',
+  'realisations' => '/realisations',
+  'tarifs'       => '/tarifs',
+  'blog'         => '/blog',
+  'about'        => '/about',
+  'contact'      => '/contact',
+  'legal'        => '/mentions-legales',
+  'privacy'      => '/confidentialite',
+  'newsletter'   => '/newsletter',
+];
+$is404   = ($page === '404');
+$noIndex = !empty($noindex) || $is404 || ($page === 'newsletter');
 $canonical = 'https://primevisionsolutions.fr'.($canonicalPath ?? $seoPaths[$page] ?? '/');
 $seoDescription = $desc ?? '';
 $seoTitle = $title ?? SITE;
+$ogImg = $ogImage ?? 'https://primevisionsolutions.fr/assets/img/og-image.png';
+$ogAlt = $ogImageAlt ?? 'Prime Vision Solutions : agence digitale pour TPE et PME — sites web, applications sur mesure et chatbots IA.';
+
 $graph = [];
 try {
-$siteUrl = 'https://primevisionsolutions.fr';
-$withAddr = defined('SCHEMA_WITH_ADDRESS') && SCHEMA_WITH_ADDRESS;
-$orgId = $siteUrl.'/#organization'; $webId = $siteUrl.'/#website';
-$sameAs = []; foreach ($social as [$sl, $su]) { if ($su !== '') $sameAs[] = $su; }
-$catalog = []; foreach ($services as $sk => $sv) { if (isset($slugs[$sk])) $catalog[] = ['@type'=>'Offer','itemOffered'=>['@type'=>'Service','name'=>$sv[0],'url'=>$siteUrl.'/'.$slugs[$sk]]]; }
-$schema = [
- '@type'=>$withAddr ? ['Organization','ProfessionalService'] : 'Organization',
- '@id'=>$orgId, 'name'=>SITE, 'legalName'=>'PRIME VISION SOLUTIONS', 'url'=>$siteUrl.'/',
- 'logo'=>$siteUrl.'/assets/img/logo-full.png', 'image'=>$siteUrl.'/assets/img/og-image.png',
- 'email'=>MAIL,
- 'description'=>'Création de sites web, applications sur mesure, boutiques en ligne et assistants IA pour les TPE et PME.',
- 'vatID'=>'FR53130493273',
- 'identifier'=>['@type'=>'PropertyValue','propertyID'=>'SIRET','value'=>'13049327300010'],
- 'areaServed'=>['@type'=>'Country','name'=>'France'],
- 'contactPoint'=>['@type'=>'ContactPoint','contactType'=>'sales','email'=>MAIL,'availableLanguage'=>'fr'],
- 'sameAs'=>$sameAs,
- 'hasOfferCatalog'=>['@type'=>'OfferCatalog','name'=>'Services','itemListElement'=>$catalog],
-];
-if (PHONE !== '') $schema['telephone'] = PHONE;
-if ($withAddr) $schema['address'] = ['@type'=>'PostalAddress','streetAddress'=>ADDR_STREET,'postalCode'=>(preg_match('/\d{5}/', ADDR_CITY, $pc) ? $pc[0] : ''),'addressLocality'=>trim(preg_replace(['/\d{5}/', '/,.*$/'], '', ADDR_CITY)),'addressCountry'=>'FR'];
-$pageTypes = ['about'=>'AboutPage','contact'=>'ContactPage'];
-$crumbLabels = ['services'=>'Services','realisations'=>'Réalisations','tarifs'=>'Tarifs','blog'=>'Blog','about'=>'À propos','contact'=>'Contact','legal'=>'Mentions légales','privacy'=>'Politique de confidentialité'];
-$crumbs = [];
-if ($page !== 'index' && $page !== '404') {
-  $crumbs[] = ['Accueil', $siteUrl.'/'];
-  if (isset($crumbTrail)) { foreach ($crumbTrail as $ct) $crumbs[] = $ct; }
-  elseif (isset($canonicalPath)) { $crumbs[] = ['Services', $siteUrl.'/services']; $crumbs[] = [$crumbLabel ?? $seoTitle, $canonical]; }
-  else { $crumbs[] = [$crumbLabels[$page] ?? $seoTitle, $canonical]; }
+  $siteUrl = 'https://primevisionsolutions.fr';
+  $withAddr = defined('SCHEMA_WITH_ADDRESS') && SCHEMA_WITH_ADDRESS;
+  $orgId = $siteUrl.'/#organization';
+  $webId = $siteUrl.'/#website';
+  $sameAs = [];
+  foreach ($social as [$sl, $su]) { if ($su !== '') $sameAs[] = $su; }
+  $catalog = [];
+  foreach ($services as $sk => $sv) {
+    if (isset($slugs[$sk])) {
+      $catalog[] = [
+        '@type'       => 'Offer',
+        'itemOffered' => [
+          '@type'       => 'Service',
+          'name'        => $sv[0],
+          'description' => $sv[1] ?? '',
+          'url'         => $siteUrl.'/'.$slugs[$sk],
+        ],
+      ];
+    }
+  }
+  $schema = [
+    '@type'           => $withAddr ? ['Organization', 'ProfessionalService'] : 'Organization',
+    '@id'             => $orgId,
+    'name'            => SITE,
+    'legalName'       => 'PRIME VISION SOLUTIONS',
+    'url'             => $siteUrl.'/',
+    'logo'            => ['@type' => 'ImageObject', '@id' => $siteUrl.'/#logo', 'url' => $siteUrl.'/assets/img/logo-full.png', 'width' => 900, 'height' => 495],
+    'image'           => $siteUrl.'/assets/img/og-image.png',
+    'email'           => MAIL,
+    'description'     => 'Agence digitale à Paris accompagnant les TPE, PME et indépendants partout en France : création de sites internet professionnels, boutiques en ligne, applications web sur mesure, chatbots IA, automatisation métier et maintenance DevOps.',
+    'vatID'           => 'FR53130493273',
+    'identifier'      => ['@type' => 'PropertyValue', 'propertyID' => 'SIRET', 'value' => '13049327300010'],
+    'areaServed'      => ['@type' => 'Country', 'name' => 'France'],
+    'knowsLanguage'   => ['fr-FR'],
+    'knowsAbout'      => [
+      'Création de site internet professionnel',
+      'Création de boutique en ligne e-commerce',
+      'Développement d’application web sur mesure',
+      'Chatbot IA pour entreprise',
+      'Automatisation des processus métiers',
+      'Design UX/UI',
+      'Services DevOps et maintenance de site web',
+    ],
+    'contactPoint'    => ['@type' => 'ContactPoint', 'contactType' => 'sales', 'email' => MAIL, 'availableLanguage' => ['fr']],
+    'sameAs'          => $sameAs,
+    'hasOfferCatalog' => ['@type' => 'OfferCatalog', 'name' => 'Services digitaux pour entreprises', 'itemListElement' => $catalog],
+  ];
+  if (PHONE !== '') $schema['telephone'] = PHONE;
+  if ($withAddr) {
+    $schema['address'] = [
+      '@type'           => 'PostalAddress',
+      'streetAddress'   => ADDR_STREET,
+      'postalCode'      => (preg_match('/\d{5}/', ADDR_CITY, $pc) ? $pc[0] : ''),
+      'addressLocality' => trim(preg_replace(['/\d{5}/', '/,.*$/'], '', ADDR_CITY)),
+      'addressCountry'  => 'FR',
+    ];
+  }
+  $pageTypes = ['about' => 'AboutPage', 'contact' => 'ContactPage'];
+  $crumbLabels = [
+    'services'     => 'Services',
+    'realisations' => 'Réalisations',
+    'tarifs'       => 'Tarifs',
+    'blog'         => 'Blog',
+    'about'        => 'À propos',
+    'contact'      => 'Contact',
+    'legal'        => 'Mentions légales',
+    'privacy'      => 'Politique de confidentialité',
+    'newsletter'   => 'Newsletter',
+  ];
+  $crumbs = [];
+  if ($page !== 'index' && !$is404) {
+    $crumbs[] = ['Accueil', $siteUrl.'/'];
+    if (isset($crumbTrail)) {
+      foreach ($crumbTrail as $ct) $crumbs[] = $ct;
+    } elseif (isset($canonicalPath) && $page === 'services') {
+      $crumbs[] = ['Services', $siteUrl.'/services'];
+      $crumbs[] = [$crumbLabel ?? $seoTitle, $canonical];
+    } else {
+      $crumbs[] = [$crumbLabels[$page] ?? $seoTitle, $canonical];
+    }
+  }
+  $webSchema = [
+    '@type'       => $webType ?? ($pageTypes[$page] ?? 'WebPage'),
+    '@id'         => $canonical.'#webpage',
+    'name'        => $seoTitle,
+    'url'         => $canonical,
+    'description' => $seoDescription,
+    'inLanguage'  => 'fr-FR',
+    'isPartOf'    => ['@id' => $webId],
+    'about'       => ['@id' => $orgId],
+    'publisher'   => ['@id' => $orgId],
+  ];
+  $graph = [
+    $schema,
+    ['@type' => 'WebSite', '@id' => $webId, 'url' => $siteUrl.'/', 'name' => SITE, 'inLanguage' => 'fr-FR', 'publisher' => ['@id' => $orgId]],
+  ];
+  if ($crumbs) {
+    $crumbItems = [];
+    foreach ($crumbs as $ci => [$cn, $cu]) {
+      $crumbItems[] = ['@type' => 'ListItem', 'position' => $ci + 1, 'name' => $cn, 'item' => $cu];
+    }
+    $webSchema['breadcrumb'] = ['@id' => $canonical.'#breadcrumb'];
+    $graph[] = $webSchema;
+    $graph[] = ['@type' => 'BreadcrumbList', '@id' => $canonical.'#breadcrumb', 'itemListElement' => $crumbItems];
+  } else {
+    $graph[] = $webSchema;
+  }
+  if (isset($extraSchema) && is_array($extraSchema)) $graph[] = $extraSchema;
+  if (isset($extraSchemas) && is_array($extraSchemas)) {
+    foreach ($extraSchemas as $es) if (is_array($es) && $es) $graph[] = $es;
+  }
+} catch (Throwable $schemaErr) {
+  $graph = [];
 }
-$webSchema = ['@type'=>$webType ?? ($pageTypes[$page] ?? 'WebPage'),'@id'=>$canonical.'#webpage','name'=>$seoTitle,'url'=>$canonical,'description'=>$seoDescription,'inLanguage'=>'fr-FR','isPartOf'=>['@id'=>$webId],'publisher'=>['@id'=>$orgId]];
-$graph = [$schema, ['@type'=>'WebSite','@id'=>$webId,'url'=>$siteUrl.'/','name'=>SITE,'inLanguage'=>'fr-FR','publisher'=>['@id'=>$orgId]]];
-if ($crumbs) {
-  $crumbItems = []; foreach ($crumbs as $ci => [$cn, $cu]) { $crumbItems[] = ['@type'=>'ListItem','position'=>$ci + 1,'name'=>$cn,'item'=>$cu]; }
-  $webSchema['breadcrumb'] = ['@id'=>$canonical.'#breadcrumb'];
-  $graph[] = $webSchema;
-  $graph[] = ['@type'=>'BreadcrumbList','@id'=>$canonical.'#breadcrumb','itemListElement'=>$crumbItems];
-} else { $graph[] = $webSchema; }
-if (isset($extraSchema)) $graph[] = $extraSchema;
-} catch (Throwable $schemaErr) { $graph = []; } // un souci de balisage ne doit jamais empêcher l'affichage de la page
+
+// Feuilles de style additionnelles chargées proprement dans <head> (évite tout blocage et CLS en milieu de page).
+$cssFiles = ['/assets/css/style.css'];
+if (!empty($extraCss) && is_array($extraCss)) {
+  foreach ($extraCss as $cf) $cssFiles[] = $cf;
+}
+$cssFiles[] = '/assets/css/footer.css';
+$cssFiles[] = '/assets/css/newsletter.css';
+$cssFiles = array_values(array_unique($cssFiles));
+$fontsUrl = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600&display=swap';
 ?>
 <!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?= htmlspecialchars($title) ?></title>
-<meta name="description" content="<?= htmlspecialchars($desc) ?>">
-<?php if ($page !== '404'): ?><link rel="canonical" href="<?= htmlspecialchars($canonical, ENT_QUOTES, 'UTF-8') ?>"><?php endif; ?>
-<meta name="robots" content="<?= $page === '404' ? 'noindex,follow' : 'index,follow,max-image-preview:large' ?>">
+<title><?= e($seoTitle) ?></title>
+<meta name="description" content="<?= e($seoDescription) ?>">
+<?php if (!$is404): ?><link rel="canonical" href="<?= e($canonical) ?>"><?php endif; ?>
+<meta name="robots" content="<?= $noIndex ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1' ?>">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Prime Vision Solutions">
-<?php if ($page !== '404'): ?><meta property="og:url" content="<?= htmlspecialchars($canonical, ENT_QUOTES, 'UTF-8') ?>"><?php endif; ?>
-<meta property="og:title" content="<?= htmlspecialchars($title) ?>">
-<meta property="og:description" content="<?= htmlspecialchars($desc) ?>">
-<meta property="og:image" content="https://primevisionsolutions.fr/assets/img/og-image.png">
+<?php if (!$is404): ?><meta property="og:url" content="<?= e($canonical) ?>"><?php endif; ?>
+<meta property="og:title" content="<?= e($seoTitle) ?>">
+<meta property="og:description" content="<?= e($seoDescription) ?>">
+<meta property="og:image" content="<?= e($ogImg) ?>">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Prime Vision Solutions : le numérique qui travaille pour votre entreprise. Sites web, applications, IA.">
-<meta property="og:type" content="<?= htmlspecialchars($ogType ?? 'website') ?>">
-<?php if (($ogType ?? '') === 'article' && isset($pubDate)): ?><meta property="article:published_time" content="<?= $pubDate ?>">
-<meta property="article:modified_time" content="<?= $modDate ?? $pubDate ?>">
+<meta property="og:image:alt" content="<?= e($ogAlt) ?>">
+<meta property="og:type" content="<?= e($ogType ?? 'website') ?>">
+<?php if (($ogType ?? '') === 'article' && isset($pubDate)): ?><meta property="article:published_time" content="<?= e($pubDate) ?>">
+<meta property="article:modified_time" content="<?= e($modDate ?? $pubDate) ?>">
 <?php endif; ?>
-<meta name="twitter:title" content="<?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?>">
-<meta name="twitter:description" content="<?= htmlspecialchars($desc, ENT_QUOTES, 'UTF-8') ?>">
-<?php if ($page !== '404' && $graph): ?><script type="application/ld+json"><?= json_encode(['@context'=>'https://schema.org','@graph'=>$graph], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script><?php endif; ?>
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://primevisionsolutions.fr/assets/img/og-image.png">
-<meta name="twitter:image:alt" content="Prime Vision Solutions : le numérique qui travaille pour votre entreprise. Sites web, applications, IA.">
+<meta name="twitter:title" content="<?= e($seoTitle) ?>">
+<meta name="twitter:description" content="<?= e($seoDescription) ?>">
+<meta name="twitter:image" content="<?= e($ogImg) ?>">
+<meta name="twitter:image:alt" content="<?= e($ogAlt) ?>">
+<?php if (!$noIndex && $graph): ?><script type="application/ld+json"><?= json_encode(['@context'=>'https://schema.org','@graph'=>$graph], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script><?php endif; ?>
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
@@ -92,10 +193,15 @@ if (isset($extraSchema)) $graph[] = $extraSchema;
 <meta name="theme-color" content="#F3F6FC" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#050B1E" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<?php if (!empty($preloadWebp) && is_string($preloadWebp)): ?><link rel="preload" as="image" href="<?= e($preloadWebp) ?>" type="image/webp" fetchpriority="high"><?php endif; ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/style.css') ?>">
+<link rel="preload" as="style" href="<?= e($fontsUrl) ?>">
+<link rel="stylesheet" href="<?= e($fontsUrl) ?>" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="<?= e($fontsUrl) ?>"></noscript>
+<?php foreach ($cssFiles as $cssRel): $cssDisk = PUBLIC_PATH.$cssRel; if (!is_file($cssDisk)) continue; ?>
+<link rel="stylesheet" href="<?= e($cssRel) ?>?v=<?= filemtime($cssDisk) ?>">
+<?php endforeach; ?>
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -125,11 +231,10 @@ if (PHONE !== '' || MAIL !== '' || $tbSocial): ?>
 </div>
 <?php endif; ?>
 <header class="top"><div class="wrap bar">
-  <a class="brand" href="/" aria-label="<?= SITE ?>, accueil"><picture><source srcset="/assets/img/logo-mark-dark.png" media="(prefers-color-scheme: dark)"><img src="/assets/img/logo-mark.png" alt="" width="556" height="368"></picture><span>Prime Vision Solutions</span></a>
+  <a class="brand" href="/" aria-label="<?= e(SITE) ?>, accueil"><picture class="pic-c"><source srcset="/assets/img/logo-mark-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp"><source srcset="/assets/img/logo-mark-dark.png" media="(prefers-color-scheme: dark)"><source srcset="/assets/img/logo-mark.webp" type="image/webp"><img src="/assets/img/logo-mark.png" alt="" width="556" height="368" decoding="async" fetchpriority="high"></picture><span>Prime Vision Solutions</span></a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-ico" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></button>
   <?php
 $svcIco = ['web'=>'globe','shop'=>'cart','app'=>'bolt','ai'=>'spark','ux'=>'user','maint'=>'shield'];
-// Service courant (uniquement sur les pages de service, où $k est défini par pages/service.php)
 $curSvc = ($page === 'services' && isset($canonicalPath, $k, $services[$k])) ? (string)$k : '';
 ?>
   <nav id="nav" aria-label="Navigation principale">

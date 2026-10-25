@@ -94,7 +94,24 @@ $sent = $ok !== null;
 // Question de calcul (utilisée seulement si Turnstile n'est pas configuré), renouvelée à chaque affichage.
 if (!$sent && TURNSTILE_SITE === '') { $qa = random_int(2, 9); $qb = random_int(2, 9); $_SESSION['ca'] = $qa + $qb; }
 
-$page = 'contact'; $title = 'Devis site web, application ou chatbot IA | Prime Vision'; $desc = 'Contactez Prime Vision Solutions pour votre projet de site internet, e-commerce, application métier ou chatbot IA. Expliquez votre besoin et demandez un devis.';
+$page  = 'contact';
+$title = 'Demander un devis site web, application ou chatbot IA | Prime Vision';
+$desc  = 'Demandez votre devis gratuit et sans engagement : création de site internet professionnel, boutique en ligne, application métier ou chatbot IA. Réponse rapide.';
+$extraCss = ['/assets/css/contact.css'];
+if (!empty($faq)) {
+  $extraSchema = [
+    '@type'      => 'FAQPage',
+    '@id'        => 'https://primevisionsolutions.fr/contact#faq',
+    'mainEntity' => array_map(
+      static fn(array $qa): array => [
+        '@type'          => 'Question',
+        'name'           => $qa[0],
+        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $qa[1]],
+      ],
+      $faq
+    ),
+  ];
+}
 
 // Aides d'affichage
 $ico = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'ai'=>'spark', 'ux'=>'user', 'maint'=>'shield'];
@@ -111,7 +128,6 @@ $socialOn = array_filter($social, fn($s) => $s[1] !== '');
 $why = [['tag','Prix annoncés','Nos tarifs de départ sont publics. Le devis écrit fixe le prix exact, sans engagement.'], ['layers','Livraison par étapes','Vous validez chaque étape avant de passer à la suivante.'], ['shield','Vous gardez la main','Le code, les contenus et les accès vous sont remis à la livraison.']];
 
 include TEMPLATES_PATH.'/header.php'; ?>
-<link rel="stylesheet" href="/assets/css/contact.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/contact.css') ?>">
 
 <section class="band dark center ct-hero"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
 <div class="wrap" style="position:relative">

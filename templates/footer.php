@@ -1,14 +1,12 @@
 </main>
 <?php require_once SRC_PATH.'/Cms/newsletter.php'; ?>
-<link rel="stylesheet" href="/assets/css/footer.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/footer.css') ?>">
-<link rel="stylesheet" href="/assets/css/newsletter.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/newsletter.css') ?>">
 <footer class="ft">
   <?php if (($page ?? '') !== 'newsletter'): ?>
   <div class="wrap ft-news">
     <div class="ft-news-in">
       <div class="ft-news-t">
         <h2 class="nl-h" id="fh-news">Restez informé</h2>
-        <p>Conseils web, e-commerce et IA pour votre entreprise : un ou deux e-mails par mois, sans spam.</p>
+        <p>Conseils web, e-commerce, automatisation et IA pour votre entreprise : un ou deux e-mails par mois, sans spam.</p>
       </div>
       <?= nl_form('footer', 'footer') ?>
     </div>
@@ -16,8 +14,8 @@
   <?php endif; ?>
   <div class="wrap ft-grid">
     <div class="ft-brand">
-      <a class="ft-logo" href="/" aria-label="<?= e(SITE) ?>, accueil"><img src="/assets/img/logo-full.png" alt="<?= e(SITE) ?>" width="900" height="495" loading="lazy"></a>
-      <p>Sites web, applications, boutiques en ligne et assistants IA pour les TPE et PME.</p>
+      <a class="ft-logo" href="/" aria-label="<?= e(SITE) ?>, accueil"><picture class="pic-c"><source srcset="/assets/img/logo-full.webp" type="image/webp"><img src="/assets/img/logo-full.png" alt="<?= e(SITE) ?>" width="900" height="495" loading="lazy" decoding="async"></picture></a>
+      <p>Création de sites internet, applications sur mesure, boutiques en ligne, chatbots IA et maintenance pour les TPE et PME.</p>
       <?php if (array_filter($social, fn($s) => $s[1] !== '')): ?>
       <ul class="ft-social" aria-label="Réseaux sociaux">
         <?php foreach ($social as $k => [$label, $url]): if ($url === '') continue; ?>
