@@ -11,6 +11,9 @@ function cms_key(string $f): string {
   if ($f === 'admin.json') return 'admin';
   if ($f === 'attempts.json') return 'attempts';
   if ($f === 'hidden.json') return 'hidden';
+  if ($f === 'preview_secret.json') return 'preview_secret';
+  if (preg_match('#^revisions/articles/([a-z0-9-]+)\.json$#', $f, $m)) return 'article_rev:'.$m[1];
+  if (preg_match('#^revisions/pages/([a-z0-9-]+)\.json$#', $f, $m)) return 'page_rev:'.$m[1];
   if (preg_match('#^pages/([a-z0-9-]+)\.json$#', $f, $m)) return 'page:'.$m[1];
   if (preg_match('#^articles/([a-z0-9-]+)\.json$#', $f, $m)) return 'article:'.$m[1];
   if (preg_match('#^realisations/([a-z0-9-]+)\.json$#', $f, $m)) return 'realisation:'.$m[1];
@@ -72,3 +75,28 @@ function cms_clients(): array {
   }
   return ['title'=>($d['title']??'')?:'Ils nous font confiance','items'=>$items];
 }
+
+// Jeton HMAC signé pour prévisualiser un brouillon d'article ou de page sans le rendre public.
+function pvs_preview_secret(): string {
+  static $secret = null;
+  if ($secret !== null) return $secret;
+  $stored = cms_json('preview_secret.json');
+  if (!empty($stored['secret']) && is_string($stored['secret']) && strlen($stored['secret']) >= 32) {
+    return $secret = $stored['secret'];
+  }
+  $generated = bin2hex(random_bytes(32));
+  if (cms_save('preview_secret.json', ['secret' => $generated, 'created_at' => date('Y-m-d H:i:s')])) {
+    return $secret = $generated;
+  }
+  $cfg = function_exists('app_config') ? app_config() : [];
+  return $secret = hash('sha256', 'pvs-preview-fallback|'.json_encode($cfg).'|'.ROOT_PATH);
+}
+
+function pvs_preview_token(string $type, string $slug): string {
+  return substr(hash_hmac('sha256', $type.':'.$slug, pvs_preview_secret()), 0, 32);
+}
+
+function pvs_preview_token_ok(string $type, string $slug, string $given): bool {
+  return $slug !== '' && $given !== '' && hash_equals(pvs_preview_token($type, $slug), $given);
+}
+

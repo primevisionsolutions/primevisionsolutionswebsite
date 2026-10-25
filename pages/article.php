@@ -3,9 +3,35 @@
 
 
 $slug = (string)($_GET['a'] ?? '');
-$all = blog_articles();
-if (!isset($all[$slug])) { http_response_code(404); require __DIR__.'/404.php'; exit; }
-$a = $all[$slug];
+$published = blog_articles();
+$isPreview = false;
+
+if (isset($published[$slug])) {
+  $a = $published[$slug];
+  if (isset($_GET['preview'])) {
+    $noindex = true;
+    header('X-Robots-Tag: noindex, nofollow');
+    header('Cache-Control: no-store, private, max-age=0');
+  }
+} else {
+  require_once SRC_PATH.'/Admin/users.php';
+  $allWithDrafts = blog_all();
+  $previewParam  = (string)($_GET['preview'] ?? '');
+  $canPreview    = isset($allWithDrafts[$slug]) && (
+    pvs_preview_token_ok('article', $slug, $previewParam)
+    || ($previewParam !== '' && pvs_public_admin() !== null)
+  );
+  if (!$canPreview) {
+    http_response_code(404);
+    require __DIR__.'/404.php';
+    exit;
+  }
+  $a         = $allWithDrafts[$slug];
+  $isPreview = true;
+  $noindex   = true;
+  header('X-Robots-Tag: noindex, nofollow');
+  header('Cache-Control: no-store, private, max-age=0');
+}
 $siteUrl = 'https://primevisionsolutions.fr';
 $page = 'blog'; $webType = 'WebPage'; $ogType = 'article';
 $canonicalPath = '/blog/'.$slug; $canonical = $siteUrl.$canonicalPath;
@@ -60,6 +86,20 @@ $shares = [
 $iconLink  = $stroke('<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>');
 $iconShare = $stroke('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>');
 include TEMPLATES_PATH.'/header.php'; ?>
+<?php if ($isPreview):
+  $pvReason = !empty($a['draft'])
+    ? (($a['_src'] ?? '') === 'code' ? 'masqué' : 'en brouillon')
+    : 'programmé pour le '.blog_date($a['date']);
+?>
+<div role="status" style="background:linear-gradient(90deg,#1e3a8a,#0b5cff);color:#fff;padding:.7rem 1.25rem;font-size:.88rem;border-bottom:1px solid rgba(255,255,255,.2)">
+  <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+    <span><strong>Aperçu privé :</strong> cet article est actuellement <strong><?= e($pvReason) ?></strong> — il n’est ni visible sur le blog public ni indexé par Google.</span>
+    <?php if (!empty($pubAdm)): ?>
+      <a href="/admin/articles.php?a=<?= e($slug) ?>" style="color:#fff;font-weight:700;text-decoration:underline;white-space:nowrap">Modifier dans l’administration →</a>
+    <?php endif; ?>
+  </div>
+</div>
+<?php endif; ?>
 <section class="band dark center" style="padding-bottom:3.5rem"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
 <div class="wrap" style="position:relative"><p class="post-meta center-meta" data-r><span class="post-cat"><?= e($a['cat']) ?></span><time datetime="<?= e($a['date']) ?>"><?= e(blog_date($a['date'])) ?></time><span><?= $minutes ?> min de lecture</span></p>
 <h1 class="post-h1" data-r style="--i:1"><?= e($a['h1']) ?></h1><p class="lead" data-r style="--i:2"><?= e($desc) ?></p></div></section>

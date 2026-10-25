@@ -42,8 +42,8 @@ function reserved(string $s): bool {
 
 // Ne garde que les balises et attributs sûrs (pas de script, iframe, onclick, javascript:…).
 function clean_html(string $html): string {
-  $ok = ['p'=>[],'h2'=>[],'h3'=>[],'h4'=>[],'ul'=>[],'ol'=>[],'li'=>[],'strong'=>[],'b'=>[],'em'=>[],'i'=>[],'br'=>[],'hr'=>[],'blockquote'=>[],'code'=>[],'pre'=>[],'div'=>[],'span'=>[],
-         'table'=>[],'caption'=>[],'thead'=>[],'tbody'=>[],'tr'=>[],'td'=>[],'th'=>['scope'],'a'=>['href','target','rel'],'img'=>['src','alt','width','height']];
+  $ok = ['p'=>[],'h2'=>[],'h3'=>[],'h4'=>[],'ul'=>[],'ol'=>[],'li'=>[],'strong'=>[],'b'=>[],'em'=>[],'i'=>[],'u'=>[],'s'=>[],'br'=>[],'hr'=>[],'blockquote'=>[],'code'=>[],'pre'=>[],'div'=>[],'span'=>[],
+         'table'=>[],'caption'=>[],'thead'=>[],'tbody'=>[],'tr'=>[],'td'=>['colspan','rowspan'],'th'=>['scope','colspan','rowspan'],'a'=>['href','target','rel'],'img'=>['src','alt','width','height']];
   $d = new DOMDocument(); libxml_use_internal_errors(true);
   $d->loadHTML('<?xml encoding="utf-8"?><div id="r">'.$html.'</div>');
   libxml_clear_errors();
@@ -382,6 +382,10 @@ function head(string $t, string $on = '', string $sub = ''): void {
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
 <title><?= h($t) ?> · Administration</title>
 <link rel="stylesheet" href="/assets/css/fonts.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/fonts.css') ?>">
+<?php if ($on === 'articles' || $on === 'pages'): ?>
+<link rel="stylesheet" href="/assets/vendor/quill/quill.snow.css?v=<?= filemtime(PUBLIC_PATH.'/assets/vendor/quill/quill.snow.css') ?>">
+<link rel="stylesheet" href="/assets/css/admin-editor.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/admin-editor.css') ?>">
+<?php endif; ?>
 <script>try{var __t=localStorage.getItem('pvs-admin-theme');document.documentElement.dataset.theme=__t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <style><?= ADMIN_CSS ?></style></head><body<?= $in ? '' : ' class="l"' ?>>
 <?php if ($f = flash()): ?><div class="toasts"><div class="toast<?= $f[1] === 'err' ? ' err' : '' ?>" role="status"><?= aico($f[1] === 'err' ? 'alert' : 'check') ?><p><?= h($f[0]) ?></p><button type="button" aria-label="Fermer">×</button></div></div><?php endif; ?>
@@ -446,8 +450,8 @@ $('main table').forEach(tb=>{const rows=$('tr',tb).filter(r=>r.querySelector('td
   const w=document.createElement('div');w.className='tsearch';w.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Filtrer ce tableau…" aria-label="Filtrer ce tableau">';
   tb.before(w);const inp=w.querySelector('input');
   inp.addEventListener('input',()=>{const q=inp.value.trim().toLowerCase();rows.forEach(r=>r.hidden=q&&!r.textContent.toLowerCase().includes(q))})});
-// Compteur de caractères
-$('textarea[maxlength]').forEach(t=>{const c=document.createElement('div');c.className='cc';t.after(c);const u=()=>c.textContent=t.value.length+' / '+t.maxLength;t.addEventListener('input',u);u()});
+// Compteur de caractères (hors champs équipés du compteur SEO enrichi)
+$('textarea[maxlength]:not([data-no-cc])').forEach(t=>{const c=document.createElement('div');c.className='cc';t.after(c);const u=()=>c.textContent=t.value.length+' / '+t.maxLength;t.addEventListener('input',u);u()});
 // Afficher / masquer les champs mot de passe
 $('.pw-tog').forEach(b=>b.addEventListener('click',()=>{const i=b.parentElement.querySelector('input');if(!i)return;const s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Masquer':'Afficher'}));
 // Aperçu des images avant envoi
@@ -468,26 +472,141 @@ if(open&&items.length&&window.HTMLDialogElement){const d=document.createElement(
   d.addEventListener('click',e=>{if(e.target===d)d.close()})}
 })();
 </script>
+<?php if (!empty($GLOBALS['__adm_has_editor'])): ?>
+<script src="/assets/vendor/quill/quill.js?v=<?= filemtime(PUBLIC_PATH.'/assets/vendor/quill/quill.js') ?>"></script>
+<script src="/assets/js/admin-editor.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/admin-editor.js') ?>"></script>
+<?php endif; ?>
 </body></html>
 <?php }
 
-// Éditeur de texte : barre d'outils + zone d'écriture + bouton « Code HTML ». Le champ envoyé s'appelle « body ».
+// Jauge + compteur temps réel pour les champs SEO (h1, title, desc).
+function seo_counter_html(string $key): string {
+  $GLOBALS['__adm_has_editor'] = true;
+  return '<div class="seo-meter" data-seo-counter="'.h($key).'">'
+    .'<div class="seo-meter-row"><span class="seo-meter-status" id="seo-st-'.h($key).'">—</span><strong id="seo-cnt-'.h($key).'">0 car.</strong></div>'
+    .'<div class="seo-meter-bar" aria-hidden="true"><i id="seo-bar-'.h($key).'"></i></div>'
+    .'</div>';
+}
+
+// Composant d'aperçu Google SERP + Partage Social Open Graph en direct (repris et enrichi depuis l'audit).
+function seo_preview_panel(string $urlPrefix, array $cur, string $coverImgUrl = ''): void {
+  $GLOBALS['__adm_has_editor'] = true;
+  $slugSample = ($cur['slug'] ?? '') !== '' ? $cur['slug'] : 'votre-adresse';
+  $crumbSep   = $urlPrefix === '/blog/' ? ' › blog › ' : ' › ';
+  $effTitle   = ($cur['title'] ?? '') !== '' ? $cur['title'] : ((($cur['h1'] ?? '') !== '') ? mb_substr((string)$cur['h1'], 0, 60).' | Prime Vision' : 'Titre de votre publication | Prime Vision');
+  $effDesc    = ($cur['desc'] ?? '') !== '' ? $cur['desc'] : 'Saisissez un résumé attractif de 115 à 160 caractères pour inciter les internautes à cliquer depuis les résultats Google…';
+  ?>
+  <div class="adm-serp-box" data-serp-preview data-url-prefix="<?= h($urlPrefix) ?>">
+    <div class="adm-serp-head">
+      <h3><?= aico('search') ?> Aperçu en direct dans Google &amp; Réseaux sociaux</h3>
+      <div class="adm-serp-tabs" role="tablist" aria-label="Mode d’aperçu">
+        <button type="button" class="adm-serp-tab is-active" role="tab" aria-selected="true" data-serp-tab="serp">Résultat Google</button>
+        <button type="button" class="adm-serp-tab" role="tab" aria-selected="false" data-serp-tab="og">Partage LinkedIn / Social</button>
+      </div>
+    </div>
+
+    <div id="adm-pane-serp">
+      <div class="adm-serp-card">
+        <div class="adm-serp-site">
+          <span class="adm-serp-fav" aria-hidden="true">P</span>
+          <div>
+            <strong>Prime Vision Solutions</strong>
+            <span id="adm-serp-url">https://primevisionsolutions.fr<?= h($crumbSep.$slugSample) ?></span>
+          </div>
+        </div>
+        <h4 class="adm-serp-title" id="adm-serp-title"><?= h($effTitle) ?></h4>
+        <p class="adm-serp-desc" id="adm-serp-desc"><?= h($effDesc) ?></p>
+      </div>
+      <div class="adm-serp-summary">
+        <span>Balise <code>&lt;title&gt;</code> effective : <strong id="adm-sum-tlen"><?= mb_strlen($effTitle) ?> car.</strong> <small>(idéal : 35–62)</small></span>
+        <span>Méta-description : <strong id="adm-sum-dlen"><?= mb_strlen((string)($cur['desc'] ?? '')) ?> car.</strong> <small>(idéal : 115–160)</small></span>
+      </div>
+    </div>
+
+    <div id="adm-pane-og" hidden>
+      <div class="adm-og-card">
+        <div class="adm-og-media" id="adm-og-media">
+          <?php if ($coverImgUrl !== ''): ?>
+            <img src="<?= h($coverImgUrl) ?>" alt="">
+          <?php else: ?>
+            <span class="adm-og-placeholder">Aperçu image Open Graph (1200×630)</span>
+          <?php endif; ?>
+        </div>
+        <div class="adm-og-body">
+          <small>primevisionsolutions.fr</small>
+          <strong id="adm-og-title"><?= h(($cur['h1'] ?? '') ?: $effTitle) ?></strong>
+          <p id="adm-og-desc"><?= h($effDesc) ?></p>
+        </div>
+      </div>
+    </div>
+  </div>
+<?php }
+
+// Éditeur riche propulsé par Quill 2 (sans execCommand) + bascule Code HTML + statistiques temps réel.
 function editor(string $html): void {
-  $btn = [['formatBlock','h2','Titre'],['formatBlock','h3','Sous-titre'],['formatBlock','p','Paragraphe'],['bold','','Gras'],['italic','','Italique'],['insertUnorderedList','','Liste'],['insertOrderedList','','Liste numérotée'],['formatBlock','blockquote','Citation'],['createLink','','Lien'],['unlink','','Retirer le lien'],['insertImage','','Image'],['html','','</> Code HTML']]; ?>
-<label for="ed">Contenu</label>
-<div class="tb"><?php foreach ($btn as [$c, $v, $l]): ?><button type="button" data-c="<?= $c ?>" data-v="<?= $v ?>"><?= h($l) ?></button><?php endforeach; ?></div>
-<div id="ed" contenteditable="true"></div>
-<textarea id="src" name="body" rows="18" hidden><?= h($html) ?></textarea>
-<script>
-(()=>{const ed=document.getElementById('ed'),src=document.getElementById('src'),f=ed.closest('form');
-document.execCommand('defaultParagraphSeparator',false,'p');ed.innerHTML=src.value;
-document.querySelectorAll('.tb [data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,v=b.dataset.v||null;
-if(c==='html'){if(src.hidden){src.value=ed.innerHTML;src.hidden=false;ed.hidden=true}else{ed.innerHTML=src.value;src.hidden=true;ed.hidden=false}return}
-if(!src.hidden)return;ed.focus();
-if(c==='createLink'||c==='insertImage'){const u=prompt(c==='insertImage'?'Adresse de l’image (https://… ou /assets/…)':'Adresse du lien (https://… ou /page)');if(u)document.execCommand(c,false,u);return}
-document.execCommand(c,false,v)});
-f.addEventListener('submit',()=>{if(src.hidden)src.value=ed.innerHTML});
-const h=f.querySelector('[name=h1]'),s=f.querySelector('[name=slug]');
-if(h&&s&&!s.readOnly){let m=false;s.addEventListener('input',()=>m=true);h.addEventListener('input',()=>{if(!m)s.value=h.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')})}})();
-</script>
+  $GLOBALS['__adm_has_editor'] = true; ?>
+<label for="ed">Contenu de la publication</label>
+<div class="pvs-ed-wrap" data-pvs-quill>
+  <div id="ed-toolbar" class="pvs-ed-bar">
+    <span class="ql-formats">
+      <select class="ql-header" aria-label="Niveau de titre">
+        <option value="2">Titre H2</option>
+        <option value="3">Sous-titre H3</option>
+        <option value="4">Intertitre H4</option>
+        <option selected>Paragraphe</option>
+      </select>
+    </span>
+    <span class="ql-formats">
+      <button type="button" class="ql-bold" title="Gras (Ctrl+B)"></button>
+      <button type="button" class="ql-italic" title="Italique (Ctrl+I)"></button>
+      <button type="button" class="ql-underline" title="Souligné (Ctrl+U)"></button>
+      <button type="button" class="ql-code" title="Code en ligne"></button>
+    </span>
+    <span class="ql-formats">
+      <button type="button" class="ql-list" value="bullet" title="Liste à puces"></button>
+      <button type="button" class="ql-list" value="ordered" title="Liste numérotée"></button>
+      <button type="button" class="ql-blockquote" title="Citation"></button>
+      <button type="button" class="ql-code-block" title="Bloc de code"></button>
+    </span>
+    <span class="ql-formats">
+      <button type="button" class="ql-link" title="Insérer ou modifier un lien"></button>
+      <button type="button" class="pvs-ed-custom-btn" data-ed-action="image-drawer" title="Insérer une image avec texte alternatif">Image</button>
+      <button type="button" class="pvs-ed-custom-btn" data-ed-action="insert-table" title="Insérer un tableau 3×3">Tableau</button>
+      <button type="button" class="ql-clean" title="Effacer la mise en forme"></button>
+    </span>
+    <span class="ql-formats">
+      <button type="button" class="pvs-ed-custom-btn" data-ed-action="undo" title="Annuler (Ctrl+Z)">↶</button>
+      <button type="button" class="pvs-ed-custom-btn" data-ed-action="redo" title="Rétablir (Ctrl+Y)">↷</button>
+      <button type="button" class="pvs-ed-custom-btn" data-ed-action="toggle-html" title="Afficher ou modifier le code HTML brut">&lt;/&gt; HTML</button>
+    </span>
+  </div>
+
+  <div class="pvs-ed-drawer" id="ed-img-drawer" hidden>
+    <input type="text" id="ed-img-url" placeholder="URL de l’image (/assets/img/photos/… ou https://…)">
+    <input type="text" id="ed-img-alt" placeholder="Description alt (accessibilité &amp; SEO)">
+    <button type="button" class="btn sm" id="ed-img-insert">Insérer</button>
+    <button type="button" class="btn alt sm" id="ed-img-cancel">Annuler</button>
+  </div>
+
+  <div class="pvs-ed-drawer" id="ed-tbl-drawer" hidden>
+    <strong>Tableau :</strong>
+    <button type="button" class="btn alt sm" data-tbl-act="row-below">+ Ligne</button>
+    <button type="button" class="btn alt sm" data-tbl-act="col-right">+ Colonne</button>
+    <button type="button" class="btn alt sm" data-tbl-act="del-row">− Ligne</button>
+    <button type="button" class="btn alt sm" data-tbl-act="del-col">− Colonne</button>
+    <button type="button" class="btn red sm" data-tbl-act="del-table">Supprimer le tableau</button>
+  </div>
+
+  <div id="ed" class="pvs-ed-surface"></div>
+  <textarea id="src" class="pvs-ed-source" name="body" rows="18" data-no-cc hidden><?= h($html) ?></textarea>
+
+  <div class="pvs-ed-foot">
+    <div class="pvs-ed-metrics">
+      <span><strong id="ed-stat-words">0</strong> mots</span>
+      <span>~<strong id="ed-stat-mins">0</strong> min de lecture</span>
+      <span><strong id="ed-stat-h2">0</strong> titres H2</span>
+    </div>
+    <span class="pvs-ed-toc-hint" id="ed-toc-hint"></span>
+  </div>
+</div>
 <?php }

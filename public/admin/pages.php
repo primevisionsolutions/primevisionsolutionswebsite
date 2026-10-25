@@ -26,27 +26,86 @@ if (isset($form)) $cur = $form;
 elseif (isset($_GET['new'])) $cur = ['slug'=>'', 'title'=>'', 'h1'=>'', 'desc'=>'', 'menu'=>false, 'nav'=>'', 'status'=>'published', 'body'=>'', '_new'=>true];
 elseif ($slug !== '' && isset($all[$slug])) $cur = $all[$slug];
 
-if ($cur): $isNew = !empty($cur['_new']); head($isNew ? 'Nouvelle page' : 'Modifier la page', 'pages'); ?>
-<?php foreach ($errs as $e): ?><p class="fl err" role="alert"><?= h($e) ?></p><?php endforeach; ?>
-<form method="post" class="card"><input type="hidden" name="csrf" value="<?= csrf() ?>"><input type="hidden" name="op" value="save"><input type="hidden" name="is_new" value="<?= $isNew ? 1 : 0 ?>">
-<label>Titre de la page <small>affiché en haut de la page</small><input name="h1" value="<?= h($cur['h1']) ?>" required></label>
-<label>Adresse (URL) <small>primevisionsolutions.fr/…<?= $isNew ? '' : ' — non modifiable pour ne pas casser les liens existants' ?></small><input name="slug" value="<?= h($cur['slug']) ?>"<?= $isNew ? '' : ' readonly' ?>></label>
-<label>Description pour Google <small>200 caractères maximum</small><textarea name="desc" rows="2" maxlength="200"><?= h($cur['desc']) ?></textarea></label>
-<label>Titre pour Google <small>facultatif</small><input name="title" value="<?= h($cur['title']) ?>" maxlength="120"></label>
-<div class="row"><div><label>Statut<select name="status"><option value="published">Publiée</option><option value="draft"<?= $cur['status'] === 'draft' ? ' selected' : '' ?>>Brouillon (invisible)</option></select></label></div>
-<div><label>Texte dans le menu <small>si la case ci-dessous est cochée</small><input name="nav" value="<?= h($cur['nav']) ?>" maxlength="30"></label></div></div>
-<label><input type="checkbox" name="menu" value="1"<?= !empty($cur['menu']) ? ' checked' : '' ?>>Afficher cette page dans le menu du site</label>
-<?php editor($cur['body']); ?>
-<div class="bar"><button class="btn">Enregistrer</button><a class="btn alt" href="/admin/pages.php">Annuler</a>
-<?php if (!$isNew && $cur['status'] === 'published'): ?><a class="btn alt" href="/<?= h($cur['slug']) ?>" target="_blank" rel="noopener">Voir sur le site ↗</a><?php endif; ?></div></form>
-<?php if (!$isNew): ?><form method="post" class="card" onsubmit="return confirm('Supprimer définitivement cette page ?')"><input type="hidden" name="csrf" value="<?= csrf() ?>"><input type="hidden" name="op" value="delete"><input type="hidden" name="slug" value="<?= h($cur['slug']) ?>"><button class="btn red">Supprimer cette page</button></form><?php endif;
+if ($cur):
+  $isNew = !empty($cur['_new']);
+  $pvHref = !$isNew && $cur['slug'] !== '' ? '/'.$cur['slug'].'?preview='.pvs_preview_token('page', $cur['slug']) : '';
+  head($isNew ? 'Nouvelle page' : 'Modifier la page', 'pages'); ?>
+<?php foreach ($errs as $e): ?><p class="fl err" role="alert"><?= aico('alert') ?><span><?= h($e) ?></span></p><?php endforeach; ?>
+<form method="post" class="card" data-seo-form>
+  <input type="hidden" name="csrf" value="<?= csrf() ?>">
+  <input type="hidden" name="op" value="save">
+  <input type="hidden" name="is_new" value="<?= $isNew ? 1 : 0 ?>">
+
+  <label>Titre de la page (H1) <small>affiché en haut de la page</small>
+    <input name="h1" value="<?= h($cur['h1']) ?>" maxlength="140" required>
+  </label>
+  <?= seo_counter_html('h1') ?>
+
+  <label>Adresse (URL) <small>primevisionsolutions.fr/…<?= $isNew ? '' : ' — non modifiable pour ne pas casser les liens existants' ?></small>
+    <input name="slug" value="<?= h($cur['slug']) ?>"<?= $isNew ? '' : ' readonly' ?>>
+  </label>
+
+  <label>Titre pour Google (<code>&lt;title&gt;</code>) <small>facultatif</small>
+    <input name="title" value="<?= h($cur['title']) ?>" maxlength="120">
+  </label>
+  <?= seo_counter_html('title') ?>
+
+  <label>Description pour Google <small>200 caractères maximum</small>
+    <textarea name="desc" rows="2" maxlength="200" data-no-cc><?= h($cur['desc']) ?></textarea>
+  </label>
+  <?= seo_counter_html('desc') ?>
+
+  <?php seo_preview_panel('/', $cur); ?>
+
+  <div class="row">
+    <div>
+      <label>Statut
+        <select name="status">
+          <option value="published">Publiée</option>
+          <option value="draft"<?= $cur['status'] === 'draft' ? ' selected' : '' ?>>Brouillon (invisible)</option>
+        </select>
+      </label>
+    </div>
+    <div>
+      <label>Texte dans le menu <small>si la case ci-dessous est cochée</small>
+        <input name="nav" value="<?= h($cur['nav']) ?>" maxlength="30">
+      </label>
+    </div>
+  </div>
+  <label><input type="checkbox" name="menu" value="1"<?= !empty($cur['menu']) ? ' checked' : '' ?>>Afficher cette page dans le menu du site</label>
+
+  <?php editor($cur['body']); ?>
+
+  <div class="bar">
+    <button class="btn"><?= aico('check') ?>Enregistrer</button>
+    <a class="btn alt" href="/admin/pages.php">Annuler</a>
+    <?php if (!$isNew && $cur['status'] === 'published'): ?>
+      <a class="btn alt" href="/<?= h($cur['slug']) ?>" target="_blank" rel="noopener"><?= aico('ext') ?>Voir sur le site ↗</a>
+    <?php elseif (!$isNew && $pvHref !== ''): ?>
+      <a class="btn alt" href="<?= h($pvHref) ?>" target="_blank" rel="noopener"><?= aico('ext') ?>Prévisualiser le brouillon ↗</a>
+      <button type="button" class="btn alt" data-copy-preview="<?= h(PVS_BASE.$pvHref) ?>">Copier le lien d’aperçu</button>
+    <?php endif; ?>
+  </div>
+</form>
+<?php if (!$isNew): ?>
+<form method="post" class="card" onsubmit="return confirm('Supprimer définitivement cette page ?')">
+  <input type="hidden" name="csrf" value="<?= csrf() ?>">
+  <input type="hidden" name="op" value="delete">
+  <input type="hidden" name="slug" value="<?= h($cur['slug']) ?>">
+  <button class="btn red"><?= aico('trash') ?>Supprimer cette page</button>
+</form>
+<?php endif;
 foot(); exit; endif;
 
 head('Pages', 'pages'); ?>
-<div class="bar" style="margin:0 0 1rem"><a class="btn" href="/admin/pages.php?new=1">+ Nouvelle page</a></div>
-<div class="card"><h2>Pages ajoutées</h2><table><tr><th>Titre</th><th>Adresse</th><th>Statut</th><th></th></tr>
-<?php foreach ($all as $a): ?><tr><td><a href="/admin/pages.php?a=<?= h($a['slug']) ?>"><?= h($a['h1'] ?? $a['title']) ?></a></td><td class="mut">/<?= h($a['slug']) ?></td>
-<td><span class="tag"><?= ($a['status'] ?? 'published') === 'draft' ? 'Brouillon' : 'Publiée' ?></span><?= !empty($a['menu']) ? ' <span class="tag">menu</span>' : '' ?></td><td><a class="btn alt sm" href="/admin/pages.php?a=<?= h($a['slug']) ?>">Ouvrir</a></td></tr><?php endforeach; ?>
+<div class="bar" style="margin:0 0 1rem"><a class="btn" href="/admin/pages.php?new=1"><?= aico('plus') ?>Nouvelle page</a></div>
+<div class="card"><h2>Pages ajoutées</h2><table><tr><th>Titre</th><th>Adresse</th><th>Statut</th><th style="text-align:right">Actions</th></tr>
+<?php foreach ($all as $a):
+  $isDraft = ($a['status'] ?? 'published') === 'draft';
+  $pHref   = $isDraft ? '/'.$a['slug'].'?preview='.pvs_preview_token('page', $a['slug']) : '/'.$a['slug'];
+?><tr><td><a href="/admin/pages.php?a=<?= h($a['slug']) ?>"><?= h($a['h1'] ?? $a['title']) ?></a></td><td class="mut">/<?= h($a['slug']) ?></td>
+<td><span class="tag"><?= $isDraft ? 'Brouillon' : 'Publiée' ?></span><?= !empty($a['menu']) ? ' <span class="tag">menu</span>' : '' ?></td>
+<td class="bar"><a class="btn alt sm" href="<?= h($pHref) ?>" target="_blank" rel="noopener"><?= aico('ext') ?><?= $isDraft ? 'Aperçu' : 'Voir' ?></a><a class="btn sm" href="/admin/pages.php?a=<?= h($a['slug']) ?>">Ouvrir</a></td></tr><?php endforeach; ?>
 <?php if (!$all): ?><tr><td colspan="4" class="mut">Aucune page ajoutée pour l’instant.</td></tr><?php endif; ?></table></div>
 <div class="card"><h2>Pages du site</h2><p class="mut">Ces pages font partie du code du site et ne se modifient pas ici : Accueil, Services (et les 6 pages de service), Tarifs, À propos, Contact, Mentions légales, Politique de confidentialité. Les coordonnées (e-mail, téléphone, adresse, réseaux) se changent dans <a href="/admin/settings.php">Coordonnées et accès</a> et se répercutent partout.</p></div>
 <?php foot();

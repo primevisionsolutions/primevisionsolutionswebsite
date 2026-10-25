@@ -9,5 +9,6 @@ Disallow: /audit-run
 Disallow: /audit-lead
 Disallow: /audit-pdf
 Disallow: /atelier-lead
+Disallow: /*?preview=
 
 Sitemap: https://primevisionsolutions.fr/sitemap.xml
