@@ -103,25 +103,43 @@ if ($source === 'demo_ia') {
   $ref         = 'STY-'.date('Ymd').'-'.$randCode;
   $projType    = $cleanOne((string)($cfg['project_type'] ?? 'web'));
   $serviceCode = in_array($projType, ['web', 'shop', 'app', 'ux'], true) ? $projType : 'web';
+  $sectorLbl   = mb_substr($cleanOne((string)($cfg['sector_label'] ?? '')), 0, 120, 'UTF-8');
   $moodLabel   = mb_substr($cleanOne((string)($cfg['mood_label'] ?? 'Minimaliste & Épuré')), 0, 100, 'UTF-8');
-  $paletteLbl  = mb_substr($cleanOne((string)($cfg['palette_label'] ?? 'Saphir Signature')), 0, 100, 'UTF-8');
+  $paletteLbl  = mb_substr($cleanOne((string)($cfg['palette_label'] ?? 'Bleu Prime')), 0, 100, 'UTF-8');
   $paletteHex  = mb_substr($cleanOne((string)($cfg['palette_hex'] ?? '#0B5CFF')), 0, 60, 'UTF-8');
   $fontLbl     = mb_substr($cleanOne((string)($cfg['font_label'] ?? 'Moderne Géométrique')), 0, 100, 'UTF-8');
-  $layoutLbl   = mb_substr($cleanOne((string)($cfg['layout_label'] ?? 'Éditorial scindé')), 0, 100, 'UTF-8');
-  $radiusLbl   = mb_substr($cleanOne((string)($cfg['radius_label'] ?? 'Arrondis équilibrés')), 0, 100, 'UTF-8');
+  $headerLbl   = mb_substr($cleanOne((string)($cfg['header_label'] ?? 'Barre flottante Glass')), 0, 100, 'UTF-8');
+  $layoutLbl   = mb_substr($cleanOne((string)($cfg['layout_label'] ?? 'Split Texte + Photo HD')), 0, 100, 'UTF-8');
+  $radiusLbl   = mb_substr($cleanOne((string)($cfg['radius_label'] ?? 'Arrondi doux')), 0, 100, 'UTF-8');
   $brandPreview= mb_substr($cleanOne((string)($cfg['brand_preview'] ?? '')), 0, 120, 'UTF-8');
+
+  $rawFeatures = is_array($cfg['features'] ?? null) ? $cfg['features'] : [];
+  $cleanFeats  = [];
+  foreach (array_slice($rawFeatures, 0, 12) as $fItem) {
+    $fStr = mb_substr($cleanOne((string)$fItem), 0, 90, 'UTF-8');
+    if ($fStr !== '') {
+      $cleanFeats[] = $fStr;
+    }
+  }
 
   $subjectText = 'Configurateur de Style ('.$ref.') — '.$moodLabel.' · '.$paletteLbl;
   $lines = [
-    '=== CONFIGURATION VISUELLE DE FUTUR SITE WEB ('.$ref.') ===',
-    'Ambiance choisie : '.$moodLabel,
-    'Palette de couleurs : '.$paletteLbl.' ('.$paletteHex.')',
-    'Typographie : '.$fontLbl,
-    'Mise en page Hero : '.$layoutLbl,
-    'Style des composants : '.$radiusLbl,
+    '=== CONFIGURATION VISUELLE & FONCTIONNELLE DE FUTUR SITE ('.$ref.') ===',
   ];
+  if ($sectorLbl !== '') {
+    $lines[] = 'Profil d’activité : '.$sectorLbl;
+  }
   if ($brandPreview !== '') {
     $lines[] = 'Nom affiché sur la maquette : '.$brandPreview;
+  }
+  $lines[] = 'Ambiance choisie : '.$moodLabel;
+  $lines[] = 'Palette de couleurs : '.$paletteLbl.' ('.$paletteHex.')';
+  $lines[] = 'Typographie : '.$fontLbl;
+  $lines[] = 'Style d’en-tête & navigation : '.$headerLbl;
+  $lines[] = 'Mise en page Hero : '.$layoutLbl;
+  $lines[] = 'Style des boutons & cartes : '.$radiusLbl;
+  if ($cleanFeats) {
+    $lines[] = 'Fonctionnalités souhaitées sur le site : '.implode(', ', $cleanFeats);
   }
   if ($note !== '') {
     $lines[] = '';
@@ -129,7 +147,7 @@ if ($source === 'demo_ia') {
     $lines[] = $note;
   }
   $summaryText = implode("\n", $lines);
-  $confirmMsg  = 'Votre direction artistique ('.$ref.') a bien été jointe à votre demande de devis ! Notre équipe vous recontactera sous 24 h ouvrées avec une proposition sur mesure.';
+  $confirmMsg  = 'Votre direction artistique et vos options fonctionnelles ('.$ref.') ont bien été jointes à votre demande de devis ! Notre équipe vous recontactera sous 24 h ouvrées.';
 }
 
 $recipient  = defined('MAIL') && MAIL !== '' ? MAIL : 'contact@primevisionsolutions.fr';

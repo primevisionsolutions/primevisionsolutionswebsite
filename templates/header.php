@@ -7,7 +7,6 @@ $nav = [
     'services'     => ['Services', '/services'],
     'realisations' => ['Réalisations', '/realisations'],
     'tarifs'       => ['Tarifs', '/tarifs'],
-    'demos'        => ['Démos', '/demo-ia'],
     'blog'         => ['Blog', '/blog'],
 ];
 foreach (cms_pages() as $cp) if (!empty($cp['menu'])) $nav['p-'.$cp['slug']] = [($cp['nav'] ?? '') ?: $cp['title'], '/'.$cp['slug']]; ?>
@@ -290,16 +289,6 @@ $curSvc = ($page === 'services' && isset($canonicalPath, $k, $services[$k])) ? (
           <?php foreach ($services as $sk2 => $sv2): if (!isset($slugs[$sk2])) continue; ?>
           <li><a href="/<?= e($slugs[$sk2]) ?>"<?= $curSvc === $sk2 ? ' aria-current="page"' : '' ?>><span class="sub-ic"><?= icon($svcIco[$sk2] ?? 'spark') ?></span><span><?= e($sv2[0]) ?></span></a></li>
           <?php endforeach; ?>
-        </ul>
-      </div>
-    <?php elseif ($nk === 'demos'):
-        $demoCur = ($page === 'demo-ia') ? 'page' : (($page === 'configurateur-style') ? 'true' : ''); ?>
-      <div class="nav-item has-sub">
-        <a class="nav-l" href="<?= e($nu) ?>"<?= $demoCur !== '' ? ' aria-current="'.$demoCur.'"' : '' ?>><?= e($nl) ?></a>
-        <button type="button" class="sub-btn" aria-expanded="false" aria-controls="sub-demos"><span class="sr">Afficher les démonstrations interactives</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
-        <ul class="sub" id="sub-demos">
-          <li><a href="/demo-ia"<?= $page === 'demo-ia' ? ' aria-current="page"' : '' ?>><span class="sub-ic"><?= icon('spark') ?></span><span>Démo Chatbot Métier</span></a></li>
-          <li><a href="/configurateur-style"<?= $page === 'configurateur-style' ? ' aria-current="page"' : '' ?>><span class="sub-ic"><?= icon('layers') ?></span><span>Configurateur de Style</span></a></li>
         </ul>
       </div>
     <?php else: ?>

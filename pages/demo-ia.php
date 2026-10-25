@@ -10,7 +10,7 @@ $atelierCsrf = $_SESSION['pvs_atelier_csrf'];
 $page    = 'demo-ia';
 $webType = 'WebApplication';
 $title   = 'Démo Chatbot IA Métier : testez 4 assistants par secteur | Prime Vision';
-$desc    = 'Testez en direct comment un chatbot IA sur mesure qualifie vos chantiers BTP, prend vos rendez-vous de cabinet, conseille vos clients e-commerce ou filtre vos demandes B2B 24h/24.';
+$desc    = 'Testez en direct dans un smartphone comment un chatbot IA sur mesure qualifie vos chantiers BTP, prend vos rendez-vous de cabinet, conseille vos clients e-commerce ou filtre vos demandes B2B 24h/24.';
 $extraCss = ['/assets/css/demo-ia.css'];
 
 $aiFrom = (int)($tarifs['ai'][1][0][1] ?? 990);
@@ -49,17 +49,17 @@ include TEMPLATES_PATH.'/header.php';
     <nav class="atelier-switch" aria-label="Outils de démonstration interactive" data-r>
       <a class="atelier-pill is-on" href="/demo-ia" aria-current="page">
         <?= icon('spark') ?>
-        <span>1. Démo Chatbot Métier</span>
+        <span>Démo Chatbot Métier</span>
       </a>
       <a class="atelier-pill" href="/configurateur-style">
         <?= icon('layers') ?>
-        <span>2. Configurateur de Style Web</span>
+        <span>Configurateur de Style Web</span>
       </a>
     </nav>
 
     <p class="dia-kicker" data-r style="--i:1"><span class="dia-dot" aria-hidden="true"></span>Showroom interactif IA — 4 secteurs métiers</p>
     <h1 class="post-h1" data-r style="--i:2">Testez en direct un <span class="dia-grad">chatbot métier sur mesure</span> pensé pour votre activité</h1>
-    <p class="lead" data-r style="--i:3">Cliquez sur votre secteur ci-dessous et dialoguez avec l’assistant : observez en temps réel comment il accueille vos visiteurs 24h/24 et construit automatiquement une fiche prospect prête à signer.</p>
+    <p class="lead" data-r style="--i:3">Choisissez votre secteur et interagissez directement sur le smartphone : voyez comment l’assistant répond en 1 seconde et remplit la fiche client de votre équipe.</p>
   </div>
 </section>
 
@@ -67,115 +67,148 @@ include TEMPLATES_PATH.'/header.php';
          data-pvs-demo-ia
          data-csrf="<?= e($atelierCsrf) ?>"
          data-endpoint="/atelier-lead">
-  <div class="wrap">
+  <div class="wrap dia-container">
 
-    <!-- Sélecteur des 4 secteurs en 1 clic -->
+    <!-- Barre compacte et raffinée des 4 secteurs -->
     <div class="dia-sectors" role="tablist" aria-label="Choisir un secteur d’activité">
       <button type="button" class="dia-sector is-active" role="tab" aria-selected="true" data-sector="btp">
         <span class="dia-sec-ic"><?= icon('bolt') ?></span>
         <span class="dia-sec-txt">
-          <strong>Artisan / Rénovation BTP</strong>
-          <small>Chantier, code postal &amp; surface</small>
+          <strong>Artisan / BTP</strong>
+          <small>Chantier &amp; surface</small>
         </span>
       </button>
 
       <button type="button" class="dia-sector" role="tab" aria-selected="false" data-sector="cabinet">
         <span class="dia-sec-ic"><?= icon('user') ?></span>
         <span class="dia-sec-txt">
-          <strong>Architecte / Conseil / Avocat</strong>
-          <small>Qualification dossier &amp; prise de RDV</small>
+          <strong>Architecte / Conseil</strong>
+          <small>Dossier &amp; RDV</small>
         </span>
       </button>
 
       <button type="button" class="dia-sector" role="tab" aria-selected="false" data-sector="ecommerce">
         <span class="dia-sec-ic"><?= icon('cart') ?></span>
         <span class="dia-sec-txt">
-          <strong>Boutique E-commerce</strong>
-          <small>Suivi commande &amp; conseil produit</small>
+          <strong>E-commerce</strong>
+          <small>Colis &amp; conseil</small>
         </span>
       </button>
 
       <button type="button" class="dia-sector" role="tab" aria-selected="false" data-sector="immo">
         <span class="dia-sec-ic"><?= icon('globe') ?></span>
         <span class="dia-sec-txt">
-          <strong>Immobilier / Services B2B</strong>
-          <small>Surface, équipe &amp; relais commercial</small>
+          <strong>Immobilier &amp; B2B</strong>
+          <small>Bureaux &amp; équipe</small>
         </span>
       </button>
     </div>
 
-    <!-- Double vue en direct : Chat Prospect (gauche) + Fiche CRM extraite (droite) -->
+    <!-- Scène équilibrée : Mockup Smartphone Réaliste (gauche) + Fiche Dirigeant (droite) -->
     <div class="dia-stage">
 
-      <!-- Fenêtre de Chat Simulée -->
-      <div class="dia-chat-card" id="dia-chat-card">
-        <header class="dia-chat-head">
-          <div class="dia-brand">
-            <span class="dia-avatar" id="dia-avatar">AH</span>
-            <div>
-              <strong id="dia-company-name">Atelier Horizon Rénovation</strong>
-              <span class="dia-status"><i aria-hidden="true"></i> Assistant IA actif 24h/24</span>
-            </div>
-          </div>
+      <!-- Podium & Mockup Smartphone Réaliste -->
+      <div class="dia-phone-pedestal">
+        <div class="dia-phone-toolbar">
+          <span class="dia-phone-hint">Aperçu réel côté visiteur</span>
           <div class="dia-head-btns">
-            <button type="button" class="dia-mini-btn" id="dia-autoplay" title="Dérouler un exemple complet automatiquement">▶ Démo auto</button>
+            <button type="button" class="dia-mini-btn" id="dia-autoplay" title="Dérouler un scénario complet automatiquement">▶ Scénario auto</button>
             <button type="button" class="dia-mini-btn" id="dia-reset" title="Recommencer la conversation">↺ Réinitialiser</button>
           </div>
-        </header>
-
-        <div class="dia-messages" id="dia-messages" role="log" aria-live="polite"></div>
-
-        <div class="dia-quick-wrap" id="dia-quick-wrap">
-          <p class="dia-quick-lbl">Réponses rapides en 1 clic :</p>
-          <div class="dia-quick-chips" id="dia-quick-chips"></div>
         </div>
 
-        <form class="dia-input-bar" id="dia-chat-form" novalidate>
-          <label class="sr" for="dia-user-input">Écrire un message de test</label>
-          <input type="text" id="dia-user-input" placeholder="Ou tapez librement (ex. code postal 69006, 85 m², tarifs, RDV…)" maxlength="220" autocomplete="off">
-          <button type="submit" aria-label="Envoyer le message">
-            <svg viewBox="0 0 24 24" focusable="false"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
-          </button>
-        </form>
+        <div class="dia-iphone" id="dia-chat-card">
+          <i class="dia-hw h1" aria-hidden="true"></i>
+          <i class="dia-hw h2" aria-hidden="true"></i>
+          <i class="dia-hw h3" aria-hidden="true"></i>
+
+          <div class="dia-screen">
+            <!-- Barre d'état iOS + Dynamic Island -->
+            <div class="dia-statusbar" aria-hidden="true">
+              <span class="dia-sb-time">09:41</span>
+              <span class="dia-island"><i></i></span>
+              <span class="dia-sb-icons">
+                <svg viewBox="0 0 18 12"><rect x="1" y="7" width="2.5" height="4" rx="1"/><rect x="5" y="5" width="2.5" height="6" rx="1"/><rect x="9" y="3" width="2.5" height="8" rx="1"/><rect x="13" y="1" width="2.5" height="10" rx="1"/></svg>
+                <svg viewBox="0 0 24 12"><rect x="1" y="1.5" width="19" height="9" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="3.5" width="14" height="5" rx="1"/><path d="M21.5 4.2v3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </span>
+            </div>
+
+            <!-- Aperçu discret du site client en arrière-plan -->
+            <div class="dia-site-peek" aria-hidden="true">
+              <span class="dia-peek-dot"></span>
+              <span class="dia-peek-url" id="dia-peek-url">horizon-renovation.fr</span>
+              <span class="dia-peek-tag">Site client</span>
+            </div>
+
+            <!-- Widget Chatbot ouvert sur le smartphone -->
+            <div class="dia-widget-sheet">
+              <header class="dia-chat-head">
+                <div class="dia-brand">
+                  <span class="dia-avatar" id="dia-avatar">AH</span>
+                  <div>
+                    <strong id="dia-company-name">Atelier Horizon Rénovation</strong>
+                    <span class="dia-status"><i aria-hidden="true"></i> En ligne · répond en 1 s</span>
+                  </div>
+                </div>
+              </header>
+
+              <div class="dia-messages" id="dia-messages" role="log" aria-live="polite"></div>
+
+              <div class="dia-quick-wrap" id="dia-quick-wrap">
+                <div class="dia-quick-chips" id="dia-quick-chips"></div>
+              </div>
+
+              <form class="dia-input-bar" id="dia-chat-form" novalidate>
+                <label class="sr" for="dia-user-input">Écrire un message de test</label>
+                <input type="text" id="dia-user-input" placeholder="Écrire un message (ex. 69006, 85 m²…)" maxlength="220" autocomplete="off">
+                <button type="submit" aria-label="Envoyer le message">
+                  <svg viewBox="0 0 24 24" focusable="false"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+                </button>
+              </form>
+            </div>
+
+            <div class="dia-home-bar" aria-hidden="true"><span></span></div>
+          </div>
+        </div>
       </div>
 
-      <!-- Panneau CRM en temps réel : ce que le dirigeant reçoit -->
+      <!-- Panneau CRM Dirigeant affiné à droite -->
       <aside class="dia-crm-card" aria-label="Synthèse extraite automatiquement pour votre équipe">
         <div class="dia-crm-top">
-          <span class="dia-crm-badge">Vue Dirigeant / Back-Office</span>
-          <span class="dia-crm-live">Mise à jour en direct</span>
+          <span class="dia-crm-badge">Côté Entreprise · Fiche reçue</span>
+          <span class="dia-crm-live"><i aria-hidden="true"></i> Synchro temps réel</span>
         </div>
-        <h2>Ce que votre équipe reçoit sans décrocher le téléphone</h2>
-        <p class="dia-crm-sub" id="dia-crm-desc">À chaque réponse du visiteur, l’assistant structure automatiquement le dossier client :</p>
+        <h2>Dossier client pré-rempli automatiquement</h2>
+        <p class="dia-crm-sub">Pendant que votre visiteur répond dans le téléphone, voici la synthèse structurée envoyée à votre équipe :</p>
 
         <div class="dia-score-box">
           <div class="dia-score-head">
-            <span>Niveau de qualification du prospect</span>
-            <strong id="dia-qual-pct">25 % · Accueil</strong>
+            <span>Maturité du dossier</span>
+            <strong id="dia-qual-pct">20 % · Accueil initial</strong>
           </div>
-          <div class="dia-score-bar"><span id="dia-qual-fill" style="width:25%"></span></div>
+          <div class="dia-score-bar"><span id="dia-qual-fill" style="width:20%"></span></div>
         </div>
 
         <dl class="dia-fields" id="dia-crm-fields"></dl>
 
         <div class="dia-roi-strip">
           <div>
-            <small>Temps de réponse</small>
-            <strong>&lt; 1,2 seconde</strong>
+            <small>Réponse</small>
+            <strong>&lt; 1,2 sec</strong>
           </div>
           <div>
-            <small>Gain moyen / dossier</small>
-            <strong id="dia-time-saved">~14 min gagnées</strong>
+            <small>Gain / appel</small>
+            <strong id="dia-time-saved">~16 min gagnées</strong>
           </div>
           <div>
-            <small>Disponibilité</small>
-            <strong>Soirs &amp; week-ends</strong>
+            <small>Actif</small>
+            <strong>24h/24 · 7j/7</strong>
           </div>
         </div>
 
         <div class="dia-crm-cta">
-          <a href="#dia-order-box" class="btn dia-want-btn" id="dia-want-btn">Adapter cet assistant à mon entreprise →</a>
-          <a href="/simulateur?service=ai" class="btn alt">Chiffrer dans le simulateur (dès <?= e(euro($aiFrom)) ?> HT)</a>
+          <a href="#dia-order-box" class="btn dia-want-btn" id="dia-want-btn">Installer cet assistant sur mon site →</a>
+          <a href="/simulateur?service=ai" class="btn alt">Estimer mon budget IA (dès <?= e(euro($aiFrom)) ?> HT)</a>
         </div>
       </aside>
 
@@ -186,11 +219,11 @@ include TEMPLATES_PATH.'/header.php';
       <div class="dia-order-copy">
         <span class="dia-eyebrow">Déploiement clé en main dès <?= e(euro($aiFrom)) ?> HT</span>
         <h2>Vous souhaitez le même assistant pour votre activité ?</h2>
-        <p>Nous entraînons et personnalisons votre chatbot sur vos offres, vos tarifs, votre zone d’intervention et votre ton de marque — sans abonnement caché par requête.</p>
+        <p>Nous paramétrons votre chatbot sur vos prestations, vos tarifs, votre zone d’intervention et votre ton de marque — sans abonnement caché par requête.</p>
         <ul class="checks">
-          <li>Intégration sur votre site actuel ou sur un nouveau site Prime Vision Solutions</li>
+          <li>Intégration propre sur votre site actuel ou futur</li>
           <li>Fiches prospects qualifiées reçues par e-mail et dans votre back-office</li>
-          <li>Passage de relais humain fluide dès qu’un dossier est prêt à conclure</li>
+          <li>Passage de relais humain dès qu’un dossier est prêt à signer</li>
         </ul>
       </div>
 
@@ -201,7 +234,7 @@ include TEMPLATES_PATH.'/header.php';
         </div>
 
         <div class="dia-selected-pill">
-          <span>Modèle sélectionné :</span>
+          <span>Secteur testé :</span>
           <strong id="dia-form-sector">Artisan / Rénovation BTP</strong>
         </div>
 
@@ -228,8 +261,8 @@ include TEMPLATES_PATH.'/header.php';
         </div>
 
         <div class="dia-field">
-          <label for="dia-note">Questions fréquentes ou tâches que vous aimeriez automatiser</label>
-          <textarea id="dia-note" rows="2" maxlength="1200" placeholder="Ex. Filtrer les demandes hors secteur, qualifier la surface, proposer un rendez-vous téléphonique…"></textarea>
+          <label for="dia-note">Questions ou tâches que vous aimeriez automatiser</label>
+          <textarea id="dia-note" rows="2" maxlength="1200" placeholder="Ex. Qualifier le code postal et la surface, proposer un rendez-vous téléphonique…"></textarea>
         </div>
 
         <label class="dia-consent">

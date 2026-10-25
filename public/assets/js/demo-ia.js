@@ -23,6 +23,7 @@
     btp: {
       label: 'Artisan / Rénovation BTP',
       company: 'Atelier Horizon Rénovation',
+      domain: 'horizon-renovation.fr',
       avatar: 'AH',
       accent: '#0b5cff',
       timeSaved: '~16 min gagnées',
@@ -86,6 +87,7 @@
     cabinet: {
       label: 'Cabinet d’architecte / Conseil / Avocat',
       company: 'Cabinet Valmont & Associés',
+      domain: 'valmont-associes.fr',
       avatar: 'CV',
       accent: '#0284c7',
       timeSaved: '~18 min gagnées',
@@ -148,6 +150,7 @@
     ecommerce: {
       label: 'Boutique E-commerce',
       company: 'Maison Lumière — E-shop',
+      domain: 'maison-lumiere.fr',
       avatar: 'ML',
       accent: '#059669',
       timeSaved: '72 % de tickets SAV évités',
@@ -223,6 +226,7 @@
     immo: {
       label: 'Immobilier / Services B2B',
       company: 'NexaPro — Espaces & Services B2B',
+      domain: 'nexapro-b2b.fr',
       avatar: 'NP',
       accent: '#7c3aed',
       timeSaved: '~20 min gagnées',
@@ -437,6 +441,8 @@
     avatarEl.textContent   = sec.avatar;
     compNameEl.textContent = sec.company;
     formSector.textContent = sec.label;
+    const peekUrlEl = document.getElementById('dia-peek-url');
+    if (peekUrlEl) peekUrlEl.textContent = sec.domain || 'votresite.fr';
 
     document.querySelectorAll('[data-sector]').forEach((btn) => {
       const on = btn.getAttribute('data-sector') === activeSectorKey;

@@ -69,6 +69,75 @@ $why = [
   <div class="ph-wrap2" data-r style="--i:1"><?php include TEMPLATES_PATH.'/chat.php'; ?></div>
 </div></section>
 
+<section class="band hm-demos" aria-labelledby="hm-demos-h">
+  <div class="wrap">
+    <div class="hm-demos-head center">
+      <p class="hm-demos-kicker" data-r>Expériences interactives en direct</p>
+      <h2 id="hm-demos-h" data-r style="--i:1">Essayez nos solutions avant même de demander votre devis.</h2>
+      <p class="lead" data-r style="--i:2">Manipulation immédiate et gratuite : testez un assistant IA entraîné pour votre métier ou composez en direct le design et les fonctionnalités de votre futur site.</p>
+    </div>
+
+    <div class="hm-demos-grid">
+      <a class="hm-demo-card hm-demo-ia" href="/demo-ia" data-r>
+        <div class="hm-demo-vis" aria-hidden="true">
+          <div class="hm-mini-phone">
+            <span class="hm-mp-isl"></span>
+            <div class="hm-mp-hd"><i></i><span>Assistant Métier 24h/24</span></div>
+            <div class="hm-mp-b bot">Quel type de projet souhaitez-vous chiffrer ?</div>
+            <div class="hm-mp-b usr">Rénovation 75 m² — 75015</div>
+            <div class="hm-mp-b bot ok">✓ Secteur couvert · Fiche transmise</div>
+          </div>
+          <div class="hm-demo-tags">
+            <span>Artisan / BTP</span>
+            <span>Architecte &amp; Conseil</span>
+            <span>E-commerce</span>
+            <span>Services B2B</span>
+          </div>
+        </div>
+        <div class="hm-demo-body">
+          <span class="hm-demo-badge"><?= icon('spark') ?> 4 démonstrations sectorielles</span>
+          <h3>Testez un Chatbot Métier sur mesure</h3>
+          <p>Cliquez sur votre secteur d’activité et observez dans un vrai smartphone comment l’assistant qualifie vos chantiers, rendez-vous ou commandes.</p>
+          <span class="hm-demo-go">Lancer la démo interactive <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
+
+      <a class="hm-demo-card hm-demo-style" href="/configurateur-style" data-r style="--i:1">
+        <div class="hm-demo-vis" aria-hidden="true">
+          <div class="hm-mini-browser">
+            <div class="hm-mb-top"><i></i><i></i><i></i><span>votre-entreprise.fr</span></div>
+            <div class="hm-mb-body">
+              <div class="hm-mb-swatches">
+                <b style="background:#0B5CFF"></b>
+                <b style="background:#059669"></b>
+                <b style="background:#C2410C"></b>
+                <b style="background:#6D28D9"></b>
+                <em>Aa</em>
+              </div>
+              <div class="hm-mb-hero">
+                <div class="hm-mb-lines"><span></span><span class="s"></span><i></i></div>
+                <div class="hm-mb-pic"></div>
+              </div>
+            </div>
+          </div>
+          <div class="hm-demo-tags">
+            <span>4 ambiances</span>
+            <span>8 palettes</span>
+            <span>Modules à la carte</span>
+            <span> Mode aléatoire 🎲</span>
+          </div>
+        </div>
+        <div class="hm-demo-body">
+          <span class="hm-demo-badge"><?= icon('layers') ?> Studio de design en temps réel</span>
+          <h3>Quel design pour votre futur site ?</h3>
+          <p>Personnalisez l’ambiance, les couleurs, la typographie et les fonctionnalités souhaitées sur un vrai site miniature et joignez vos choix à votre devis.</p>
+          <span class="hm-demo-go">Ouvrir le configurateur de style <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
 <section class="band show dark"><?= parallax_img('parallax-1', '-.06') ?>
   <div class="wrap"><h2 data-r>Conçu pour durer.<br>Simple à faire évoluer.</h2>
   <ul class="checks" data-r style="--i:1"><li>Architecture web propre, rapide, documentée et transmissible</li><li>Contenus modifiables en autonomie et socle SEO soigné dès le départ</li><li>Déploiement sécurisé, sauvegardes et évolutions sans repartir de zéro</li></ul>
