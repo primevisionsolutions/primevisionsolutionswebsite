@@ -5,7 +5,7 @@ $page    = 'tarifs';
 $webType = 'CollectionPage';
 $title   = 'Tarifs création site web, application et chatbot IA | Prime Vision';
 $desc    = 'Consultez nos tarifs indicatifs HT : création de site internet professionnel, boutique en ligne, application sur mesure, chatbot IA et maintenance. Devis gratuit.';
-$extraCss = ['/assets/css/tarifs.css', '/assets/css/simulator.css'];
+$extraCss = ['/assets/css/tarifs.css'];
 
 $ico = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'ai'=>'spark', 'ux'=>'user', 'maint'=>'shield'];
 $eyebrows = [
@@ -65,10 +65,6 @@ include TEMPLATES_PATH.'/header.php'; ?>
       <li><?= icon('layers') ?><span>Validation étape par étape</span></li>
       <li><?= icon('shield') ?><span>Code &amp; accès 100 % à vous</span></li>
     </ul>
-    <div class="actions" data-r style="--i:4" style="justify-content:center;margin-top:1.8rem">
-      <a class="btn" href="#simulateur">Simuler mon budget en direct</a>
-      <a class="btn alt" href="#catalogue">Parcourir toutes les formules</a>
-    </div>
   </div>
 </section>
 
@@ -123,9 +119,9 @@ include TEMPLATES_PATH.'/header.php'; ?>
       </div>
 
       <div class="trf-cta">
-        <h2>Simuler votre budget</h2>
-        <p>Configurez vos options en direct, téléchargez votre devis estimatif en PDF ou envoyez-le en 1 clic.</p>
-        <a class="btn" href="#simulateur">Ouvrir le simulateur</a>
+        <h2>Projet sur mesure ?</h2>
+        <p>Décrivez-le en quelques lignes : première analyse et devis écrit, sans engagement.</p>
+        <a class="btn" href="/contact">Demander un devis</a>
       </div>
     </aside>
 
@@ -252,8 +248,6 @@ include TEMPLATES_PATH.'/header.php'; ?>
   </div>
 </section>
 
-<?php include TEMPLATES_PATH.'/budget-simulator.php'; ?>
-
 <section class="band dark trf-factors">
   <div class="wrap">
     <p class="trf-eyebrow" data-r>Transparence</p>
@@ -309,5 +303,4 @@ include TEMPLATES_PATH.'/header.php'; ?>
 </section>
 
 <script src="/assets/js/tarifs.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/tarifs.js') ?>" defer></script>
-<script src="/assets/js/simulator.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/simulator.js') ?>" defer></script>
 <?php include TEMPLATES_PATH.'/footer.php'; ?>

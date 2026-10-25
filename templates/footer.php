@@ -79,6 +79,21 @@
     </div>
   </div>
 </footer>
+<?php if (($page ?? '') !== 'simulateur'): ?>
+<a class="pvs-sim-fab" href="/simulateur" data-sim-fab aria-label="Simuler mon budget en temps réel">
+  <span class="pvs-sim-fab-rim" aria-hidden="true"></span>
+  <span class="pvs-sim-fab-ic" aria-hidden="true">
+    <svg viewBox="0 0 24 24" focusable="false"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>
+  </span>
+  <span class="pvs-sim-fab-txt">
+    <strong>Simuler mon budget</strong>
+    <small>Temps réel &amp; PDF gratuit</small>
+  </span>
+  <span class="pvs-sim-fab-arr" aria-hidden="true">
+    <svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </span>
+</a>
+<?php endif; ?>
 <?php include __DIR__.'/chatbot-widget.php'; ?>
 <?php include __DIR__.'/cookies.php'; ?>
 <script src="/assets/js/consent.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/consent.js') ?>" defer></script>

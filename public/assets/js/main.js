@@ -61,16 +61,19 @@ $('[data-news]').forEach(c=>{const tr=$('.news-track',c)[0],bs=$('.news-btn',c);
 // Défilement : parallaxe, mots, progression, en-tête
 const pills=$('.pill');
 if(pills.length){const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)pills.forEach(p=>p.setAttribute('aria-current',String(p.getAttribute('href')==='#'+e.target.id)))}),{rootMargin:'-40% 0px -55% 0px'});$('.psec').forEach(s=>so.observe(s))}
-let t=false,wasScrolled=null;
+let t=false,wasScrolled=null,wasSimVis=null;
+const simFab=document.querySelector('[data-sim-fab]');
 function tick(){
   t=false;
   // Phase 1 : lectures géométriques groupées (zéro layout thrashing)
   const y=scrollY,h=innerHeight;
   const hdrScrolled=hdr?hdr.getBoundingClientRect().top<=0:false;
+  const simShow=simFab?(y>130||(document.documentElement.scrollHeight-h)<160):false;
   const scrubReads=scrubs.map(s=>{const r=s.el.getBoundingClientRect();return{s,cnt:rm?s.ws.length:Math.round(Math.min(1,Math.max(0,(h*.85-r.top)/(h*.55)))*s.ws.length)}});
   const stepProg=steps?(()=>{const r=steps.getBoundingClientRect();return rm?1:Math.min(1,Math.max(0,(h*.7-r.top)/r.height))})():null;
   // Phase 2 : écritures DOM groupées uniquement quand la valeur change
   if(hdr&&hdrScrolled!==wasScrolled){wasScrolled=hdrScrolled;hdr.classList.toggle('scrolled',hdrScrolled)}
+  if(simFab&&simShow!==wasSimVis){wasSimVis=simShow;simFab.classList.toggle('is-visible',simShow)}
   if(!rm)pars.forEach(p=>p.el.style.setProperty('--py',(y*p.k).toFixed(1)+'px'));
   scrubReads.forEach(({s,cnt})=>{if(cnt!==s.on){s.on=cnt;s.ws.forEach((w,i)=>w.classList.toggle('on',i<cnt))}});
   if(steps&&stepProg!==null)steps.style.setProperty('--prog',stepProg.toFixed(3));
