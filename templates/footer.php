@@ -1,6 +1,19 @@
 </main>
+<?php require_once SRC_PATH.'/Cms/newsletter.php'; ?>
 <link rel="stylesheet" href="/assets/css/footer.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/footer.css') ?>">
+<link rel="stylesheet" href="/assets/css/newsletter.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/newsletter.css') ?>">
 <footer class="ft">
+  <?php if (($page ?? '') !== 'newsletter'): ?>
+  <div class="wrap ft-news">
+    <div class="ft-news-in">
+      <div class="ft-news-t">
+        <h2 class="nl-h" id="fh-news">Restez informé</h2>
+        <p>Conseils web, e-commerce et IA pour votre entreprise : un ou deux e-mails par mois, sans spam.</p>
+      </div>
+      <?= nl_form('footer', 'footer') ?>
+    </div>
+  </div>
+  <?php endif; ?>
   <div class="wrap ft-grid">
     <div class="ft-brand">
       <a class="ft-logo" href="/" aria-label="<?= e(SITE) ?>, accueil"><img src="/assets/img/logo-full.png" alt="<?= e(SITE) ?>" width="900" height="495" loading="lazy"></a>
@@ -69,5 +82,6 @@
 <?php include __DIR__.'/chatbot-widget.php'; ?>
 <?php include __DIR__.'/cookies.php'; ?>
 <script src="/assets/js/consent.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/consent.js') ?>" defer></script>
+<script src="/assets/js/newsletter.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/newsletter.js') ?>" defer></script>
 <script src="/assets/js/main.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/main.js') ?>" defer></script>
 </body></html>

@@ -25,7 +25,7 @@ function need_login(): void {
 // Adresses que le site utilise déjà : une page du tableau de bord ne peut pas les prendre.
 function reserved(string $s): bool {
   global $slugs;
-  return in_array($s, array_merge(['admin','assets','includes','data','blog','sitemap','realisations','robots','page','article','service','index','404','diagnostic'], array_values($slugs)), true)
+  return in_array($s, array_merge(['admin','assets','includes','data','blog','sitemap','realisations','newsletter','robots','page','article','service','index','404','diagnostic'], array_values($slugs)), true)
     || route_reserved($s) || is_file(ROOT.'/'.$s.'.php') || file_exists(ROOT.'/'.$s);
 }
 
@@ -89,7 +89,7 @@ input[type=checkbox]{width:auto;margin-right:.5rem}input[readonly]{background:#E
 CSS;
 
 function head(string $t, string $on = ''): void {
-  $nav = ['index'=>['Tableau de bord','/admin/index.php'], 'articles'=>['Articles','/admin/articles.php'],'realisations'=>['Réalisations','/admin/realisations.php'], 'pages'=>['Pages','/admin/pages.php'], 'clients'=>['Logos clients','/admin/clients.php'], 'catalog'=>['Services et tarifs','/admin/catalog.php'], 'requests'=>['Demandes de devis','/admin/contact-requests.php'], 'settings'=>['Coordonnées et accès','/admin/settings.php']];
+  $nav = ['index'=>['Tableau de bord','/admin/index.php'], 'articles'=>['Articles','/admin/articles.php'],'realisations'=>['Réalisations','/admin/realisations.php'], 'pages'=>['Pages','/admin/pages.php'], 'clients'=>['Logos clients','/admin/clients.php'], 'catalog'=>['Services et tarifs','/admin/catalog.php'], 'requests'=>['Demandes de devis','/admin/contact-requests.php'], 'newsletter'=>['Newsletter','/admin/newsletter.php'], 'settings'=>['Coordonnées et accès','/admin/settings.php']];
   $in = !empty($_SESSION['ok']); ?>
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title><?= h($t) ?> · Administration</title><style><?= ADMIN_CSS ?></style></head><body<?= $in ? '' : ' class="l"' ?>>

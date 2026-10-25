@@ -11,6 +11,7 @@ return [
   '/mentions-legales' => 'mentions-legales',
   '/confidentialite'  => 'confidentialite',
   '/chatbot-lead'     => 'chatbot-lead',
+  '/newsletter'       => 'newsletter',
   '/sitemap.xml'      => 'sitemap',
   '/realisations'     => 'realisations',
 ];

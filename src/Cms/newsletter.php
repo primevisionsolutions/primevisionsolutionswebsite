@@ -1,0 +1,110 @@
+<?php
+// Newsletter : inscription avec double confirmation (RGPD), stockée dans MySQL (table newsletter_subscribers).
+// La table est créée automatiquement au premier usage ; database/newsletter.sql fournit le même schéma.
+
+const NL_SITE = 'https://primevisionsolutions.fr';
+
+function nl_ready(): bool {
+  static $ok = null;
+  if ($ok !== null) return $ok;
+  if (!function_exists('cms_db_enabled') || !cms_db_enabled()) return $ok = false;
+  try {
+    cms_db()->exec("CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+      id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+      email VARCHAR(254) NOT NULL UNIQUE,
+      token CHAR(48) NOT NULL UNIQUE,
+      status ENUM('pending','confirmed','unsubscribed') NOT NULL DEFAULT 'pending',
+      source VARCHAR(40) NOT NULL DEFAULT 'site',
+      consent_at DATETIME NULL,
+      confirmed_at DATETIME NULL,
+      unsubscribed_at DATETIME NULL,
+      last_sent_at DATETIME NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_nl_status (status, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    return $ok = true;
+  } catch (Throwable $e) { error_log('Newsletter : '.$e->getMessage()); return $ok = false; }
+}
+
+function nl_mail(string $to, string $subject, string $body): bool {
+  $headers = 'From: '.SITE.' <'.MAIL.">\r\nReply-To: ".MAIL."\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8";
+  $subject = function_exists('mb_encode_mimeheader') ? mb_encode_mimeheader($subject, 'UTF-8') : $subject;
+  $sent = @mail($to, $subject, $body, $headers);
+  if (!$sent) error_log('Newsletter : mail() a échoué.');
+  return $sent;
+}
+
+function nl_mail_confirm(string $email, string $token): bool {
+  $link = NL_SITE.'/newsletter?a=confirm&t='.$token;
+  $body = "Bonjour,\n\nVous avez demandé à recevoir la newsletter de ".SITE.".\n\n"
+        ."Pour confirmer votre inscription, cliquez sur ce lien :\n$link\n\n"
+        ."Si vous n’êtes pas à l’origine de cette demande, ignorez simplement ce message : vous ne recevrez rien.\n\n"
+        ."— ".SITE."\n".NL_SITE."\n";
+  return nl_mail($email, 'Confirmez votre inscription à la newsletter', $body);
+}
+
+/** @return string 'sent' | 'already' | 'throttled' | 'mailfail' */
+function nl_subscribe(string $email, string $source = 'site'): string {
+  $db = cms_db();
+  // Les inscriptions jamais confirmées sont supprimées après 7 jours.
+  $db->exec("DELETE FROM newsletter_subscribers WHERE status = 'pending' AND created_at < (NOW() - INTERVAL 7 DAY)");
+  $st = $db->prepare('SELECT id, token, status, (last_sent_at IS NOT NULL AND last_sent_at > (NOW() - INTERVAL 10 MINUTE)) AS recent FROM newsletter_subscribers WHERE email = :e LIMIT 1');
+  $st->execute(['e' => $email]);
+  $row = $st->fetch();
+
+  if (!$row) {
+    $token = bin2hex(random_bytes(24));
+    try {
+      $db->prepare("INSERT INTO newsletter_subscribers (email, token, status, source, consent_at, last_sent_at) VALUES (:e, :t, 'pending', :s, NOW(), NOW())")
+         ->execute(['e' => $email, 't' => $token, 's' => $source]);
+    } catch (Throwable $e) { return 'throttled'; } // doublon concurrent
+  } elseif ($row['status'] === 'confirmed') {
+    return 'already';
+  } elseif ($row['status'] === 'pending') {
+    if ((int)$row['recent'] === 1) return 'throttled';
+    $token = (string)$row['token'];
+    $db->prepare('UPDATE newsletter_subscribers SET last_sent_at = NOW() WHERE id = :i')->execute(['i' => $row['id']]);
+  } else { // désinscrit : nouvelle demande, nouveau consentement
+    $token = bin2hex(random_bytes(24));
+    $db->prepare("UPDATE newsletter_subscribers SET token = :t, status = 'pending', source = :s, consent_at = NOW(), unsubscribed_at = NULL, confirmed_at = NULL, last_sent_at = NOW() WHERE id = :i")
+       ->execute(['t' => $token, 's' => $source, 'i' => $row['id']]);
+  }
+  return nl_mail_confirm($email, $token) ? 'sent' : 'mailfail';
+}
+
+function nl_confirm(string $token): bool {
+  if (!preg_match('/^[a-f0-9]{48}$/', $token)) return false;
+  $db = cms_db();
+  $up = $db->prepare("UPDATE newsletter_subscribers SET status = 'confirmed', confirmed_at = NOW() WHERE token = :t AND status = 'pending'");
+  $up->execute(['t' => $token]);
+  if ($up->rowCount() > 0) return true;
+  $st = $db->prepare('SELECT status FROM newsletter_subscribers WHERE token = :t LIMIT 1');
+  $st->execute(['t' => $token]);
+  return $st->fetchColumn() === 'confirmed'; // lien déjà utilisé
+}
+
+function nl_unsubscribe(string $token): bool {
+  if (!preg_match('/^[a-f0-9]{48}$/', $token)) return false;
+  $db = cms_db();
+  $up = $db->prepare("UPDATE newsletter_subscribers SET status = 'unsubscribed', unsubscribed_at = NOW() WHERE token = :t AND status <> 'unsubscribed'");
+  $up->execute(['t' => $token]);
+  if ($up->rowCount() > 0) return true;
+  $st = $db->prepare('SELECT 1 FROM newsletter_subscribers WHERE token = :t LIMIT 1');
+  $st->execute(['t' => $token]);
+  return (bool)$st->fetchColumn();
+}
+
+// Formulaire d'inscription (pied de page et page /newsletter). Fonctionne sans JavaScript.
+function nl_form(string $id, string $source): string {
+  pvs_session_start();
+  $_SESSION['nl_t'] ??= bin2hex(random_bytes(16));
+  $t = e($_SESSION['nl_t']);
+  return '<form class="nl-form" method="post" action="/newsletter" data-nl novalidate>'
+    .'<input type="hidden" name="t" value="'.$t.'"><input type="hidden" name="src" value="'.e($source).'">'
+    .'<div class="nl-row"><label class="sr" for="nl-e-'.e($id).'">Adresse e-mail</label>'
+    .'<input id="nl-e-'.e($id).'" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="nom@entreprise.fr" required>'
+    .'<button class="btn nl-btn" type="submit">S’inscrire</button></div>'
+    .'<label class="nl-consent"><input type="checkbox" name="consent" value="1" required><span>J’accepte de recevoir la newsletter de Prime Vision Solutions. Je peux me désinscrire à tout moment. <a href="/confidentialite#newsletter">Confidentialité</a></span></label>'
+    .'<div class="hp" aria-hidden="true"><label>Laisser vide<input name="website" tabindex="-1" autocomplete="off"></label></div>'
+    .'<p class="nl-status" role="status" aria-live="polite"></p></form>';
+}
