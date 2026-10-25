@@ -11,6 +11,7 @@ $urls = [
   '/services'         => ['pages/services.php', $cfg],
   '/tarifs'           => ['pages/tarifs.php', $cfg],
   '/simulateur'       => ['pages/simulateur.php', 'templates/budget-simulator.php', 'src/Cms/simulator.php', $cfg],
+  '/audit-gratuit'    => ['pages/audit-gratuit.php', 'src/Cms/site-audit.php', $cfg],
   '/realisations'     => ['pages/realisations.php'],
   '/blog'             => ['pages/blog.php'],
   '/about'            => ['pages/about.php', $cfg],

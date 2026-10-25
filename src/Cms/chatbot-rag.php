@@ -227,6 +227,18 @@ function pvs_rag_corpus(array $services, array $slugs, array $tarifs, array $faq
     'text'    => "Vous pouvez nous joindre directement ou demander un rappel depuis cet assistant :\n• ".implode("\n• ", $contactParts)."\nNotre équipe répond rapidement avec une première analyse gratuite de votre besoin.",
   ];
 
+  $docs[] = [
+    'id'      => 'tool:audit',
+    'type'    => 'tool',
+    'source'  => 'Audit Gratuit',
+    'service' => 'web',
+    'title'   => 'Outil d’Audit Gratuit Instantané de Site Web (Score /100 & PDF)',
+    'url'     => '/audit-gratuit',
+    'url_lbl' => 'Lancer mon audit gratuit',
+    'keywords'=> 'audit gratuit analyser mon site diagnostic seo vitesse performance securite https rgpd score rapport pdf refonte tester site',
+    'text'    => "Testez gratuitement votre site actuel sur notre **Outil d’Audit Instantané (`/audit-gratuit`)** :\n• **Score sur 100 en direct** sur 5 piliers : Performance & TTFB, SEO Google, Sécurité HTTPS/RGPD, Mobile & Accessibilité, Conversion & IA.\n• **Aperçu Google & LinkedIn** + détection technologique.\n• **Rapport PDF exécutif offert** aux couleurs de Prime Vision Solutions.",
+  ];
+
   // 5. Articles de blog découpés par sections H2 pour un vrai RAG granulaire
   if (function_exists('blog_articles')) {
     foreach (blog_articles() as $slug => $art) {
