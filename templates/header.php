@@ -209,9 +209,10 @@ $fontsUrl = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,w
 <?php
 $tbTel = preg_replace('/[^+\d]/', '', PHONE);
 $tbSocial = array_filter($social, fn($s) => $s[1] !== '');
-if (PHONE !== '' || MAIL !== '' || $tbSocial): ?>
+?>
 <div class="topbar">
   <div class="wrap topbar-in">
+    <?php if (PHONE !== '' || MAIL !== ''): ?>
     <ul class="tb-contact">
       <?php if (PHONE !== ''): ?>
       <li><a class="tb-link tb-phone" href="tel:<?= e($tbTel) ?>"><span class="tb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></span><span class="sr">Téléphone : </span><span><?= e(PHONE) ?></span></a></li>
@@ -220,16 +221,23 @@ if (PHONE !== '' || MAIL !== '' || $tbSocial): ?>
       <li class="tb-mail"><a class="tb-link" href="mailto:<?= e(MAIL) ?>"><span class="tb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="sr">E-mail : </span><span><?= e(MAIL) ?></span></a></li>
       <?php endif; ?>
     </ul>
-    <?php if ($tbSocial): ?>
-    <ul class="tb-social" aria-label="Réseaux sociaux">
-      <?php foreach ($tbSocial as $tbk => [$tbl, $tbu]): ?>
-      <li><a class="tb-s tb-s-<?= e($tbk) ?>" href="<?= e($tbu) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($tbl) ?> (nouvel onglet)" title="<?= e($tbl) ?>"><?= social_icon($tbk) ?></a></li>
-      <?php endforeach; ?>
-    </ul>
     <?php endif; ?>
+    <div class="tb-right">
+      <?php if ($tbSocial): ?>
+      <ul class="tb-social" aria-label="Réseaux sociaux">
+        <?php foreach ($tbSocial as $tbk => [$tbl, $tbu]): ?>
+        <li><a class="tb-s tb-s-<?= e($tbk) ?>" href="<?= e($tbu) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($tbl) ?> (nouvel onglet)" title="<?= e($tbl) ?>"><?= social_icon($tbk) ?></a></li>
+        <?php endforeach; ?>
+      </ul>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <?php endif; ?>
+      <a class="tb-login" href="/admin" rel="nofollow">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Se connecter</span>
+      </a>
+    </div>
   </div>
 </div>
-<?php endif; ?>
 <header class="top"><div class="wrap bar">
   <a class="brand" href="/" aria-label="<?= e(SITE) ?>, accueil"><picture class="pic-c"><source srcset="/assets/img/logo-mark-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp"><source srcset="/assets/img/logo-mark-dark.png" media="(prefers-color-scheme: dark)"><source srcset="/assets/img/logo-mark.webp" type="image/webp"><img src="/assets/img/logo-mark.png" alt="" width="556" height="368" decoding="async" fetchpriority="high"></picture><span>Prime Vision Solutions</span></a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-ico" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></button>
@@ -253,7 +261,6 @@ $curSvc = ($page === 'services' && isset($canonicalPath, $k, $services[$k])) ? (
     <?php else: ?>
       <a class="nav-l" href="<?= e($nu) ?>"<?= $page===$nk?' aria-current="page"':'' ?>><?= e($nl) ?></a>
     <?php endif; endforeach; ?>
-    <a class="btn alt hdr-login" href="/admin" rel="nofollow"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Se connecter</span></a>
     <a class="btn hdr-cta" href="/contact"><span>Demander un devis</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </nav>
 </div></header>

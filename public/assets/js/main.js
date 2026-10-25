@@ -12,7 +12,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains('open')
 // Menu : pastille glissante (desktop)
 if(n){
   const links=$('a.nav-l',n),cur=links.find(a=>a.hasAttribute('aria-current')),
-        g=document.createElement('span'),mq=matchMedia('(min-width:1161px)');
+        g=document.createElement('span'),mq=matchMedia('(min-width:1061px)');
   g.className='nav-glider';g.setAttribute('aria-hidden','true');n.prepend(g);
   const to=a=>{
     if(!a||!mq.matches){g.classList.remove('on','rest');return}
