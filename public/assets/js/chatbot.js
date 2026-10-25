@@ -1,109 +1,759 @@
 (() => {
-  const root = document.getElementById('pvs-chat');
+  const root = document.querySelector('[data-pvs-chatbot]');
   if (!root) return;
-  const toggle = root.querySelector('.pvs-chat-toggle');
-  const panel = root.querySelector('.pvs-chat-panel');
-  const close = root.querySelector('.pvs-chat-close');
-  const messages = root.querySelector('.pvs-chat-messages');
-  const actions = root.querySelector('.pvs-chat-actions');
-  const form = root.querySelector('#pvs-chat-lead');
-  const status = root.querySelector('#pvs-chat-form-status');
-  const services = window.PVS_CHAT_SERVICES || {};
-  const base = String(root.dataset.endpoint || '').replace(/\/chatbot-lead$/, '');
-  let chosen = null;
+
+  const catalogEl = root.querySelector('[data-chat-catalog]');
+  let catalog = {};
+  try { catalog = JSON.parse(catalogEl ? catalogEl.textContent : '{}') || {}; } catch (_) { catalog = {}; }
+
+  const toggle = root.querySelector('[data-chat-toggle]');
+  const notice = root.querySelector('[data-chat-notice]');
+  const teaser = root.querySelector('[data-chat-teaser]');
+  const teaserOpen = root.querySelector('[data-chat-teaser-open]');
+  const teaserClose = root.querySelector('[data-chat-teaser-close]');
+  const panel = root.querySelector('[data-chat-panel]');
+  const closeBtn = root.querySelector('[data-chat-close]');
+  const resetBtn = root.querySelector('[data-chat-reset]');
+  const messages = root.querySelector('[data-chat-messages]');
+  const actions = root.querySelector('[data-chat-actions]');
+  const composer = root.querySelector('[data-chat-composer]');
+  const questionInput = root.querySelector('[data-chat-input]');
+  const sendBtn = root.querySelector('[data-chat-send]');
+  const form = root.querySelector('[data-chat-form]');
+  const formTitle = root.querySelector('[data-chat-form-title]');
+  const formIntro = root.querySelector('[data-chat-form-intro]');
+  const formCancel = root.querySelector('[data-chat-form-cancel]');
+  const serviceInput = root.querySelector('[data-chat-service-input]');
+  const statusEl = root.querySelector('[data-chat-status]');
+  const submitBtn = root.querySelector('[data-chat-submit]');
+  const avatarImg = root.querySelector('.pvs-chat-avatar') || root.querySelector('.pvs-chat-launcher-logo');
+  const botAvatarSrc = avatarImg ? (avatarImg.currentSrc || avatarImg.getAttribute('src') || '') : '';
+
+  const leadEndpoint = root.getAttribute('data-endpoint') || '/chatbot-lead';
+  const askEndpoint = leadEndpoint.replace(/\/chatbot-lead$/, '/chatbot-ask');
+  let csrf = root.getAttribute('data-csrf') || '';
+
   let started = false;
-  // Badge « nouveau message » sur le lanceur tant que le chatbot n’a pas été ouvert.
-  let notice = toggle.querySelector('.pvs-chat-notice');
-  if (!notice) {
-    notice = document.createElement('span');
-    notice.className = 'pvs-chat-notice';
-    notice.textContent = '1';
-    notice.setAttribute('aria-label', 'Nouveau message');
-    notice.setAttribute('role', 'status');
-    toggle.appendChild(notice);
-  }
-  const money = n => new Intl.NumberFormat('fr-FR', {maximumFractionDigits:0}).format(n) + ' € HT';
-  function addMessage(text, who='bot') {
-    const row = document.createElement('div'); row.className = 'pvs-chat-message-row ' + who;
+  let currentService = '';
+  let busy = false;
+  let closeTimer = null;
+  let seq = 0;
+  let lastSavedChoices = [];
+  const conversationNotes = [];
+
+  const serviceIcons = {
+    web: '🌐',
+    app: '⚡',
+    shop: '🛍️',
+    ai: '🤖',
+    ux: '🎨',
+    maint: '🛡️',
+    budget: '💶',
+    rdv: '📞',
+    ask: '✨',
+    back: '↩',
+    link: '↗'
+  };
+
+  const scrollBottom = () => {
+    requestAnimationFrame(() => {
+      messages.scrollTo({ top: messages.scrollHeight, behavior: 'smooth' });
+    });
+  };
+
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  const appendInlineFormatted = (parent, text) => {
+    const parts = String(text).split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+    parts.forEach((part) => {
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        const strong = document.createElement('strong');
+        strong.textContent = part.slice(2, -2);
+        parent.appendChild(strong);
+      } else if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+        const em = document.createElement('em');
+        em.textContent = part.slice(1, -1);
+        parent.appendChild(em);
+      } else if (part) {
+        parent.appendChild(document.createTextNode(part));
+      }
+    });
+  };
+
+  const renderRichText = (bubble, text) => {
+    const blocks = String(text || '').trim().split(/\n{2,}/);
+    blocks.forEach((block) => {
+      const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+      if (!lines.length) return;
+      const allBullets = lines.length > 0 && lines.every((l) => /^[•\-]\s+/.test(l));
+      if (allBullets) {
+        const ul = document.createElement('ul');
+        ul.className = 'pvs-chat-list';
+        lines.forEach((line) => {
+          const li = document.createElement('li');
+          appendInlineFormatted(li, line.replace(/^[•\-]\s+/, ''));
+          ul.appendChild(li);
+        });
+        bubble.appendChild(ul);
+        return;
+      }
+      const p = document.createElement('div');
+      p.className = 'pvs-chat-p';
+      lines.forEach((line, idx) => {
+        if (/^[•\-]\s+/.test(line)) {
+          const row = document.createElement('div');
+          row.className = 'pvs-chat-bullet-row';
+          const dot = document.createElement('span');
+          dot.className = 'pvs-chat-bullet-dot';
+          dot.setAttribute('aria-hidden', 'true');
+          dot.textContent = '•';
+          const body = document.createElement('span');
+          appendInlineFormatted(body, line.replace(/^[•\-]\s+/, ''));
+          row.appendChild(dot);
+          row.appendChild(body);
+          p.appendChild(row);
+        } else {
+          if (idx > 0) p.appendChild(document.createElement('br'));
+          appendInlineFormatted(p, line);
+        }
+      });
+      bubble.appendChild(p);
+    });
+  };
+
+  const createAvatar = () => {
+    if (!botAvatarSrc) return null;
+    const avatar = document.createElement('img');
+    avatar.className = 'pvs-chat-message-avatar';
+    avatar.src = botAvatarSrc;
+    avatar.alt = '';
+    avatar.width = 28;
+    avatar.height = 28;
+    avatar.decoding = 'async';
+    return avatar;
+  };
+
+  const addMessage = (text, who = 'bot', extra = {}) => {
+    const row = document.createElement('div');
+    row.className = 'pvs-chat-message-row ' + who;
+
     if (who === 'bot') {
-      const avatar = document.createElement('img'); avatar.className = 'pvs-chat-message-avatar';
-      avatar.src = base + '/assets/img/logo-mark.webp'; avatar.alt = ''; avatar.width = 25; avatar.height = 25; avatar.loading = 'lazy'; avatar.decoding = 'async'; row.appendChild(avatar);
+      const av = createAvatar();
+      if (av) row.appendChild(av);
     }
-    const p = document.createElement('p'); p.className = 'pvs-chat-bubble ' + who; p.textContent = text; row.appendChild(p);
-    messages.appendChild(row); messages.scrollTop = messages.scrollHeight;
-  }
-  function botThinking() {
-    const row = document.createElement('div'); row.className = 'pvs-chat-message-row bot pvs-chat-thinking';
-    const avatar = document.createElement('img'); avatar.className = 'pvs-chat-message-avatar'; avatar.src = base + '/assets/img/logo-mark.webp'; avatar.alt = ''; avatar.width = 25; avatar.height = 25; avatar.decoding = 'async'; row.appendChild(avatar);
-    const dots = document.createElement('p'); dots.className = 'pvs-chat-bubble pvs-chat-typing'; dots.setAttribute('aria-label', 'Le bot est en train d’écrire');
-    for (let i=0;i<3;i++) { const dot=document.createElement('span'); dot.setAttribute('aria-hidden','true'); dots.appendChild(dot); }
-    row.appendChild(dots); messages.appendChild(row); messages.scrollTop = messages.scrollHeight; return row;
-  }
-  function botMessage(text, delay=1100) {
-    const typing = botThinking();
-    // Garder l’indicateur visible assez longtemps pour rendre la réponse plus naturelle.
-    const typingDuration = Math.max(1100, delay);
-    return new Promise(resolve => setTimeout(() => { typing.remove(); addMessage(text, 'bot'); resolve(); }, typingDuration));
-  }
-  function clearActions() { actions.replaceChildren(); }
-  function action(label, fn, secondary=false) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'pvs-chat-choice' + (secondary ? ' secondary' : '');
-    const serviceMatch = Object.values(services).find(s => s.name === label);
-    if (serviceMatch) {
-      const n = (serviceMatch.name + ' ' + serviceMatch.code).toLowerCase();
-      const icon = n.includes('site') || n.includes('web') ? '◎' : n.includes('boutique') || n.includes('e-commerce') || n.includes('commerce') ? '🛒' : n.includes('mobile') || n.includes('application') ? '▣' : n.includes('chatbot') || n.includes('assistant') || n.includes('ia') ? '✣' : n.includes('design') || n.includes('ux') || n.includes('ui') ? '◉' : n.includes('maintenance') || n.includes('support') ? '⚒' : '✦';
-      const glyph = document.createElement('span'); glyph.className = 'pvs-chat-choice-icon'; glyph.setAttribute('aria-hidden','true'); glyph.textContent = icon;
-      const text = document.createElement('span'); text.className = 'pvs-chat-choice-text'; text.textContent = label; b.append(glyph,text);
-    } else b.textContent = label;
-    b.addEventListener('click', fn); actions.appendChild(b); return b;
-  }
-  async function resetFlow() {
-    chosen = null; messages.replaceChildren(); clearActions(); form.hidden = true; form.reset(); status.textContent = '';
-    await botMessage('Bonjour ! Je suis l’assistant virtuel de Prime Vision Solutions. Je vais vous aider à trouver le service adapté à votre projet.', 420);
-    await botMessage('Je peux vous aider à quoi ?', 350);
-    Object.values(services).forEach(s => action(s.name, () => chooseService(s.code)));
-    action('Je souhaite parler à un expert', () => { addMessage('Je souhaite parler à un expert.', 'user'); botMessage('Bien sûr. Choisissez d’abord le service qui vous intéresse, puis vous pourrez demander un rendez-vous.'); }, true);
-  }
-  async function chooseService(code) {
-    const s = services[code]; if (!s) return;
-    chosen = s; clearActions(); addMessage(s.name, 'user'); await botMessage(s.description || 'Nous proposons une prestation adaptée à votre besoin.');
-    if (s.features && s.features.length) await botMessage('Ce service peut notamment inclure : ' + s.features.join(' · ') + '.');
-    if (s.offers && s.offers.length) {
-      const priceText = s.offers.map(o => o.name + ' : à partir de ' + money(o.price).replace(' € HT',' € HT') + (o.suffix || '') + (o.delay ? ' (' + o.delay + ')' : '')).join('\n');
-      addMessage('Nos tarifs indicatifs :\n' + priceText + '\nLes prix sont des prix de départ, hors taxes. Un devis précis sera confirmé après échange.');
-    } else await botMessage('Le tarif dépend du périmètre exact. Nous pouvons vous préparer un devis personnalisé.');
-    action('Oui, je souhaite un rendez-vous', () => requestAppointment(), false);
-    action('Non, merci', () => { addMessage('Non, merci.', 'user'); clearActions(); botMessage('Pas de souci ! Vous pouvez consulter la page de ce service ou revenir me voir quand vous le souhaitez.'); action('Voir ce service', () => { window.location.href = s.url; }, true); action('Choisir un autre service', resetFlow); });
-    action('Choisir un autre service', resetFlow, true);
-  }
-  async function requestAppointment() {
-    addMessage('Oui, je souhaite un rendez-vous.', 'user'); clearActions();
-    await botMessage('Très bien ! Laissez vos coordonnées ci-dessous. L’adresse e-mail est obligatoire afin que notre équipe puisse vous recontacter.');
-    form.hidden = false; form.querySelector('[name="name"]').focus();
-  }
-  toggle.addEventListener('click', () => {
-    const open = panel.hidden; panel.hidden = !open; toggle.setAttribute('aria-expanded', String(open));
-    if (open) {
-      notice.remove();
-      if (!started) { resetFlow(); started = true; }
-      panel.querySelector('.pvs-chat-close').focus();
+
+    const col = document.createElement('div');
+    col.className = 'pvs-chat-msg-col';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'pvs-chat-bubble' + (who === 'user' ? ' user' : '');
+    if (who === 'user') {
+      bubble.textContent = text;
+    } else {
+      renderRichText(bubble, text);
     }
-  });
-  close.addEventListener('click', () => { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); });
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    if (!chosen) { status.textContent = 'Veuillez choisir un service.'; return; }
-    const submit = form.querySelector('[type="submit"]'); submit.disabled = true; status.textContent = 'Envoi en cours…';
-    const fd = new FormData(form);
-    const payload = {csrf: root.dataset.csrf, name: fd.get('name'), phone: fd.get('phone'), email: fd.get('email'), consent: fd.get('consent') === '1', website: fd.get('website'), service: chosen.code};
+    col.appendChild(bubble);
+
+    if (Array.isArray(extra.cards) && extra.cards.length) {
+      const cardsWrap = document.createElement('div');
+      cardsWrap.className = 'pvs-chat-cards';
+      extra.cards.forEach((c, idx) => {
+        if (!c || !c.title) return;
+        const a = document.createElement(c.url ? 'a' : 'div');
+        a.className = 'pvs-chat-card';
+        a.style.setProperty('--i', String(idx));
+        if (c.url) a.href = c.url;
+
+        const top = document.createElement('div');
+        top.className = 'pvs-chat-card-top';
+        const title = document.createElement('strong');
+        title.textContent = c.title;
+        top.appendChild(title);
+        if (c.badge) {
+          const badge = document.createElement('span');
+          badge.className = 'pvs-chat-card-badge';
+          badge.textContent = c.badge;
+          top.appendChild(badge);
+        }
+        a.appendChild(top);
+
+        const cardSub = c.sub || c.meta || '';
+        if (cardSub) {
+          const sub = document.createElement('span');
+          sub.className = 'pvs-chat-card-sub';
+          sub.textContent = cardSub;
+          a.appendChild(sub);
+        }
+
+        if (c.url) {
+          const cta = document.createElement('span');
+          cta.className = 'pvs-chat-card-cta';
+          cta.textContent = 'Consulter →';
+          a.appendChild(cta);
+        }
+        cardsWrap.appendChild(a);
+      });
+      col.appendChild(cardsWrap);
+    }
+
+    if (Array.isArray(extra.sources) && extra.sources.length) {
+      const srcWrap = document.createElement('div');
+      srcWrap.className = 'pvs-chat-sources';
+      extra.sources.forEach((s) => {
+        const tag = document.createElement('span');
+        tag.className = 'pvs-chat-source-tag';
+        tag.textContent = '✦ ' + s;
+        srcWrap.appendChild(tag);
+      });
+      col.appendChild(srcWrap);
+    }
+
+    row.appendChild(col);
+    messages.appendChild(row);
+    scrollBottom();
+  };
+
+  const showTyping = (labelText = '') => {
+    const row = document.createElement('div');
+    row.className = 'pvs-chat-message-row bot';
+    const av = createAvatar();
+    if (av) row.appendChild(av);
+
+    const bubble = document.createElement('div');
+    bubble.className = 'pvs-chat-bubble pvs-chat-typing';
+    bubble.setAttribute('aria-label', 'L’assistant prépare sa réponse');
+    const dots = document.createElement('span');
+    dots.className = 'pvs-chat-typing-dots';
+    dots.innerHTML = '<i></i><i></i><i></i>';
+    bubble.appendChild(dots);
+    if (labelText) {
+      const lbl = document.createElement('small');
+      lbl.className = 'pvs-chat-typing-label';
+      lbl.textContent = labelText;
+      bubble.appendChild(lbl);
+    }
+    row.appendChild(bubble);
+    messages.appendChild(row);
+    scrollBottom();
+    return row;
+  };
+
+  const addBotSequence = async (texts, token, extraLast = {}) => {
+    for (let i = 0; i < texts.length; i++) {
+      if (token !== seq) return false;
+      const typing = showTyping();
+      const delay = Math.min(820, Math.max(360, texts[i].length * 4.5));
+      await wait(delay);
+      typing.remove();
+      if (token !== seq) return false;
+      addMessage(texts[i], 'bot', i === texts.length - 1 ? extraLast : {});
+      if (i < texts.length - 1) await wait(160);
+    }
+    return token === seq;
+  };
+
+  const setChoices = (items) => {
+    lastSavedChoices = items;
+    actions.innerHTML = '';
+    actions.hidden = !items || items.length === 0;
+    if (!items || !items.length) return;
+
+    items.forEach((item, idx) => {
+      if (item.href) {
+        const link = document.createElement('a');
+        link.href = item.href;
+        link.className = 'pvs-chat-choice' + (item.secondary ? ' secondary' : '');
+        link.style.setProperty('--i', String(idx));
+        const ic = document.createElement('span');
+        ic.className = 'pvs-chat-choice-icon';
+        ic.setAttribute('aria-hidden', 'true');
+        ic.textContent = item.icon || serviceIcons.link;
+        const tx = document.createElement('span');
+        tx.className = 'pvs-chat-choice-text';
+        tx.textContent = item.label;
+        link.appendChild(ic);
+        link.appendChild(tx);
+        actions.appendChild(link);
+        return;
+      }
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pvs-chat-choice' + (item.secondary ? ' secondary' : '') + (item.accent ? ' accent' : '');
+      btn.style.setProperty('--i', String(idx));
+      const icon = document.createElement('span');
+      icon.className = 'pvs-chat-choice-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = item.icon || '✦';
+      const label = document.createElement('span');
+      label.className = 'pvs-chat-choice-text';
+      label.textContent = item.label;
+      btn.appendChild(icon);
+      btn.appendChild(label);
+      btn.addEventListener('click', item.onClick);
+      actions.appendChild(btn);
+    });
+    scrollBottom();
+  };
+
+  const hideForm = (restoreChoices = false) => {
+    form.hidden = true;
+    composer.hidden = false;
+    statusEl.textContent = '';
+    statusEl.classList.remove('ok');
+    if (restoreChoices && lastSavedChoices.length) {
+      setChoices(lastSavedChoices);
+    }
+  };
+
+  const homeChoices = () => {
+    const items = Object.values(catalog).map((svc) => ({
+      icon: serviceIcons[svc.code] || '✦',
+      label: svc.name,
+      onClick: () => selectService(svc.code)
+    }));
+    items.push({
+      icon: serviceIcons.budget,
+      label: 'Quel budget prévoir ?',
+      secondary: true,
+      onClick: () => submitQuestion('Quels sont vos tarifs et quel budget prévoir ?')
+    });
+    items.push({
+      icon: serviceIcons.rdv,
+      label: 'Être rappelé par un expert',
+      accent: true,
+      onClick: () => openLead(currentService || 'autre')
+    });
+    return items;
+  };
+
+  const showHomeChoices = () => {
+    hideForm(false);
+    setChoices(homeChoices());
+  };
+
+  const selectService = async (code, silentUser = false) => {
+    const svc = catalog[code];
+    if (!svc) return;
+    const token = ++seq;
+    currentService = code;
+    hideForm(false);
+    setChoices([]);
+
+    if (!silentUser) {
+      addMessage(svc.name, 'user');
+      conversationNotes.push('Service consulté : ' + svc.name);
+    }
+
+    const intro = '**' + svc.name + '** — ' + svc.short
+      + (svc.delay ? '\n• **Délai moyen** : ' + svc.delay : '');
+
+    const offerCards = Array.isArray(svc.offers)
+      ? svc.offers.map((o) => ({
+          title: o.name,
+          badge: 'Dès ' + o.price,
+          sub: o.desc,
+          url: svc.slug
+        }))
+      : [];
+
+    const extraText = offerCards.length
+      ? 'Voici nos formules indicatives pour **' + svc.name + '** (devis détaillé gratuit sous 48 h) :'
+      : 'Chaque projet est chiffré sur mesure après un premier échange gratuit de 30 minutes.';
+
+    if (!await addBotSequence([intro, extraText], token, {
+      cards: offerCards,
+      sources: ['Catalogue & Tarifs']
+    })) return;
+
+    setChoices([
+      {
+        icon: serviceIcons.rdv,
+        label: 'Être rappelé pour ce service',
+        accent: true,
+        onClick: () => openLead(code)
+      },
+      {
+        icon: serviceIcons.ask,
+        label: 'Quels livrables sont inclus ?',
+        onClick: () => submitQuestion('Que comprennent vos offres pour ' + svc.name + ' ?')
+      },
+      {
+        icon: serviceIcons.link,
+        label: 'Voir la page dédiée',
+        secondary: true,
+        href: svc.slug
+      },
+      {
+        icon: serviceIcons.back,
+        label: 'Tous les services',
+        secondary: true,
+        onClick: () => {
+          currentService = '';
+          addMessage('Voir tous les services', 'user');
+          const next = ++seq;
+          setChoices([]);
+          addBotSequence(['Bien sûr ! Choisissez un domaine ci-dessous ou posez-moi directement votre question :'], next)
+            .then((ok) => { if (ok) showHomeChoices(); });
+        }
+      }
+    ]);
+  };
+
+  const openLead = (code = '') => {
+    seq++;
+    const resolved = code && catalog[code] ? code : (currentService && catalog[currentService] ? currentService : 'autre');
+    const svc = catalog[resolved];
+    serviceInput.value = resolved;
+
+    if (svc) {
+      formTitle.textContent = 'Rappel expert · ' + svc.name;
+      formIntro.textContent = 'Laissez vos coordonnées : un expert Prime Vision Solutions vous rappelle sous 24 h ouvrées au sujet de « ' + svc.name + ' ».';
+    } else {
+      formTitle.textContent = 'Être rappelé par un expert';
+      formIntro.textContent = 'Laissez vos coordonnées : un expert Prime Vision Solutions vous rappelle sous 24 h ouvrées, sans engagement.';
+    }
+
+    actions.hidden = true;
+    composer.hidden = true;
+    form.hidden = false;
+    statusEl.textContent = '';
+    const first = form.querySelector('input[name="name"]');
+    if (first) setTimeout(() => first.focus(), 80);
+    scrollBottom();
+  };
+
+  const mapSuggestionsToChoices = (suggestions) => {
+    if (!Array.isArray(suggestions) || !suggestions.length) {
+      return [
+        { icon: serviceIcons.rdv, label: 'Être rappelé par un expert', accent: true, onClick: () => openLead(currentService || 'autre') },
+        { icon: serviceIcons.back, label: 'Parcourir nos services', secondary: true, onClick: showHomeChoices }
+      ];
+    }
+    return suggestions.map((s) => {
+      const act = s.action || 'ask';
+      if (act === 'lead') {
+        return {
+          icon: serviceIcons.rdv,
+          label: s.label || 'Être rappelé',
+          accent: true,
+          onClick: () => openLead(s.value || currentService || 'autre')
+        };
+      }
+      if (act === 'service' && catalog[s.value]) {
+        return {
+          icon: serviceIcons[s.value] || '✦',
+          label: s.label || catalog[s.value].name,
+          onClick: () => selectService(s.value)
+        };
+      }
+      if (act === 'home' || act === 'reset') {
+        return {
+          icon: serviceIcons.back,
+          label: s.label || 'Voir tous les services',
+          secondary: true,
+          onClick: showHomeChoices
+        };
+      }
+      if (act === 'link' && s.value) {
+        return {
+          icon: serviceIcons.link,
+          label: s.label || 'Consulter la page',
+          secondary: true,
+          href: s.value
+        };
+      }
+      return {
+        icon: serviceIcons.ask,
+        label: s.label || 'En savoir plus',
+        onClick: () => submitQuestion(s.value || s.label || '')
+      };
+    });
+  };
+
+  const localFallbackAnswer = (q) => {
+    const low = q.toLowerCase();
+    for (const svc of Object.values(catalog)) {
+      if (low.includes(svc.code) || low.includes(svc.name.toLowerCase().split(' ')[0])) {
+        const prices = (svc.offers || []).map((o) => o.name + ' (' + o.price + ')').join(', ');
+        return {
+          answer: '**' + svc.name + '** : ' + svc.short + (prices ? '\n• **Formules** : ' + prices : ''),
+          service: svc.code,
+          sources: ['Catalogue local'],
+          cards: (svc.offers || []).map((o) => ({ title: o.name, badge: 'Dès ' + o.price, sub: o.desc, url: svc.slug })),
+          suggestions: [
+            { label: 'Être rappelé pour ce service', action: 'lead', value: svc.code },
+            { label: 'Tous nos services', action: 'home', value: '' }
+          ]
+        };
+      }
+    }
+    return {
+      answer: 'La connexion semble momentanément interrompue, mais vous pouvez parcourir nos services ci-dessous ou demander à être rappelé par un expert.',
+      sources: [],
+      cards: [],
+      suggestions: [
+        { label: 'Parcourir nos 6 services', action: 'home', value: '' },
+        { label: 'Être rappelé par un expert', action: 'lead', value: currentService || 'autre' }
+      ]
+    };
+  };
+
+  const submitQuestion = async (rawQuestion) => {
+    const question = String(rawQuestion || '').trim();
+    if (!question || busy) return;
+
+    busy = true;
+    const token = ++seq;
+    hideForm(false);
+    questionInput.value = '';
+    sendBtn.classList.remove('is-ready');
+    sendBtn.disabled = true;
+
+    addMessage(question, 'user');
+    conversationNotes.push('Q : ' + question);
+    if (conversationNotes.length > 8) conversationNotes.shift();
+
+    setChoices([]);
+    const typing = showTyping('Recherche dans nos offres & guides…');
+    const startedAt = performance.now();
+
+    let payload = null;
     try {
-      const response = await fetch(root.dataset.endpoint, {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body:JSON.stringify(payload), credentials:'same-origin'});
-      const result = await response.json();
-      if (!response.ok || !result.ok) throw new Error(result.message || 'Une erreur est survenue.');
-      addMessage(result.message); form.hidden = true; clearActions();
-      if (!result.mail_sent) addMessage('Si besoin, vous pouvez également écrire directement à contact@primevisionsolutions.fr.');
-      root.dataset.csrf = '';
-    } catch (err) { status.textContent = err.message || 'Impossible d’envoyer la demande. Réessayez.'; }
-    finally { submit.disabled = false; }
+      const response = await fetch(askEndpoint, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          csrf,
+          question,
+          service: currentService
+        })
+      });
+      payload = await response.json().catch(() => null);
+      if (!response.ok || !payload || !payload.ok) {
+        if (response.status === 429 && payload && payload.message) {
+          payload = { ok: true, answer: payload.message, sources: [], cards: [], suggestions: [] };
+        } else {
+          payload = localFallbackAnswer(question);
+        }
+      }
+    } catch (_) {
+      payload = localFallbackAnswer(question);
+    }
+
+    const elapsed = performance.now() - startedAt;
+    if (elapsed < 380) await wait(380 - elapsed);
+    typing.remove();
+    busy = false;
+    sendBtn.disabled = false;
+
+    if (token !== seq) return;
+
+    const detectedSvc = payload.detected_service || payload.service || '';
+    if (detectedSvc && catalog[detectedSvc] && detectedSvc !== 'autre') {
+      currentService = detectedSvc;
+    }
+
+    addMessage(payload.answer || 'Comment puis-je vous aider ?', 'bot', {
+      sources: payload.sources || [],
+      cards: payload.cards || []
+    });
+
+    if (payload.open_lead) {
+      setChoices(mapSuggestionsToChoices(payload.suggestions));
+      await wait(240);
+      openLead(detectedSvc || currentService || 'autre');
+      return;
+    }
+
+    setChoices(mapSuggestionsToChoices(payload.suggestions));
+  };
+
+  const startConversation = async () => {
+    const token = ++seq;
+    messages.innerHTML = '';
+    actions.innerHTML = '';
+    currentService = '';
+    hideForm(false);
+
+    if (!await addBotSequence([
+      'Bonjour 👋 Je suis l’assistant hybride **Prime Vision Solutions**.',
+      '**Choisissez un service** ci-dessous ou **posez librement votre question** (tarifs, délais, SEO, budget, méthode…) :'
+    ], token)) return;
+
+    showHomeChoices();
+  };
+
+  const dismissTeaser = () => {
+    if (!teaser || teaser.hidden) return;
+    teaser.classList.add('is-hiding');
+    try { sessionStorage.setItem('pvs_chat_teaser_off', '1'); } catch (_) {}
+    setTimeout(() => {
+      teaser.hidden = true;
+      teaser.classList.remove('is-hiding');
+    }, 220);
+  };
+
+  const openPanel = () => {
+    if (closeTimer) {
+      clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+    dismissTeaser();
+    panel.hidden = false;
+    panel.classList.remove('is-closing');
+    root.classList.add('is-open');
+    toggle.setAttribute('aria-expanded', 'true');
+    toggle.setAttribute('aria-label', 'Fermer l’assistant Prime Vision Solutions');
+    if (notice) notice.hidden = true;
+
+    if (!started) {
+      started = true;
+      startConversation();
+    }
+    if (window.matchMedia('(min-width: 641px)').matches && questionInput && composer && !composer.hidden) {
+      setTimeout(() => questionInput.focus({ preventScroll: true }), 260);
+    }
+  };
+
+  const closePanel = () => {
+    if (panel.hidden) return;
+    root.classList.remove('is-open');
+    panel.classList.add('is-closing');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', 'Ouvrir l’assistant Prime Vision Solutions');
+    closeTimer = setTimeout(() => {
+      panel.hidden = true;
+      panel.classList.remove('is-closing');
+      closeTimer = null;
+    }, 210);
+  };
+
+  toggle.addEventListener('click', () => {
+    if (panel.hidden || panel.classList.contains('is-closing')) openPanel();
+    else closePanel();
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', closePanel);
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      conversationNotes.length = 0;
+      startConversation();
+    });
+  }
+
+  if (formCancel) {
+    formCancel.addEventListener('click', () => {
+      hideForm(true);
+      if (!actions.children.length) showHomeChoices();
+    });
+  }
+
+  if (teaserOpen) teaserOpen.addEventListener('click', openPanel);
+  if (teaserClose) teaserClose.addEventListener('click', dismissTeaser);
+
+  // Apparition fluide de la bulle d’aperçu sur ordinateur si non ouverte
+  setTimeout(() => {
+    if (started || !panel.hidden || !teaser) return;
+    try { if (sessionStorage.getItem('pvs_chat_teaser_off') === '1') return; } catch (_) {}
+    if (window.matchMedia('(min-width: 720px)').matches) {
+      teaser.hidden = false;
+    }
+  }, 2400);
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || panel.hidden) return;
+    if (!form.hidden) {
+      hideForm(true);
+      if (!actions.children.length) showHomeChoices();
+      return;
+    }
+    closePanel();
+    toggle.focus();
+  });
+
+  questionInput.addEventListener('input', () => {
+    sendBtn.classList.toggle('is-ready', questionInput.value.trim().length > 0);
+  });
+
+  composer.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitQuestion(questionInput.value);
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    statusEl.textContent = '';
+    statusEl.classList.remove('ok');
+
+    const data = new FormData(form);
+    const payload = {
+      csrf,
+      service: String(data.get('service') || currentService || 'autre').trim(),
+      name: String(data.get('name') || '').trim(),
+      phone: String(data.get('phone') || '').trim(),
+      email: String(data.get('email') || '').trim(),
+      consent: Boolean(data.get('consent')),
+      website: String(data.get('website') || '').trim(),
+      context: conversationNotes.join(' | ')
+    };
+
+    if (!payload.name || !payload.phone || !payload.email) {
+      statusEl.textContent = 'Merci de renseigner votre nom, votre téléphone et votre e-mail.';
+      return;
+    }
+    if (!payload.consent) {
+      statusEl.textContent = 'Merci de cocher la case d’accord pour être recontacté.';
+      return;
+    }
+
+    submitBtn.disabled = true;
+    const labelSpan = submitBtn.querySelector('span');
+    const prevLabel = labelSpan ? labelSpan.textContent : '';
+    if (labelSpan) labelSpan.textContent = 'Envoi en cours…';
+
+    try {
+      const response = await fetch(leadEndpoint, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result || !result.ok) {
+        statusEl.textContent = (result && result.message)
+          ? result.message
+          : 'L’envoi n’a pas abouti. Réessayez dans un instant.';
+        return;
+      }
+
+      if (result.next_csrf) {
+        csrf = result.next_csrf;
+        root.setAttribute('data-csrf', csrf);
+      }
+
+      form.reset();
+      hideForm(false);
+      addMessage(result.message || 'Votre demande est bien enregistrée !', 'bot', {
+        sources: ['Confirmation de rendez-vous']
+      });
+      setChoices([
+        { icon: serviceIcons.ask, label: 'Comment se passe le 1er échange ?', onClick: () => submitQuestion('Comment se passe votre méthode de travail et le cadrage ?') },
+        { icon: serviceIcons.back, label: 'Parcourir d’autres services', secondary: true, onClick: showHomeChoices }
+      ]);
+    } catch (_) {
+      statusEl.textContent = 'Connexion indisponible. Vérifiez votre accès internet puis réessayez.';
+    } finally {
+      submitBtn.disabled = false;
+      if (labelSpan && prevLabel) labelSpan.textContent = prevLabel;
+    }
   });
 })();
