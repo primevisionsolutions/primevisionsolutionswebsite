@@ -6,10 +6,10 @@ include TEMPLATES_PATH.'/header.php';
 ?>
 <section class="band dark center" style="padding-bottom:3.5rem"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
   <div class="wrap" style="position:relative">
-    <p class="rz-kicker" data-r style="justify-content:center">Informations juridiques</p>
-    <h1 class="post-h1" data-r style="--i:1">Mentions légales</h1>
-    <p class="lead" data-r style="--i:2">Informations relatives à l’éditeur, à l’hébergement et à l’utilisation du site primevisionsolutions.fr.</p>
-    <p class="post-meta center-meta" data-r style="--i:3"><span>Dernière mise à jour : <time datetime="2026-10-20">20 octobre 2026</time></span></p>
+    <p class="rz-kicker" data-r style="justify-content:center"><?= e(t('leg.kicker')) ?></p>
+    <h1 class="post-h1" data-r style="--i:1"><?= e(t('leg.h1')) ?></h1>
+    <p class="lead" data-r style="--i:2"><?= e(t('leg.lead')) ?></p>
+    <p class="post-meta center-meta" data-r style="--i:3"><span><time datetime="2026-10-20"><?= e(blog_date('2026-10-20')) ?></time></span></p>
   </div>
 </section>
 

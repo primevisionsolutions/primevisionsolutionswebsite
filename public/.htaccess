@@ -32,6 +32,7 @@ RewriteRule ^ index.php [L,QSA]
 
 AddType application/manifest+json .webmanifest
 AddType image/webp .webp
+AddType font/woff2 .woff2
 
 # Compression Gzip / Deflate (compatible hébergement mutualisé IONOS)
 <IfModule mod_deflate.c>

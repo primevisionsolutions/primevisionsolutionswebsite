@@ -11,6 +11,9 @@ function cms_key(string $f): string {
   if ($f === 'admin.json') return 'admin';
   if ($f === 'attempts.json') return 'attempts';
   if ($f === 'hidden.json') return 'hidden';
+  if ($f === 'preview_secret.json') return 'preview_secret';
+  if (preg_match('#^revisions/articles/([a-z0-9-]+)\.json$#', $f, $m)) return 'article_rev:'.$m[1];
+  if (preg_match('#^revisions/pages/([a-z0-9-]+)\.json$#', $f, $m)) return 'page_rev:'.$m[1];
   if (preg_match('#^pages/([a-z0-9-]+)\.json$#', $f, $m)) return 'page:'.$m[1];
   if (preg_match('#^articles/([a-z0-9-]+)\.json$#', $f, $m)) return 'article:'.$m[1];
   if (preg_match('#^realisations/([a-z0-9-]+)\.json$#', $f, $m)) return 'realisation:'.$m[1];
@@ -29,8 +32,12 @@ function cms_json(string $f, array $default = []): array {
 function cms_save(string $f, array $d): bool {
   if (cms_db_enabled()) {
     try {
+      $db = cms_db();
       $key = cms_key($f); $json = json_encode($d, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
-      $st = cms_db()->prepare('INSERT INTO cms_records (record_key, record_value, updated_at) VALUES (:k, :v, NOW()) ON DUPLICATE KEY UPDATE record_value = VALUES(record_value), updated_at = NOW()');
+      $sql = ((string)$db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite')
+        ? 'INSERT INTO cms_records (record_key, record_value, updated_at) VALUES (:k, :v, CURRENT_TIMESTAMP) ON CONFLICT(record_key) DO UPDATE SET record_value = excluded.record_value, updated_at = CURRENT_TIMESTAMP'
+        : 'INSERT INTO cms_records (record_key, record_value, updated_at) VALUES (:k, :v, NOW()) ON DUPLICATE KEY UPDATE record_value = VALUES(record_value), updated_at = NOW()';
+      $st = $db->prepare($sql);
       return $st->execute(['k'=>$key, 'v'=>$json]);
     } catch (Throwable $e) { error_log('CMS save failed: '.$e->getMessage()); return false; }
   }
@@ -72,3 +79,28 @@ function cms_clients(): array {
   }
   return ['title'=>($d['title']??'')?:'Ils nous font confiance','items'=>$items];
 }
+
+// Jeton HMAC signé pour prévisualiser un brouillon d'article ou de page sans le rendre public.
+function pvs_preview_secret(): string {
+  static $secret = null;
+  if ($secret !== null) return $secret;
+  $stored = cms_json('preview_secret.json');
+  if (!empty($stored['secret']) && is_string($stored['secret']) && strlen($stored['secret']) >= 32) {
+    return $secret = $stored['secret'];
+  }
+  $generated = bin2hex(random_bytes(32));
+  if (cms_save('preview_secret.json', ['secret' => $generated, 'created_at' => date('Y-m-d H:i:s')])) {
+    return $secret = $generated;
+  }
+  $cfg = function_exists('app_config') ? app_config() : [];
+  return $secret = hash('sha256', 'pvs-preview-fallback|'.json_encode($cfg).'|'.ROOT_PATH);
+}
+
+function pvs_preview_token(string $type, string $slug): string {
+  return substr(hash_hmac('sha256', $type.':'.$slug, pvs_preview_secret()), 0, 32);
+}
+
+function pvs_preview_token_ok(string $type, string $slug, string $given): bool {
+  return $slug !== '' && $given !== '' && hash_equals(pvs_preview_token($type, $slug), $given);
+}
+

@@ -22,10 +22,12 @@ require_once SRC_PATH.'/Core/base.php';       // PVS_BASE (sous-dossier local un
 require_once SRC_PATH.'/Core/session.php';    // sessions durcies
 require_once SRC_PATH.'/Support/helpers.php'; // e(), photo(), euro(), icon()…
 require_once SRC_PATH.'/Cms/cms.php';         // couche CMS (MySQL ou JSON)
+require_once SRC_PATH.'/Cms/i18n.php';        // textes du site en base + multilingue
 require_once SRC_PATH.'/Cms/blog-data.php';   // articles
 require_once SRC_PATH.'/Cms/realisations.php'; // réalisations
 
 Security::boot();
+$pvsLang = pvs_boot_locale();
 
 // ---- Identité du site : config/site.php + coordonnées éditées dans /admin
 $siteDefaults = require CONFIG_PATH.'/site.php';
@@ -46,11 +48,21 @@ $appPrivate = app_config();
 define('TURNSTILE_SITE',   (string)($appPrivate['turnstile']['site_key'] ?? ''));
 define('TURNSTILE_SECRET', (string)($appPrivate['turnstile']['secret_key'] ?? ''));
 
-// ---- Catalogue : config/catalog.php, remplacé par la base si elle est configurée
+// ---- Catalogue : config/catalog.php, fusionné clé par clé avec la base (ou JSON local) puis localisé
 $__catalog = require CONFIG_PATH.'/catalog.php';
-if (cms_db_enabled()) {
-  $stored = cms_json('catalog.json');
-  foreach (['services', 'slugs', 'tarifs', 'projects', 'faq'] as $k) if (isset($stored[$k]) && is_array($stored[$k])) $__catalog[$k] = $stored[$k];
+$stored = cms_json('catalog.json');
+foreach (['services', 'tarifs'] as $k) {
+  if (isset($stored[$k]) && is_array($stored[$k])) {
+    foreach ($stored[$k] as $sk => $sv) {
+      if (isset($__catalog[$k][$sk])) $__catalog[$k][$sk] = $sv;
+    }
+  }
 }
+foreach (['projects', 'faq'] as $k) {
+  if (isset($stored[$k]) && is_array($stored[$k])) $__catalog[$k] = $stored[$k];
+}
+$__rawCatalog = $__catalog; // copie brute (non traduite) accessible par l'administration
+$__catalog = pvs_localized_catalog($__catalog, $pvsLang);
 ['services' => $services, 'slugs' => $slugs, 'tarifs' => $tarifs, 'projects' => $projects, 'faq' => $faq] = $__catalog;
-unset($__catalog, $stored, $k, $label, $url);
+$GLOBALS['__pvs_raw_catalog'] = $__rawCatalog;
+unset($__catalog, $__rawCatalog, $stored, $k, $label, $url);

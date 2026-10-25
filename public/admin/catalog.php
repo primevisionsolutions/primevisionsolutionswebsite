@@ -4,7 +4,16 @@ require dirname(__DIR__, 2).'/src/Admin/lib.php'; need_login();
 // Validation du catalogue avant enregistrement : structure, types, longueurs, pas de HTML.
 function catalog_check(array $c): array {
   $errs = [];
-  $fixed = ['web'=>'creation-site-web','shop'=>'creation-boutique-en-ligne','app'=>'application-sur-mesure','ai'=>'chatbot-ia-et-automatisation','ux'=>'design-ui-ux','maint'=>'maintenance-site-web'];
+  $fixed = [
+    'web'    => 'creation-site-web',
+    'shop'   => 'creation-boutique-en-ligne',
+    'app'    => 'application-sur-mesure',
+    'mobile' => 'developpement-application-mobile-ios-android',
+    'ai'     => 'chatbot-ia-et-automatisation',
+    'data'   => 'analyse-ingenierie-donnees-data-science',
+    'ux'     => 'design-ui-ux',
+    'maint'  => 'maintenance-site-web',
+  ];
   $codes = array_keys($fixed); sort($codes);
   $list = fn($v) => is_array($v) && array_is_list($v);
   $txt = function ($v, int $max, string $at, bool $empty = false) use (&$errs): void {
@@ -13,7 +22,7 @@ function catalog_check(array $c): array {
   };
   foreach (['services','slugs','tarifs'] as $sec) {
     $have = array_keys($c[$sec]); sort($have);
-    if ($have != $codes) $errs[] = "La section '$sec' doit contenir exactement les codes web, shop, app, ai, ux, maint.";
+    if ($have != $codes) $errs[] = "La section '$sec' doit contenir exactement les codes web, shop, app, mobile, ai, data, ux, maint.";
   }
   if ($errs) return $errs;
   foreach ($fixed as $k => $slug) {
@@ -38,7 +47,7 @@ function catalog_check(array $c): array {
   return $errs;
 }
 
-$errs=[]; $catalog=cms_json('catalog.json');
+$errs=[]; $catalog = $GLOBALS['__pvs_raw_catalog'] ?? cms_json('catalog.json');
 if (!$catalog) {
   $catalog=['services'=>$services,'slugs'=>$slugs,'tarifs'=>$tarifs,'projects'=>$projects,'faq'=>$faq];
 }
@@ -49,7 +58,28 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
   else {
     foreach (['services','slugs','tarifs','projects','faq'] as $key) if (!isset($parsed[$key]) || !is_array($parsed[$key])) $errs[]="La section '$key' est obligatoire et doit être un tableau/objet JSON.";
     if (!$errs) $errs = catalog_check($parsed);
-    if (!$errs && cms_save('catalog.json',$parsed)) { flash('Catalogue enregistré en base de données.'); go('/admin/catalog.php'); }
+    if (!$errs && cms_save('catalog.json',$parsed)) {
+      $syncFr = [];
+      foreach ($parsed['services'] as $ck => $cs) {
+        $syncFr["cat.svc.$ck.name"] = (string)$cs[0];
+        $syncFr["cat.svc.$ck.desc"] = (string)$cs[1];
+        foreach ($cs[2] as $cpi => $cpt) $syncFr["cat.svc.$ck.pt.$cpi"] = (string)$cpt;
+      }
+      foreach ($parsed['tarifs'] as $ck => [$cu, $coffs]) {
+        foreach ($coffs as $coi => $co) {
+          $syncFr["cat.trf.$ck.$coi.name"] = (string)$co[0];
+          $syncFr["cat.trf.$ck.$coi.delay"] = (string)$co[2];
+          foreach ($co[3] as $cfi => $cft) $syncFr["cat.trf.$ck.$coi.ft.$cfi"] = (string)$cft;
+        }
+      }
+      foreach ($parsed['faq'] as $cqi => $cqa) {
+        $syncFr["cat.faq.$cqi.q"] = (string)$cqa[0];
+        $syncFr["cat.faq.$cqi.a"] = (string)$cqa[1];
+      }
+      pvs_save_site_texts('fr', $syncFr);
+      flash('Catalogue enregistré en base de données.');
+      go('/admin/catalog.php');
+    }
     elseif (!$errs) $errs[]='Échec d’enregistrement. Vérifiez la connexion MySQL et les journaux PHP.';
     if (is_array($parsed)) $catalog=$parsed;
   }
@@ -57,6 +87,13 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 head('Services et tarifs','catalog');
 foreach ($errs as $e) echo '<p class="fl err" role="alert">'.h($e).'</p>';
 ?>
-<div class="card"><h2>Catalogue éditorial</h2><p class="mut">Les services, URL historiques, offres, fonctionnalités, réalisations et FAQ sont stockés dans MySQL. Ce formulaire utilise le format JSON pour conserver la structure existante. Avant modification, faites une sauvegarde. Ne supprimez pas les codes web, shop, app, ai, ux et maint ni leurs slugs historiques. Les textes ne peuvent pas contenir de HTML (&lt; &gt; et guillemets droits refusés).</p>
+<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+  <div>
+    <h2 style="margin-bottom:.25rem">Éditeur visuel recommandé (Textes, Prix HT &amp; Multilingue)</h2>
+    <p class="mut" style="margin:0">Pour modifier vos tarifs HT, titres d’offres, services et traductions sans toucher au format JSON, utilisez l’interface dédiée.</p>
+  </div>
+  <a class="btn" href="/admin/texts.php?section=catalog"><?= aico('edit') ?> Ouvrir Textes &amp; prix du site</a>
+</div>
+<div class="card"><h2>Catalogue éditorial (Mode JSON avancé)</h2><p class="mut">Les services, URL historiques, offres, fonctionnalités, réalisations et FAQ sont stockés dans MySQL. Ce formulaire utilise le format JSON pour conserver la structure existante. Avant modification, faites une sauvegarde. Ne supprimez pas les codes web, shop, app, ai, ux et maint ni leurs slugs historiques. Les textes ne peuvent pas contenir de HTML (&lt; &gt; et guillemets droits refusés).</p>
 <form method="post"><input type="hidden" name="csrf" value="<?= h(csrf()) ?>"><label for="catalog">Catalogue JSON</label><textarea id="catalog" name="catalog" rows="32" spellcheck="false" style="font-family:ui-monospace,monospace;font-size:13px"><?= h(json_encode($catalog,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)) ?></textarea><div class="bar"><button class="btn">Enregistrer le catalogue</button><a class="btn alt" href="/admin/catalog.php">Annuler</a></div></form></div>
 <?php foot();

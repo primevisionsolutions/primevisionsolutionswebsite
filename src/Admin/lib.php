@@ -42,8 +42,8 @@ function reserved(string $s): bool {
 
 // Ne garde que les balises et attributs sûrs (pas de script, iframe, onclick, javascript:…).
 function clean_html(string $html): string {
-  $ok = ['p'=>[],'h2'=>[],'h3'=>[],'h4'=>[],'ul'=>[],'ol'=>[],'li'=>[],'strong'=>[],'b'=>[],'em'=>[],'i'=>[],'br'=>[],'hr'=>[],'blockquote'=>[],'code'=>[],'pre'=>[],'div'=>[],'span'=>[],
-         'table'=>[],'caption'=>[],'thead'=>[],'tbody'=>[],'tr'=>[],'td'=>[],'th'=>['scope'],'a'=>['href','target','rel'],'img'=>['src','alt','width','height']];
+  $ok = ['p'=>[],'h2'=>[],'h3'=>[],'h4'=>[],'ul'=>[],'ol'=>[],'li'=>[],'strong'=>[],'b'=>[],'em'=>[],'i'=>[],'u'=>[],'s'=>[],'br'=>[],'hr'=>[],'blockquote'=>[],'code'=>[],'pre'=>[],'div'=>[],'span'=>[],
+         'table'=>[],'caption'=>[],'thead'=>[],'tbody'=>[],'tr'=>[],'td'=>['colspan','rowspan'],'th'=>['scope','colspan','rowspan'],'a'=>['href','target','rel'],'img'=>['src','alt','width','height']];
   $d = new DOMDocument(); libxml_use_internal_errors(true);
   $d->loadHTML('<?xml encoding="utf-8"?><div id="r">'.$html.'</div>');
   libxml_clear_errors();
@@ -104,6 +104,7 @@ function aico(string $n): string {
     'edit'   => '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
     'trash'  => '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/>',
     'shield' => '<path d="M12 3l8 3.5V12c0 5-3.4 8.2-8 9.8-4.6-1.6-8-4.8-8-9.8V6.5z"/>',
+    'globe'  => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18"/>',
   ];
   return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'.($p[$n] ?? '').'</svg>';
 }
@@ -240,7 +241,10 @@ td img.lg{display:block}
 
 /* ---------- Formulaires ---------- */
 label{display:block;margin:1.05rem 0 .35rem;font-size:.9rem;font-weight:600}
-.card>label:first-child,.card>form>label:first-child,.row>div:first-child>label:first-child{margin-top:0}
+.card>label:first-child,.card>form>label:first-child,.row>div>label:first-child{margin-top:0}
+label:has(>input:not([type=checkbox]):not([type=radio]),>select,>textarea){margin-bottom:0}
+label>input:not([type=checkbox]):not([type=radio]),label>select,label>textarea{margin-top:.35rem}
+label>.ref-fr+input,label>.ref-fr+select,label>.ref-fr+textarea{margin-top:0}
 label small{font-size:.84rem}
 label:has(>input[type=checkbox]){display:flex;align-items:center;gap:.6rem;font-weight:500}
 input,select,textarea{width:100%;padding:.65rem .85rem;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font:inherit;transition:border-color .2s,box-shadow .2s,background .2s}
@@ -253,7 +257,10 @@ input[type=file]{padding:.5rem;background:var(--surface2);border-style:dashed;cu
 input[type=file]::file-selector-button{margin-right:.8rem;padding:.35rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 select{appearance:none;padding-right:2.4rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A96B4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center;background-size:1.1rem}
 textarea{resize:vertical;min-height:5.5rem;line-height:1.5}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:0 1.2rem}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.95rem 1.2rem;margin-top:1.05rem;align-items:end}
+.row:has(>.offer-box){align-items:stretch}
+.row>div{min-width:0}
+:is(.card,form,div)>.row:first-child,:is(h2,h3,h4,.mut,label)+.row,form>input[type=hidden]+.row,form>input[type=hidden]+input[type=hidden]+.row,form>input[type=hidden]+input[type=hidden]+input[type=hidden]+.row,form>input[type=hidden]+input[type=hidden]+input[type=hidden]+input[type=hidden]+.row{margin-top:0}
 .bar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:1.2rem}.bar form{margin:0;display:inline}
 form.card>.bar,form>.bar:last-child{padding-top:1.2rem;border-top:1px solid var(--line)}
 .cc{margin-top:.25rem;font-size:.8rem;color:var(--mut);text-align:right}
@@ -349,6 +356,25 @@ body.l{display:grid;place-items:center;min-height:100vh;padding:1.5rem;backgroun
   #menu{display:inline-grid}.top{padding:.6rem 1rem}main{padding:1.3rem 1rem 1.5rem}.vis span{display:none}.vis{width:40px;padding:0;justify-content:center}
 }
 @media(max-width:700px){.row{grid-template-columns:1fr}.ql{grid-template-columns:1fr}.pipe li{grid-template-columns:6rem 1fr 1.6rem}.hero{padding:1.3rem}.card{padding:1.1rem}}
+/* ---------- Onglets multilingues & Éditeur des textes du site ---------- */
+.lang-tabs{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;padding:.65rem .8rem;margin:0 0 1.1rem;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
+.lang-tab{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .85rem;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--mut);font-size:.86rem;font-weight:600;text-decoration:none;transition:all .16s ease}
+.lang-tab:hover{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.lang-tab.on{background:var(--surface);color:var(--ac);border-color:var(--ac);box-shadow:0 2px 10px -4px rgba(11,92,255,.25)}
+.lang-tab .ldot{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.lang-tab .ldot.ok{background:var(--ok)}
+.lang-tabs .lang-manage{margin-left:auto;font-size:.8rem;color:var(--mut);text-decoration:none;display:inline-flex;align-items:center;gap:.3rem;padding:.35rem .6rem;border-radius:8px}
+.lang-tabs .lang-manage:hover{color:var(--ac);background:var(--soft)}
+.sec-pills{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}
+.sec-pill{display:inline-flex;align-items:center;gap:.4rem;padding:.48rem .85rem;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--mut);font-size:.83rem;font-weight:600;text-decoration:none;transition:all .15s}
+.sec-pill:hover{border-color:var(--ac);color:var(--ink)}
+.sec-pill.on{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.ref-fr{display:block;margin:.22rem 0 .55rem;padding:.35rem .6rem;border-left:2px solid var(--ac);background:var(--surface2);border-radius:0 8px 8px 0;font-size:.79rem;color:var(--mut)}
+.txt-grp{padding:1.1rem;border-radius:12px;border:1px solid var(--line);background:var(--surface2);margin:0 0 1rem}
+.txt-grp h3{margin:0 0 .85rem;font-size:.98rem;color:var(--ink)}
+.offer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.85rem;margin-top:.75rem}
+.offer-box{padding:.9rem;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.offer-box h4{margin:0 0 .6rem;font-size:.9rem;display:flex;align-items:center;justify-content:space-between;gap:.4rem}
 CSS;
 
 // Gabarit : barre latérale groupée, barre du haut, notifications, palette de commandes (Ctrl+K).
@@ -360,15 +386,17 @@ function head(string $t, string $on = '', string $sub = ''): void {
       'newsletter' => ['Newsletter',          '/admin/newsletter.php',       'mail'],
     ],
     'Contenu' => [
-      'articles'     => ['Articles',      '/admin/articles.php',     'doc'],
-      'realisations' => ['Réalisations',  '/admin/realisations.php', 'image'],
-      'pages'        => ['Pages',         '/admin/pages.php',        'layers'],
-      'clients'      => ['Logos clients', '/admin/clients.php',      'users'],
+      'texts'        => ['Textes & prix du site', '/admin/texts.php',        'edit'],
+      'articles'     => ['Articles',              '/admin/articles.php',     'doc'],
+      'realisations' => ['Réalisations',          '/admin/realisations.php', 'image'],
+      'pages'        => ['Pages',                 '/admin/pages.php',        'layers'],
+      'clients'      => ['Logos clients',         '/admin/clients.php',      'users'],
     ],
     'Configuration' => [
-      'users'    => ['Comptes utilisateurs',  '/admin/users.php',    'user'],
-      'catalog'  => ['Services et tarifs',    '/admin/catalog.php',  'tag'],
-      'settings' => ['Coordonnées et accès',  '/admin/settings.php', 'cog'],
+      'languages' => ['Langues (Multilingue)', '/admin/languages.php', 'globe'],
+      'users'     => ['Comptes utilisateurs',  '/admin/users.php',     'user'],
+      'catalog'   => ['Services et tarifs',    '/admin/catalog.php',   'tag'],
+      'settings'  => ['Coordonnées et accès',  '/admin/settings.php',  'cog'],
     ],
   ];
   $me = current_admin();
@@ -376,13 +404,16 @@ function head(string $t, string $on = '', string $sub = ''): void {
   $newReq = $in ? admin_new_requests() : 0;
   $group = ''; $label = $t; $pal = [];
   foreach ($groups as $g => $items) foreach ($items as $k => [$l, $u, $ic]) { $pal[] = ['l'=>$l, 'u'=>PVS_BASE.$u, 'g'=>$g]; if ($k === $on) { $group = $g; $label = $l; } }
-  foreach ([['Ajouter un utilisateur', '/admin/users.php?new=1'], ['Nouvel article', '/admin/articles.php?new=1'], ['Nouvelle page', '/admin/pages.php?new=1'], ['Nouvelle réalisation', '/admin/realisations.php?new=1'], ['Ajouter un logo client', '/admin/clients.php?new=1']] as [$l, $u]) $pal[] = ['l'=>$l, 'u'=>PVS_BASE.$u, 'g'=>'Créer'];
+  foreach ([['Modifier les textes et prix du site', '/admin/texts.php'], ['Gérer les langues (Multilingue)', '/admin/languages.php'], ['Ajouter un utilisateur', '/admin/users.php?new=1'], ['Nouvel article', '/admin/articles.php?new=1'], ['Nouvelle page', '/admin/pages.php?new=1'], ['Nouvelle réalisation', '/admin/realisations.php?new=1'], ['Ajouter un logo client', '/admin/clients.php?new=1']] as [$l, $u]) $pal[] = ['l'=>$l, 'u'=>PVS_BASE.$u, 'g'=>'Créer'];
   $pal[] = ['l'=>'Voir le site', 'u'=>PVS_BASE.'/', 'g'=>'Site'];
   ?>
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
 <title><?= h($t) ?> · Administration</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/fonts.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/fonts.css') ?>">
+<?php if ($on === 'articles' || $on === 'pages'): ?>
+<link rel="stylesheet" href="/assets/vendor/quill/quill.snow.css?v=<?= filemtime(PUBLIC_PATH.'/assets/vendor/quill/quill.snow.css') ?>">
+<link rel="stylesheet" href="/assets/css/admin-editor.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/admin-editor.css') ?>">
+<?php endif; ?>
 <script>try{var __t=localStorage.getItem('pvs-admin-theme');document.documentElement.dataset.theme=__t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <style><?= ADMIN_CSS ?></style></head><body<?= $in ? '' : ' class="l"' ?>>
 <?php if ($f = flash()): ?><div class="toasts"><div class="toast<?= $f[1] === 'err' ? ' err' : '' ?>" role="status"><?= aico($f[1] === 'err' ? 'alert' : 'check') ?><p><?= h($f[0]) ?></p><button type="button" aria-label="Fermer">×</button></div></div><?php endif; ?>
@@ -447,8 +478,8 @@ $('main table').forEach(tb=>{const rows=$('tr',tb).filter(r=>r.querySelector('td
   const w=document.createElement('div');w.className='tsearch';w.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Filtrer ce tableau…" aria-label="Filtrer ce tableau">';
   tb.before(w);const inp=w.querySelector('input');
   inp.addEventListener('input',()=>{const q=inp.value.trim().toLowerCase();rows.forEach(r=>r.hidden=q&&!r.textContent.toLowerCase().includes(q))})});
-// Compteur de caractères
-$('textarea[maxlength]').forEach(t=>{const c=document.createElement('div');c.className='cc';t.after(c);const u=()=>c.textContent=t.value.length+' / '+t.maxLength;t.addEventListener('input',u);u()});
+// Compteur de caractères (hors champs équipés du compteur SEO enrichi)
+$('textarea[maxlength]:not([data-no-cc])').forEach(t=>{const c=document.createElement('div');c.className='cc';t.after(c);const u=()=>c.textContent=t.value.length+' / '+t.maxLength;t.addEventListener('input',u);u()});
 // Afficher / masquer les champs mot de passe
 $('.pw-tog').forEach(b=>b.addEventListener('click',()=>{const i=b.parentElement.querySelector('input');if(!i)return;const s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Masquer':'Afficher'}));
 // Aperçu des images avant envoi
@@ -469,26 +500,160 @@ if(open&&items.length&&window.HTMLDialogElement){const d=document.createElement(
   d.addEventListener('click',e=>{if(e.target===d)d.close()})}
 })();
 </script>
+<?php if (!empty($GLOBALS['__adm_has_editor'])): ?>
+<script src="/assets/vendor/quill/quill.js?v=<?= filemtime(PUBLIC_PATH.'/assets/vendor/quill/quill.js') ?>"></script>
+<script src="/assets/js/admin-editor.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/admin-editor.js') ?>"></script>
+<?php endif; ?>
 </body></html>
 <?php }
 
-// Éditeur de texte : barre d'outils + zone d'écriture + bouton « Code HTML ». Le champ envoyé s'appelle « body ».
+// Barre d'onglets de langues (Français + toute langue activée dans /admin/languages.php).
+function admin_lang_tabs(string $currentLang, callable $urlBuilder, array $doneLangs = [], bool $showWhenSingle = false): void {
+  $active = pvs_active_languages();
+  if (!$showWhenSingle && count($active) <= 1) return;
+  echo '<div class="lang-tabs" role="tablist" aria-label="Langue d’édition">';
+  foreach ($active as $code => $meta) {
+    $isOn = ($code === $currentLang);
+    $hasDone = ($code === 'fr') || in_array($code, $doneLangs, true);
+    $natLbl = (string)($meta['native_label'] ?? $meta['native'] ?? $meta['label']);
+    echo '<a class="lang-tab'.($isOn ? ' on' : '').'" role="tab" aria-selected="'.($isOn ? 'true' : 'false').'" href="'.h((string)$urlBuilder($code)).'">'
+      .pvs_flag_svg($code, 18)
+      .'<span>'.h($meta['label']).($natLbl !== $meta['label'] ? ' ('.h($natLbl).')' : '').'</span>'
+      .(!empty($doneLangs) ? '<i class="ldot'.($hasDone ? ' ok' : '').'" title="'.($hasDone ? 'Traduit' : 'À traduire').'"></i>' : '')
+      .'</a>';
+  }
+  echo '<a class="lang-manage" href="/admin/languages.php">'.aico('globe').'<span>'.(count($active) > 1 ? 'Gérer les langues' : '+ Activer une langue').'</span></a>';
+  echo '</div>';
+}
+
+// Jauge + compteur temps réel pour les champs SEO (h1, title, desc).
+function seo_counter_html(string $key): string {
+  $GLOBALS['__adm_has_editor'] = true;
+  return '<div class="seo-meter" data-seo-counter="'.h($key).'">'
+    .'<div class="seo-meter-row"><span class="seo-meter-status" id="seo-st-'.h($key).'">—</span><strong id="seo-cnt-'.h($key).'">0 car.</strong></div>'
+    .'<div class="seo-meter-bar" aria-hidden="true"><i id="seo-bar-'.h($key).'"></i></div>'
+    .'</div>';
+}
+
+// Composant d'aperçu Google SERP + Partage Social Open Graph en direct (repris et enrichi depuis l'audit).
+function seo_preview_panel(string $urlPrefix, array $cur, string $coverImgUrl = ''): void {
+  $GLOBALS['__adm_has_editor'] = true;
+  $slugSample = ($cur['slug'] ?? '') !== '' ? $cur['slug'] : 'votre-adresse';
+  $crumbSep   = $urlPrefix === '/blog/' ? ' › blog › ' : ' › ';
+  $effTitle   = ($cur['title'] ?? '') !== '' ? $cur['title'] : ((($cur['h1'] ?? '') !== '') ? mb_substr((string)$cur['h1'], 0, 60).' | Prime Vision' : 'Titre de votre publication | Prime Vision');
+  $effDesc    = ($cur['desc'] ?? '') !== '' ? $cur['desc'] : 'Saisissez un résumé attractif de 115 à 160 caractères pour inciter les internautes à cliquer depuis les résultats Google…';
+  ?>
+  <div class="adm-serp-box" data-serp-preview data-url-prefix="<?= h($urlPrefix) ?>">
+    <div class="adm-serp-head">
+      <h3><?= aico('search') ?> Aperçu en direct dans Google &amp; Réseaux sociaux</h3>
+      <div class="adm-serp-tabs" role="tablist" aria-label="Mode d’aperçu">
+        <button type="button" class="adm-serp-tab is-active" role="tab" aria-selected="true" data-serp-tab="serp">Résultat Google</button>
+        <button type="button" class="adm-serp-tab" role="tab" aria-selected="false" data-serp-tab="og">Partage LinkedIn / Social</button>
+      </div>
+    </div>
+
+    <div id="adm-pane-serp">
+      <div class="adm-serp-card">
+        <div class="adm-serp-site">
+          <span class="adm-serp-fav" aria-hidden="true">P</span>
+          <div>
+            <strong>Prime Vision Solutions</strong>
+            <span id="adm-serp-url">https://primevisionsolutions.fr<?= h($crumbSep.$slugSample) ?></span>
+          </div>
+        </div>
+        <h4 class="adm-serp-title" id="adm-serp-title"><?= h($effTitle) ?></h4>
+        <p class="adm-serp-desc" id="adm-serp-desc"><?= h($effDesc) ?></p>
+      </div>
+      <div class="adm-serp-summary">
+        <span>Balise <code>&lt;title&gt;</code> effective : <strong id="adm-sum-tlen"><?= mb_strlen($effTitle) ?> car.</strong> <small>(idéal : 35–62)</small></span>
+        <span>Méta-description : <strong id="adm-sum-dlen"><?= mb_strlen((string)($cur['desc'] ?? '')) ?> car.</strong> <small>(idéal : 115–160)</small></span>
+      </div>
+    </div>
+
+    <div id="adm-pane-og" hidden>
+      <div class="adm-og-card">
+        <div class="adm-og-media" id="adm-og-media">
+          <?php if ($coverImgUrl !== ''): ?>
+            <img src="<?= h($coverImgUrl) ?>" alt="">
+          <?php else: ?>
+            <span class="adm-og-placeholder">Aperçu image Open Graph (1200×630)</span>
+          <?php endif; ?>
+        </div>
+        <div class="adm-og-body">
+          <small>primevisionsolutions.fr</small>
+          <strong id="adm-og-title"><?= h(($cur['h1'] ?? '') ?: $effTitle) ?></strong>
+          <p id="adm-og-desc"><?= h($effDesc) ?></p>
+        </div>
+      </div>
+    </div>
+  </div>
+<?php }
+
+// Éditeur riche propulsé par Quill 2 (sans execCommand) + bascule Code HTML + statistiques temps réel.
 function editor(string $html): void {
-  $btn = [['formatBlock','h2','Titre'],['formatBlock','h3','Sous-titre'],['formatBlock','p','Paragraphe'],['bold','','Gras'],['italic','','Italique'],['insertUnorderedList','','Liste'],['insertOrderedList','','Liste numérotée'],['formatBlock','blockquote','Citation'],['createLink','','Lien'],['unlink','','Retirer le lien'],['insertImage','','Image'],['html','','</> Code HTML']]; ?>
-<label for="ed">Contenu</label>
-<div class="tb"><?php foreach ($btn as [$c, $v, $l]): ?><button type="button" data-c="<?= $c ?>" data-v="<?= $v ?>"><?= h($l) ?></button><?php endforeach; ?></div>
-<div id="ed" contenteditable="true"></div>
-<textarea id="src" name="body" rows="18" hidden><?= h($html) ?></textarea>
-<script>
-(()=>{const ed=document.getElementById('ed'),src=document.getElementById('src'),f=ed.closest('form');
-document.execCommand('defaultParagraphSeparator',false,'p');ed.innerHTML=src.value;
-document.querySelectorAll('.tb [data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,v=b.dataset.v||null;
-if(c==='html'){if(src.hidden){src.value=ed.innerHTML;src.hidden=false;ed.hidden=true}else{ed.innerHTML=src.value;src.hidden=true;ed.hidden=false}return}
-if(!src.hidden)return;ed.focus();
-if(c==='createLink'||c==='insertImage'){const u=prompt(c==='insertImage'?'Adresse de l’image (https://… ou /assets/…)':'Adresse du lien (https://… ou /page)');if(u)document.execCommand(c,false,u);return}
-document.execCommand(c,false,v)});
-f.addEventListener('submit',()=>{if(src.hidden)src.value=ed.innerHTML});
-const h=f.querySelector('[name=h1]'),s=f.querySelector('[name=slug]');
-if(h&&s&&!s.readOnly){let m=false;s.addEventListener('input',()=>m=true);h.addEventListener('input',()=>{if(!m)s.value=h.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')})}})();
-</script>
+  $GLOBALS['__adm_has_editor'] = true; ?>
+<label for="ed">Contenu de la publication</label>
+<div class="pvs-ed-wrap" data-pvs-quill>
+  <div id="ed-toolbar" class="pvs-ed-bar">
+    <span class="ql-formats">
+      <select class="ql-header" aria-label="Niveau de titre">
+        <option value="2">Titre H2</option>
+        <option value="3">Sous-titre H3</option>
+        <option value="4">Intertitre H4</option>
+        <option selected>Paragraphe</option>
+      </select>
+    </span>
+    <span class="ql-formats">
+      <button type="button" class="ql-bold" title="Gras (Ctrl+B)"></button>
+      <button type="button" class="ql-italic" title="Italique (Ctrl+I)"></button>
+      <button type="button" class="ql-underline" title="Souligné (Ctrl+U)"></button>
+      <button type="button" class="ql-code" title="Code en ligne"></button>
+    </span>
+    <span class="ql-formats">
+      <button type="button" class="ql-list" value="bullet" title="Liste à puces"></button>
+      <button type="button" class="ql-list" value="ordered" title="Liste numérotée"></button>
+      <button type="button" class="ql-blockquote" title="Citation"></button>
+      <button type="button" class="ql-code-block" title="Bloc de code"></button>
+    </span>
+    <span class="ql-formats">
+      <button type="button" class="ql-link" title="Insérer ou modifier un lien"></button>
+      <button type="button" class="pvs-ed-custom-btn" data-ed-action="image-drawer" title="Insérer une image avec texte alternatif">Image</button>
+      <button type="button" class="pvs-ed-custom-btn" data-ed-action="insert-table" title="Insérer un tableau 3×3">Tableau</button>
+      <button type="button" class="ql-clean" title="Effacer la mise en forme"></button>
+    </span>
+    <span class="ql-formats">
+      <button type="button" class="pvs-ed-custom-btn" data-ed-action="undo" title="Annuler (Ctrl+Z)">↶</button>
+      <button type="button" class="pvs-ed-custom-btn" data-ed-action="redo" title="Rétablir (Ctrl+Y)">↷</button>
+      <button type="button" class="pvs-ed-custom-btn" data-ed-action="toggle-html" title="Afficher ou modifier le code HTML brut">&lt;/&gt; HTML</button>
+    </span>
+  </div>
+
+  <div class="pvs-ed-drawer" id="ed-img-drawer" hidden>
+    <input type="text" id="ed-img-url" placeholder="URL de l’image (/assets/img/photos/… ou https://…)">
+    <input type="text" id="ed-img-alt" placeholder="Description alt (accessibilité &amp; SEO)">
+    <button type="button" class="btn sm" id="ed-img-insert">Insérer</button>
+    <button type="button" class="btn alt sm" id="ed-img-cancel">Annuler</button>
+  </div>
+
+  <div class="pvs-ed-drawer" id="ed-tbl-drawer" hidden>
+    <strong>Tableau :</strong>
+    <button type="button" class="btn alt sm" data-tbl-act="row-below">+ Ligne</button>
+    <button type="button" class="btn alt sm" data-tbl-act="col-right">+ Colonne</button>
+    <button type="button" class="btn alt sm" data-tbl-act="del-row">− Ligne</button>
+    <button type="button" class="btn alt sm" data-tbl-act="del-col">− Colonne</button>
+    <button type="button" class="btn red sm" data-tbl-act="del-table">Supprimer le tableau</button>
+  </div>
+
+  <div id="ed" class="pvs-ed-surface"></div>
+  <textarea id="src" class="pvs-ed-source" name="body" rows="18" data-no-cc hidden><?= h($html) ?></textarea>
+
+  <div class="pvs-ed-foot">
+    <div class="pvs-ed-metrics">
+      <span><strong id="ed-stat-words">0</strong> mots</span>
+      <span>~<strong id="ed-stat-mins">0</strong> min de lecture</span>
+      <span><strong id="ed-stat-h2">0</strong> titres H2</span>
+    </div>
+    <span class="pvs-ed-toc-hint" id="ed-toc-hint"></span>
+  </div>
+</div>
 <?php }

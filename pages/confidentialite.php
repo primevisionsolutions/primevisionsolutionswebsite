@@ -6,10 +6,10 @@ include TEMPLATES_PATH.'/header.php';
 ?>
 <section class="band dark center" style="padding-bottom:3.5rem"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
   <div class="wrap" style="position:relative">
-    <p class="rz-kicker" data-r style="justify-content:center">Protection des données</p>
-    <h1 class="post-h1" data-r style="--i:1">Politique de confidentialité</h1>
-    <p class="lead" data-r style="--i:2">Découvrez comment nous utilisons et protégeons vos données personnelles conformément au RGPD.</p>
-    <p class="post-meta center-meta" data-r style="--i:3"><span>Dernière mise à jour : <time datetime="2026-10-20">20 octobre 2026</time></span></p>
+    <p class="rz-kicker" data-r style="justify-content:center"><?= e(t('prv.kicker')) ?></p>
+    <h1 class="post-h1" data-r style="--i:1"><?= e(t('prv.h1')) ?></h1>
+    <p class="lead" data-r style="--i:2"><?= e(t('prv.lead')) ?></p>
+    <p class="post-meta center-meta" data-r style="--i:3"><span><time datetime="2026-10-25"><?= e(blog_date('2026-10-25')) ?></time></span></p>
   </div>
 </section>
 
@@ -34,7 +34,6 @@ include TEMPLATES_PATH.'/header.php';
           <li><strong>Envoi de la newsletter :</strong> votre consentement explicite (double validation par e-mail). Votre adresse e-mail est utilisée uniquement pour vous adresser nos conseils périodiques et vous pouvez vous désinscrire en un clic depuis chaque message.</li>
           <li><strong>Assurer la sécurité et le fonctionnement du site :</strong> intérêt légitime à sécuriser nos services.</li>
           <li><strong>Respecter les obligations légales :</strong> obligation légale, notamment pour certains documents administratifs et comptables.</li>
-          <li><strong>Mesure d’audience ou prospection :</strong> consentement lorsque celui-ci est requis par la réglementation ; d’autres bases légales peuvent s’appliquer selon le dispositif réellement mis en place.</li>
         </ul>
       </section>
       <section>
@@ -48,12 +47,12 @@ include TEMPLATES_PATH.'/header.php';
       </section>
       <section id="cookies">
         <h2>6. Cookies et services tiers</h2>
-        <p>Le site utilise uniquement des cookies strictement nécessaires à son fonctionnement, qui ne requièrent pas de consentement :</p>
+        <p>Le site utilise exclusivement des cookies techniques strictement nécessaires à son fonctionnement, exemptés de consentement préalable conformément aux recommandations de la CNIL :</p>
         <ul>
-          <li><strong>Cookie de session (PHPSESSID) :</strong> permet de sécuriser les formulaires et l’assistant guidé. Il est supprimé à la fermeture du navigateur.</li>
-          <li><strong>Cookie de choix (pv_consent) :</strong> mémorise vos préférences concernant les cookies pendant 6 mois.</li>
+          <li><strong>Cookie de session (PHPSESSID) :</strong> permet de sécuriser les formulaires et les outils interactifs du site. Il est supprimé à la fermeture du navigateur.</li>
+          <li><strong>Cookie d’information (pv_consent) :</strong> mémorise la fermeture du bandeau d’information sur les cookies pendant 6 mois.</li>
         </ul>
-        <p>Aucun cookie de mesure d’audience ou de publicité n’est déposé sans votre accord. Si de tels outils sont ajoutés, ils ne s’activent qu’après votre consentement. Vous pouvez accepter, refuser ou modifier votre choix à tout moment via le lien « Gérer les cookies » en bas de page. Refuser est aussi simple qu’accepter.</p>
+        <p>Aucun cookie de mesure d’audience, de profilage ou de publicité n’est déposé lors de votre navigation. Les polices de caractères du site sont hébergées localement sur nos serveurs afin de ne transmettre aucune adresse IP à un service tiers d’hébergement de polices. Vous pouvez consulter ces informations à tout moment via le bouton « Informations cookies » en bas de page.</p>
         <?php if (TURNSTILE_SITE !== ''): ?>
         <p><strong>Protection anti-spam :</strong> le formulaire de contact utilise le service Cloudflare Turnstile pour distinguer les visiteurs humains des robots. Ce service, fourni par Cloudflare, Inc., reçoit certaines données techniques de votre navigateur (dont votre adresse IP) uniquement pour cette vérification. Il est utilisé sur la base de notre intérêt légitime à protéger le site contre les abus.</p>
         <?php endif; ?>

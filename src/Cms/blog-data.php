@@ -25,19 +25,34 @@ function blog_all(): array {
 }
 
 // Articles visibles sur le site : ni brouillon ni masqué, date atteinte (une date future programme la publication).
-function blog_articles(): array {
-  static $list = null;
-  if ($list !== null) return $list;
+function blog_articles(?string $lang = null): array {
+  static $cache = [];
+  $lang ??= function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr';
+  if (isset($cache[$lang])) return $cache[$lang];
   $list = array_filter(blog_all(), fn($a) => empty($a['draft']) && $a['date'] <= date('Y-m-d'));
   uasort($list, fn($x, $y) => strcmp($y['date'], $x['date']));
-  return $list;
+  if ($lang !== 'fr' && function_exists('blog_localize_article')) {
+    foreach ($list as $k => $a) $list[$k] = blog_localize_article($a, $lang);
+  }
+  return $cache[$lang] = $list;
 }
 
-function blog_date(string $d): string {
-  $m = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function blog_date(string $d, ?string $lang = null): string {
+  $lang ??= function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr';
   $t = strtotime($d);
   $j = (int)date('j', $t);
-  return ($j === 1 ? '1er' : $j).' '.$m[(int)date('n', $t) - 1].' '.date('Y', $t);
+  $n = (int)date('n', $t) - 1;
+  $y = date('Y', $t);
+  return match ($lang) {
+    'en' => ['January','February','March','April','May','June','July','August','September','October','November','December'][$n].' '.$j.', '.$y,
+    'es' => $j.' de '.['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][$n].' de '.$y,
+    'de' => $j.'. '.['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][$n].' '.$y,
+    'it' => $j.' '.['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'][$n].' '.$y,
+    'pt' => $j.' de '.['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][$n].' de '.$y,
+    'nl' => $j.' '.['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'][$n].' '.$y,
+    'ar' => $j.' '.['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][$n].' '.$y,
+    default => ($j === 1 ? '1er' : $j).' '.['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][$n].' '.$y,
+  };
 }
 
 function blog_html(array $a, array $tarifs, array $slugs): string {
@@ -45,8 +60,85 @@ function blog_html(array $a, array $tarifs, array $slugs): string {
 }
 
 function blog_minutes(string $html): int {
+  return max(1, (int)ceil(blog_word_count($html) / 200));
+}
+
+function blog_word_count(string $html): int {
   preg_match_all('/\p{L}+/u', strip_tags($html), $m);
-  return max(1, (int)ceil(count($m[0]) / 200));
+  return count($m[0]);
+}
+
+/**
+ * Retourne la liste des versions enregistrées d'un article (de la plus récente à la plus ancienne).
+ *
+ * @return list<array<string,mixed>>
+ */
+function blog_revisions(string $slug): array {
+  if (!preg_match('/^[a-z0-9-]+$/', $slug)) return [];
+  $data = cms_json("revisions/articles/$slug.json");
+  $items = $data['items'] ?? [];
+  return is_array($items) ? array_values(array_filter($items, 'is_array')) : [];
+}
+
+/**
+ * Recherche une version précise d'un article par son identifiant.
+ *
+ * @return array<string,mixed>|null
+ */
+function blog_revision_find(string $slug, string $revId): ?array {
+  if ($revId === '') return null;
+  foreach (blog_revisions($slug) as $rev) {
+    if (($rev['id'] ?? '') === $revId && is_array($rev['snapshot'] ?? null)) {
+      return $rev;
+    }
+  }
+  return null;
+}
+
+/**
+ * Enregistre une nouvelle entrée dans l'historique des versions d'un article (max 20 versions conservées).
+ * Ignore l'ajout si le contenu et les métadonnées sont strictement identiques à la dernière version.
+ *
+ * @param array<string,mixed> $article
+ * @param array<string,mixed>|null $author
+ */
+function blog_revision_push(string $slug, array $article, string $reason = 'Modification', ?array $author = null, int $maxKeep = 20): bool {
+  if (!preg_match('/^[a-z0-9-]+$/', $slug)) return false;
+  $snapshot = [
+    'title'    => (string)($article['title'] ?? ''),
+    'h1'       => (string)($article['h1'] ?? ''),
+    'short'    => (string)($article['short'] ?? ''),
+    'desc'     => (string)($article['desc'] ?? ''),
+    'cat'      => (string)($article['cat'] ?? 'Blog'),
+    'date'     => (string)($article['date'] ?? date('Y-m-d')),
+    'keywords' => array_values(array_map('strval', is_array($article['keywords'] ?? null) ? $article['keywords'] : [])),
+    'img'      => (string)($article['img'] ?? ''),
+    'imgAlt'   => (string)($article['imgAlt'] ?? ''),
+    'draft'    => !empty($article['draft']),
+    'body'     => (string)($article['body'] ?? ''),
+  ];
+  $snapHash = hash('sha256', (string)json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+
+  $items = blog_revisions($slug);
+  if ($items && (($items[0]['hash'] ?? '') === $snapHash)) {
+    return true;
+  }
+
+  $entry = [
+    'id'           => date('YmdHis').'-'.substr(bin2hex(random_bytes(3)), 0, 6),
+    'saved_at'     => date('Y-m-d H:i:s'),
+    'reason'       => $reason,
+    'author_name'  => (string)($author['full_name'] ?? 'Administrateur'),
+    'author_email' => (string)($author['email'] ?? ''),
+    'words'        => blog_word_count($snapshot['body']),
+    'draft'        => $snapshot['draft'],
+    'hash'         => $snapHash,
+    'snapshot'     => $snapshot,
+  ];
+
+  array_unshift($items, $entry);
+  $items = array_slice($items, 0, max(1, $maxKeep));
+  return cms_save("revisions/articles/$slug.json", ['items' => $items]);
 }
 
 function blog_slug(string $s): string {

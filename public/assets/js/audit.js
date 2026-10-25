@@ -7,10 +7,10 @@
 
   const csrf         = root.getAttribute('data-csrf') || '';
   const runEndpoint  = root.getAttribute('data-endpoint') || '/audit-run';
-  const leadEndpoint = root.getAttribute('data-lead-endpoint') || '/audit-lead';
   const simBaseEl    = root.querySelector('[data-sim-base]');
   const simBaseHref  = simBaseEl ? simBaseEl.getAttribute('href') : '/simulateur';
   const appPrefix    = simBaseHref.replace(/\/simulateur$/, '');
+  const leadEndpoint = appPrefix + '/audit-lead';
 
   const urlInput   = document.getElementById('aud-url');
   const submitBtn  = document.getElementById('aud-submit');

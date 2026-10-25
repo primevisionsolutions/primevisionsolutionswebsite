@@ -1,24 +1,41 @@
 <?php pvs_session_start();
 require_once SRC_PATH.'/Admin/users.php';
 $pubAdm = pvs_public_admin();
+$curLang = pvs_current_lang();
+$curDir  = pvs_lang_dir($curLang);
+$activeLangs = pvs_active_languages();
+$showLangFlags = count($activeLangs) > 1;
 $nav = [
-    'index'        => ['Accueil', '/'],
-    'about'        => ['À propos', '/about'],
-    'services'     => ['Services', '/services'],
-    'realisations' => ['Réalisations', '/realisations'],
-    'tarifs'       => ['Tarifs', '/tarifs'],
-    'blog'         => ['Blog', '/blog'],
+    'index'        => [t('nav.home', 'Accueil'), '/'],
+    'about'        => [t('nav.about', 'À propos'), '/about'],
+    'services'     => [t('nav.services', 'Services'), '/services'],
+    'realisations' => [t('nav.portfolio', 'Réalisations'), '/realisations'],
+    'tarifs'       => [t('nav.pricing', 'Tarifs'), '/tarifs'],
+    'blog'         => [t('nav.blog', 'Blog'), '/blog'],
 ];
-foreach (cms_pages() as $cp) if (!empty($cp['menu'])) $nav['p-'.$cp['slug']] = [($cp['nav'] ?? '') ?: $cp['title'], '/'.$cp['slug']]; ?>
+foreach (cms_pages() as $cp) {
+  if (!empty($cp['menu'])) {
+    $cpNav = ($cp['nav'] ?? '') ?: $cp['title'];
+    if ($curLang !== 'fr') {
+      $cpTr = pvs_entity_translation('page', (string)$cp['slug'], $curLang);
+      if (!empty($cpTr['nav'])) $cpNav = (string)$cpTr['nav'];
+      elseif (!empty($cpTr['h1'])) $cpNav = (string)$cpTr['h1'];
+    }
+    $nav['p-'.$cp['slug']] = [$cpNav, '/'.$cp['slug']];
+  }
+} ?>
 <?php
 $seoPaths = [
   'index'        => '/',
   'services'     => '/services',
   'realisations' => '/realisations',
-  'tarifs'        => '/tarifs',
-  'simulateur'    => '/simulateur',
-  'audit-gratuit' => '/audit-gratuit',
-  'blog'          => '/blog',
+  'tarifs'              => '/tarifs',
+  'simulateur'          => '/simulateur',
+  'audit-gratuit'       => '/audit-gratuit',
+  'demo-ia'             => '/demo-ia',
+  'configurateur-style' => '/configurateur-style',
+  'simulateur-mobile'   => '/simulateur-mobile',
+  'blog'                => '/blog',
   'about'        => '/about',
   'contact'      => '/contact',
   'legal'        => '/mentions-legales',
@@ -96,10 +113,12 @@ try {
   $crumbLabels = [
     'services'     => 'Services',
     'realisations' => 'Réalisations',
-    'tarifs'        => 'Tarifs',
-    'simulateur'    => 'Simulateur de budget',
-    'audit-gratuit' => 'Audit gratuit de site web',
-    'blog'          => 'Blog',
+    'tarifs'              => 'Tarifs',
+    'simulateur'          => 'Simulateur de budget',
+    'audit-gratuit'       => 'Audit gratuit de site web',
+    'demo-ia'             => 'Démo Chatbot Métier',
+    'configurateur-style' => 'Configurateur de Style Web',
+    'blog'                => 'Blog',
     'about'        => 'À propos',
     'contact'      => 'Contact',
     'legal'        => 'Mentions légales',
@@ -153,25 +172,32 @@ try {
 }
 
 // Feuilles de style additionnelles chargées proprement dans <head> (évite tout blocage et CLS en milieu de page).
-$cssFiles = ['/assets/css/style.css'];
+$cssFiles = ['/assets/css/fonts.css', '/assets/css/style.css'];
 if (!empty($extraCss) && is_array($extraCss)) {
   foreach ($extraCss as $cf) $cssFiles[] = $cf;
 }
 $cssFiles[] = '/assets/css/footer.css';
 $cssFiles[] = '/assets/css/newsletter.css';
 $cssFiles = array_values(array_unique($cssFiles));
-$fontsUrl = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600&display=swap';
 ?>
 <!doctype html>
-<html lang="fr">
+<html lang="<?= e($curLang) ?>"<?= $curDir === 'rtl' ? ' dir="rtl"' : '' ?>>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($seoTitle) ?></title>
 <meta name="description" content="<?= e($seoDescription) ?>">
 <?php if (!$is404): ?><link rel="canonical" href="<?= e($canonical) ?>"><?php endif; ?>
+<?php if (!$is404 && $showLangFlags):
+  foreach ($activeLangs as $hlCode => $hlMeta):
+    $hlUrl = $hlCode === 'fr' ? $canonical : ($canonical.'?lang='.rawurlencode($hlCode));
+?>
+<link rel="alternate" hreflang="<?= e($hlCode) ?>" href="<?= e($hlUrl) ?>">
+<?php endforeach; ?>
+<link rel="alternate" hreflang="x-default" href="<?= e($canonical) ?>">
+<?php endif; ?>
 <meta name="robots" content="<?= $noIndex ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1' ?>">
-<meta property="og:locale" content="fr_FR">
+<meta property="og:locale" content="<?= e(pvs_og_locale($curLang)) ?>">
 <meta property="og:site_name" content="Prime Vision Solutions">
 <?php if (!$is404): ?><meta property="og:url" content="<?= e($canonical) ?>"><?php endif; ?>
 <meta property="og:title" content="<?= e($seoTitle) ?>">
@@ -200,18 +226,15 @@ $fontsUrl = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,w
 <meta name="theme-color" content="#050B1E" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <?php if (!empty($preloadWebp) && is_string($preloadWebp)): ?><link rel="preload" as="image" href="<?= e($preloadWebp) ?>" type="image/webp" fetchpriority="high"><?php endif; ?>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="<?= e($fontsUrl) ?>">
-<link rel="stylesheet" href="<?= e($fontsUrl) ?>" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="<?= e($fontsUrl) ?>"></noscript>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/public-sans-latin-wght-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2" crossorigin>
 <?php foreach ($cssFiles as $cssRel): $cssDisk = PUBLIC_PATH.$cssRel; if (!is_file($cssDisk)) continue; ?>
 <link rel="stylesheet" href="<?= e($cssRel) ?>?v=<?= filemtime($cssDisk) ?>">
 <?php endforeach; ?>
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<a class="skip" href="#main">Aller au contenu</a>
+<a class="skip" href="#main"><?= e(t('nav.skip', 'Aller au contenu')) ?></a>
 <?php
 $tbTel = preg_replace('/[^+\d]/', '', PHONE);
 $tbSocial = array_filter($social, fn($s) => $s[1] !== '');
@@ -237,6 +260,27 @@ $tbSocial = array_filter($social, fn($s) => $s[1] !== '');
       </ul>
       <span class="tb-sep" aria-hidden="true"></span>
       <?php endif; ?>
+      <?php if ($showLangFlags): ?>
+      <ul class="tb-langs" aria-label="Choix de la langue">
+        <?php foreach ($activeLangs as $lCode => $lMeta):
+          $isCurL = ($lCode === $curLang);
+        ?>
+        <li>
+          <a class="tb-lang<?= $isCurL ? ' is-active' : '' ?>"
+             href="<?= e(pvs_lang_switch_url($lCode)) ?>"
+             hreflang="<?= e($lCode) ?>"
+             lang="<?= e($lCode) ?>"
+             <?= $isCurL ? 'aria-current="true"' : '' ?>
+             title="<?= e($lMeta['native_label']) ?>"
+             aria-label="<?= e($lMeta['native_label']) ?>">
+            <?= pvs_flag_svg($lCode, 18) ?>
+            <span><?= e(strtoupper($lCode)) ?></span>
+          </a>
+        </li>
+        <?php endforeach; ?>
+      </ul>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <?php endif; ?>
       <?php if (!empty($pubAdm)):
         $pubReqPath = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
         if (PVS_BASE !== '' && strncmp($pubReqPath, PVS_BASE, strlen(PVS_BASE)) === 0) $pubReqPath = substr($pubReqPath, strlen(PVS_BASE));
@@ -247,13 +291,13 @@ $tbSocial = array_filter($social, fn($s) => $s[1] !== '');
           <i class="tb-udot" aria-hidden="true"></i>
           <span><?= e($pubAdm['full_name']) ?></span>
         </span>
-        <a class="tb-act tb-act-dash" href="/admin/index.php" rel="nofollow" aria-label="Accéder au tableau de bord" data-tip="Tableau de bord">
+        <a class="tb-act tb-act-dash" href="/admin/index.php" rel="nofollow" aria-label="<?= e(t('tb.dashboard', 'Tableau de bord')) ?>" data-tip="<?= e(t('tb.dashboard', 'Tableau de bord')) ?>">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
         </a>
         <form class="tb-out-form" method="post" action="/admin/logout.php">
           <input type="hidden" name="csrf" value="<?= e($pubAdm['csrf']) ?>">
           <input type="hidden" name="return_to" value="<?= e($pubReqPath) ?>">
-          <button type="submit" class="tb-act tb-act-out" aria-label="Se déconnecter" data-tip="Se déconnecter">
+          <button type="submit" class="tb-act tb-act-out" aria-label="<?= e(t('tb.logout', 'Se déconnecter')) ?>" data-tip="<?= e(t('tb.logout', 'Se déconnecter')) ?>">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           </button>
         </form>
@@ -261,26 +305,26 @@ $tbSocial = array_filter($social, fn($s) => $s[1] !== '');
       <?php else: ?>
       <a class="tb-login" href="/admin" rel="nofollow">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span>Se connecter</span>
+        <span><?= e(t('tb.login', 'Se connecter')) ?></span>
       </a>
       <?php endif; ?>
     </div>
   </div>
 </div>
 <header class="top"><div class="wrap bar">
-  <a class="brand" href="/" aria-label="<?= e(SITE) ?>, accueil"><picture class="pic-c"><source srcset="/assets/img/logo-mark-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp"><source srcset="/assets/img/logo-mark-dark.png" media="(prefers-color-scheme: dark)"><source srcset="/assets/img/logo-mark.webp" type="image/webp"><img src="/assets/img/logo-mark.png" alt="" width="556" height="368" decoding="async" fetchpriority="high"></picture><span>Prime Vision Solutions</span></a>
-  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-ico" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></button>
+  <a class="brand" href="/" aria-label="<?= e(SITE) ?>"><picture class="pic-c"><source srcset="/assets/img/logo-mark-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp"><source srcset="/assets/img/logo-mark-dark.png" media="(prefers-color-scheme: dark)"><source srcset="/assets/img/logo-mark.webp" type="image/webp"><img src="/assets/img/logo-mark.png" alt="" width="556" height="368" decoding="async" fetchpriority="high"></picture><span>Prime Vision Solutions</span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-ico" aria-hidden="true"><i></i><i></i><i></i></span><span><?= e(t('nav.menu_btn', 'Menu')) ?></span></button>
   <?php
-$svcIco = ['web'=>'globe','shop'=>'cart','app'=>'bolt','ai'=>'spark','ux'=>'user','maint'=>'shield'];
+$svcIco = ['web'=>'globe','shop'=>'cart','app'=>'bolt','mobile'=>'smartphone','ai'=>'spark','data'=>'database','ux'=>'user','maint'=>'shield'];
 $curSvc = ($page === 'services' && isset($canonicalPath, $k, $services[$k])) ? (string)$k : '';
 ?>
-  <nav id="nav" aria-label="Navigation principale">
+  <nav id="nav" aria-label="<?= e(t('ft.col_nav', 'Navigation')) ?>">
     <?php foreach ($nav as $nk=>[$nl,$nu]):
       if ($nk === 'services' && !empty($slugs)):
         $subCur = $page === 'services' ? ($curSvc === '' ? 'page' : 'true') : ''; ?>
       <div class="nav-item has-sub">
         <a class="nav-l" href="<?= e($nu) ?>"<?= $subCur !== '' ? ' aria-current="'.$subCur.'"' : '' ?>><?= e($nl) ?></a>
-        <button type="button" class="sub-btn" aria-expanded="false" aria-controls="sub-services"><span class="sr">Afficher les pages de services</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button type="button" class="sub-btn" aria-expanded="false" aria-controls="sub-services"><span class="sr"><?= e($nl) ?></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
         <ul class="sub" id="sub-services">
           <?php foreach ($services as $sk2 => $sv2): if (!isset($slugs[$sk2])) continue; ?>
           <li><a href="/<?= e($slugs[$sk2]) ?>"<?= $curSvc === $sk2 ? ' aria-current="page"' : '' ?>><span class="sub-ic"><?= icon($svcIco[$sk2] ?? 'spark') ?></span><span><?= e($sv2[0]) ?></span></a></li>
@@ -290,7 +334,7 @@ $curSvc = ($page === 'services' && isset($canonicalPath, $k, $services[$k])) ? (
     <?php else: ?>
       <a class="nav-l" href="<?= e($nu) ?>"<?= $page===$nk?' aria-current="page"':'' ?>><?= e($nl) ?></a>
     <?php endif; endforeach; ?>
-    <a class="btn hdr-cta" href="/contact"><span>Demander un devis</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="btn hdr-cta" href="/contact"><span><?= e(t('nav.cta', 'Demander un devis')) ?></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </nav>
 </div></header>
 <main id="main">

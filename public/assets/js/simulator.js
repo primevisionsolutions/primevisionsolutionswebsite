@@ -110,8 +110,13 @@
         maxHT += pMax;
         wMin += (extra >= 6 ? 1 : 0);
         wMax += pWeeks;
+        const unitShort = svc.code === 'data'
+          ? `source${extra > 1 ? 's' : ''} suppl.`
+          : (svc.code === 'mobile' || svc.code === 'app' || svc.code === 'ux'
+            ? `écran${extra > 1 ? 's' : ''} suppl.`
+            : `page${extra > 1 ? 's' : ''} suppl.`);
         lines.push({
-          title: `+ ${extra} page${extra > 1 ? 's' : ''} / écran${extra > 1 ? 's' : ''} suppl.`,
+          title: `+ ${extra} ${unitShort}`,
           min: pMin,
           max: pMax,
           included: false
@@ -123,6 +128,7 @@
     state.options.forEach((optKey) => {
       const opt = schema.options[optKey];
       if (!opt) return;
+      if (Array.isArray(opt.only_for) && opt.only_for.length && !opt.only_for.includes(svc.code)) return;
       if (Array.isArray(opt.included_for) && opt.included_for.includes(svc.code)) {
         lines.push({
           title: opt.label,
@@ -267,7 +273,11 @@
       pagesInput.min = String(svc.pages_min);
       pagesInput.max = String(svc.pages_max);
       pagesInput.value = String(state.pages);
-      const unitWord = svc.code === 'app' || svc.code === 'ux' ? (state.pages > 1 ? 'écrans' : 'écran') : (state.pages > 1 ? 'pages' : 'page');
+      const unitWord = svc.code === 'data'
+        ? (state.pages > 1 ? 'sources' : 'source')
+        : (svc.code === 'mobile' || svc.code === 'app' || svc.code === 'ux'
+          ? (state.pages > 1 ? 'écrans' : 'écran')
+          : (state.pages > 1 ? 'pages' : 'page'));
       pagesOut.textContent = `${state.pages} ${unitWord}`;
       const inc = (svc.pages_inc && svc.pages_inc[state.tier]) ? svc.pages_inc[state.tier] : svc.pages_def;
       if (state.pages <= inc) {
@@ -287,6 +297,13 @@
       const key = btn.getAttribute('data-sim-opt');
       const opt = schema.options[key];
       if (!opt) return;
+      const notApplicable = Array.isArray(opt.only_for) && opt.only_for.length > 0 && !opt.only_for.includes(svc.code);
+      btn.hidden = notApplicable;
+      if (notApplicable) {
+        btn.classList.remove('is-active', 'is-included');
+        btn.setAttribute('aria-pressed', 'false');
+        return;
+      }
       const isIncluded = Array.isArray(opt.included_for) && opt.included_for.includes(svc.code);
       const isSelected = state.options.has(key);
       const badge = btn.querySelector('[data-sim-opt-badge]');

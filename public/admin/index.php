@@ -46,6 +46,9 @@ if (is_file(DATA_DIR.'/install-key.txt')) $checks[] = ['er', 'Code d’installat
 $checks[] = TURNSTILE_SITE !== '' ? ['ok', 'Anti-spam Cloudflare actif', 'Le formulaire de contact est protégé par Turnstile.'] : ['wn', 'Anti-spam simplifié', 'Renseignez les clés Turnstile dans config/app.php pour une meilleure protection.'];
 $checks[] = PHONE !== '' ? ['ok', 'Téléphone renseigné', PHONE] : ['wn', 'Téléphone non renseigné', 'Il n’apparaît ni dans la barre du haut ni dans le pied de page.'];
 $checks[] = SCHEMA_WITH_ADDRESS ? ['ok', 'Adresse envoyée à Google', ADDR_STREET.', '.ADDR_CITY] : ['wn', 'Adresse non transmise à Google', 'Activez-la dans Coordonnées si le siège est réel et vérifiable.'];
+$activeLangs = pvs_active_languages();
+$langNames = implode(', ', array_map(static fn(array $l): string => (string)$l['label'], $activeLangs));
+$checks[] = ['ok', count($activeLangs) > 1 ? 'Multilingue actif ('.count($activeLangs).' langues)' : 'Langue active : Français', count($activeLangs) > 1 ? 'Drapeaux visibles sur le site : '.$langNames.'.' : 'Aucun drapeau affiché tant qu’une seule langue est active (modifiable dans Langues).'];
 if ($n['brou'] > 0) $checks[] = ['wn', $n['brou'].' article'.($n['brou'] > 1 ? 's' : '').' en brouillon ou masqué'.($n['brou'] > 1 ? 's' : ''), 'Ils ne sont pas visibles sur le site.'];
 if ($n['prog'] > 0) $checks[] = ['ok', $n['prog'].' publication'.($n['prog'] > 1 ? 's' : '').' programmée'.($n['prog'] > 1 ? 's' : ''), 'Elles seront mises en ligne à leur date.'];
 
@@ -58,7 +61,7 @@ head('Tableau de bord', 'index'); ?>
     <p><?= h($ucfirst($jours[(int)date('w')]).' '.blog_date($today)) ?>.
       <?php if ($dbOn): ?><?= $st['new'] > 0 ? '<b>'.$st['new'].' nouvelle'.($st['new'] > 1 ? 's' : '').' demande'.($st['new'] > 1 ? 's' : '').'</b> à traiter.' : 'Aucune nouvelle demande en attente.' ?><?php else: ?>Configurez MySQL pour suivre vos demandes de devis.<?php endif; ?></p>
   </div>
-  <div class="bar"><a class="btn" href="/admin/articles.php?new=1"><?= aico('plus') ?>Nouvel article</a><a class="btn alt" href="/admin/users.php"><?= aico('user') ?>Comptes utilisateurs</a></div>
+  <div class="bar"><a class="btn" href="/admin/texts.php"><?= aico('edit') ?>Textes &amp; prix</a><a class="btn alt" href="/admin/languages.php"><?= aico('globe') ?>Langues</a><a class="btn alt" href="/admin/articles.php?new=1"><?= aico('plus') ?>Nouvel article</a></div>
 </section>
 
 <div class="stats">
@@ -122,11 +125,13 @@ head('Tableau de bord', 'index'); ?>
     <div class="card">
       <div class="ch"><h2>Raccourcis</h2></div>
       <div class="ql">
+        <a href="/admin/texts.php"><?= aico('edit') ?>Textes &amp; prix</a>
+        <a href="/admin/languages.php"><?= aico('globe') ?>Langues</a>
         <a href="/admin/users.php"><?= aico('user') ?>Comptes utilisateurs</a>
         <a href="/admin/pages.php?new=1"><?= aico('layers') ?>Nouvelle page</a>
         <a href="/admin/realisations.php?new=1"><?= aico('image') ?>Réalisation</a>
         <a href="/admin/clients.php?new=1"><?= aico('users') ?>Logo client</a>
-        <a href="/admin/catalog.php"><?= aico('tag') ?>Tarifs</a>
+        <a href="/admin/catalog.php"><?= aico('tag') ?>Catalogue JSON</a>
         <a href="/admin/settings.php"><?= aico('cog') ?>Coordonnées</a>
       </div>
     </div>
