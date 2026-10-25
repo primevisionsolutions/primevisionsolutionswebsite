@@ -120,8 +120,10 @@ head('Langues du site (Multilingue)', 'languages', 'Ajoutez une langue depuis la
       <label for="lang_code" style="margin-top:0">Langue à ajouter</label>
       <select id="lang_code" name="lang_code" required>
         <option value="">— Sélectionner une langue —</option>
-        <?php foreach ($addable as $code => $meta): ?>
-          <option value="<?= h($code) ?>"><?= h($meta['label']) ?> — <?= h($meta['native_label']) ?> (<?= strtoupper(h($code)) ?>)</option>
+        <?php foreach ($addable as $code => $meta):
+          $natLbl = (string)($meta['native_label'] ?? $meta['native'] ?? $meta['label']);
+        ?>
+          <option value="<?= h($code) ?>"><?= h($meta['label']) ?><?= $natLbl !== $meta['label'] ? ' — '.h($natLbl) : '' ?> (<?= strtoupper(h($code)) ?>)</option>
         <?php endforeach; ?>
       </select>
     </div>
@@ -162,7 +164,8 @@ head('Langues du site (Multilingue)', 'languages', 'Ajoutez une langue depuis la
             <?= pvs_flag_svg($code, 22) ?>
             <div>
               <strong><?= h($meta['label']) ?></strong>
-              <?php if ($meta['native_label'] !== $meta['label']): ?><span class="mut"> · <?= h($meta['native_label']) ?></span><?php endif; ?>
+              <?php $cfgNat = (string)($meta['native_label'] ?? $meta['native'] ?? $meta['label']); ?>
+              <?php if ($cfgNat !== $meta['label']): ?><span class="mut"> · <?= h($cfgNat) ?></span><?php endif; ?>
             </div>
           </div>
         </td>

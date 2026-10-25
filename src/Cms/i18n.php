@@ -7,18 +7,18 @@ define('PVS_LANG_COOKIE', 'pv_lang');
 
 /**
  * Catalogue des langues sélectionnables par l'administrateur dans /admin/languages.php.
- * @return array<string, array{code:string,label:string,native:string,flag:string,dir:string,og:string,sort:int}>
+ * @return array<string, array{code:string,label:string,native:string,native_label:string,flag:string,flag_code:string,dir:string,og:string,sort:int}>
  */
 function pvs_available_languages(): array {
   return [
-    'fr' => ['code'=>'fr', 'label'=>'Français',    'native'=>'Français',   'flag'=>'fr', 'dir'=>'ltr', 'og'=>'fr_FR', 'sort'=>1],
-    'en' => ['code'=>'en', 'label'=>'Anglais',     'native'=>'English',    'flag'=>'gb', 'dir'=>'ltr', 'og'=>'en_US', 'sort'=>2],
-    'es' => ['code'=>'es', 'label'=>'Espagnol',    'native'=>'Español',    'flag'=>'es', 'dir'=>'ltr', 'og'=>'es_ES', 'sort'=>3],
-    'de' => ['code'=>'de', 'label'=>'Allemand',    'native'=>'Deutsch',    'flag'=>'de', 'dir'=>'ltr', 'og'=>'de_DE', 'sort'=>4],
-    'it' => ['code'=>'it', 'label'=>'Italien',     'native'=>'Italiano',   'flag'=>'it', 'dir'=>'ltr', 'og'=>'it_IT', 'sort'=>5],
-    'pt' => ['code'=>'pt', 'label'=>'Portugais',   'native'=>'Português',  'flag'=>'pt', 'dir'=>'ltr', 'og'=>'pt_PT', 'sort'=>6],
-    'nl' => ['code'=>'nl', 'label'=>'Néerlandais', 'native'=>'Nederlands', 'flag'=>'nl', 'dir'=>'ltr', 'og'=>'nl_NL', 'sort'=>7],
-    'ar' => ['code'=>'ar', 'label'=>'Arabe',       'native'=>'العربية',    'flag'=>'ar', 'dir'=>'rtl', 'og'=>'ar_AR', 'sort'=>8],
+    'fr' => ['code'=>'fr', 'label'=>'Français',    'native'=>'Français',   'native_label'=>'Français',   'flag'=>'fr', 'flag_code'=>'fr', 'dir'=>'ltr', 'og'=>'fr_FR', 'sort'=>1],
+    'en' => ['code'=>'en', 'label'=>'Anglais',     'native'=>'English',    'native_label'=>'English',    'flag'=>'gb', 'flag_code'=>'gb', 'dir'=>'ltr', 'og'=>'en_US', 'sort'=>2],
+    'es' => ['code'=>'es', 'label'=>'Espagnol',    'native'=>'Español',    'native_label'=>'Español',    'flag'=>'es', 'flag_code'=>'es', 'dir'=>'ltr', 'og'=>'es_ES', 'sort'=>3],
+    'de' => ['code'=>'de', 'label'=>'Allemand',    'native'=>'Deutsch',    'native_label'=>'Deutsch',    'flag'=>'de', 'flag_code'=>'de', 'dir'=>'ltr', 'og'=>'de_DE', 'sort'=>4],
+    'it' => ['code'=>'it', 'label'=>'Italien',     'native'=>'Italiano',   'native_label'=>'Italiano',   'flag'=>'it', 'flag_code'=>'it', 'dir'=>'ltr', 'og'=>'it_IT', 'sort'=>5],
+    'pt' => ['code'=>'pt', 'label'=>'Portugais',   'native'=>'Português',  'native_label'=>'Português',  'flag'=>'pt', 'flag_code'=>'pt', 'dir'=>'ltr', 'og'=>'pt_PT', 'sort'=>6],
+    'nl' => ['code'=>'nl', 'label'=>'Néerlandais', 'native'=>'Nederlands', 'native_label'=>'Nederlands', 'flag'=>'nl', 'flag_code'=>'nl', 'dir'=>'ltr', 'og'=>'nl_NL', 'sort'=>7],
+    'ar' => ['code'=>'ar', 'label'=>'Arabe',       'native'=>'العربية',    'native_label'=>'العربية',    'flag'=>'ar', 'flag_code'=>'ar', 'dir'=>'rtl', 'og'=>'ar_AR', 'sort'=>8],
   ];
 }
 

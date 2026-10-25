@@ -509,9 +509,10 @@ function admin_lang_tabs(string $currentLang, callable $urlBuilder, array $doneL
   foreach ($active as $code => $meta) {
     $isOn = ($code === $currentLang);
     $hasDone = ($code === 'fr') || in_array($code, $doneLangs, true);
+    $natLbl = (string)($meta['native_label'] ?? $meta['native'] ?? $meta['label']);
     echo '<a class="lang-tab'.($isOn ? ' on' : '').'" role="tab" aria-selected="'.($isOn ? 'true' : 'false').'" href="'.h((string)$urlBuilder($code)).'">'
       .pvs_flag_svg($code, 18)
-      .'<span>'.h($meta['label']).($meta['native_label'] !== $meta['label'] ? ' ('.h($meta['native_label']).')' : '').'</span>'
+      .'<span>'.h($meta['label']).($natLbl !== $meta['label'] ? ' ('.h($natLbl).')' : '').'</span>'
       .(!empty($doneLangs) ? '<i class="ldot'.($hasDone ? ' ok' : '').'" title="'.($hasDone ? 'Traduit' : 'À traduire').'"></i>' : '')
       .'</a>';
   }
