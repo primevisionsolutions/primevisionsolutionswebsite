@@ -305,8 +305,59 @@ function pvs_delete_language(string $code): bool {
 }
 
 /**
- * Détecte et mémorise la langue du visiteur sur les pages publiques uniquement.
- * Si une langue est désactivée par l'administrateur, tout visiteur retombe automatiquement sur 'fr'.
+ * Extrait le code de langue principal du navigateur à partir de l'en-tête HTTP Accept-Language
+ * (RFC 9110 §12.5.4 : tri par poids de qualité q décroissant puis ordre de préférence).
+ * Retourne un code court normalisé en minuscules (ex. 'fr', 'en', 'es', 'de', 'ar'), ou null si absent.
+ */
+function pvs_detect_browser_lang(?string $acceptHeader = null): ?string {
+  $raw = $acceptHeader ?? (string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
+  $raw = trim(substr($raw, 0, 512));
+  if ($raw === '' || $raw === '*') return null;
+
+  $candidates = [];
+  foreach (explode(',', $raw) as $idx => $part) {
+    $part = trim($part);
+    if ($part === '') continue;
+
+    $segments = explode(';', $part);
+    $tag = strtolower(trim($segments[0]));
+    if ($tag === '' || $tag === '*') continue;
+
+    $q = 1.0;
+    for ($i = 1, $n = count($segments); $i < $n; $i++) {
+      if (preg_match('/^\s*q\s*=\s*(0(?:\.\d{1,3})?|1(?:\.0{1,3})?)\s*$/i', $segments[$i], $m)) {
+        $q = (float)$m[1];
+        break;
+      }
+    }
+    if ($q <= 0.0) continue;
+
+    if (preg_match('/^([a-z]{2,3})(?:[-_][a-z0-9]{1,8})*$/', $tag, $lm)) {
+      $candidates[] = ['lang' => $lm[1], 'q' => $q, 'idx' => $idx];
+    }
+  }
+
+  if (!$candidates) return null;
+
+  usort($candidates, static function (array $a, array $b): int {
+    if (abs($a['q'] - $b['q']) > 0.0001) {
+      return $b['q'] <=> $a['q'];
+    }
+    return $a['idx'] <=> $b['idx'];
+  });
+
+  return $candidates[0]['lang'];
+}
+
+/**
+ * Détecte et mémorise la langue du visiteur sur les pages publiques uniquement :
+ * - S'il n'y a qu'une seule langue active sur le site (français), affiche toujours 'fr'.
+ * - Lorsqu'il y a plus d'une langue active sur le site :
+ *   1. Paramètre explicite ?lang=xx (mémorisé par cookie)
+ *   2. Cookie de préférence déjà choisi par le visiteur
+ *   3. Détection automatique de la langue du navigateur (Accept-Language) :
+ *      affiche la langue du navigateur si elle est disponible/active sur le site,
+ *      sinon affiche la version en anglais ('en').
  */
 function pvs_boot_locale(): string {
   $script = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
@@ -316,6 +367,15 @@ function pvs_boot_locale(): string {
   }
 
   $active = pvs_active_languages();
+  if (count($active) <= 1) {
+    return $GLOBALS['__pvs_cur_lang'] = 'fr';
+  }
+
+  $uriPath = (string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+  if (!headers_sent() && !str_ends_with($uriPath, '/sitemap.xml')) {
+    header('Vary: Accept-Language', false);
+  }
+
   $chosen = '';
 
   if (isset($_GET['lang']) && is_scalar($_GET['lang'])) {
@@ -340,7 +400,18 @@ function pvs_boot_locale(): string {
     if (isset($active[$ck])) $chosen = $ck;
   }
 
-  if ($chosen === '' || !isset($active[$chosen])) {
+  if ($chosen === '') {
+    $ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
+    $isSearchBot = $ua !== '' && (bool)preg_match('/Googlebot|bingbot|DuckDuckBot|YandexBot|Baiduspider|Slurp|Applebot/i', $ua);
+    if (!$isSearchBot) {
+      $browserLang = pvs_detect_browser_lang();
+      if ($browserLang !== null) {
+        $chosen = isset($active[$browserLang]) ? $browserLang : 'en';
+      }
+    }
+  }
+
+  if ($chosen === '' || ($chosen !== 'en' && !isset($active[$chosen]))) {
     $chosen = 'fr';
   }
 
