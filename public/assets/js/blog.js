@@ -20,7 +20,7 @@ function apply(animate){
   if(clean&&st.sort==='new'&&shown.length>=3)shown[0].setAttribute('data-feat','');
   shown.forEach(el=>{el.hidden=false;el.classList.add('in')});
   if(animate&&!rm){void grid.offsetWidth;shown.forEach((el,i)=>{el.style.setProperty('--d',Math.min(i,10));el.classList.add('blg-pop')})}
-  out.textContent=match.length;word.textContent='article'+(match.length>1?'s':'');
+  out.textContent=match.length;word.textContent=(match.length>1?word.dataset.plural:word.dataset.singular)||('article'+(match.length>1?'s':''));
   empty.hidden=match.length>0;grid.hidden=!match.length;more.hidden=match.length<=st.limit;
   cats.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===st.cat)));
   resets.forEach(b=>{if(b.closest('.blg-panel'))b.hidden=clean&&st.sort==='new'});

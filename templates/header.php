@@ -44,7 +44,9 @@ $seoPaths = [
 ];
 $is404   = ($page === '404');
 $noIndex = !empty($noindex) || $is404 || ($page === 'newsletter');
-$canonical = 'https://primevisionsolutions.fr'.($canonicalPath ?? $seoPaths[$page] ?? '/');
+$baseCanonical = 'https://primevisionsolutions.fr'.($canonicalPath ?? $seoPaths[$page] ?? '/');
+$canonical = pvs_canonical_for_lang($baseCanonical, $curLang);
+$schemaLang = pvs_bcp47_lang($curLang);
 $seoDescription = $desc ?? '';
 $seoTitle = $title ?? SITE;
 $ogImg = $ogImage ?? 'https://primevisionsolutions.fr/assets/img/og-image.png';
@@ -67,11 +69,13 @@ try {
           '@type'       => 'Service',
           'name'        => $sv[0],
           'description' => $sv[1] ?? '',
-          'url'         => $siteUrl.'/'.$slugs[$sk],
+          'url'         => pvs_canonical_for_lang($siteUrl.'/'.$slugs[$sk], $curLang),
         ],
       ];
     }
   }
+  $knowsLangs = array_values(array_unique(array_map('pvs_bcp47_lang', array_keys($activeLangs))));
+  $availLangCodes = array_values(array_keys($activeLangs));
   $schema = [
     '@type'           => $withAddr ? ['Organization', 'ProfessionalService'] : 'Organization',
     '@id'             => $orgId,
@@ -85,19 +89,21 @@ try {
     'vatID'           => 'FR53130493273',
     'identifier'      => ['@type' => 'PropertyValue', 'propertyID' => 'SIRET', 'value' => '13049327300010'],
     'areaServed'      => ['@type' => 'Country', 'name' => 'France'],
-    'knowsLanguage'   => ['fr-FR'],
+    'knowsLanguage'   => $knowsLangs ?: ['fr-FR'],
     'knowsAbout'      => [
       'Création de site internet professionnel',
       'Création de boutique en ligne e-commerce',
       'Développement d’application web sur mesure',
+      'Développement d’application mobile iOS et Android',
       'Chatbot IA pour entreprise',
+      'Data Science, Business Intelligence et ETL',
       'Automatisation des processus métiers',
       'Design UX/UI',
       'Services DevOps et maintenance de site web',
     ],
-    'contactPoint'    => ['@type' => 'ContactPoint', 'contactType' => 'sales', 'email' => MAIL, 'availableLanguage' => ['fr']],
+    'contactPoint'    => ['@type' => 'ContactPoint', 'contactType' => 'sales', 'email' => MAIL, 'availableLanguage' => $availLangCodes ?: ['fr']],
     'sameAs'          => $sameAs,
-    'hasOfferCatalog' => ['@type' => 'OfferCatalog', 'name' => 'Services digitaux pour entreprises', 'itemListElement' => $catalog],
+    'hasOfferCatalog' => ['@type' => 'OfferCatalog', 'name' => t('nav.services', 'Services'), 'itemListElement' => $catalog],
   ];
   if (PHONE !== '') $schema['telephone'] = PHONE;
   if ($withAddr) {
@@ -111,27 +117,30 @@ try {
   }
   $pageTypes = ['about' => 'AboutPage', 'contact' => 'ContactPage'];
   $crumbLabels = [
-    'services'     => 'Services',
-    'realisations' => 'Réalisations',
-    'tarifs'              => 'Tarifs',
-    'simulateur'          => 'Simulateur de budget',
-    'audit-gratuit'       => 'Audit gratuit de site web',
-    'demo-ia'             => 'Démo Chatbot Métier',
-    'configurateur-style' => 'Configurateur de Style Web',
-    'blog'                => 'Blog',
-    'about'        => 'À propos',
-    'contact'      => 'Contact',
-    'legal'        => 'Mentions légales',
-    'privacy'      => 'Politique de confidentialité',
-    'newsletter'   => 'Newsletter',
+    'services'            => t('nav.services', 'Services'),
+    'realisations'        => t('nav.portfolio', 'Réalisations'),
+    'tarifs'              => t('nav.pricing', 'Tarifs'),
+    'simulateur'          => t('ftr.sim', 'Simulateur de budget'),
+    'simulateur-mobile'   => t('msim.cta_short', 'Simulateur d’app mobile'),
+    'audit-gratuit'       => t('ftr.audit', 'Audit gratuit de site'),
+    'demo-ia'             => t('ftr.demo_ia', 'Démo Chatbot Métier'),
+    'configurateur-style' => t('ftr.style', 'Configurateur de Style'),
+    'blog'                => t('nav.blog', 'Blog'),
+    'about'               => t('nav.about', 'À propos'),
+    'contact'             => t('nav.cta', 'Contact'),
+    'legal'               => t('leg.h1', 'Mentions légales'),
+    'privacy'             => t('prv.h1', 'Politique de confidentialité'),
+    'newsletter'          => 'Newsletter',
   ];
   $crumbs = [];
   if ($page !== 'index' && !$is404) {
-    $crumbs[] = ['Accueil', $siteUrl.'/'];
+    $crumbs[] = [t('nav.home', 'Accueil'), pvs_canonical_for_lang($siteUrl.'/', $curLang)];
     if (isset($crumbTrail)) {
-      foreach ($crumbTrail as $ct) $crumbs[] = $ct;
+      foreach ($crumbTrail as $ct) {
+        $crumbs[] = [$ct[0], pvs_canonical_for_lang((string)$ct[1], $curLang)];
+      }
     } elseif (isset($canonicalPath) && $page === 'services') {
-      $crumbs[] = ['Services', $siteUrl.'/services'];
+      $crumbs[] = [t('nav.services', 'Services'), pvs_canonical_for_lang($siteUrl.'/services', $curLang)];
       $crumbs[] = [$crumbLabel ?? $seoTitle, $canonical];
     } else {
       $crumbs[] = [$crumbLabels[$page] ?? $seoTitle, $canonical];
@@ -143,14 +152,14 @@ try {
     'name'        => $seoTitle,
     'url'         => $canonical,
     'description' => $seoDescription,
-    'inLanguage'  => 'fr-FR',
+    'inLanguage'  => $schemaLang,
     'isPartOf'    => ['@id' => $webId],
     'about'       => ['@id' => $orgId],
     'publisher'   => ['@id' => $orgId],
   ];
   $graph = [
     $schema,
-    ['@type' => 'WebSite', '@id' => $webId, 'url' => $siteUrl.'/', 'name' => SITE, 'inLanguage' => 'fr-FR', 'publisher' => ['@id' => $orgId]],
+    ['@type' => 'WebSite', '@id' => $webId, 'url' => pvs_canonical_for_lang($siteUrl.'/', $curLang), 'name' => SITE, 'inLanguage' => $schemaLang, 'publisher' => ['@id' => $orgId]],
   ];
   if ($crumbs) {
     $crumbItems = [];
@@ -190,14 +199,17 @@ $cssFiles = array_values(array_unique($cssFiles));
 <?php if (!$is404): ?><link rel="canonical" href="<?= e($canonical) ?>"><?php endif; ?>
 <?php if (!$is404 && $showLangFlags):
   foreach ($activeLangs as $hlCode => $hlMeta):
-    $hlUrl = $hlCode === 'fr' ? $canonical : ($canonical.'?lang='.rawurlencode($hlCode));
+    $hlUrl = pvs_canonical_for_lang($baseCanonical, $hlCode);
 ?>
 <link rel="alternate" hreflang="<?= e($hlCode) ?>" href="<?= e($hlUrl) ?>">
 <?php endforeach; ?>
-<link rel="alternate" hreflang="x-default" href="<?= e($canonical) ?>">
+<link rel="alternate" hreflang="x-default" href="<?= e($baseCanonical) ?>">
 <?php endif; ?>
 <meta name="robots" content="<?= $noIndex ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1' ?>">
 <meta property="og:locale" content="<?= e(pvs_og_locale($curLang)) ?>">
+<?php if ($showLangFlags): foreach ($activeLangs as $ogLCode => $ogLMeta): if ($ogLCode === $curLang) continue; ?>
+<meta property="og:locale:alternate" content="<?= e(pvs_og_locale($ogLCode)) ?>">
+<?php endforeach; endif; ?>
 <meta property="og:site_name" content="Prime Vision Solutions">
 <?php if (!$is404): ?><meta property="og:url" content="<?= e($canonical) ?>"><?php endif; ?>
 <meta property="og:title" content="<?= e($seoTitle) ?>">
