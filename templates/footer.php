@@ -1,5 +1,7 @@
 </main>
-<?php require_once SRC_PATH.'/Cms/newsletter.php'; ?>
+<?php require_once SRC_PATH.'/Cms/newsletter.php';
+$ftLang = pvs_current_lang();
+?>
 <footer class="ft">
   <?php if (($page ?? '') !== 'newsletter'): ?>
   <div class="wrap ft-news">
@@ -17,7 +19,7 @@
       <a class="ft-logo" href="/" aria-label="<?= e(SITE) ?>"><picture class="pic-c"><source srcset="/assets/img/logo-full.webp" type="image/webp"><img src="/assets/img/logo-full.png" alt="<?= e(SITE) ?>" width="900" height="495" loading="lazy" decoding="async"></picture></a>
       <p><?= e(t('ft.brand_desc', 'Création de sites internet, applications sur mesure, boutiques en ligne, chatbots IA et maintenance pour les TPE et PME.')) ?></p>
       <?php if (array_filter($social, fn($s) => $s[1] !== '')): ?>
-      <ul class="ft-social" aria-label="Réseaux sociaux">
+      <ul class="ft-social" aria-label="<?= $ftLang === 'en' ? 'Social media' : 'Réseaux sociaux' ?>">
         <?php foreach ($social as $k => [$label, $url]): if ($url === '') continue; ?>
         <li><a class="ft-s ft-s-<?= e($k) ?>" href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($label) ?>" title="<?= e($label) ?>"><?= social_icon($k) ?></a></li>
         <?php endforeach; ?>
@@ -62,12 +64,12 @@
         </a>
         <a class="ft-line" href="mailto:<?= e(MAIL) ?>">
           <span class="ft-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
-          <span class="ft-txt"><span class="sr">E-mail : </span><?= e(MAIL) ?></span>
+          <span class="ft-txt"><span class="sr"><?= e(t('cnt.f_email', 'E-mail')) ?> : </span><?= e(MAIL) ?></span>
         </a>
         <?php if (PHONE !== ''): ?>
         <a class="ft-line" href="tel:<?= e(preg_replace('/[^+\d]/', '', PHONE)) ?>">
           <span class="ft-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></span>
-          <span class="ft-txt"><span class="sr">Téléphone : </span><?= e(PHONE) ?></span>
+          <span class="ft-txt"><span class="sr"><?= e(t('cnt.f_phone', 'Téléphone')) ?> : </span><?= e(PHONE) ?></span>
         </a>
         <?php endif; ?>
       </address>
@@ -78,8 +80,8 @@
   <div class="ft-bar">
     <div class="wrap ft-bar-in">
       <p>© <?= date('Y') ?> <?= e(SITE) ?>. <?= e(t('ft.rights', 'Tous droits réservés.')) ?></p>
-      <nav class="ft-legal" aria-label="Informations légales"><a href="/mentions-legales"><?= e(t('ft.legal', 'Mentions légales')) ?></a><a href="/confidentialite"><?= e(t('ft.privacy', 'Politique de confidentialité')) ?></a><button type="button" class="ft-link" data-cookie-settings><?= e(t('ft.cookies', 'Informations cookies')) ?></button></nav>
-      <a class="ft-top" href="#main" aria-label="Haut de page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+      <nav class="ft-legal" aria-label="<?= $ftLang === 'en' ? 'Legal information' : 'Informations légales' ?>"><a href="/mentions-legales"><?= e(t('ft.legal', 'Mentions légales')) ?></a><a href="/confidentialite"><?= e(t('ft.privacy', 'Politique de confidentialité')) ?></a><button type="button" class="ft-link" data-cookie-settings><?= e(t('ft.cookies', 'Informations cookies')) ?></button></nav>
+      <a class="ft-top" href="#main" aria-label="<?= $ftLang === 'en' ? 'Back to top' : 'Haut de page' ?>"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
     </div>
   </div>
 </footer>
@@ -89,7 +91,7 @@ $showAuditFab = ($curPage !== 'audit-gratuit');
 $showSimFab   = ($curPage !== 'simulateur');
 if ($showAuditFab || $showSimFab):
 ?>
-<div class="pvs-fab-dock<?= $curPage === 'simulateur' ? ' is-above-simbar' : '' ?>" data-sim-fab role="region" aria-label="Outils interactifs gratuits">
+<div class="pvs-fab-dock<?= $curPage === 'simulateur' ? ' is-above-simbar' : '' ?>" data-sim-fab role="region" aria-label="<?= $ftLang === 'en' ? 'Free interactive tools' : 'Outils interactifs gratuits' ?>">
   <?php if ($showAuditFab): ?>
   <a class="pvs-sim-fab pvs-sim-fab--audit" href="/audit-gratuit" aria-label="<?= e(t('fab.audit_title', 'Audit gratuit de site')) ?>">
     <span class="pvs-sim-fab-rim" aria-hidden="true"></span>

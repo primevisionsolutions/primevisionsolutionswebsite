@@ -3,8 +3,58 @@ $page  = 'services';
 $title = t('svc.seo.title');
 $desc  = t('svc.seo.desc');
 $extraCss = ['/assets/css/services.css'];
+$isEnSvc = pvs_current_lang() === 'en';
 
-$det = [
+$det = $isEnSvc ? [
+  'web' => [
+    'globe',
+    'A professional website engineered to generate qualified inquiries',
+    'Custom mobile-first business website design for SMBs',
+    'Your current website looks dated, loads slowly, is hard to read on smartphones — or does not exist yet: prospective clients struggle to find you on Google and hesitate to get in touch.',
+    ['Bespoke mobile-first design aligned with your brand', 'Copywriting co-crafted with you around real buyer questions', 'Complete technical & semantic SEO foundation (headings, speed, schema, XML sitemap)', 'Qualified contact form and privacy-friendly analytics'],
+    ['Tradesperson, retailer or professional practice looking to be found and contacted effortlessly', 'Architecture studio, engineering firm or renovation contractor showcasing flagship projects', 'Growing SMB whose aging brochure website needs a fast, clean redesign'],
+  ],
+  'app' => [
+    'bolt',
+    'A custom web application that replaces spreadsheets and duplicate entry',
+    'Custom business web application interface and operational dashboard',
+    'Your client files, quotes, job sites or schedules are scattered across spreadsheets and emails: data is entered twice, versions drift apart and tracking operations wastes hours.',
+    ['Business software tailored to your exact workflows', 'Secure accounts with role-based permissions per team profile', 'Real-time operational dashboards for clear KPI visibility', 'API integrations with your existing tools to eliminate double data entry'],
+    ['Project, engineering or job-site tracking with full audit history', 'Secure client portal for sharing documents, quotes and live status', 'Internal operations hub centralizing sales inquiries and fulfillment'],
+  ],
+  'mobile' => [
+    'smartphone',
+    'A smooth iOS, Android or cross-platform mobile app in every pocket',
+    'Cross-platform iOS and Android mobile application published on the stores',
+    'Your customers expect to book, order or track their files in one tap on their smartphone — or your field teams operate in low-connectivity zones where a browser tab falls short.',
+    ['Single cross-platform codebase (Flutter / React Native) or native Swift / Kotlin', 'Targeted push notifications, biometrics, camera/QR scanner, GPS and mobile wallets', 'Encrypted offline-first mode with automatic background sync once back online', 'Secure REST API, web back-office and guided App Store & Google Play release'],
+    ['Customer booking, loyalty, click & collect or live tracking mobile app', 'Offline-capable field app for technicians, site inspections, audits or deliveries', 'Budget-controlled iOS & Android SaaS MVP launch'],
+  ],
+  'data' => [
+    'database',
+    'Data Analytics, Integration & Engineering (BI, ETL & Data Science)',
+    'Data engineering platform, ETL pipelines, Business Intelligence and Data Science',
+    'Your core metrics are fragmented across your CRM, invoicing tool, online store and dozens of manually edited Excel sheets: consolidating margins or forecasting inventory takes hours.',
+    ['Automated ETL / API data pipelines connected to all your business software', 'Clean, GDPR-compliant centralized SQL/Cloud Data Warehouse', 'Real-time executive BI dashboards with automated anomaly alerts', 'Data Science & Machine Learning models (sales/stock forecasting, lead scoring, churn)'],
+    ['Executives & CFOs steering margins, cash flow and customer acquisition live', 'E-commerce, wholesale or logistics teams unifying stock, orders, ERP and carriers', 'Companies leveraging historical data to forecast demand or score opportunities'],
+  ],
+  'ai' => [
+    'spark',
+    'AI chatbots and business automations that free up hours every week',
+    'Conversational AI assistant and automated business workflows',
+    'Your team answers the same repetitive questions every day and manually copies details between web forms, inboxes and internal tools.',
+    ['Instant 24/7 answers grounded strictly in your verified company content', 'Automated quote pre-qualification and appointment booking on your website', 'Seamless handoff to a human teammate whenever nuance is required', 'Cross-app administrative workflow automation with smart alerts'],
+    ['Service company or agency fielding constant inquiries about scope, timelines and pricing', 'Appointment-driven practice qualifying leads outside office hours', 'SMB synchronizing website forms, CRM, email and invoicing with zero re-typing'],
+  ],
+  'maint' => [
+    'shield',
+    'DevOps deployment, security hardening and ongoing maintenance',
+    'Technical monitoring, automated backups and website maintenance',
+    'Left unattended, any website or web app quickly becomes vulnerable to security flaws, slowdowns, silent broken forms or data loss.',
+    ['Scheduled security patches and runtime updates', 'Automated off-site backups with verified restore drills', '24/7 uptime monitoring and zero-downtime DevOps deployments', 'Monthly content or feature update hours included — with no lock-in contract'],
+    ['Taking over maintenance of an existing website built by us or another provider', 'SMB without an in-house technical team seeking complete peace of mind', 'Growing business evolving its pages and features every month on a predictable budget'],
+  ],
+] : [
   'web' => [
     'globe',
     'Un site internet professionnel qui vous apporte des demandes de contact',
@@ -54,19 +104,28 @@ $det = [
     ['Reprise en maintenance d’un site créé par nous ou par un autre prestataire', 'TPE ou PME sans équipe technique interne souhaitant une tranquillité complète', 'Entreprise faisant évoluer régulièrement ses pages et fonctionnalités à budget maîtrisé'],
   ],
 ];
-$labels = [
-  'web'    => 'Création de sites internet',
-  'app'    => 'Applications web sur mesure',
-  'mobile' => 'Applications mobiles iOS & Android',
-  'data'   => 'Data Science & Ingénierie des données',
-  'ai'     => 'Chatbots IA et automatisation',
-  'maint'  => 'Services DevOps et maintenance',
-];
-$others = [
+
+$labels = [];
+foreach (['web','app','mobile','data','ai','maint'] as $lk) {
+  $labels[$lk] = (string)($services[$lk][0] ?? $lk);
+}
+$others = $isEnSvc ? [
+  'shop' => ['cart', 'Open your own direct e-commerce channel with a structured product catalog, secure checkout, shipping rules and autonomous order management.'],
+  'ux'   => ['user', 'Clarify user journeys and validate your future website or software on an interactive clickable prototype before investing in engineering.'],
+] : [
   'shop' => ['cart', 'Ouvrez votre propre canal e-commerce avec catalogue structuré, paiement sécurisé, gestion des livraisons et suivi autonome des commandes.'],
   'ux'   => ['user', 'Clarifiez vos parcours utilisateurs et validez votre futur site ou logiciel sur prototype cliquable avant d’investir dans le code.'],
 ];
-$needs = [
+$needs = $isEnSvc ? [
+  ['Rank on Google and receive qualified quote requests',            'web'],
+  ['Sell my products online with secure card & wallet checkout',    'shop'],
+  ['Launch my mobile app on iPhone (iOS) and Android',              'mobile'],
+  ['Replace spreadsheets with tailored business web software',      'app'],
+  ['Unify my company data (ETL/BI) and forecast sales',             'data'],
+  ['Qualify leads 24/7 and automate repetitive admin workflows',    'ai'],
+  ['Validate screens on a clickable prototype before writing code', 'ux'],
+  ['Secure, back up and continuously evolve my website',            'maint'],
+] : [
   ['Être visible sur Google et recevoir des demandes de devis',   'web'],
   ['Vendre mes produits en ligne avec paiement sécurisé',         'shop'],
   ['Lancer mon application mobile sur iPhone (iOS) et Android',   'mobile'],
@@ -82,16 +141,16 @@ $li = [];
 $n = 0;
 foreach ($services as $k => $s) {
   if (isset($slugs[$k])) {
-    $li[] = ['@type' => 'ListItem', 'position' => ++$n, 'url' => $siteUrl.'/'.$slugs[$k], 'name' => $s[0]];
+    $li[] = ['@type' => 'ListItem', 'position' => ++$n, 'url' => pvs_canonical_for_lang($siteUrl.'/'.$slugs[$k]), 'name' => $s[0]];
   }
 }
 $extraSchemas = [
-  ['@type' => 'ItemList', '@id' => $siteUrl.'/services#list', 'name' => 'Services digitaux Prime Vision Solutions', 'itemListElement' => $li],
+  ['@type' => 'ItemList', '@id' => pvs_canonical_for_lang($siteUrl.'/services').'#list', 'name' => $isEnSvc ? 'Prime Vision Solutions Digital Services' : 'Services digitaux Prime Vision Solutions', 'itemListElement' => $li],
 ];
 if (!empty($faq)) {
   $extraSchemas[] = [
     '@type'      => 'FAQPage',
-    '@id'        => $siteUrl.'/services#faq',
+    '@id'        => pvs_canonical_for_lang($siteUrl.'/services').'#faq',
     'mainEntity' => array_map(
       static fn(array $qa): array => [
         '@type'          => 'Question',
@@ -126,15 +185,15 @@ include TEMPLATES_PATH.'/header.php';
     <p class="sv-eyebrow" data-r><?= e($labels[$k]) ?></p>
     <h2 data-r><a href="/<?= e($slugs[$k]) ?>"><?= e($h2) ?></a></h2>
     <p class="lead" data-r><?= e($services[$k][1]) ?></p>
-    <h3 data-r>Le problème que nous résolvons</h3><p data-r><?= e($prob) ?></p>
-    <h3 data-r>Ce que vous y gagnez</h3><ul class="checks" data-r><?php foreach ($ben as $b): ?><li><?= e($b) ?></li><?php endforeach; ?></ul>
-    <h3 data-r>Exemples de cas d’usage</h3><ul class="sv-uses" data-r><?php foreach ($use as $u): ?><li><?= e($u) ?></li><?php endforeach; ?></ul>
-    <?php if ($k === 'ai'): ?><p class="sv-note" data-r>Garde-fou systématique : chaque assistant s’appuie exclusivement sur vos informations vérifiées et prévoit un transfert vers votre équipe humaine.</p><?php endif; ?>
+    <h3 data-r><?= e(t('svc.prob_lbl', 'Le problème que nous résolvons')) ?></h3><p data-r><?= e($prob) ?></p>
+    <h3 data-r><?= e(t('svc.gain_lbl', 'Ce que vous y gagnez')) ?></h3><ul class="checks" data-r><?php foreach ($ben as $b): ?><li><?= e($b) ?></li><?php endforeach; ?></ul>
+    <h3 data-r><?= e(t('svc.ex_lbl', 'Exemples de cas d’usage')) ?></h3><ul class="sv-uses" data-r><?php foreach ($use as $u): ?><li><?= e($u) ?></li><?php endforeach; ?></ul>
+    <?php if ($k === 'ai'): ?><p class="sv-note" data-r><?= e(t('svc.ai_note', 'Garde-fou systématique : chaque assistant s’appuie exclusivement sur vos informations vérifiées et prévoit un transfert vers votre équipe humaine.')) ?></p><?php endif; ?>
     <div class="actions" data-r>
-      <a class="btn" href="/contact?service=<?= e($k) ?>">Demander un devis</a>
-      <?php if ($k === 'mobile'): ?><a class="btn alt" href="/simulateur-mobile"><?= icon('smartphone') ?> Tester le simulateur mobile</a><?php endif; ?>
-      <a class="btn alt" href="/<?= e($slugs[$k]) ?>">En savoir plus<span class="sr"> sur <?= e(mb_strtolower($labels[$k])) ?></span></a>
-      <a class="btn alt" href="/tarifs#<?= e($k) ?>">Voir les tarifs<span class="sr"> : <?= e(mb_strtolower($labels[$k])) ?></span></a>
+      <a class="btn" href="/contact?service=<?= e($k) ?>"><?= e(t('nav.cta')) ?></a>
+      <?php if ($k === 'mobile'): ?><a class="btn alt" href="/simulateur-mobile"><?= icon('smartphone') ?> <?= e(t('svc.mob_sim', 'Tester le simulateur mobile')) ?></a><?php endif; ?>
+      <a class="btn alt" href="/<?= e($slugs[$k]) ?>"><?= e(t('svc.more_btn', 'En savoir plus')) ?><span class="sr"> : <?= e(mb_strtolower($labels[$k])) ?></span></a>
+      <a class="btn alt" href="/tarifs#<?= e($k) ?>"><?= e(t('home.hero.cta2')) ?><span class="sr"> : <?= e(mb_strtolower($labels[$k])) ?></span></a>
     </div>
   </div>
   <div data-r style="--i:1"><?php if ($k === 'ai'): ?><div class="ph-wrap2"><?php include TEMPLATES_PATH.'/chat.php'; ?></div><?php else: ?><?= vis($k, 'illus', $imgAlt) ?><?php endif; ?></div>
@@ -142,17 +201,17 @@ include TEMPLATES_PATH.'/header.php';
 <?php endforeach; ?>
 
 <section class="band sv-more-s"><div class="wrap">
-  <h2 data-r>Et aussi : création de boutique en ligne et design UX/UI</h2>
-  <div class="sv-grid sv-g2"><?php $i = 0; foreach ($others as $k => [$ic, $t]): if (!isset($services[$k], $slugs[$k])) continue; ?>
-    <article class="sv-card" id="<?= e($k) ?>" data-r style="--i:<?= $i++ ?>"><span class="sv-ic"><?= icon($ic) ?></span><h3><a href="/<?= e($slugs[$k]) ?>"><?= e($services[$k][0]) ?></a></h3><p><?= e($services[$k][1]) ?> <?= e($t) ?></p>
-      <span class="sv-links"><a class="btn alt" href="/<?= e($slugs[$k]) ?>">En savoir plus<span class="sr"> sur <?= e(mb_strtolower($services[$k][0])) ?></span></a><a class="btn" href="/contact?service=<?= e($k) ?>">Demander un devis</a><a class="btn alt" href="/tarifs#<?= e($k) ?>">Voir les tarifs<span class="sr"> : <?= e(mb_strtolower($services[$k][0])) ?></span></a></span></article>
+  <h2 data-r><?= e(t('svc.oth.h2', 'Et aussi : création de boutique en ligne et design UX/UI')) ?></h2>
+  <div class="sv-grid sv-g2"><?php $i = 0; foreach ($others as $k => [$ic, $tOther]): if (!isset($services[$k], $slugs[$k])) continue; ?>
+    <article class="sv-card" id="<?= e($k) ?>" data-r style="--i:<?= $i++ ?>"><span class="sv-ic"><?= icon($ic) ?></span><h3><a href="/<?= e($slugs[$k]) ?>"><?= e($services[$k][0]) ?></a></h3><p><?= e($services[$k][1]) ?> <?= e($tOther) ?></p>
+      <span class="sv-links"><a class="btn alt" href="/<?= e($slugs[$k]) ?>"><?= e(t('svc.more_btn', 'En savoir plus')) ?><span class="sr"> : <?= e(mb_strtolower($services[$k][0])) ?></span></a><a class="btn" href="/contact?service=<?= e($k) ?>"><?= e(t('nav.cta')) ?></a><a class="btn alt" href="/tarifs#<?= e($k) ?>"><?= e(t('home.hero.cta2')) ?><span class="sr"> : <?= e(mb_strtolower($services[$k][0])) ?></span></a></span></article>
   <?php endforeach; ?></div>
 </div></section>
 
 <section class="band dark sv-need"><div class="wrap">
   <h2 data-r><?= e(t('svc.need.h2')) ?></h2>
-  <ul class="sv-needs"><?php foreach ($needs as $j => [$t, $k]): if (!isset($slugs[$k])) continue; ?>
-    <li data-r style="--i:<?= $j % 3 ?>"><a href="/<?= e($slugs[$k]) ?>"><span><?= e($t) ?></span><b><?= e($services[$k][0]) ?></b><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+  <ul class="sv-needs"><?php foreach ($needs as $j => [$tNeed, $k]): if (!isset($slugs[$k])) continue; ?>
+    <li data-r style="--i:<?= $j % 3 ?>"><a href="/<?= e($slugs[$k]) ?>"><span><?= e($tNeed) ?></span><b><?= e($services[$k][0]) ?></b><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
   <?php endforeach; ?></ul>
   <p data-r><a href="/contact"><?= e(t('nav.cta')) ?></a></p>
 </div></section>

@@ -70,7 +70,7 @@ $maskedHtml = (string)preg_replace_callback('~<h([23])\b([^>]*)>(.*?)</h\1>~siu'
     $attrs = ' id="'.e($id).'"'.$attrs;
   }
   $used[$id] = 1;
-  if ($plain !== 'Parlons de votre projet') {
+  if (!in_array($plain, ['Parlons de votre projet', 'Let’s discuss your project', "Let's discuss your project"], true)) {
     $toc[] = ['level' => $lvl, 'id' => $id, 'text' => $plain];
   }
   return '<h'.$lvl.$attrs.'>'.$inner.'</h'.$lvl.'>';
@@ -177,7 +177,7 @@ $shares = [
   'linkedin' => ['LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url='.$shU, social_icon('linkedin'), true],
   'x'        => ['X', 'https://twitter.com/intent/tweet?url='.$shU.'&text='.$shT, '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>', true],
   'whatsapp' => ['WhatsApp', 'https://wa.me/?text='.$shT.'%20'.$shU, $stroke('<path d="M3 21l1.7-5A9 9 0 1 1 8 19.4z"/><path d="M9 9.5c.3 2.2 2.3 4.2 4.5 4.5l1.2-1.2-1.8-.9-.8.6a3.6 3.6 0 01-1.6-1.6l.6-.8-.9-1.8z"/>'), true],
-  'mail'     => ['E-mail', 'mailto:?subject='.$shT.'&body='.$shU, $stroke('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'), false],
+  'mail'     => [t('cnt.f_email', 'E-mail'), 'mailto:?subject='.$shT.'&body='.$shU, $stroke('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'), false],
 ];
 $iconLink  = $stroke('<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>');
 $iconShare = $stroke('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>');

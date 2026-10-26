@@ -16,7 +16,7 @@
 
     <div class="ck-btns">
       <button type="button" class="btn" data-ck="close"><?= e(t('ck.ok_btn', 'J’ai compris')) ?></button>
-      <button type="button" class="btn alt" data-ck="custom" id="ck-custom" aria-expanded="false" aria-controls="ck-prefs"><?= e(t('ck.detail_btn', 'Voir le détail')) ?></button>
+      <button type="button" class="btn alt" data-ck="custom" id="ck-custom" aria-expanded="false" aria-controls="ck-prefs" data-show="<?= e(t('ck.detail_btn', 'Voir le détail')) ?>" data-hide="<?= e(t('ck.hide_btn', 'Masquer le détail')) ?>"><?= e(t('ck.detail_btn', 'Voir le détail')) ?></button>
     </div>
   </div>
 </div>

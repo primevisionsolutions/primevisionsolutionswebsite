@@ -2,8 +2,11 @@
 
 $avail = pvs_available_languages();
 $configured = pvs_languages();
-if (empty(pvs_db_texts_for_lang('fr'))) {
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   pvs_seed_default_texts('fr');
+  if (isset($configured['en'])) {
+    pvs_seed_default_texts('en');
+  }
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

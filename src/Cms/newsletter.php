@@ -39,7 +39,15 @@ function nl_mail(string $to, string $subject, string $body): bool {
 }
 
 function nl_mail_confirm(string $email, string $token): bool {
-  $link = NL_SITE.'/newsletter?a=confirm&t='.$token;
+  $curL = function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr';
+  $link = NL_SITE.'/newsletter?a=confirm&t='.$token.($curL === 'en' ? '&lang=en' : '');
+  if ($curL === 'en') {
+    $body = "Hello,\n\nYou requested to subscribe to the ".SITE." newsletter.\n\n"
+          ."Please click the link below to confirm your subscription:\n$link\n\n"
+          ."If you did not initiate this request, simply ignore this email — you will not be subscribed.\n\n"
+          ."— ".SITE."\n".NL_SITE."\n";
+    return nl_mail($email, 'Confirm your newsletter subscription', $body);
+  }
   $body = "Bonjour,\n\nVous avez demandé à recevoir la newsletter de ".SITE.".\n\n"
         ."Pour confirmer votre inscription, cliquez sur ce lien :\n$link\n\n"
         ."Si vous n’êtes pas à l’origine de cette demande, ignorez simplement ce message : vous ne recevrez rien.\n\n"
@@ -103,19 +111,26 @@ function nl_form(string $id, string $source): string {
   pvs_session_start();
   $_SESSION['nl_t'] ??= bin2hex(random_bytes(16));
   $t = e($_SESSION['nl_t']);
+  $curL = function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr';
   $ph = function_exists('t') ? t('ft.news_ph', 'nom@entreprise.fr') : 'nom@entreprise.fr';
   $bt = function_exists('t') ? t('ft.news_btn', 'S’inscrire') : 'S’inscrire';
   $pr = function_exists('t') ? t('ft.privacy', 'Confidentialité') : 'Confidentialité';
-  $curL = function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr';
+  $emLbl = function_exists('t') ? t('cnt.f_email', 'E-mail') : 'E-mail';
   $consentTxt = $curL === 'en'
     ? 'I agree to receive the Prime Vision Solutions newsletter. Unsubscribe anytime.'
     : 'J’accepte de recevoir la newsletter de Prime Vision Solutions. Je peux me désinscrire à tout moment.';
-  return '<form class="nl-form" method="post" action="/newsletter" data-nl novalidate>'
+  $errMail = $curL === 'en' ? 'Please enter a valid email address, e.g. name@company.com.' : 'Indiquez une adresse e-mail valide, par exemple nom@entreprise.fr.';
+  $errCons = $curL === 'en' ? 'Please check the box to confirm your consent.' : 'Cochez la case pour confirmer votre accord.';
+  $sending = $curL === 'en' ? 'Sending…' : 'Envoi en cours…';
+  $errGen  = $curL === 'en' ? 'An error occurred. Please try again.' : 'Une erreur est survenue. Réessayez.';
+  $errNet  = $curL === 'en' ? 'Unable to send your request. Please check your connection.' : 'Impossible d’envoyer la demande. Vérifiez votre connexion.';
+  return '<form class="nl-form" method="post" action="/newsletter" data-nl novalidate'
+    .' data-err-mail="'.e($errMail).'" data-err-consent="'.e($errCons).'" data-sending="'.e($sending).'" data-err-gen="'.e($errGen).'" data-err-net="'.e($errNet).'">'
     .'<input type="hidden" name="t" value="'.$t.'"><input type="hidden" name="src" value="'.e($source).'">'
-    .'<div class="nl-row"><label class="sr" for="nl-e-'.e($id).'">E-mail</label>'
+    .'<div class="nl-row"><label class="sr" for="nl-e-'.e($id).'">'.e($emLbl).'</label>'
     .'<input id="nl-e-'.e($id).'" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="'.e($ph).'" required>'
     .'<button class="btn nl-btn" type="submit">'.e($bt).'</button></div>'
     .'<label class="nl-consent"><input type="checkbox" name="consent" value="1" required><span>'.e($consentTxt).' <a href="/confidentialite#newsletter">'.e($pr).'</a></span></label>'
-    .'<div class="hp" aria-hidden="true"><label>Laisser vide<input name="website" tabindex="-1" autocomplete="off"></label></div>'
+    .'<div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>'
     .'<p class="nl-status" role="status" aria-live="polite"></p></form>';
 }

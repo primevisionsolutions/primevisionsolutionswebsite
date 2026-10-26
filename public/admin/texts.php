@@ -1,7 +1,7 @@
 <?php require __DIR__.'/../../src/Admin/lib.php'; need_login();
 
-// Initialise les textes français en base lors du premier passage afin que tout le contenu soit stocké en BDD
-if (empty(pvs_db_texts_for_lang('fr'))) {
+// Initialise les textes par défaut manquants en base (sans écraser les modifications de l'admin)
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   pvs_seed_default_texts('fr');
 }
 
@@ -9,7 +9,7 @@ $activeLangs = pvs_active_languages();
 $editLang = strtolower(trim((string)($_GET['lang'] ?? $_POST['lang'] ?? 'fr')));
 if (!isset($activeLangs[$editLang])) $editLang = 'fr';
 
-if ($editLang !== 'fr' && empty(pvs_db_texts_for_lang($editLang))) {
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' && $editLang !== 'fr') {
   pvs_seed_default_texts($editLang);
 }
 
@@ -20,18 +20,19 @@ $allTabs = ['catalog' => 'Prix & Catalogue des offres'];
 foreach ($regSections as $sk => $secMeta) {
   $allTabs[$sk] = (string)($secMeta['title'] ?? $secMeta['label'] ?? $sk);
   if ($sk === 'services') {
-    $allTabs['svc_details'] = 'Fiches détaillées des 6 services';
+    $allTabs['svc_details'] = 'Fiches détaillées des 8 services';
   }
 }
 
 $section = (string)($_GET['section'] ?? $_POST['section'] ?? 'catalog');
 if (!isset($allTabs[$section])) $section = 'catalog';
 
-// Chargement du catalogue brut (canonique FR + prix HT entiers) et des 6 fiches services brutes
+// Chargement du catalogue brut (canonique FR + prix HT entiers) et des 8 fiches services brutes
 $rawCat = $GLOBALS['__pvs_raw_catalog'] ?? require CONFIG_PATH.'/catalog.php';
 $svcRaw = [];
 require CONTENT_PATH.'/services-content.php'; // remplit $svc
 $svcRaw = $svc;
+$svcEnRaw = $editLang === 'en' ? pvs_builtin_services_detail_en() : [];
 
 $frDb   = pvs_db_texts_for_lang('fr');
 $langDb = $editLang === 'fr' ? $frDb : pvs_db_texts_for_lang($editLang);
@@ -207,7 +208,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       }
     }
     pvs_save_site_texts($editLang, $toSave);
-    flash('Fiches détaillées des 6 services enregistrées en base de données ('.strtoupper($editLang).').');
+    flash('Fiches détaillées des 8 services enregistrées en base de données ('.strtoupper($editLang).').');
     go('/admin/texts.php?section=svc_details&lang='.urlencode($editLang));
   }
 
@@ -396,6 +397,7 @@ admin_lang_tabs(
   <?php elseif ($section === 'svc_details'): ?>
     <?php foreach ($svcRaw as $code => $sc):
       $svcLabel = (string)($rawCat['services'][$code][0] ?? strtoupper($code));
+      $ec = $svcEnRaw[$code] ?? [];
     ?>
     <details class="txt-grp" data-filter-block <?= $code === 'web' ? 'open' : '' ?>>
       <summary style="cursor:pointer;font-weight:700;font-size:1rem;color:var(--ink)">
@@ -404,13 +406,13 @@ admin_lang_tabs(
       <div style="margin-top:1rem">
         <div class="row">
           <div>
-            <?php [$v, $fr] = $valOf("svcd.$code.h1", (string)($sc['h1'] ?? '')); ?>
+            <?php [$v, $fr] = $valOf("svcd.$code.h1", (string)($sc['h1'] ?? ''), (string)($ec['h1'] ?? '')); ?>
             <label>Titre principal (H1)</label>
             <?php if ($editLang !== 'fr'): ?><span class="ref-fr">FR : <?= h($fr) ?></span><?php endif; ?>
             <input type="text" name="svcd[<?= h($code) ?>][h1]" value="<?= h($v) ?>" placeholder="<?= h($fr) ?>">
           </div>
           <div>
-            <?php [$v, $fr] = $valOf("svcd.$code.h2", (string)($sc['h2'] ?? '')); ?>
+            <?php [$v, $fr] = $valOf("svcd.$code.h2", (string)($sc['h2'] ?? ''), (string)($ec['h2'] ?? '')); ?>
             <label>Sous-titre (H2)</label>
             <?php if ($editLang !== 'fr'): ?><span class="ref-fr">FR : <?= h($fr) ?></span><?php endif; ?>
             <input type="text" name="svcd[<?= h($code) ?>][h2]" value="<?= h($v) ?>" placeholder="<?= h($fr) ?>">
@@ -419,27 +421,27 @@ admin_lang_tabs(
 
         <div class="row">
           <div>
-            <?php [$v, $fr] = $valOf("svcd.$code.title", (string)($sc['title'] ?? '')); ?>
+            <?php [$v, $fr] = $valOf("svcd.$code.title", (string)($sc['title'] ?? ''), (string)($ec['title'] ?? '')); ?>
             <label>Titre SEO (&lt;title&gt;)</label>
             <?php if ($editLang !== 'fr'): ?><span class="ref-fr">FR : <?= h($fr) ?></span><?php endif; ?>
             <input type="text" name="svcd[<?= h($code) ?>][title]" value="<?= h($v) ?>" placeholder="<?= h($fr) ?>">
           </div>
           <div>
-            <?php [$v, $fr] = $valOf("svcd.$code.imgAlt", (string)($sc['imgAlt'] ?? '')); ?>
+            <?php [$v, $fr] = $valOf("svcd.$code.imgAlt", (string)($sc['imgAlt'] ?? ''), (string)($ec['imgAlt'] ?? '')); ?>
             <label>Texte alternatif de l’image</label>
             <?php if ($editLang !== 'fr'): ?><span class="ref-fr">FR : <?= h($fr) ?></span><?php endif; ?>
             <input type="text" name="svcd[<?= h($code) ?>][imgAlt]" value="<?= h($v) ?>" placeholder="<?= h($fr) ?>">
           </div>
         </div>
 
-        <?php [$v, $fr] = $valOf("svcd.$code.desc", (string)($sc['desc'] ?? '')); ?>
+        <?php [$v, $fr] = $valOf("svcd.$code.desc", (string)($sc['desc'] ?? ''), (string)($ec['desc'] ?? '')); ?>
         <label>Méta-description SEO</label>
         <?php if ($editLang !== 'fr'): ?><span class="ref-fr">FR : <?= h($fr) ?></span><?php endif; ?>
         <textarea name="svcd[<?= h($code) ?>][desc]" rows="2" placeholder="<?= h($fr) ?>"><?= h($v) ?></textarea>
 
         <h4 style="margin:1.1rem 0 .4rem">Paragraphes d’introduction</h4>
         <?php foreach (($sc['intro'] ?? []) as $i => $pTxt):
-          [$v, $fr] = $valOf("svcd.$code.intro.$i", (string)$pTxt);
+          [$v, $fr] = $valOf("svcd.$code.intro.$i", (string)$pTxt, (string)($ec['intro'][$i] ?? ''));
         ?>
           <label>Paragraphe <?= (int)($i + 1) ?></label>
           <?php if ($editLang !== 'fr'): ?><span class="ref-fr">FR : <?= h($fr) ?></span><?php endif; ?>
@@ -448,7 +450,7 @@ admin_lang_tabs(
 
         <h4 style="margin:1.1rem 0 .4rem">Pour qui ? (Profils clients)</h4>
         <?php foreach (($sc['who'] ?? []) as $i => $wTxt):
-          [$v, $fr] = $valOf("svcd.$code.who.$i", (string)$wTxt);
+          [$v, $fr] = $valOf("svcd.$code.who.$i", (string)$wTxt, (string)($ec['who'][$i] ?? ''));
         ?>
           <label>Profil <?= (int)($i + 1) ?></label>
           <?php if ($editLang !== 'fr'): ?><span class="ref-fr">FR : <?= h($fr) ?></span><?php endif; ?>
@@ -458,8 +460,8 @@ admin_lang_tabs(
         <h4 style="margin:1.1rem 0 .4rem">Ce qui est inclus</h4>
         <div class="row">
           <?php foreach (($sc['inc'] ?? []) as $i => $pair):
-            [$vt, $frt] = $valOf("svcd.$code.inc.$i.t", (string)$pair[0]);
-            [$vd, $frd] = $valOf("svcd.$code.inc.$i.d", (string)$pair[1]);
+            [$vt, $frt] = $valOf("svcd.$code.inc.$i.t", (string)$pair[0], (string)($ec['inc'][$i][0] ?? ''));
+            [$vd, $frd] = $valOf("svcd.$code.inc.$i.d", (string)$pair[1], (string)($ec['inc'][$i][1] ?? ''));
           ?>
           <div class="offer-box">
             <label style="margin-top:0">Titre bloc <?= (int)($i + 1) ?></label>
@@ -475,8 +477,8 @@ admin_lang_tabs(
         <h4 style="margin:1.1rem 0 .4rem">Étapes de déroulement</h4>
         <div class="row">
           <?php foreach (($sc['how'] ?? []) as $i => $pair):
-            [$vt, $frt] = $valOf("svcd.$code.how.$i.t", (string)$pair[0]);
-            [$vd, $frd] = $valOf("svcd.$code.how.$i.d", (string)$pair[1]);
+            [$vt, $frt] = $valOf("svcd.$code.how.$i.t", (string)$pair[0], (string)($ec['how'][$i][0] ?? ''));
+            [$vd, $frd] = $valOf("svcd.$code.how.$i.d", (string)$pair[1], (string)($ec['how'][$i][1] ?? ''));
           ?>
           <div class="offer-box">
             <label style="margin-top:0">Étape <?= (int)($i + 1) ?> — Titre</label>
@@ -491,8 +493,8 @@ admin_lang_tabs(
 
         <h4 style="margin:1.1rem 0 .4rem">FAQ spécifique à ce service</h4>
         <?php foreach (($sc['faq'] ?? []) as $i => $qa):
-          [$vq, $frq] = $valOf("svcd.$code.faq.$i.q", (string)$qa[0]);
-          [$va, $fra] = $valOf("svcd.$code.faq.$i.a", (string)$qa[1]);
+          [$vq, $frq] = $valOf("svcd.$code.faq.$i.q", (string)$qa[0], (string)($ec['faq'][$i][0] ?? ''));
+          [$va, $fra] = $valOf("svcd.$code.faq.$i.a", (string)$qa[1], (string)($ec['faq'][$i][1] ?? ''));
         ?>
         <div class="offer-box" style="margin-bottom:.7rem">
           <label style="margin-top:0">Question <?= (int)($i + 1) ?></label>

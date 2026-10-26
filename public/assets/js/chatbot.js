@@ -6,6 +6,10 @@
   let catalog = {};
   try { catalog = JSON.parse(catalogEl ? catalogEl.textContent : '{}') || {}; } catch (_) { catalog = {}; }
 
+  const i18nEl = root.querySelector('[data-chat-i18n]');
+  let T = {};
+  try { T = JSON.parse(i18nEl ? i18nEl.textContent : '{}') || {}; } catch (_) { T = {}; }
+
   const toggle = root.querySelector('[data-chat-toggle]');
   const notice = root.querySelector('[data-chat-notice]');
   const teaser = root.querySelector('[data-chat-teaser]');
@@ -44,8 +48,10 @@
   const serviceIcons = {
     web: '🌐',
     app: '⚡',
+    mobile: '📱',
     shop: '🛍️',
     ai: '🤖',
+    data: '📊',
     ux: '🎨',
     maint: '🛡️',
     budget: '💶',
@@ -188,7 +194,7 @@
         if (c.url) {
           const cta = document.createElement('span');
           cta.className = 'pvs-chat-card-cta';
-          cta.textContent = 'Consulter →';
+          cta.textContent = T.viewCard || 'Consulter →';
           a.appendChild(cta);
         }
         cardsWrap.appendChild(a);
@@ -221,7 +227,7 @@
 
     const bubble = document.createElement('div');
     bubble.className = 'pvs-chat-bubble pvs-chat-typing';
-    bubble.setAttribute('aria-label', 'L’assistant prépare sa réponse');
+    bubble.setAttribute('aria-label', T.typingAria || 'L’assistant prépare sa réponse');
     const dots = document.createElement('span');
     dots.className = 'pvs-chat-typing-dots';
     dots.innerHTML = '<i></i><i></i><i></i>';
@@ -314,13 +320,13 @@
     }));
     items.push({
       icon: serviceIcons.budget,
-      label: 'Quel budget prévoir ?',
+      label: T.budgetLbl || 'Quel budget prévoir ?',
       secondary: true,
-      onClick: () => submitQuestion('Quels sont vos tarifs et quel budget prévoir ?')
+      onClick: () => submitQuestion(T.budgetQ || 'Quels sont vos tarifs et quel budget prévoir ?')
     });
     items.push({
       icon: serviceIcons.rdv,
-      label: 'Être rappelé par un expert',
+      label: T.expertLbl || 'Être rappelé par un expert',
       accent: true,
       onClick: () => openLead(currentService || 'autre')
     });
@@ -342,58 +348,58 @@
 
     if (!silentUser) {
       addMessage(svc.name, 'user');
-      conversationNotes.push('Service consulté : ' + svc.name);
+      conversationNotes.push((T.svcNotePrefix || 'Service consulté : ') + svc.name);
     }
 
     const intro = '**' + svc.name + '** — ' + svc.short
-      + (svc.delay ? '\n• **Délai moyen** : ' + svc.delay : '');
+      + (svc.delay ? '\n• **' + (T.avgDelay || 'Délai moyen') + '** : ' + svc.delay : '');
 
     const offerCards = Array.isArray(svc.offers)
       ? svc.offers.map((o) => ({
           title: o.name,
-          badge: 'Dès ' + o.price,
+          badge: (T.fromPrefix || 'Dès ') + o.price,
           sub: o.desc,
           url: svc.slug
         }))
       : [];
 
     const extraText = offerCards.length
-      ? 'Voici nos formules indicatives pour **' + svc.name + '** (devis détaillé gratuit sous 48 h) :'
-      : 'Chaque projet est chiffré sur mesure après un premier échange gratuit de 30 minutes.';
+      ? (T.offersIntro1 || 'Voici nos formules indicatives pour **') + svc.name + (T.offersIntro2 || '** (devis détaillé gratuit sous 48 h) :')
+      : (T.customQuoteNote || 'Chaque projet est chiffré sur mesure après un premier échange gratuit de 30 minutes.');
 
     if (!await addBotSequence([intro, extraText], token, {
       cards: offerCards,
-      sources: ['Catalogue & Tarifs']
+      sources: [T.catSource || 'Catalogue & Tarifs']
     })) return;
 
     setChoices([
       {
         icon: serviceIcons.rdv,
-        label: 'Être rappelé pour ce service',
+        label: T.leadForSvc || 'Être rappelé pour ce service',
         accent: true,
         onClick: () => openLead(code)
       },
       {
         icon: serviceIcons.ask,
-        label: 'Quels livrables sont inclus ?',
-        onClick: () => submitQuestion('Que comprennent vos offres pour ' + svc.name + ' ?')
+        label: T.delivLbl || 'Quels livrables sont inclus ?',
+        onClick: () => submitQuestion((T.delivQ || 'Que comprennent vos offres pour ') + svc.name + ' ?')
       },
       {
         icon: serviceIcons.link,
-        label: 'Voir la page dédiée',
+        label: T.viewSvcPage || 'Voir la page dédiée',
         secondary: true,
         href: svc.slug
       },
       {
         icon: serviceIcons.back,
-        label: 'Tous les services',
+        label: T.allSvcs || 'Tous les services',
         secondary: true,
         onClick: () => {
           currentService = '';
-          addMessage('Voir tous les services', 'user');
+          addMessage(T.allSvcsUser || 'Voir tous les services', 'user');
           const next = ++seq;
           setChoices([]);
-          addBotSequence(['Bien sûr ! Choisissez un domaine ci-dessous ou posez-moi directement votre question :'], next)
+          addBotSequence([T.chooseDomain || 'Bien sûr ! Choisissez un domaine ci-dessous ou posez-moi directement votre question :'], next)
             .then((ok) => { if (ok) showHomeChoices(); });
         }
       }
@@ -407,11 +413,11 @@
     serviceInput.value = resolved;
 
     if (svc) {
-      formTitle.textContent = 'Rappel expert · ' + svc.name;
-      formIntro.textContent = 'Laissez vos coordonnées : un expert Prime Vision Solutions vous rappelle sous 24 h ouvrées au sujet de « ' + svc.name + ' ».';
+      formTitle.textContent = (T.leadTitleSvc || 'Rappel expert · ') + svc.name;
+      formIntro.textContent = (T.leadIntroSvc1 || 'Laissez vos coordonnées : un expert Prime Vision Solutions vous rappelle sous 24 h ouvrées au sujet de « ') + svc.name + (T.leadIntroSvc2 || ' ».');
     } else {
-      formTitle.textContent = 'Être rappelé par un expert';
-      formIntro.textContent = 'Laissez vos coordonnées : un expert Prime Vision Solutions vous rappelle sous 24 h ouvrées, sans engagement.';
+      formTitle.textContent = T.leadTitleGen || 'Être rappelé par un expert';
+      formIntro.textContent = T.leadIntroGen || 'Laissez vos coordonnées : un expert Prime Vision Solutions vous rappelle sous 24 h ouvrées, sans engagement.';
     }
 
     actions.hidden = true;
@@ -426,8 +432,8 @@
   const mapSuggestionsToChoices = (suggestions) => {
     if (!Array.isArray(suggestions) || !suggestions.length) {
       return [
-        { icon: serviceIcons.rdv, label: 'Être rappelé par un expert', accent: true, onClick: () => openLead(currentService || 'autre') },
-        { icon: serviceIcons.back, label: 'Parcourir nos services', secondary: true, onClick: showHomeChoices }
+        { icon: serviceIcons.rdv, label: T.expertLbl || 'Être rappelé par un expert', accent: true, onClick: () => openLead(currentService || 'autre') },
+        { icon: serviceIcons.back, label: T.browseSvcs || 'Parcourir nos services', secondary: true, onClick: showHomeChoices }
       ];
     }
     return suggestions.map((s) => {
@@ -435,7 +441,7 @@
       if (act === 'lead') {
         return {
           icon: serviceIcons.rdv,
-          label: s.label || 'Être rappelé',
+          label: s.label || T.callMeBack || 'Être rappelé',
           accent: true,
           onClick: () => openLead(s.value || currentService || 'autre')
         };
@@ -450,7 +456,7 @@
       if (act === 'home' || act === 'reset') {
         return {
           icon: serviceIcons.back,
-          label: s.label || 'Voir tous les services',
+          label: s.label || T.allSvcsUser || 'Voir tous les services',
           secondary: true,
           onClick: showHomeChoices
         };
@@ -458,14 +464,14 @@
       if (act === 'link' && s.value) {
         return {
           icon: serviceIcons.link,
-          label: s.label || 'Consulter la page',
+          label: s.label || T.viewPage || 'Consulter la page',
           secondary: true,
           href: s.value
         };
       }
       return {
         icon: serviceIcons.ask,
-        label: s.label || 'En savoir plus',
+        label: s.label || T.learnMore || 'En savoir plus',
         onClick: () => submitQuestion(s.value || s.label || '')
       };
     });
@@ -477,24 +483,24 @@
       if (low.includes(svc.code) || low.includes(svc.name.toLowerCase().split(' ')[0])) {
         const prices = (svc.offers || []).map((o) => o.name + ' (' + o.price + ')').join(', ');
         return {
-          answer: '**' + svc.name + '** : ' + svc.short + (prices ? '\n• **Formules** : ' + prices : ''),
+          answer: '**' + svc.name + '** : ' + svc.short + (prices ? '\n• **' + (T.pkgsWord || 'Formules') + '** : ' + prices : ''),
           service: svc.code,
-          sources: ['Catalogue local'],
-          cards: (svc.offers || []).map((o) => ({ title: o.name, badge: 'Dès ' + o.price, sub: o.desc, url: svc.slug })),
+          sources: [T.localCat || 'Catalogue local'],
+          cards: (svc.offers || []).map((o) => ({ title: o.name, badge: (T.fromPrefix || 'Dès ') + o.price, sub: o.desc, url: svc.slug })),
           suggestions: [
-            { label: 'Être rappelé pour ce service', action: 'lead', value: svc.code },
-            { label: 'Tous nos services', action: 'home', value: '' }
+            { label: T.leadForSvc || 'Être rappelé pour ce service', action: 'lead', value: svc.code },
+            { label: T.allSvcs || 'Tous nos services', action: 'home', value: '' }
           ]
         };
       }
     }
     return {
-      answer: 'La connexion semble momentanément interrompue, mais vous pouvez parcourir nos services ci-dessous ou demander à être rappelé par un expert.',
+      answer: T.offlineMsg || 'La connexion semble momentanément interrompue, mais vous pouvez parcourir nos services ci-dessous ou demander à être rappelé par un expert.',
       sources: [],
       cards: [],
       suggestions: [
-        { label: 'Parcourir nos 6 services', action: 'home', value: '' },
-        { label: 'Être rappelé par un expert', action: 'lead', value: currentService || 'autre' }
+        { label: T.browseSvcs || 'Parcourir nos services', action: 'home', value: '' },
+        { label: T.expertLbl || 'Être rappelé par un expert', action: 'lead', value: currentService || 'autre' }
       ]
     };
   };
@@ -515,7 +521,7 @@
     if (conversationNotes.length > 8) conversationNotes.shift();
 
     setChoices([]);
-    const typing = showTyping('Recherche dans nos offres & guides…');
+    const typing = showTyping(T.searching || 'Recherche dans nos offres & guides…');
     const startedAt = performance.now();
 
     let payload = null;
@@ -558,7 +564,7 @@
       currentService = detectedSvc;
     }
 
-    addMessage(payload.answer || 'Comment puis-je vous aider ?', 'bot', {
+    addMessage(payload.answer || T.howCanHelp || 'Comment puis-je vous aider ?', 'bot', {
       sources: payload.sources || [],
       cards: payload.cards || []
     });
@@ -581,8 +587,8 @@
     hideForm(false);
 
     if (!await addBotSequence([
-      'Bonjour 👋 Je suis l’assistant hybride **Prime Vision Solutions**.',
-      '**Choisissez un service** ci-dessous ou **posez librement votre question** (tarifs, délais, SEO, budget, méthode…) :'
+      T.hello1 || 'Bonjour 👋 Je suis l’assistant hybride **Prime Vision Solutions**.',
+      T.hello2 || '**Choisissez un service** ci-dessous ou **posez librement votre question** (tarifs, délais, SEO, budget, méthode…) :'
     ], token)) return;
 
     showHomeChoices();
@@ -608,7 +614,7 @@
     panel.classList.remove('is-closing');
     root.classList.add('is-open');
     toggle.setAttribute('aria-expanded', 'true');
-    toggle.setAttribute('aria-label', 'Fermer l’assistant Prime Vision Solutions');
+    toggle.setAttribute('aria-label', T.closeAria || 'Fermer l’assistant Prime Vision Solutions');
     if (notice) notice.hidden = true;
 
     if (!started) {
@@ -625,7 +631,7 @@
     root.classList.remove('is-open');
     panel.classList.add('is-closing');
     toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-label', 'Ouvrir l’assistant Prime Vision Solutions');
+    toggle.setAttribute('aria-label', T.openAria || 'Ouvrir l’assistant Prime Vision Solutions');
     closeTimer = setTimeout(() => {
       panel.hidden = true;
       panel.classList.remove('is-closing');
@@ -704,18 +710,18 @@
     };
 
     if (!payload.name || !payload.phone || !payload.email) {
-      statusEl.textContent = 'Merci de renseigner votre nom, votre téléphone et votre e-mail.';
+      statusEl.textContent = T.errFields || 'Merci de renseigner votre nom, votre téléphone et votre e-mail.';
       return;
     }
     if (!payload.consent) {
-      statusEl.textContent = 'Merci de cocher la case d’accord pour être recontacté.';
+      statusEl.textContent = T.errConsent || 'Merci de cocher la case d’accord pour être recontacté.';
       return;
     }
 
     submitBtn.disabled = true;
     const labelSpan = submitBtn.querySelector('span');
     const prevLabel = labelSpan ? labelSpan.textContent : '';
-    if (labelSpan) labelSpan.textContent = 'Envoi en cours…';
+    if (labelSpan) labelSpan.textContent = T.sending || 'Envoi en cours…';
 
     try {
       const response = await fetch(leadEndpoint, {
@@ -731,7 +737,7 @@
       if (!response.ok || !result || !result.ok) {
         statusEl.textContent = (result && result.message)
           ? result.message
-          : 'L’envoi n’a pas abouti. Réessayez dans un instant.';
+          : (T.errSend || 'L’envoi n’a pas abouti. Réessayez dans un instant.');
         return;
       }
 
@@ -742,15 +748,15 @@
 
       form.reset();
       hideForm(false);
-      addMessage(result.message || 'Votre demande est bien enregistrée !', 'bot', {
-        sources: ['Confirmation de rendez-vous']
+      addMessage(result.message || T.savedOk || 'Votre demande est bien enregistrée !', 'bot', {
+        sources: [T.confSource || 'Confirmation de rendez-vous']
       });
       setChoices([
-        { icon: serviceIcons.ask, label: 'Comment se passe le 1er échange ?', onClick: () => submitQuestion('Comment se passe votre méthode de travail et le cadrage ?') },
-        { icon: serviceIcons.back, label: 'Parcourir d’autres services', secondary: true, onClick: showHomeChoices }
+        { icon: serviceIcons.ask, label: T.nextStepLbl || 'Comment se passe le 1er échange ?', onClick: () => submitQuestion(T.nextStepQ || 'Comment se passe votre méthode de travail et le cadrage ?') },
+        { icon: serviceIcons.back, label: T.browseOther || 'Parcourir d’autres services', secondary: true, onClick: showHomeChoices }
       ]);
     } catch (_) {
-      statusEl.textContent = 'Connexion indisponible. Vérifiez votre accès internet puis réessayez.';
+      statusEl.textContent = T.errNet || 'Connexion indisponible. Vérifiez votre accès internet puis réessayez.';
     } finally {
       submitBtn.disabled = false;
       if (labelSpan && prevLabel) labelSpan.textContent = prevLabel;

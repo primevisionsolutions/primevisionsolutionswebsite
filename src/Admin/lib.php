@@ -28,6 +28,20 @@ function flash(?string $m = null, string $t = 'ok') {
 }
 function ok_slug(string $s): bool { return (bool)preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $s) && strlen($s) <= 80; }
 function current_admin(): ?array { return $GLOBALS['__adm_user'] ?? null; }
+function admin_public_lang(): string {
+  if (!function_exists('pvs_active_languages')) return 'fr';
+  $active = pvs_active_languages();
+  if (count($active) <= 1) return 'fr';
+  if (isset($_GET['lang']) && is_scalar($_GET['lang'])) {
+    $g = strtolower(trim((string)$_GET['lang']));
+    if (isset($active[$g])) return $g;
+  }
+  $ck = defined('PVS_LANG_COOKIE') ? (string)($_COOKIE[PVS_LANG_COOKIE] ?? '') : '';
+  if ($ck !== '' && isset($active[$ck])) return $ck;
+  $det = function_exists('pvs_detect_browser_lang') ? pvs_detect_browser_lang() : null;
+  if ($det !== null && isset($active[$det])) return $det;
+  return isset($active['en']) ? 'en' : 'fr';
+}
 function need_login(): void {
   if (!cms_db_enabled() || !admin_users_ready()) go('/admin/login.php');
   if (admin_users_count() === 0) go('/admin/setup.php');
@@ -457,8 +471,9 @@ function head(string $t, string $on = '', string $sub = ''): void {
   foreach ($groups as $g => $items) foreach ($items as $k => [$l, $u, $ic]) { $pal[] = ['l'=>$l, 'u'=>PVS_BASE.$u, 'g'=>$g]; if ($k === $on) { $group = $g; $label = $l; } }
   foreach ([['Modifier les textes et prix du site', '/admin/texts.php'], ['Gérer les langues (Multilingue)', '/admin/languages.php'], ['Ajouter un utilisateur', '/admin/users.php?new=1'], ['Nouvel article', '/admin/articles.php?new=1'], ['Nouvelle page', '/admin/pages.php?new=1'], ['Nouvelle réalisation', '/admin/realisations.php?new=1'], ['Ajouter un logo client', '/admin/clients.php?new=1']] as [$l, $u]) $pal[] = ['l'=>$l, 'u'=>PVS_BASE.$u, 'g'=>'Créer'];
   $pal[] = ['l'=>'Voir le site', 'u'=>PVS_BASE.'/', 'g'=>'Site'];
+  $admLang = (!$in && admin_public_lang() === 'en') ? 'en' : 'fr';
   ?>
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
+<!doctype html><html lang="<?= h($admLang) ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
 <title><?= h($t) ?> · Administration</title>
 <link rel="stylesheet" href="/assets/css/fonts.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/fonts.css') ?>">
 <?php if ($on === 'articles' || $on === 'pages'): ?>
@@ -495,7 +510,7 @@ function head(string $t, string $on = '', string $sub = ''): void {
   <form method="post" action="/admin/logout.php"><input type="hidden" name="csrf" value="<?= csrf() ?>"><button type="submit" class="vis out-top" title="Se déconnecter"><?= aico('out') ?><span>Se déconnecter</span></button></form>
 </header>
 <main>
-<?php else: ?><main class="login"><div class="lb"><img src="/assets/img/logo-mark.png" alt=""><b>Prime Vision Solutions</b><small>Espace d’administration</small></div>
+<?php else: ?><main class="login"><div class="lb"><img src="/assets/img/logo-mark.png" alt=""><b>Prime Vision Solutions</b><small><?= $admLang === 'en' ? 'Administration portal' : 'Espace d’administration' ?></small></div>
 <?php endif; ?>
 <div class="ph"><h1><?= h($t) ?></h1><?= $sub !== '' ? '<p>'.h($sub).'</p>' : '' ?></div>
 <?php
@@ -532,7 +547,7 @@ $('main table').forEach(tb=>{const rows=$('tr',tb).filter(r=>r.querySelector('td
 // Compteur de caractères (hors champs équipés du compteur SEO enrichi)
 $('textarea[maxlength]:not([data-no-cc])').forEach(t=>{const c=document.createElement('div');c.className='cc';t.after(c);const u=()=>c.textContent=t.value.length+' / '+t.maxLength;t.addEventListener('input',u);u()});
 // Afficher / masquer les champs mot de passe
-$('.pw-tog').forEach(b=>b.addEventListener('click',()=>{const i=b.parentElement.querySelector('input');if(!i)return;const s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Masquer':'Afficher'}));
+$('.pw-tog').forEach(b=>b.addEventListener('click',()=>{const i=b.parentElement.querySelector('input');if(!i)return;const s=i.type==='password',en=root.lang==='en';i.type=s?'text':'password';b.textContent=s?(en?'Hide':'Masquer'):(en?'Show':'Afficher')}));
 // Aperçu des images avant envoi
 $('input[type=file][accept*=image]').forEach(i=>{const b=document.createElement('div');b.className='pv';i.after(b);
   i.addEventListener('change',()=>{b.replaceChildren(...[...i.files].slice(0,12).map(f=>{const m=document.createElement('img');m.src=URL.createObjectURL(f);m.alt='';return m}))})});

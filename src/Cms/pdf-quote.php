@@ -194,6 +194,7 @@ function pvs_pdf_load_logo(string $pngPath): ?array {
  * @param array<string, string> $company Coordonnées Prime Vision Solutions (name, street, city, email, phone, logo_path)
  */
 function pvs_pdf_build_quote(array $calc, array $client, array $company, string $ref): string {
+  $isEn = (($calc['lang'] ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr')) === 'en');
   $fmtNum = static fn(int $n): string => number_format($n, 0, ',', ' ').' €';
   $f = static fn(float $n): string => rtrim(rtrim(number_format($n, 2, '.', ''), '0'), '.') ?: '0';
 
@@ -270,12 +271,12 @@ function pvs_pdf_build_quote(array $calc, array $client, array $company, string 
 
   // Bloc titre à droite dans l'en-tête
   $cs .= $rgbFill(11, 92, 255).$roundRect(414, 800, 145, 19, 9.5, 'f');
-  $cs .= $rgbFill(255, 255, 255).$textAt('F2', 7.7, 425, 806.8, 'ESTIMATION BUDGÉTAIRE');
-  $cs .= $rgbFill(255, 255, 255).$textRight('F2', 15.5, 559, 776, 'Devis estimatif sur mesure', true);
-  $issueDate = date('d/m/Y');
-  $validDate = date('d/m/Y', strtotime('+30 days'));
-  $cs .= $rgbFill(184, 208, 244).$textRight('F1', 8.3, 559, 757, 'Réf. : '.$ref.'   ·   Émis le '.$issueDate, false);
-  $cs .= $rgbFill(132, 174, 236).$textRight('F1', 7.8, 559, 743, 'Validité indicative : 30 jours (jusqu’au '.$validDate.')', false);
+  $cs .= $rgbFill(255, 255, 255).$textAt('F2', 7.7, $isEn ? 442 : 425, 806.8, $isEn ? 'BUDGET ESTIMATE' : 'ESTIMATION BUDGÉTAIRE');
+  $cs .= $rgbFill(255, 255, 255).$textRight('F2', 15.5, 559, 776, $isEn ? 'Custom Project Estimate' : 'Devis estimatif sur mesure', true);
+  $issueDate = $isEn ? date('Y-m-d') : date('d/m/Y');
+  $validDate = $isEn ? date('Y-m-d', strtotime('+30 days')) : date('d/m/Y', strtotime('+30 days'));
+  $cs .= $rgbFill(184, 208, 244).$textRight('F1', 8.3, 559, 757, $isEn ? 'Ref.: '.$ref.'   ·   Issued '.$issueDate : 'Réf. : '.$ref.'   ·   Émis le '.$issueDate, false);
+  $cs .= $rgbFill(132, 174, 236).$textRight('F1', 7.8, 559, 743, $isEn ? 'Indicative validity: 30 days (until '.$validDate.')' : 'Validité indicative : 30 jours (jusqu’au '.$validDate.')', false);
 
   // 3. CARTES D'IDENTITÉ : AGENCE ÉMETTRICE & CLIENT / PROJET
   $cardY = 614.0;
@@ -284,23 +285,23 @@ function pvs_pdf_build_quote(array $calc, array $client, array $company, string 
   // Carte gauche : Prime Vision Solutions
   $cs .= $rgbFill(243, 247, 255).$rgbStrk(205, 222, 250)."0.8 w\n".$roundRect(36, $cardY, 256, $cardH, 8, 'B');
   $cs .= $rgbFill(11, 92, 255)."36 {$f($cardY + 12)} 3.2 {$f($cardH - 24)} re f\n";
-  $cs .= $rgbFill(11, 92, 255).$textAt('F2', 7.3, 49, $cardY + 75, 'AGENCE ÉMETTRICE');
+  $cs .= $rgbFill(11, 92, 255).$textAt('F2', 7.3, 49, $cardY + 75, $isEn ? 'ISSUING AGENCY' : 'AGENCE ÉMETTRICE');
   $cs .= $rgbFill(7, 22, 51).$textAt('F2', 10.8, 49, $cardY + 60, (string)($company['name'] ?? 'Prime Vision Solutions'));
 
   $addrLine = trim(((string)($company['street'] ?? '')).', '.((string)($company['city'] ?? '')));
   $mailLine = (string)($company['email'] ?? 'contact@primevisionsolutions.fr');
   $phoneVal = trim((string)($company['phone'] ?? ''));
-  $phoneLine = $phoneVal !== '' ? $phoneVal : 'Sur rendez-vous (réponse sous 24 h)';
+  $phoneLine = $phoneVal !== '' ? $phoneVal : ($isEn ? 'By appointment (reply within 24h)' : 'Sur rendez-vous (réponse sous 24 h)');
 
   $cs .= $rgbFill(52, 73, 108);
-  $cs .= $textAt('F1', 8.1, 49, $cardY + 45, 'Adresse : '.pvs_pdf_truncate($addrLine, 44));
-  $cs .= $textAt('F1', 8.1, 49, $cardY + 33, 'E-mail : '.$mailLine);
-  $cs .= $textAt('F1', 8.1, 49, $cardY + 21, 'Téléphone : '.$phoneLine);
+  $cs .= $textAt('F1', 8.1, 49, $cardY + 45, ($isEn ? 'Address: ' : 'Adresse : ').pvs_pdf_truncate($addrLine, 44));
+  $cs .= $textAt('F1', 8.1, 49, $cardY + 33, ($isEn ? 'Email: ' : 'E-mail : ').$mailLine);
+  $cs .= $textAt('F1', 8.1, 49, $cardY + 21, ($isEn ? 'Phone: ' : 'Téléphone : ').$phoneLine);
   $cs .= $rgbFill(100, 120, 154).$textAt('F1', 7.3, 49, $cardY + 9, 'Web : primevisionsolutions.fr  ·  SIRET : 130 493 273 00010');
 
   // Carte droite : Coordonnées du visiteur
   $cs .= $rgbFill(255, 255, 255).$rgbStrk(212, 226, 248)."0.8 w\n".$roundRect(303, $cardY, 256, $cardH, 8, 'B');
-  $cs .= $rgbFill(11, 92, 255).$textAt('F2', 7.3, 316, $cardY + 75, 'PRÉPARÉ POUR');
+  $cs .= $rgbFill(11, 92, 255).$textAt('F2', 7.3, 316, $cardY + 75, $isEn ? 'PREPARED FOR' : 'PRÉPARÉ POUR');
 
   $cName    = trim((string)($client['name'] ?? ''));
   $cCompany = trim((string)($client['company'] ?? ''));
@@ -313,24 +314,24 @@ function pvs_pdf_build_quote(array $calc, array $client, array $company, string 
     $cy = $cardY + 45;
     $cs .= $rgbFill(52, 73, 108);
     if ($cCompany !== '' && $cCompany !== $headline) {
-      $cs .= $textAt('F1', 8.1, 316, $cy, 'Entreprise : '.pvs_pdf_truncate($cCompany, 34));
+      $cs .= $textAt('F1', 8.1, 316, $cy, ($isEn ? 'Company: ' : 'Entreprise : ').pvs_pdf_truncate($cCompany, 34));
       $cy -= 12;
     }
     if ($cEmail !== '') {
-      $cs .= $textAt('F1', 8.1, 316, $cy, 'E-mail : '.pvs_pdf_truncate($cEmail, 36));
+      $cs .= $textAt('F1', 8.1, 316, $cy, ($isEn ? 'Email: ' : 'E-mail : ').pvs_pdf_truncate($cEmail, 36));
       $cy -= 12;
     }
     if ($cPhone !== '') {
-      $cs .= $textAt('F1', 8.1, 316, $cy, 'Téléphone : '.pvs_pdf_truncate($cPhone, 30));
+      $cs .= $textAt('F1', 8.1, 316, $cy, ($isEn ? 'Phone: ' : 'Téléphone : ').pvs_pdf_truncate($cPhone, 30));
       $cy -= 12;
     }
-    $cs .= $rgbFill(11, 92, 255).$textAt('F2', 7.8, 316, max($cardY + 9, $cy), 'Projet : '.$calc['service_short'].' ('.$calc['tier_name'].')');
+    $cs .= $rgbFill(11, 92, 255).$textAt('F2', 7.8, 316, max($cardY + 9, $cy), ($isEn ? 'Project: ' : 'Projet : ').$calc['service_short'].' ('.$calc['tier_name'].')');
   } else {
-    $cs .= $rgbFill(7, 22, 51).$textAt('F2', 10.2, 316, $cardY + 60, 'Dirigeant / Porteur de projet');
+    $cs .= $rgbFill(7, 22, 51).$textAt('F2', 10.2, 316, $cardY + 60, $isEn ? 'Project Owner / Executive' : 'Dirigeant / Porteur de projet');
     $cs .= $rgbFill(72, 92, 126);
-    $cs .= $textAt('F1', 8.0, 316, $cardY + 45, 'Configuration réalisée en temps réel sur notre');
-    $cs .= $textAt('F1', 8.0, 316, $cardY + 33, 'simulateur officiel primevisionsolutions.fr.');
-    $cs .= $rgbFill(11, 92, 255).$textAt('F2', 8.0, 316, $cardY + 15, 'Projet : '.$calc['service_label'].' · '.$calc['tier_name']);
+    $cs .= $textAt('F1', 8.0, 316, $cardY + 45, $isEn ? 'Configured in real time on our official' : 'Configuration réalisée en temps réel sur notre');
+    $cs .= $textAt('F1', 8.0, 316, $cardY + 33, $isEn ? 'estimator at primevisionsolutions.fr.' : 'simulateur officiel primevisionsolutions.fr.');
+    $cs .= $rgbFill(11, 92, 255).$textAt('F2', 8.0, 316, $cardY + 15, ($isEn ? 'Project: ' : 'Projet : ').$calc['service_label'].' · '.$calc['tier_name']);
   }
 
   // 4. BANDEAU SYNTHÈSE 3 PILIERS
@@ -338,11 +339,13 @@ function pvs_pdf_build_quote(array $calc, array $client, array $company, string 
   $stripH = 30.0;
   $pillW  = 168.0;
   $mp = $calc['maintenance'];
-  $maintShort = $mp['price'] > 0 ? 'Forfait '.$mp['name'].' ('.$mp['price'].' € HT/mois)' : 'Autonomie (0 € / mois)';
+  $maintShort = $mp['price'] > 0
+    ? ($isEn ? $mp['name'].' Plan ('.$mp['price'].' € ex-VAT/mo)' : 'Forfait '.$mp['name'].' ('.$mp['price'].' € HT/mois)')
+    : ($isEn ? 'Self-managed (€0 / mo)' : 'Autonomie (0 € / mois)');
   $pills = [
-    ['EXPERTISE & PALIER', $calc['service_short'].' · '.$calc['tier_name']],
-    ['DÉLAI PRÉVISIONNEL', $calc['delay_label'].' ('.($calc['urgency_key'] === 'fast' ? 'Prioritaire' : 'Standard').')'],
-    ['SUIVI & MAINTENANCE', $maintShort],
+    [$isEn ? 'SPECIALTY & TIER' : 'EXPERTISE & PALIER', $calc['service_short'].' · '.$calc['tier_name']],
+    [$isEn ? 'ESTIMATED TIMELINE' : 'DÉLAI PRÉVISIONNEL', $calc['delay_label'].' ('.($calc['urgency_key'] === 'fast' ? ($isEn ? 'Priority' : 'Prioritaire') : 'Standard').')'],
+    [$isEn ? 'ONGOING CARE' : 'SUIVI & MAINTENANCE', $maintShort],
   ];
   foreach ($pills as $pi => [$pKicker, $pVal]) {
     $px = 36.0 + $pi * ($pillW + 9.5);
@@ -355,12 +358,11 @@ function pvs_pdf_build_quote(array $calc, array $client, array $company, string 
   $tblTop = 558.0;
   $thH = 23.0;
   $cs .= $rgbFill(8, 27, 62).$roundRect(36, $tblTop - $thH, 523, $thH, 6, 'f');
-  // Coins bas droits de l'en-tête du tableau
   $cs .= "36 {$f($tblTop - $thH)} 523 8 re f\n";
   $cs .= $rgbFill(255, 255, 255);
-  $cs .= $textAt('F2', 7.6, 48, $tblTop - 14.5, 'POSTE & PÉRIMÈTRE SÉLECTIONNÉ');
-  $cs .= $textAt('F2', 7.6, 386, $tblTop - 14.5, 'DÉLAI');
-  $cs .= $textRight('F2', 7.6, 547, $tblTop - 14.5, 'ESTIMATION HT', true);
+  $cs .= $textAt('F2', 7.6, 48, $tblTop - 14.5, $isEn ? 'SELECTED ITEM & SCOPE' : 'POSTE & PÉRIMÈTRE SÉLECTIONNÉ');
+  $cs .= $textAt('F2', 7.6, 386, $tblTop - 14.5, $isEn ? 'TIMELINE' : 'DÉLAI');
+  $cs .= $textRight('F2', 7.6, 547, $tblTop - 14.5, $isEn ? 'ESTIMATE (EX-VAT)' : 'ESTIMATION HT', true);
 
   $rowY = $tblTop - $thH;
   $lines = $calc['lines'];
@@ -379,7 +381,7 @@ function pvs_pdf_build_quote(array $calc, array $client, array $company, string 
     $cs .= $rgbFill(58, 84, 128).$textAt('F1', 7.8, 386, $ry + ($rowH / 2) - 2.5, (string)$line['delay']);
 
     if ($line['min'] === 0 && $line['max'] === 0) {
-      $cs .= $rgbFill(14, 138, 94).$textRight('F2', 8.3, 547, $ry + ($rowH / 2) - 2.5, 'Inclus', true);
+      $cs .= $rgbFill(14, 138, 94).$textRight('F2', 8.3, 547, $ry + ($rowH / 2) - 2.5, $isEn ? 'Included' : 'Inclus', true);
     } else {
       $amtStr = ($line['min'] === $line['max'])
         ? $fmtNum((int)$line['min'])
@@ -390,7 +392,6 @@ function pvs_pdf_build_quote(array $calc, array $client, array $company, string 
     $rowY = $ry;
   }
 
-  // Bordure extérieure fine autour des lignes du tableau
   $tblBodyH = ($tblTop - $thH) - $rowY;
   $cs .= $rgbStrk(214, 227, 248)."0.7 w\n36 {$f($rowY)} 523 {$f($tblBodyH)} re S\n";
 
@@ -401,7 +402,7 @@ function pvs_pdf_build_quote(array $calc, array $client, array $company, string 
 
   // Colonne gauche : Garanties incluses + Note éventuelle
   $cs .= $rgbFill(248, 250, 255).$rgbStrk(218, 230, 250)."0.7 w\n".$roundRect(36, $sumY, 266, $sumH, 8, 'B');
-  $cs .= $rgbFill(11, 92, 255).$textAt('F2', 7.4, 48, $sumY + $sumH - 16, 'GARANTIES & LIVRABLES INCLUS');
+  $cs .= $rgbFill(11, 92, 255).$textAt('F2', 7.4, 48, $sumY + $sumH - 16, $isEn ? 'INCLUDED GUARANTEES & DELIVERABLES' : 'GARANTIES & LIVRABLES INCLUS');
 
   $gy = $sumY + $sumH - 31;
   $pillars = array_slice((array)($calc['included_pillars'] ?? []), 0, 4);
@@ -414,7 +415,7 @@ function pvs_pdf_build_quote(array $calc, array $client, array $company, string 
   $note = trim((string)($client['note'] ?? ''));
   if ($note !== '') {
     $cs .= $rgbStrk(220, 231, 249)."0.5 w\n48 {$f($gy + 4)} m 290 {$f($gy + 4)} l S\n";
-    $cs .= $rgbFill(11, 92, 255).$textAt('F2', 7.0, 48, $gy - 7, 'VOS PRÉCISIONS :');
+    $cs .= $rgbFill(11, 92, 255).$textAt('F2', 7.0, 48, $gy - 7, $isEn ? 'YOUR PROJECT NOTES:' : 'VOS PRÉCISIONS :');
     $words = preg_split('/\s+/u', $note, -1, PREG_SPLIT_NO_EMPTY) ?: [];
     $wLines = [''];
     foreach ($words as $wd) {
@@ -432,43 +433,48 @@ function pvs_pdf_build_quote(array $calc, array $client, array $company, string 
       $cs .= $textAt('F3', 7.5, 48, $gy - 28.5, pvs_pdf_truncate($rest, 52));
     }
   } else {
-    $cs .= $rgbFill(16, 130, 88).$textAt('F2', 7.7, 48, $sumY + 12, 'Devis définitif gratuit & sans engagement sous 48 h.');
+    $cs .= $rgbFill(16, 130, 88).$textAt('F2', 7.7, 48, $sumY + 12, $isEn ? 'Free, no-obligation exact written quote within 48h.' : 'Devis définitif gratuit & sans engagement sous 48 h.');
   }
 
-  // Colonne droite : Carte exécutive Midnight Navy des totaux HT / TVA / TTC (avec découpe arrondie nette)
+  // Colonne droite : Carte exécutive Midnight Navy des totaux HT / TVA / TTC
   $cs .= "q\n".$roundRect(314, $sumY, 245, $sumH, 9, 'W n').$rgbFill(7, 22, 51)."314 {$f($sumY)} 245 {$f($sumH)} re f\n";
   $cs .= $rgbFill(11, 92, 255)."314 {$f($sumY + $sumH - 4)} 175 4 re f\n";
   $cs .= $rgbFill(0, 184, 255)."489 {$f($sumY + $sumH - 4)} 70 4 re f\nQ\n";
 
-  $cs .= $rgbFill(142, 188, 255).$textAt('F2', 7.3, 328, $sumY + $sumH - 21, 'FOURCHETTE BUDGÉTAIRE ESTIMÉE (HT)');
-  $rangeHT = $fmtNum((int)$calc['min_ht']).' – '.$fmtNum((int)$calc['max_ht']).' HT';
-  $cs .= $rgbFill(255, 255, 255).$textAt('F2', 14.2, 328, $sumY + $sumH - 40, $rangeHT);
+  $cs .= $rgbFill(142, 188, 255).$textAt('F2', 7.3, 328, $sumY + $sumH - 21, $isEn ? 'ESTIMATED BUDGET RANGE (EX-VAT)' : 'FOURCHETTE BUDGÉTAIRE ESTIMÉE (HT)');
+  $rangeHT = $fmtNum((int)$calc['min_ht']).' – '.$fmtNum((int)$calc['max_ht']).($isEn ? ' ex-VAT' : ' HT');
+  $cs .= $rgbFill(255, 255, 255).$textAt('F2', 13.6, 328, $sumY + $sumH - 40, $rangeHT);
 
   $cs .= $rgbStrk(28, 56, 108)."0.6 w\n328 {$f($sumY + $sumH - 50)} m 545 {$f($sumY + $sumH - 50)} l S\n";
 
   $vatRange = $fmtNum((int)$calc['vat_min']).' – '.$fmtNum((int)$calc['vat_max']);
-  $ttcRange = $fmtNum((int)$calc['min_ttc']).' – '.$fmtNum((int)$calc['max_ttc']).' TTC';
+  $ttcRange = $fmtNum((int)$calc['min_ttc']).' – '.$fmtNum((int)$calc['max_ttc']).($isEn ? ' incl. VAT' : ' TTC');
 
-  $cs .= $rgbFill(176, 199, 236).$textAt('F1', 8.0, 328, $sumY + $sumH - 65, 'TVA indicative (20 %)');
+  $cs .= $rgbFill(176, 199, 236).$textAt('F1', 8.0, 328, $sumY + $sumH - 65, $isEn ? 'Indicative VAT (20%)' : 'TVA indicative (20 %)');
   $cs .= $textRight('F1', 8.0, 545, $sumY + $sumH - 65, $vatRange, false);
 
-  $cs .= $rgbFill(92, 225, 255).$textAt('F2', 8.6, 328, $sumY + $sumH - 81, 'Estimation TTC');
-  $cs .= $textRight('F2', 8.8, 545, $sumY + $sumH - 81, $ttcRange, true);
+  $cs .= $rgbFill(92, 225, 255).$textAt('F2', 8.6, 328, $sumY + $sumH - 81, $isEn ? 'Total incl. VAT' : 'Estimation TTC');
+  $cs .= $textRight('F2', 8.6, 545, $sumY + $sumH - 81, $ttcRange, true);
 
-  $cs .= $rgbFill(224, 236, 255).$textAt('F1', 8.0, 328, $sumY + $sumH - 99, 'Délai estimatif');
+  $cs .= $rgbFill(224, 236, 255).$textAt('F1', 8.0, 328, $sumY + $sumH - 99, $isEn ? 'Estimated timeline' : 'Délai estimatif');
   $cs .= $textRight('F2', 8.2, 545, $sumY + $sumH - 99, (string)$calc['delay_label'], true);
 
-  $maintVal = $mp['price'] > 0 ? $fmtNum((int)$mp['price']).' HT / mois' : '0 € / mois (optionnel)';
-  $cs .= $rgbFill(166, 198, 247).$textAt('F1', 7.8, 328, $sumY + 13, 'Suivi mensuel');
+  $maintVal = $mp['price'] > 0
+    ? $fmtNum((int)$mp['price']).($isEn ? ' ex-VAT / mo' : ' HT / mois')
+    : ($isEn ? '€0 / month (optional)' : '0 € / mois (optionnel)');
+  $cs .= $rgbFill(166, 198, 247).$textAt('F1', 7.8, 328, $sumY + 13, $isEn ? 'Monthly care' : 'Suivi mensuel');
   $cs .= $textRight('F2', 7.9, 545, $sumY + 13, $maintVal, true);
 
-  // Bandeau optionnel « Prochaines étapes » si l'espace vertical le permet confortablement
   if ($sumY >= 122.0) {
     $stY = 58.0;
     $stH = 48.0;
     $cs .= $rgbFill(245, 248, 255).$rgbStrk(214, 227, 248)."0.6 w\n".$roundRect(36, $stY, 523, $stH, 7, 'B');
-    $cs .= $rgbFill(11, 92, 255).$textAt('F2', 6.8, 48, $stY + 34, 'PROCHAINES ÉTAPES POUR VALIDER VOTRE DEVIS DÉFINITIF (GRATUIT & SANS ENGAGEMENT)');
-    $steps = [
+    $cs .= $rgbFill(11, 92, 255).$textAt('F2', 6.8, 48, $stY + 34, $isEn ? 'NEXT STEPS TO CONFIRM YOUR FIXED-PRICE QUOTE (FREE & NO OBLIGATION)' : 'PROCHAINES ÉTAPES POUR VALIDER VOTRE DEVIS DÉFINITIF (GRATUIT & SANS ENGAGEMENT)');
+    $steps = $isEn ? [
+      ['1. Discovery call (30 min)',     'Review your goals & functional scope'],
+      ['2. Exact written fixed quote',   'Clear scope, milestones & mockups'],
+      ['3. Build & production launch',   '100% ownership of code & credentials'],
+    ] : [
       ['1. Échange découverte (30 min)', 'Validation de vos besoins & objectifs'],
       ['2. Devis écrit au prix exact',   'Périmètre, planning & maquettes clairs'],
       ['3. Réalisation & mise en ligne', 'Code & accès 100 % votre propriété'],
@@ -484,8 +490,10 @@ function pvs_pdf_build_quote(array $calc, array $client, array $company, string 
   $cs .= $rgbFill(244, 247, 253)."0 0 {$f($W)} 44 re f\n";
   $cs .= $rgbStrk(214, 226, 246)."0.7 w\n0 44 m {$f($W)} 44 l S\n";
   $cs .= $rgbFill(92, 110, 142);
-  $cs .= $textAt('F1', 6.9, 36, 27, 'Document estimatif non contractuel généré depuis le simulateur officiel Prime Vision Solutions — Le prix exact est confirmé par devis écrit gratuit après cadrage.');
-  $footContact = 'Prime Vision Solutions  ·  '.$addrLine.'  ·  '.$mailLine.($phoneVal !== '' ? '  ·  Tél. '.$phoneVal : '').'  ·  SIRET 13049327300010  ·  TVA FR53130493273';
+  $cs .= $textAt('F1', 6.9, 36, 27, $isEn
+    ? 'Non-binding indicative estimate generated via the official Prime Vision Solutions simulator — Exact fixed price confirmed by free written quote after scoping.'
+    : 'Document estimatif non contractuel généré depuis le simulateur officiel Prime Vision Solutions — Le prix exact est confirmé par devis écrit gratuit après cadrage.');
+  $footContact = 'Prime Vision Solutions  ·  '.$addrLine.'  ·  '.$mailLine.($phoneVal !== '' ? '  ·  '.($isEn ? 'Tel. ' : 'Tél. ').$phoneVal : '').'  ·  SIRET 13049327300010  ·  VAT FR53130493273';
   $cs .= $rgbFill(56, 78, 116).$textAt('F2', 6.8, 36, 14, pvs_pdf_truncate($footContact, 148));
 
   $cs .= "Q\n";
@@ -515,7 +523,7 @@ function pvs_pdf_build_quote(array $calc, array $client, array $company, string 
   $filterSpec  = function_exists('gzcompress') ? ' /Filter /FlateDecode' : '';
   $objects[9]  = '<<'.$filterSpec.' /Length '.strlen($compContent)." >>\nstream\n".$compContent."\nendstream";
 
-  $infoTitle = pvs_pdf_winansi('Devis estimatif '.$ref.' - Prime Vision Solutions');
+  $infoTitle = pvs_pdf_winansi(($isEn ? 'Budget Estimate ' : 'Devis estimatif ').$ref.' - Prime Vision Solutions');
   $infoAuthor = pvs_pdf_winansi('Prime Vision Solutions (primevisionsolutions.fr)');
   $objects[10] = '<< /Title ('.$infoTitle.') /Author ('.$infoAuthor.') /Creator (Prime Vision Solutions) /CreationDate (D:'.date('YmdHis').') >>';
 

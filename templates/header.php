@@ -50,7 +50,9 @@ $schemaLang = pvs_bcp47_lang($curLang);
 $seoDescription = $desc ?? '';
 $seoTitle = $title ?? SITE;
 $ogImg = $ogImage ?? 'https://primevisionsolutions.fr/assets/img/og-image.png';
-$ogAlt = $ogImageAlt ?? 'Prime Vision Solutions : agence digitale pour TPE et PME — sites web, applications sur mesure et chatbots IA.';
+$ogAlt = $ogImageAlt ?? ($curLang === 'en'
+  ? 'Prime Vision Solutions: digital agency for SMBs — custom websites, web & mobile apps, Data & AI.'
+  : 'Prime Vision Solutions : agence digitale pour TPE et PME — sites web, applications sur mesure et chatbots IA.');
 
 $graph = [];
 try {
@@ -85,12 +87,24 @@ try {
     'logo'            => ['@type' => 'ImageObject', '@id' => $siteUrl.'/#logo', 'url' => $siteUrl.'/assets/img/logo-full.png', 'width' => 900, 'height' => 495],
     'image'           => $siteUrl.'/assets/img/og-image.png',
     'email'           => MAIL,
-    'description'     => 'Agence digitale à Paris accompagnant les TPE, PME et indépendants partout en France : création de sites internet professionnels, boutiques en ligne, applications web sur mesure, chatbots IA, automatisation métier et maintenance DevOps.',
+    'description'     => $curLang === 'en'
+      ? 'Paris-based digital agency supporting SMBs across France and Europe: custom business websites, online stores, web & mobile applications, Data Science & BI, AI chatbots, workflow automation and DevOps maintenance.'
+      : 'Agence digitale à Paris accompagnant les TPE, PME et indépendants partout en France : création de sites internet professionnels, boutiques en ligne, applications web sur mesure, chatbots IA, automatisation métier et maintenance DevOps.',
     'vatID'           => 'FR53130493273',
     'identifier'      => ['@type' => 'PropertyValue', 'propertyID' => 'SIRET', 'value' => '13049327300010'],
     'areaServed'      => ['@type' => 'Country', 'name' => 'France'],
     'knowsLanguage'   => $knowsLangs ?: ['fr-FR'],
-    'knowsAbout'      => [
+    'knowsAbout'      => $curLang === 'en' ? [
+      'Custom business website design',
+      'E-commerce online store development',
+      'Custom web application development',
+      'iOS and Android mobile app development',
+      'Enterprise AI chatbots',
+      'Data Science, Business Intelligence and ETL',
+      'Business workflow automation',
+      'UX/UI design',
+      'DevOps engineering and website maintenance',
+    ] : [
       'Création de site internet professionnel',
       'Création de boutique en ligne e-commerce',
       'Développement d’application web sur mesure',
@@ -120,11 +134,11 @@ try {
     'services'            => t('nav.services', 'Services'),
     'realisations'        => t('nav.portfolio', 'Réalisations'),
     'tarifs'              => t('nav.pricing', 'Tarifs'),
-    'simulateur'          => t('ftr.sim', 'Simulateur de budget'),
+    'simulateur'          => t('ft.link_sim', 'Simulateur de budget'),
     'simulateur-mobile'   => t('msim.cta_short', 'Simulateur d’app mobile'),
-    'audit-gratuit'       => t('ftr.audit', 'Audit gratuit de site'),
-    'demo-ia'             => t('ftr.demo_ia', 'Démo Chatbot Métier'),
-    'configurateur-style' => t('ftr.style', 'Configurateur de Style'),
+    'audit-gratuit'       => t('ft.link_audit', 'Audit gratuit de site'),
+    'demo-ia'             => t('ft.link_demo', 'Démo Chatbot Métier'),
+    'configurateur-style' => t('ft.link_style', 'Configurateur de Style'),
     'blog'                => t('nav.blog', 'Blog'),
     'about'               => t('nav.about', 'À propos'),
     'contact'             => t('nav.cta', 'Contact'),
@@ -256,24 +270,24 @@ $tbSocial = array_filter($social, fn($s) => $s[1] !== '');
     <?php if (PHONE !== '' || MAIL !== ''): ?>
     <ul class="tb-contact">
       <?php if (PHONE !== ''): ?>
-      <li><a class="tb-link tb-phone" href="tel:<?= e($tbTel) ?>"><span class="tb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></span><span class="sr">Téléphone : </span><span><?= e(PHONE) ?></span></a></li>
+      <li><a class="tb-link tb-phone" href="tel:<?= e($tbTel) ?>"><span class="tb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></span><span class="sr"><?= e(t('cnt.f_phone', 'Téléphone')) ?> : </span><span><?= e(PHONE) ?></span></a></li>
       <?php endif; ?>
       <?php if (MAIL !== ''): ?>
-      <li class="tb-mail"><a class="tb-link" href="mailto:<?= e(MAIL) ?>"><span class="tb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="sr">E-mail : </span><span><?= e(MAIL) ?></span></a></li>
+      <li class="tb-mail"><a class="tb-link" href="mailto:<?= e(MAIL) ?>"><span class="tb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="sr"><?= e(t('cnt.f_email', 'E-mail')) ?> : </span><span><?= e(MAIL) ?></span></a></li>
       <?php endif; ?>
     </ul>
     <?php endif; ?>
     <div class="tb-right">
       <?php if ($tbSocial): ?>
-      <ul class="tb-social" aria-label="Réseaux sociaux">
+      <ul class="tb-social" aria-label="<?= $curLang === 'en' ? 'Social media' : 'Réseaux sociaux' ?>">
         <?php foreach ($tbSocial as $tbk => [$tbl, $tbu]): ?>
-        <li><a class="tb-s tb-s-<?= e($tbk) ?>" href="<?= e($tbu) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($tbl) ?> (nouvel onglet)" title="<?= e($tbl) ?>"><?= social_icon($tbk) ?></a></li>
+        <li><a class="tb-s tb-s-<?= e($tbk) ?>" href="<?= e($tbu) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($tbl) ?> (<?= $curLang === 'en' ? 'opens in a new tab' : 'nouvel onglet' ?>)" title="<?= e($tbl) ?>"><?= social_icon($tbk) ?></a></li>
         <?php endforeach; ?>
       </ul>
       <span class="tb-sep" aria-hidden="true"></span>
       <?php endif; ?>
       <?php if ($showLangFlags): ?>
-      <ul class="tb-langs" aria-label="Choix de la langue">
+      <ul class="tb-langs" aria-label="<?= $curLang === 'en' ? 'Language selector' : 'Choix de la langue' ?>">
         <?php foreach ($activeLangs as $lCode => $lMeta):
           $isCurL = ($lCode === $curLang);
         ?>

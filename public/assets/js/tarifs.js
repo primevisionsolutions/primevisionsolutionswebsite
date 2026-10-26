@@ -69,10 +69,13 @@ function apply(animate){
   }
 
   num.textContent=shown.length;
-  word.textContent='offre'+(shown.length>1?'s':'');
+  const wOne=(word&&word.dataset.one)||'offre';
+  const wMany=(word&&word.dataset.many)||'offres';
+  if(word)word.textContent=shown.length>1?wMany:wOne;
   if(sub){
+    const isEn=document.documentElement.lang==='en';
     sub.textContent=shown.length
-      ?(svcSeen.size>1?`réparties sur ${svcSeen.size} expertises`:'dans l’expertise sélectionnée')
+      ?(svcSeen.size>1?(isEn?`across ${svcSeen.size} specialties`:`réparties sur ${svcSeen.size} expertises`):(isEn?'in selected specialty':'dans l’expertise sélectionnée'))
       :'';
   }
   empty.hidden=shown.length>0;

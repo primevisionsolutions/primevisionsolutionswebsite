@@ -6,15 +6,27 @@ $webType = 'CollectionPage';
 $title   = t('trf.seo.title');
 $desc    = t('trf.seo.desc');
 $extraCss = ['/assets/css/tarifs.css'];
+$isEnTrf  = pvs_current_lang() === 'en';
 
 $ico = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'mobile'=>'smartphone', 'ai'=>'spark', 'data'=>'database', 'ux'=>'user', 'maint'=>'shield'];
-$eyebrows = [
-  'web'   => 'Présence & acquisition',
-  'app'   => 'Outils métiers',
-  'shop'  => 'Vente en ligne',
-  'ai'    => 'Gain de temps & IA',
-  'ux'    => 'Expérience utilisateur',
-  'maint' => 'Suivi & sécurité',
+$eyebrows = $isEnTrf ? [
+  'web'    => 'Visibility & Lead Generation',
+  'app'    => 'Business Software',
+  'mobile' => 'iOS & Android Apps',
+  'shop'   => 'Online Commerce',
+  'ai'     => 'Time Savings & AI',
+  'data'   => 'Analytics, ETL & BI',
+  'ux'     => 'User Experience',
+  'maint'  => 'Monitoring & Security',
+] : [
+  'web'    => 'Présence & acquisition',
+  'app'    => 'Outils métiers',
+  'mobile' => 'Apps iOS & Android',
+  'shop'   => 'Vente en ligne',
+  'ai'     => 'Gain de temps & IA',
+  'data'   => 'Analyse, ETL & BI',
+  'ux'     => 'Expérience utilisateur',
+  'maint'  => 'Suivi & sécurité',
 ];
 $factors = [
   ['layers',  t('trf.fac.1.t'), t('trf.fac.1.d')],
@@ -32,7 +44,7 @@ foreach ($services as $sk => $_s) {
 $siteUrl = 'https://primevisionsolutions.fr';
 $extraSchema = [
   '@type'      => 'FAQPage',
-  '@id'        => $siteUrl.'/tarifs#faq',
+  '@id'        => pvs_canonical_for_lang($siteUrl.'/tarifs').'#faq',
   'mainEntity' => array_map(
     static fn(array $qa): array => [
       '@type'          => 'Question',
@@ -42,6 +54,9 @@ $extraSchema = [
     $pricingFaq
   ),
 ];
+
+$wordOne  = t('trf.word_1', 'offre');
+$wordMany = t('trf.word_n', 'offres');
 
 include TEMPLATES_PATH.'/header.php'; ?>
 
@@ -53,7 +68,7 @@ include TEMPLATES_PATH.'/header.php'; ?>
     <p class="trf-kicker" data-r><?= e(t('trf.kicker')) ?></p>
     <h1 class="post-h1" data-r style="--i:1"><?= e(t('trf.h1_1')) ?> <span class="trf-grad"><?= e(t('trf.h1_2')) ?></span></h1>
     <p class="lead" data-r style="--i:2"><?= e(t('trf.lead')) ?></p>
-    <ul class="trf-badges" data-r style="--i:3" aria-label="Garanties">
+    <ul class="trf-badges" data-r style="--i:3" aria-label="<?= $isEnTrf ? 'Key guarantees' : 'Garanties' ?>">
       <li><?= icon('tag') ?><span><?= e(t('trf.bdg.1')) ?></span></li>
       <li><?= icon('check') ?><span><?= e(t('trf.bdg.2')) ?></span></li>
       <li><?= icon('layers') ?><span><?= e(t('trf.bdg.3')) ?></span></li>
@@ -66,7 +81,7 @@ include TEMPLATES_PATH.'/header.php'; ?>
   <div class="trf-bg" aria-hidden="true"><span class="trf-aura a1"></span><span class="trf-aura a2"></span></div>
   <div class="wrap trf-layout">
 
-    <aside class="trf-side" aria-label="Filtrer les offres et tarifs">
+    <aside class="trf-side" aria-label="<?= $isEnTrf ? 'Filter packages and pricing' : 'Filtrer les offres et tarifs' ?>">
       <div class="trf-panel">
         <label class="trf-search">
           <span class="sr"><?= e(t('trf.search_ph')) ?></span>
@@ -90,26 +105,26 @@ include TEMPLATES_PATH.'/header.php'; ?>
           <?php endforeach; ?>
         </div>
 
-        <p class="trf-h" id="trf-hb">Budget &amp; formule</p>
+        <p class="trf-h" id="trf-hb"><?= e(t('trf.flt_bud_h', 'Budget & formule')) ?></p>
         <div class="trf-chips" role="group" aria-labelledby="trf-hb">
           <button type="button" class="trf-chip" data-pop="1" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.4 5.4 5.9.6-4.4 3.9 1.3 5.8L12 15.7 6.8 18.7l1.3-5.8-4.4-3.9 5.9-.6z"/></svg>
-            <span>Le plus demandé</span>
+            <span><?= e(t('svcp.popular', 'Le plus demandé')) ?></span>
           </button>
           <button type="button" class="trf-chip" data-budget="s" aria-pressed="false">≤ <?= e(euro(1500)) ?></button>
           <button type="button" class="trf-chip" data-budget="m" aria-pressed="false"><?= e(euro(1500)) ?> – <?= e(euro(4000)) ?></button>
           <button type="button" class="trf-chip" data-budget="l" aria-pressed="false">+ <?= e(euro(4000)) ?></button>
-          <button type="button" class="trf-chip" data-budget="mth" aria-pressed="false">Forfaits mensuels</button>
+          <button type="button" class="trf-chip" data-budget="mth" aria-pressed="false"><?= e(t('trf.flt_mon', 'Forfaits mensuels')) ?></button>
         </div>
 
-        <label class="trf-h" for="trf-sort" style="display:block">Trier par</label>
+        <label class="trf-h" for="trf-sort" style="display:block"><?= e(t('trf.sort_h', 'Trier par')) ?></label>
         <select id="trf-sort">
-          <option value="def">Par catégorie (recommandé)</option>
-          <option value="asc">Prix croissant</option>
-          <option value="desc">Prix décroissant</option>
+          <option value="def"><?= e(t('trf.sort.def', 'Par catégorie (recommandé)')) ?></option>
+          <option value="asc"><?= e(t('trf.sort.asc', 'Prix croissant')) ?></option>
+          <option value="desc"><?= e(t('trf.sort.desc', 'Prix décroissant')) ?></option>
         </select>
 
-        <button type="button" class="btn alt trf-reset" data-trf-reset hidden>Réinitialiser les filtres</button>
+        <button type="button" class="btn alt trf-reset" data-trf-reset hidden><?= e(t('trf.reset', 'Réinitialiser les filtres')) ?></button>
       </div>
 
       <div class="trf-cta">
@@ -123,7 +138,7 @@ include TEMPLATES_PATH.'/header.php'; ?>
       <div class="trf-bar">
         <p class="trf-count" role="status" aria-live="polite">
           <b id="trf-num"><?= (int)$totalOffers ?></b>
-          <span id="trf-word">offre<?= $totalOffers > 1 ? 's' : '' ?></span>
+          <span id="trf-word" data-one="<?= e($wordOne) ?>" data-many="<?= e($wordMany) ?>"><?= e($totalOffers > 1 ? $wordMany : $wordOne) ?></span>
         </p>
         <span class="trf-ht-pill"><?= e(t('trf.ht_pill')) ?></span>
       </div>
@@ -137,20 +152,20 @@ include TEMPLATES_PATH.'/header.php'; ?>
             <div class="trf-gtitle">
               <span class="trf-gic"><?= icon($ico[$k] ?? 'spark') ?></span>
               <div>
-                <p class="trf-geyebrow"><?= e($eyebrows[$k] ?? 'Expertise') ?></p>
+                <p class="trf-geyebrow"><?= e($eyebrows[$k] ?? ($isEnTrf ? 'Specialty' : 'Expertise')) ?></p>
                 <h2><?= e($s[0]) ?></h2>
               </div>
             </div>
             <?php if (isset($slugs[$k])): ?>
             <a class="trf-glink" href="/<?= e($slugs[$k]) ?>">
-              <span>Découvrir le service</span>
-              <span class="sr"> : <?= e(mb_strtolower(mb_substr($s[0], 0, 1)).mb_substr($s[0], 1)) ?></span>
+              <span><?= e(t('trf.discover_btn', 'Découvrir le service')) ?></span>
+              <span class="sr"> : <?= e($isEnTrf ? $s[0] : (mb_strtolower(mb_substr($s[0], 0, 1)).mb_substr($s[0], 1))) ?></span>
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
             <?php endif; ?>
             <p class="trf-glead"><?= e($s[1]) ?></p>
             <?php if (!empty($s[2]) && is_array($s[2])): ?>
-            <ul class="trf-gpillars" aria-label="Inclus dans notre approche <?= e(mb_strtolower($s[0])) ?>">
+            <ul class="trf-gpillars" aria-label="<?= $isEnTrf ? 'Included in '.e($s[0]) : 'Inclus dans notre approche '.e(mb_strtolower($s[0])) ?>">
               <?php foreach ($s[2] as $pt): ?>
               <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l4 4 10-10"/></svg><span><?= e($pt) ?></span></li>
               <?php endforeach; ?>
@@ -178,11 +193,11 @@ include TEMPLATES_PATH.'/header.php'; ?>
 
               <div class="trf-ctop">
                 <span class="trf-svc-tag"><?= icon($ico[$k] ?? 'spark') ?><span><?= e($s[0]) ?></span></span>
-                <span class="trf-tier">Formule 0<?= (int)$j + 1 ?></span>
+                <span class="trf-tier"><?= e(t('trf.pkg_lbl', 'Formule')) ?> 0<?= (int)$j + 1 ?></span>
                 <?php if ($isFeat): ?>
                 <span class="trf-badge">
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>
-                  <span>Le plus demandé</span>
+                  <span><?= e(t('svcp.popular', 'Le plus demandé')) ?></span>
                 </span>
                 <?php endif; ?>
               </div>
@@ -190,18 +205,18 @@ include TEMPLATES_PATH.'/header.php'; ?>
               <h3><?= e($o[0]) ?></h3>
 
               <div class="trf-price-wrap">
-                <span class="trf-from">À partir de</span>
+                <span class="trf-from"><?= e(t('home.exp.from', 'À partir de')) ?></span>
                 <p class="trf-price">
                   <span><?= e(euro($price)) ?></span>
-                  <small class="trf-ht"><?= e($unit) ?> HT</small>
+                  <small class="trf-ht"><?= e($unit) ?> <?= e(t('ct.s1.ht', 'HT')) ?></small>
                 </p>
                 <p class="trf-delay">
                   <?php if ($delay !== ''): ?>
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                  <span>Délai : <b><?= e($delay) ?></b></span>
+                  <span><?= e(t('trf.delay_lbl', 'Délai :')) ?> <b><?= e($delay) ?></b></span>
                   <?php else: ?>
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
-                  <span><b>Sans durée minimale</b></span>
+                  <span><b><?= e(t('svcp.no_commit', 'Sans durée minimale')) ?></b></span>
                   <?php endif; ?>
                 </p>
               </div>
@@ -218,9 +233,9 @@ include TEMPLATES_PATH.'/header.php'; ?>
               </ul>
 
               <a class="btn trf-cta-btn<?= $isFeat ? '' : ' alt' ?>" href="/contact?service=<?= e($k) ?>&amp;offre=<?= urlencode($o[0]) ?>">
-                <span>Demander un devis</span>
+                <span><?= e(t('nav.cta', 'Demander un devis')) ?></span>
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                <span class="sr"> pour <?= e($s[0]) ?>, offre <?= e($o[0]) ?></span>
+                <span class="sr"> — <?= e($s[0]) ?>, <?= e($o[0]) ?></span>
               </a>
             </article>
             <?php endforeach; ?>
@@ -232,9 +247,9 @@ include TEMPLATES_PATH.'/header.php'; ?>
       <div class="trf-sorted" id="trf-sorted" hidden></div>
 
       <div class="trf-empty" id="trf-empty" hidden>
-        <h2>Aucune offre ne correspond</h2>
-        <p>Essayez une autre catégorie, un autre budget ou retirez vos filtres.</p>
-        <button type="button" class="btn" data-trf-reset>Voir toutes les offres</button>
+        <h2><?= e(t('trf.empty_h2', 'Aucune offre ne correspond')) ?></h2>
+        <p><?= e(t('trf.empty_p', 'Essayez une autre catégorie, un autre budget ou retirez vos filtres.')) ?></p>
+        <button type="button" class="btn" data-trf-reset><?= e(t('trf.empty_btn', 'Voir toutes les offres')) ?></button>
       </div>
     </div>
 
@@ -267,9 +282,9 @@ include TEMPLATES_PATH.'/header.php'; ?>
     <div class="trf-faq-intro" data-r>
       <p class="trf-eyebrow"><?= e(t('home.faq.h2')) ?></p>
       <h2><?= e(t('trf.faq.h2')) ?></h2>
-      <p>Une hésitation entre deux formules ou une question sur le déroulement ? Échangeons simplement avant tout engagement.</p>
+      <p><?= e(t('trf.faq.p', 'Une hésitation entre deux formules ou une question sur le déroulement ? Échangeons simplement avant tout engagement.')) ?></p>
       <div class="actions">
-        <a class="btn alt" href="/contact">Nous poser une question</a>
+        <a class="btn alt" href="/contact"><?= e(t('trf.faq.btn', 'Nous poser une question')) ?></a>
       </div>
     </div>
     <div class="faq trf-faq" data-r style="--i:1">
@@ -286,11 +301,11 @@ include TEMPLATES_PATH.'/header.php'; ?>
 <section class="band cta-band dark center">
   <?= parallax_img('parallax-2', '-.05') ?>
   <div class="wrap">
-    <h2 data-r>Besoin d’un prix précis ?</h2>
-    <p class="lead" data-r style="--i:1">Tous les tarifs sont indicatifs et hors taxes. Décrivez votre projet en quelques lignes : nous vous répondons avec un devis écrit détaillé.</p>
+    <h2 data-r><?= e(t('trf.cta.h2', 'Besoin d’un prix précis ?')) ?></h2>
+    <p class="lead" data-r style="--i:1"><?= e(t('trf.cta.lead', 'Tous les tarifs sont indicatifs et hors taxes. Décrivez votre projet en quelques lignes : nous vous répondons avec un devis écrit détaillé.')) ?></p>
     <div class="actions" data-r style="--i:2">
-      <a class="btn" href="/contact">Demander un devis</a>
-      <a class="btn alt" href="/realisations">Voir nos réalisations</a>
+      <a class="btn" href="/contact"><?= e(t('nav.cta', 'Demander un devis')) ?></a>
+      <a class="btn alt" href="/realisations"><?= e(t('home.rz.cta', 'Voir nos réalisations')) ?></a>
     </div>
   </div>
 </section>

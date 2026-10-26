@@ -719,42 +719,71 @@ function pvs_localized_catalog(array $baseCatalog, string $lang): array {
 }
 
 /**
- * Applique les surcharges de textes (FR ou langue secondaire) sur les 6 fiches détaillées de content/services-content.php.
+ * Charge les valeurs par défaut anglaises des 8 fiches détaillées de services.
+ */
+function pvs_builtin_services_detail_en(): array {
+  static $cache = null;
+  if ($cache !== null) return $cache;
+  $f = dirname(__DIR__, 2).'/content/services-content.en.php';
+  if (is_file($f)) {
+    $d = require $f;
+    return $cache = is_array($d) ? $d : [];
+  }
+  return $cache = [];
+}
+
+/**
+ * Charge la traduction intégrée (en code) d'un article de blog pour la langue demandée (ex. 'en').
+ */
+function pvs_builtin_article_translation(string $slug, string $lang): ?array {
+  $lang = strtolower(trim($lang));
+  if ($lang !== 'en' || !preg_match('/^[a-z0-9-]+$/', $slug)) return null;
+  $f = dirname(__DIR__, 2)."/content/articles-en/$slug.php";
+  if (!is_file($f)) return null;
+  $d = require $f;
+  return is_array($d) ? $d : null;
+}
+
+/**
+ * Applique les surcharges de textes (FR ou langue secondaire) sur les 8 fiches détaillées de content/services-content.php.
  */
 function pvs_localize_services_detail(array $svcMap, ?string $lang = null): array {
   $lang ??= pvs_current_lang();
   $langDb = pvs_db_texts_for_lang($lang);
   $frDb   = $lang === 'fr' ? $langDb : pvs_db_texts_for_lang('fr');
+  $enDefs = $lang === 'en' ? pvs_builtin_services_detail_en() : [];
 
-  $pick = static function (string $k, string $def) use ($lang, $langDb, $frDb): string {
+  $pick = static function (string $k, string $def, ?string $langDef = null) use ($lang, $langDb, $frDb): string {
     if (isset($langDb[$k]) && $langDb[$k] !== '') return $langDb[$k];
+    if ($lang !== 'fr' && $langDef !== null && $langDef !== '') return $langDef;
     if ($lang !== 'fr' && isset($frDb[$k]) && $frDb[$k] !== '') return $frDb[$k];
     return $def;
   };
 
   foreach ($svcMap as $code => &$c) {
+    $ec = $enDefs[$code] ?? [];
     foreach (['title', 'desc', 'h1', 'h2', 'imgAlt'] as $f) {
       if (isset($c[$f]) && is_string($c[$f])) {
-        $c[$f] = $pick("svcd.$code.$f", $c[$f]);
+        $c[$f] = $pick("svcd.$code.$f", $c[$f], isset($ec[$f]) && is_string($ec[$f]) ? $ec[$f] : null);
       }
     }
     foreach (($c['intro'] ?? []) as $i => $p) {
-      $c['intro'][$i] = $pick("svcd.$code.intro.$i", (string)$p);
+      $c['intro'][$i] = $pick("svcd.$code.intro.$i", (string)$p, isset($ec['intro'][$i]) ? (string)$ec['intro'][$i] : null);
     }
     foreach (($c['who'] ?? []) as $i => $w) {
-      $c['who'][$i] = $pick("svcd.$code.who.$i", (string)$w);
+      $c['who'][$i] = $pick("svcd.$code.who.$i", (string)$w, isset($ec['who'][$i]) ? (string)$ec['who'][$i] : null);
     }
     foreach (($c['inc'] ?? []) as $i => $pair) {
-      $c['inc'][$i][0] = $pick("svcd.$code.inc.$i.t", (string)$pair[0]);
-      $c['inc'][$i][1] = $pick("svcd.$code.inc.$i.d", (string)$pair[1]);
+      $c['inc'][$i][0] = $pick("svcd.$code.inc.$i.t", (string)$pair[0], isset($ec['inc'][$i][0]) ? (string)$ec['inc'][$i][0] : null);
+      $c['inc'][$i][1] = $pick("svcd.$code.inc.$i.d", (string)$pair[1], isset($ec['inc'][$i][1]) ? (string)$ec['inc'][$i][1] : null);
     }
     foreach (($c['how'] ?? []) as $i => $pair) {
-      $c['how'][$i][0] = $pick("svcd.$code.how.$i.t", (string)$pair[0]);
-      $c['how'][$i][1] = $pick("svcd.$code.how.$i.d", (string)$pair[1]);
+      $c['how'][$i][0] = $pick("svcd.$code.how.$i.t", (string)$pair[0], isset($ec['how'][$i][0]) ? (string)$ec['how'][$i][0] : null);
+      $c['how'][$i][1] = $pick("svcd.$code.how.$i.d", (string)$pair[1], isset($ec['how'][$i][1]) ? (string)$ec['how'][$i][1] : null);
     }
     foreach (($c['faq'] ?? []) as $i => $qa) {
-      $c['faq'][$i][0] = $pick("svcd.$code.faq.$i.q", (string)$qa[0]);
-      $c['faq'][$i][1] = $pick("svcd.$code.faq.$i.a", (string)$qa[1]);
+      $c['faq'][$i][0] = $pick("svcd.$code.faq.$i.q", (string)$qa[0], isset($ec['faq'][$i][0]) ? (string)$ec['faq'][$i][0] : null);
+      $c['faq'][$i][1] = $pick("svcd.$code.faq.$i.a", (string)$qa[1], isset($ec['faq'][$i][1]) ? (string)$ec['faq'][$i][1] : null);
     }
   }
   unset($c);
@@ -796,21 +825,25 @@ function pvs_entity_translation(string $entityType, string $slug, string $lang):
  */
 function pvs_entity_translated_langs(string $entityType, string $slug): array {
   if (!preg_match('/^[a-z0-9-]+$/', $slug)) return [];
+  $langs = [];
   if (pvs_i18n_ensure_tables()) {
     try {
       $st = cms_db()->prepare('SELECT lang_code FROM site_article_translations WHERE entity_type = :t AND slug = :s');
       $st->execute(['t' => $entityType, 's' => $slug]);
-      return array_values(array_map('strval', $st->fetchAll(PDO::FETCH_COLUMN)));
+      $langs = array_values(array_map('strval', $st->fetchAll(PDO::FETCH_COLUMN)));
     } catch (Throwable $e) {
-      return [];
+      $langs = [];
+    }
+  } else {
+    foreach (array_keys(pvs_languages()) as $lc) {
+      if ($lc === 'fr') continue;
+      if (cms_json("i18n/{$entityType}s/$lc/$slug.json")) $langs[] = $lc;
     }
   }
-  $langs = [];
-  foreach (array_keys(pvs_languages()) as $lc) {
-    if ($lc === 'fr') continue;
-    if (cms_json("i18n/{$entityType}s/$lc/$slug.json")) $langs[] = $lc;
+  if ($entityType === 'article' && is_file(dirname(__DIR__, 2)."/content/articles-en/$slug.php")) {
+    $langs[] = 'en';
   }
-  return $langs;
+  return array_values(array_unique($langs));
 }
 
 function pvs_save_entity_translation(string $entityType, string $slug, string $lang, array $payload): bool {
@@ -874,7 +907,8 @@ function pvs_delete_entity_translations(string $entityType, string $slug, ?strin
 function blog_localize_article(array $a, ?string $lang = null): array {
   $lang ??= pvs_current_lang();
   if ($lang === 'fr' || empty($a['slug'])) return $a;
-  $tr = pvs_entity_translation('article', (string)$a['slug'], $lang);
+  $slug = (string)$a['slug'];
+  $tr = pvs_entity_translation('article', $slug, $lang) ?? pvs_builtin_article_translation($slug, $lang);
   if (!$tr) return $a;
 
   foreach (['h1', 'title', 'short', 'desc', 'cat', 'imgAlt'] as $f) {
@@ -888,9 +922,13 @@ function blog_localize_article(array $a, ?string $lang = null): array {
   if (!empty($tr['keywords']) && is_array($tr['keywords'])) {
     $a['keywords'] = $tr['keywords'];
   }
-  if (!empty($tr['body']) && is_string($tr['body'])) {
-    $a['body'] = $tr['body'];
-    $a['_localized_body'] = true;
+  if (!empty($tr['body'])) {
+    if ($tr['body'] instanceof Closure) {
+      $a['body'] = $tr['body'];
+    } elseif (is_string($tr['body'])) {
+      $a['body'] = $tr['body'];
+      $a['_localized_body'] = true;
+    }
   }
   $a['_lang'] = $lang;
   return $a;
@@ -989,6 +1027,31 @@ function pvs_seed_default_texts(string $lang): int {
     foreach (($catDefs['faq'] ?? []) as $qi => $qa) {
       if (!isset($existing["cat.faq.$qi.q"]) && !empty($qa[0])) $toSave["cat.faq.$qi.q"] = (string)$qa[0];
       if (!isset($existing["cat.faq.$qi.a"]) && !empty($qa[1])) $toSave["cat.faq.$qi.a"] = (string)$qa[1];
+    }
+    if ($lang === 'en') {
+      foreach (pvs_builtin_services_detail_en() as $code => $c) {
+        foreach (['title', 'desc', 'h1', 'h2', 'imgAlt'] as $f) {
+          if (!empty($c[$f]) && !isset($existing["svcd.$code.$f"])) $toSave["svcd.$code.$f"] = (string)$c[$f];
+        }
+        foreach (($c['intro'] ?? []) as $i => $p) {
+          if (!isset($existing["svcd.$code.intro.$i"])) $toSave["svcd.$code.intro.$i"] = (string)$p;
+        }
+        foreach (($c['who'] ?? []) as $i => $w) {
+          if (!isset($existing["svcd.$code.who.$i"])) $toSave["svcd.$code.who.$i"] = (string)$w;
+        }
+        foreach (($c['inc'] ?? []) as $i => $pair) {
+          if (!isset($existing["svcd.$code.inc.$i.t"])) $toSave["svcd.$code.inc.$i.t"] = (string)$pair[0];
+          if (!isset($existing["svcd.$code.inc.$i.d"])) $toSave["svcd.$code.inc.$i.d"] = (string)$pair[1];
+        }
+        foreach (($c['how'] ?? []) as $i => $pair) {
+          if (!isset($existing["svcd.$code.how.$i.t"])) $toSave["svcd.$code.how.$i.t"] = (string)$pair[0];
+          if (!isset($existing["svcd.$code.how.$i.d"])) $toSave["svcd.$code.how.$i.d"] = (string)$pair[1];
+        }
+        foreach (($c['faq'] ?? []) as $i => $qa) {
+          if (!isset($existing["svcd.$code.faq.$i.q"])) $toSave["svcd.$code.faq.$i.q"] = (string)$qa[0];
+          if (!isset($existing["svcd.$code.faq.$i.a"])) $toSave["svcd.$code.faq.$i.a"] = (string)$qa[1];
+        }
+      }
     }
   }
 

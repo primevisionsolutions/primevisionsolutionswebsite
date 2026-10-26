@@ -15,31 +15,32 @@ function pvs_ask_reply(int $status, array $data): never {
   exit;
 }
 
+$isEnAsk = pvs_current_lang() === 'en';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-  pvs_ask_reply(405, ['ok' => false, 'message' => 'Méthode non autorisée.']);
+  pvs_ask_reply(405, ['ok' => false, 'message' => $isEnAsk ? 'Method not allowed.' : 'Méthode non autorisée.']);
 }
 
 $input = Security::readJsonBody(8192);
 if (!is_array($input)) {
-  pvs_ask_reply(400, ['ok' => false, 'message' => 'Requête invalide.']);
+  pvs_ask_reply(400, ['ok' => false, 'message' => $isEnAsk ? 'Invalid request.' : 'Requête invalide.']);
 }
 
 $token = (string)($input['csrf'] ?? '');
 if (empty($_SESSION['pvs_chat_csrf']) || !hash_equals((string)$_SESSION['pvs_chat_csrf'], $token)) {
-  pvs_ask_reply(403, ['ok' => false, 'message' => 'Session expirée. Rechargez la page pour continuer.']);
+  pvs_ask_reply(403, ['ok' => false, 'message' => $isEnAsk ? 'Session expired. Reload the page to continue.' : 'Session expirée. Rechargez la page pour continuer.']);
 }
 
 // Protection anti-rafale souple (35 messages / minute par session, 50 / minute par IP, 0 facturation).
 $now = time();
 $burst = array_values(array_filter($_SESSION['pvs_chat_asks'] ?? [], fn($t) => is_int($t) && $t > $now - 60));
 if (count($burst) >= 35 || !Security::rateLimit('chatbot-ask', 50, 60)) {
-  pvs_ask_reply(429, ['ok' => false, 'message' => 'Vous envoyez des messages très vite : patientez quelques secondes avant la prochaine question.']);
+  pvs_ask_reply(429, ['ok' => false, 'message' => $isEnAsk ? 'You are sending messages very quickly: please wait a few seconds before asking your next question.' : 'Vous envoyez des messages très vite : patientez quelques secondes avant la prochaine question.']);
 }
 $_SESSION['pvs_chat_asks'] = array_merge($burst, [$now]);
 
 $question = trim((string)preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string)($input['question'] ?? '')));
 if ($question === '') {
-  pvs_ask_reply(422, ['ok' => false, 'message' => 'Écrivez une question pour que je puisse vous répondre.']);
+  pvs_ask_reply(422, ['ok' => false, 'message' => $isEnAsk ? 'Please type a question so I can answer you.' : 'Écrivez une question pour que je puisse vous répondre.']);
 }
 if (mb_strlen($question) > 400) {
   $question = mb_substr($question, 0, 400);

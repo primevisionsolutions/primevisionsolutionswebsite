@@ -4,6 +4,7 @@
   const root = document.querySelector('[data-pvs-demo-ia]');
   if (!root) return;
 
+  const isEn         = (root.getAttribute('data-lang') || document.documentElement.lang || 'fr') === 'en';
   const csrf         = root.getAttribute('data-csrf') || '';
   const leadEndpoint = root.getAttribute('data-endpoint') || '/atelier-lead';
 
@@ -19,7 +20,7 @@
   const chatForm   = document.getElementById('dia-chat-form');
   const userInput  = document.getElementById('dia-user-input');
 
-  const SECTORS = {
+  const SECTORS_FR = {
     btp: {
       label: 'Artisan / Rénovation BTP',
       company: 'Atelier Horizon Rénovation',
@@ -285,6 +286,274 @@
     },
   };
 
+  const SECTORS_EN = {
+    btp: {
+      label: 'Contractor / Home Renovation',
+      company: 'Horizon Renovation Studio',
+      domain: 'horizon-renovation.com',
+      avatar: 'HR',
+      accent: '#0b5cff',
+      timeSaved: '~16 min saved',
+      goal: 'Site qualification (scope, floor area, ZIP code, timeline) & instant pre-quote',
+      fields: [
+        { key: 'project', label: 'Type of work' },
+        { key: 'surface', label: 'Estimated floor area' },
+        { key: 'zip',     label: 'Project ZIP code' },
+        { key: 'delay',   label: 'Target start date' },
+        { key: 'budget',  label: 'Indicative budget' },
+      ],
+      welcome: 'Hello! I am the **Horizon Renovation Studio** assistant. Describe your project in a few taps to check coverage in your area and get an initial budget range.',
+      steps: {
+        start: {
+          chips: [
+            { label: 'Full renovation', set: { project: 'Full property renovation' }, next: 'surface' },
+            { label: 'Kitchen / Bathroom', set: { project: 'Kitchen / Bathroom remodel' }, next: 'surface' },
+            { label: 'Insulation & Facade', set: { project: 'Thermal insulation & Facade' }, next: 'surface' },
+            { label: 'Home extension', set: { project: 'Extension / Loft conversion' }, next: 'surface' },
+          ],
+        },
+        surface: {
+          bot: 'Great! What is the **approximate floor area** for the works?',
+          chips: [
+            { label: 'Under 35 m²', set: { surface: '< 35 m²', budget: '€8,000 – €18,000 ex-VAT' }, next: 'zip' },
+            { label: '35 to 80 m²', set: { surface: '35 to 80 m²', budget: '€22,000 – €48,000 ex-VAT' }, next: 'zip' },
+            { label: '80 to 140 m²', set: { surface: '80 to 140 m²', budget: '€55,000 – €95,000 ex-VAT' }, next: 'zip' },
+            { label: 'Over 140 m²', set: { surface: '140+ m²', budget: 'Custom study (> €95,000 ex-VAT)' }, next: 'zip' },
+          ],
+        },
+        zip: {
+          bot: 'Which **ZIP / postal code** is the property located in so I can verify our service zone?',
+          chips: [
+            { label: '75015 Paris', set: { zip: '75015 (Covered zone ✓)' }, next: 'delay' },
+            { label: '92100 Boulogne', set: { zip: '92100 (Covered zone ✓)' }, next: 'delay' },
+            { label: '69006 Lyon', set: { zip: '69006 (Partner branch ✓)' }, next: 'delay' },
+          ],
+        },
+        delay: {
+          bot: 'Perfect, we cover your area! What is your **ideal start timeline**?',
+          chips: [
+            { label: 'Urgent (< 1 month)', set: { delay: 'Start within 1 month' }, next: 'done' },
+            { label: 'In 2 to 3 months', set: { delay: 'Start in 2–3 months' }, next: 'done' },
+            { label: 'Early planning', set: { delay: 'Comparing quotes (3–6 months)' }, next: 'done' },
+          ],
+        },
+        done: {
+          bot: 'Thank you! Your project brief is complete and qualifies for a **free on-site technical visit**.',
+          card: (st) => ({
+            title: 'Site pre-qualification logged ✓',
+            body: `${st.project || 'Renovation'} (${st.surface || 'area TBD'}) — Zone ${st.zip || 'verified'} · Indicative budget: ${st.budget || 'on visit'}. A project manager will call you within 24h.`,
+          }),
+          chips: [
+            { label: '↺ Test another renovation project', reset: true },
+          ],
+        },
+      },
+      autoScript: [0, 1, 0, 1],
+    },
+
+    cabinet: {
+      label: 'Architecture / Advisory / Law Firm',
+      company: 'Valmont & Partners Advisory',
+      domain: 'valmont-partners.com',
+      avatar: 'VP',
+      accent: '#0284c7',
+      timeSaved: '~18 min saved',
+      goal: 'Case pre-qualification & qualified calendar booking',
+      fields: [
+        { key: 'matter',  label: 'Practice area' },
+        { key: 'profile', label: 'Client profile' },
+        { key: 'urgency', label: 'Timeline / Urgency' },
+        { key: 'slot',    label: 'Selected slot' },
+        { key: 'format',  label: 'Meeting format' },
+      ],
+      welcome: 'Welcome to **Valmont & Partners**. I will route your inquiry to the right partner and book your initial consultation in under a minute.',
+      steps: {
+        start: {
+          chips: [
+            { label: 'Permits & Architecture', set: { matter: 'Architecture & Building Permits' }, next: 'profile' },
+            { label: 'Corporate Law / Contracts', set: { matter: 'Corporate Law & Commercial Contracts' }, next: 'profile' },
+            { label: 'SMB Strategic Advisory', set: { matter: 'Executive SMB Advisory' }, next: 'profile' },
+            { label: 'Wealth Structuring', set: { matter: 'Asset & Wealth Structuring' }, next: 'profile' },
+          ],
+        },
+        profile: {
+          bot: 'Thank you. You are reaching out as:',
+          chips: [
+            { label: 'SMB Executive / Director', set: { profile: 'SMB Executive / Director' }, next: 'urgency' },
+            { label: 'Company Founder', set: { profile: 'Founder / New Venture' }, next: 'urgency' },
+            { label: 'Private Client', set: { profile: 'Private Individual / Holding' }, next: 'urgency' },
+          ],
+        },
+        urgency: {
+          bot: 'What is the **urgency** of your matter?',
+          chips: [
+            { label: 'Deadline under 15 days', set: { urgency: 'Priority (< 15 days)' }, next: 'slot' },
+            { label: 'This quarter', set: { urgency: 'Planned this quarter' }, next: 'slot' },
+            { label: 'Exploratory review', set: { urgency: 'Initial exploratory review' }, next: 'slot' },
+          ],
+        },
+        slot: {
+          bot: 'Here are the next openings with our lead partner for a **30-min discovery session**:',
+          chips: [
+            { label: 'Tuesday 10:30 AM (Video)', set: { slot: 'Tuesday 10:30 AM', format: 'Secure video call' }, next: 'done' },
+            { label: 'Thursday 2:30 PM (Paris 8)', set: { slot: 'Thursday 2:30 PM', format: 'In-office (Paris 8)' }, next: 'done' },
+            { label: 'Friday 4:00 PM (Phone)', set: { slot: 'Friday 4:00 PM', format: 'Phone consultation' }, next: 'done' },
+          ],
+        },
+        done: {
+          bot: 'Your slot is pre-booked! Your calendar invite and preparation checklist have just been sent.',
+          card: (st) => ({
+            title: 'Qualified appointment booked ✓',
+            body: `Matter: ${st.matter} (${st.profile}) · Slot: ${st.slot} via ${st.format}. Preparation checklist dispatched automatically.`,
+          }),
+          chips: [
+            { label: '↺ Test another case', reset: true },
+          ],
+        },
+      },
+      autoScript: [1, 0, 0, 0],
+    },
+
+    ecommerce: {
+      label: 'Online Store / E-Commerce',
+      company: 'Maison Lumière — E-Shop',
+      domain: 'maison-lumiere.com',
+      avatar: 'ML',
+      accent: '#059669',
+      timeSaved: '72% support tickets saved',
+      goal: '24/7 automated order tracking & guided product recommendations boosting average order value',
+      fields: [
+        { key: 'intent',     label: 'Customer request' },
+        { key: 'room',       label: 'Room / Context' },
+        { key: 'style',      label: 'Finish / Reference' },
+        { key: 'suggestion', label: 'Suggested action' },
+        { key: 'conversion', label: 'Revenue impact' },
+      ],
+      welcome: 'Hello and welcome to **Maison Lumière** ✨! Would you like to track a live order or get personalized lighting recommendations?',
+      steps: {
+        start: {
+          chips: [
+            { label: 'Recommend a light fixture', set: { intent: 'Guided shopping advice' }, next: 'room' },
+            { label: 'Where is my order #ML-4829?', set: { intent: 'Parcel tracking #ML-4829', room: 'Order shipped', style: 'Tracking 6A19482910' }, next: 'track' },
+            { label: 'Returns & warranty policy', set: { intent: 'Pre-purchase policy question', room: 'Free 30-day returns' }, next: 'sav' },
+          ],
+        },
+        room: {
+          bot: 'Gladly! Which **room** are you lighting?',
+          chips: [
+            { label: 'Living / Dining room', set: { room: 'Living / Dining (25–35 m²)' }, next: 'style' },
+            { label: 'Home office', set: { room: 'Workspace (glare-free task light)' }, next: 'style' },
+            { label: 'Cozy bedroom', set: { room: 'Bedroom (warm white 2700K)' }, next: 'style' },
+          ],
+        },
+        style: {
+          bot: 'Which **finish** best matches your interior?',
+          chips: [
+            { label: 'Contemporary brushed brass', set: { style: 'Brushed brass', suggestion: 'Aura Pendant Ø48 (€249)', conversion: 'Cart + code WELCOME10' }, next: 'done_shop' },
+            { label: 'Minimal matte black', set: { style: 'Architectural black', suggestion: 'Linéa LED Arch (€219)', conversion: 'Cart + code WELCOME10' }, next: 'done_shop' },
+            { label: 'Hand-blown opal glass', set: { style: 'Artisan opal glass', suggestion: 'Céleste Globe (€189)', conversion: 'Cart + code WELCOME10' }, next: 'done_shop' },
+          ],
+        },
+        done_shop: {
+          bot: 'Here is our bestseller **in stock today** (ships before 3 PM):',
+          card: (st) => ({
+            title: `Recommended: ${st.suggestion}`,
+            body: `Ideal for ${st.room} in ${st.style}. Free shipping + instant 10% off with code WELCOME10.`,
+          }),
+          chips: [
+            { label: '↺ Test live order tracking', reset: true },
+          ],
+        },
+        track: {
+          bot: 'Found your order **#ML-4829** in one second:',
+          card: () => ({
+            title: 'Parcel #ML-4829 — In transit to your local hub 📦',
+            body: 'Scheduled delivery tomorrow between 11:00 AM and 1:00 PM. Zero support tickets needed: your shopper gets instant 24/7 reassurance.',
+          }),
+          chips: [
+            { label: 'Suggest compatible bulbs too', set: { suggestion: 'LED 3-pack cross-sell', conversion: 'Ticket deflected + Upsell' }, next: 'done_shop_upsell' },
+            { label: '↺ Restart demo', reset: true },
+          ],
+        },
+        done_shop_upsell: {
+          bot: 'For your #ML-4829 fixture, the **3-Pack Warm White E27 Filament Bulbs (€24)** is 100% dimmable and ships free!',
+          chips: [{ label: '↺ Restart demo', reset: true }],
+        },
+        sav: {
+          bot: 'Every fixture includes a **30-day risk-free home trial** (1-click prepaid return label) plus a **5-year warranty**. Would you like help picking a model?',
+          chips: [
+            { label: 'Yes, help me choose', set: { conversion: 'Shopper reassured' }, next: 'room' },
+            { label: '↺ Restart', reset: true },
+          ],
+        },
+      },
+      autoScript: [0, 0, 0],
+    },
+
+    immo: {
+      label: 'Commercial Real Estate & B2B',
+      company: 'NexaPro — B2B Workspaces & Services',
+      domain: 'nexapro-b2b.com',
+      avatar: 'NP',
+      accent: '#7c3aed',
+      timeSaved: '~20 min saved',
+      goal: 'B2B lead qualification (need, team size, target district, timeline) & sales routing',
+      fields: [
+        { key: 'need',     label: 'B2B requirement' },
+        { key: 'team',     label: 'Team size' },
+        { key: 'location', label: 'Target area' },
+        { key: 'timing',   label: 'Move-in / start date' },
+        { key: 'routing',  label: 'Assigned rep' },
+      ],
+      welcome: 'Hello! I am the **NexaPro B2B** assistant. Let’s capture your criteria in 30 seconds so we only send available spaces or plans matching your brief.',
+      steps: {
+        start: {
+          chips: [
+            { label: 'Serviced Offices / SMB Space', set: { need: 'SMB Office Search' }, next: 'team' },
+            { label: 'Managed IT & B2B Services', set: { need: 'Managed B2B Services' }, next: 'team' },
+            { label: 'Commercial Asset Valuation', set: { need: 'Valuation & Brokerage' }, next: 'team' },
+          ],
+        },
+        team: {
+          bot: 'How many **team members** does this project cover?',
+          chips: [
+            { label: '1 to 10 people', set: { team: '1–10 desks (60–110 m²)' }, next: 'loc' },
+            { label: '10 to 35 people', set: { team: '10–35 desks (150–350 m²)' }, next: 'loc' },
+            { label: 'Over 35 people', set: { team: '35+ desks (Private floor)', routing: 'Enterprise Desk' }, next: 'loc' },
+          ],
+        },
+        loc: {
+          bot: 'Which **primary location** are you targeting?',
+          chips: [
+            { label: 'Central / West Paris', set: { location: 'Paris CBD / West' }, next: 'timing' },
+            { label: 'Inner Suburbs / Metro', set: { location: 'Metro/RER hub ring' }, next: 'timing' },
+            { label: 'Regional Major City', set: { location: 'Lyon / Bordeaux / Nantes / Lille' }, next: 'timing' },
+          ],
+        },
+        timing: {
+          bot: 'What is your **target move-in or rollout timeframe**?',
+          chips: [
+            { label: 'Immediate (< 30 days)', set: { timing: 'Immediate (< 30d)', routing: 'Senior Advisor — 2h callback' }, next: 'done' },
+            { label: 'In 3 to 6 months', set: { timing: 'Lease end 3–6 months', routing: 'Dedicated Account Manager' }, next: 'done' },
+          ],
+        },
+        done: {
+          bot: '3 available listings/plans match your exact criteria! Our dedicated advisor has just received your full lead card.',
+          card: (st) => ({
+            title: 'B2B lead routed automatically ✓',
+            body: `${st.need} · ${st.team} · Area: ${st.location} (${st.timing}). Curated shortlist ready to send.`,
+          }),
+          chips: [
+            { label: '↺ Test another B2B scenario', reset: true },
+          ],
+        },
+      },
+      autoScript: [0, 1, 0, 0],
+    },
+  };
+
+  const SECTORS = isEn ? SECTORS_EN : SECTORS_FR;
+
   let activeSectorKey = 'btp';
   let currentStepKey  = 'start';
   let capturedState   = {};
@@ -331,20 +600,23 @@
   function updateCrmPanel() {
     const sec = SECTORS[activeSectorKey];
     let filledCount = 0;
+    const pendingWord = isEn ? 'Waiting…' : 'En attente…';
     crmFieldsEl.innerHTML = sec.fields.map((f) => {
       const val = capturedState[f.key];
       if (val) filledCount++;
       return `
         <div class="dia-frow-crm ${val ? 'is-filled' : ''}">
           <dt>${esc(f.label)}</dt>
-          <dd>${val ? esc(val) : 'En attente…'}</dd>
+          <dd>${val ? esc(val) : pendingWord}</dd>
         </div>
       `;
     }).join('');
 
     const pct = Math.min(100, Math.round(20 + (filledCount / sec.fields.length) * 80));
-    const statusLbl = pct >= 90 ? 'Prospect Chaud 🔥' : pct >= 55 ? 'En qualification' : 'Accueil initial';
-    qualPctEl.textContent = `${pct} % · ${statusLbl}`;
+    const statusLbl = isEn
+      ? (pct >= 90 ? 'Hot Lead 🔥' : pct >= 55 ? 'Qualifying' : 'Initial greeting')
+      : (pct >= 90 ? 'Prospect Chaud 🔥' : pct >= 55 ? 'En qualification' : 'Accueil initial');
+    qualPctEl.textContent = `${pct}% · ${statusLbl}`;
     qualFillEl.style.width = `${pct}%`;
     timeSavedEl.textContent = sec.timeSaved;
   }
@@ -403,28 +675,35 @@
     const low = txt.toLowerCase();
     const sec = SECTORS[activeSectorKey];
 
-    // Extraction automatique code postal ou surface dans la saisie libre !
     const zipMatch = txt.match(/\b(\d{5})\b/);
     if (zipMatch) {
-      capturedState.zip = zipMatch[1] + ' (Extrait automatiquement ✓)';
-      capturedState.location = 'Code postal ' + zipMatch[1];
+      capturedState.zip = zipMatch[1] + (isEn ? ' (Auto-extracted ✓)' : ' (Extrait automatiquement ✓)');
+      capturedState.location = (isEn ? 'ZIP code ' : 'Code postal ') + zipMatch[1];
     }
     const surfMatch = txt.match(/(\d{1,4})\s*m(?:2|²)/i);
     if (surfMatch) {
       capturedState.surface = surfMatch[1] + ' m²';
-      capturedState.team = surfMatch[1] + ' m² demandés';
+      capturedState.team = surfMatch[1] + (isEn ? ' m² requested' : ' m² demandés');
     }
     updateCrmPanel();
 
     showTypingThen(() => {
       if (zipMatch || surfMatch) {
-        addMessage('bot', `Parfait, j’ai bien noté **${zipMatch ? 'le code postal ' + zipMatch[1] : surfMatch[1] + ' m²'}** dans votre dossier ! Vous pouvez poursuivre avec les boutons rapides ci-dessous pour finaliser l’estimation.`);
-      } else if (/(prix|tarif|co[uû]t|combien|devis)/i.test(low)) {
-        addMessage('bot', `Chez **${sec.company}**, je fournis immédiatement une première fourchette cadrée selon vos réponses, puis je transmets votre fiche complète pour un devis écrit sous 24 h.`);
-      } else if (/(horaire|ouvert|nuit|dimanche|humain|conseiller|appeler)/i.test(low)) {
-        addMessage('bot', 'Je vous réponds **24h/24 et 7j/7** en moins de 2 secondes, et je peux déclencher un rappel prioritaire d’un conseiller humain dès votre fiche complétée !');
+        addMessage('bot', isEn
+          ? `Got it—I logged **${zipMatch ? 'ZIP code ' + zipMatch[1] : surfMatch[1] + ' m²'}** in your file! Tap any quick reply below to complete the estimate.`
+          : `Parfait, j’ai bien noté **${zipMatch ? 'le code postal ' + zipMatch[1] : surfMatch[1] + ' m²'}** dans votre dossier ! Vous pouvez poursuivre avec les boutons rapides ci-dessous pour finaliser l’estimation.`);
+      } else if (/(prix|tarif|co[uû]t|combien|devis|price|cost|quote|budget|how much)/i.test(low)) {
+        addMessage('bot', isEn
+          ? `At **${sec.company}**, I share an instant calibrated budget range based on your answers, then forward your complete brief for a written quote within 24h.`
+          : `Chez **${sec.company}**, je fournis immédiatement une première fourchette cadrée selon vos réponses, puis je transmets votre fiche complète pour un devis écrit sous 24 h.`);
+      } else if (/(horaire|ouvert|nuit|dimanche|humain|conseiller|appeler|hour|open|human|agent|call)/i.test(low)) {
+        addMessage('bot', isEn
+          ? 'I reply **24/7** in under 2 seconds and can trigger a priority callback from a human specialist as soon as your brief is complete!'
+          : 'Je vous réponds **24h/24 et 7j/7** en moins de 2 secondes, et je peux déclencher un rappel prioritaire d’un conseiller humain dès votre fiche complétée !');
       } else {
-        addMessage('bot', `Merci pour cette précision (« *${txt}* ») : je l’ai ajoutée à la synthèse transmise à l’équipe **${sec.company}**. Cliquez sur une option ci-dessous pour continuer la démonstration :`);
+        addMessage('bot', isEn
+          ? `Thanks for that note ("*${txt}*")—I added it to the summary sent to the **${sec.company}** team. Tap an option below to continue the demo:`
+          : `Merci pour cette précision (« *${txt}* ») : je l’ai ajoutée à la synthèse transmise à l’équipe **${sec.company}**. Cliquez sur une option ci-dessous pour continuer la démonstration :`);
       }
       renderStepChips(currentStepKey);
     });
@@ -442,7 +721,7 @@
     compNameEl.textContent = sec.company;
     formSector.textContent = sec.label;
     const peekUrlEl = document.getElementById('dia-peek-url');
-    if (peekUrlEl) peekUrlEl.textContent = sec.domain || 'votresite.fr';
+    if (peekUrlEl) peekUrlEl.textContent = sec.domain || (isEn ? 'yourwebsite.com' : 'votresite.fr');
 
     document.querySelectorAll('[data-sector]').forEach((btn) => {
       const on = btn.getAttribute('data-sector') === activeSectorKey;
@@ -498,6 +777,7 @@
 
     const payload = {
       csrf,
+      lang:    isEn ? 'en' : 'fr',
       source:  'demo_ia',
       website: document.getElementById('dia-hp-web')?.value || '',
       name:    document.getElementById('dia-name')?.value.trim() || '',
@@ -509,8 +789,8 @@
       config: {
         sector_label:     sec.label,
         goal:             sec.goal,
-        channels:         'Site internet + Mobile 24h/24',
-        captured_summary: capturedSummary || 'Scénario testé en direct',
+        channels:         isEn ? 'Website + Mobile 24/7' : 'Site internet + Mobile 24h/24',
+        captured_summary: capturedSummary || (isEn ? 'Live interactive test' : 'Scénario testé en direct'),
       },
     };
 
@@ -525,7 +805,7 @@
 
       if (!resp.ok || !data || !data.ok) {
         leadFb.className = 'dia-feedback is-err';
-        leadFb.textContent = data?.message || 'Veuillez vérifier les champs obligatoires.';
+        leadFb.textContent = data?.message || (isEn ? 'Please check the required fields.' : 'Veuillez vérifier les champs obligatoires.');
         leadFb.hidden = false;
         return;
       }
@@ -537,7 +817,7 @@
     } catch {
       leadBtn.disabled = false;
       leadFb.className = 'dia-feedback is-err';
-      leadFb.textContent = 'Erreur réseau lors de l’envoi. Réessayez dans un instant.';
+      leadFb.textContent = isEn ? 'Network error while sending. Please try again in a moment.' : 'Erreur réseau lors de l’envoi. Réessayez dans un instant.';
       leadFb.hidden = false;
     }
   });

@@ -13,20 +13,21 @@ function pvs_chat_reply(int $status, array $data): never {
   exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') pvs_chat_reply(405, ['ok'=>false,'message'=>'Méthode non autorisée.']);
+$isEnLead = pvs_current_lang() === 'en';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') pvs_chat_reply(405, ['ok'=>false,'message'=>$isEnLead ? 'Method not allowed.' : 'Méthode non autorisée.']);
 
 $input = Security::readJsonBody(32768);
-if (!is_array($input)) pvs_chat_reply(400, ['ok'=>false,'message'=>'La demande est illisible. Réessayez.']);
+if (!is_array($input)) pvs_chat_reply(400, ['ok'=>false,'message'=>$isEnLead ? 'Unreadable request. Please try again.' : 'La demande est illisible. Réessayez.']);
 
 $token = (string)($input['csrf'] ?? '');
 if (empty($_SESSION['pvs_chat_csrf']) || !hash_equals((string)$_SESSION['pvs_chat_csrf'], $token)) {
-  pvs_chat_reply(403, ['ok'=>false,'message'=>'Votre session a expiré. Rechargez la page puis réessayez.']);
+  pvs_chat_reply(403, ['ok'=>false,'message'=>$isEnLead ? 'Your session has expired. Reload the page and try again.' : 'Votre session a expiré. Rechargez la page puis réessayez.']);
 }
-if (!empty($input['website'])) pvs_chat_reply(200, ['ok'=>true,'message'=>'Merci.']);
+if (!empty($input['website'])) pvs_chat_reply(200, ['ok'=>true,'message'=>$isEnLead ? 'Thank you.' : 'Merci.']);
 
 $now = time();
 $recent = array_values(array_filter($_SESSION['pvs_chat_submits'] ?? [], fn($t) => is_int($t) && $t > $now - 3600));
-if (count($recent) >= 4 || !Security::rateLimit('chatbot-lead', 8, 3600)) pvs_chat_reply(429, ['ok'=>false,'message'=>'Trop de demandes ont été envoyées. Réessayez dans un moment.']);
+if (count($recent) >= 4 || !Security::rateLimit('chatbot-lead', 8, 3600)) pvs_chat_reply(429, ['ok'=>false,'message'=>$isEnLead ? 'Too many requests submitted. Please try again shortly.' : 'Trop de demandes ont été envoyées. Réessayez dans un moment.']);
 
 $name  = trim((string)preg_replace('/[\r\n\x00-\x1F\x7F]+/u', ' ', (string)($input['name'] ?? '')));
 $phone = trim((string)preg_replace('/[\r\n\x00-\x1F\x7F]+/u', ' ', (string)($input['phone'] ?? '')));
@@ -39,13 +40,13 @@ $contextNote = trim((string)preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/u',
 if (mb_strlen($contextNote) > 800) $contextNote = mb_substr($contextNote, 0, 800).'…';
 $consent = !empty($input['consent']);
 
-if ($name === '' || mb_strlen($name) > 190) pvs_chat_reply(422, ['ok'=>false,'message'=>'Veuillez renseigner votre nom et prénom.']);
-if ($phone === '' || mb_strlen($phone) > 50) pvs_chat_reply(422, ['ok'=>false,'message'=>'Veuillez renseigner un numéro de téléphone valide.']);
-if (mb_strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) pvs_chat_reply(422, ['ok'=>false,'message'=>'Veuillez saisir une adresse e-mail valide.']);
-if (!$consent) pvs_chat_reply(422, ['ok'=>false,'message'=>'Votre accord est nécessaire pour traiter votre demande.']);
+if ($name === '' || mb_strlen($name) > 190) pvs_chat_reply(422, ['ok'=>false,'message'=>$isEnLead ? 'Please enter your full name.' : 'Veuillez renseigner votre nom et prénom.']);
+if ($phone === '' || mb_strlen($phone) > 50) pvs_chat_reply(422, ['ok'=>false,'message'=>$isEnLead ? 'Please enter a valid phone number.' : 'Veuillez renseigner un numéro de téléphone valide.']);
+if (mb_strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) pvs_chat_reply(422, ['ok'=>false,'message'=>$isEnLead ? 'Please enter a valid email address.' : 'Veuillez saisir une adresse e-mail valide.']);
+if (!$consent) pvs_chat_reply(422, ['ok'=>false,'message'=>$isEnLead ? 'Your consent is required to process your request.' : 'Votre accord est nécessaire pour traiter votre demande.']);
 
 if (!function_exists('cms_db_enabled') || !cms_db_enabled()) {
-  pvs_chat_reply(503, ['ok'=>false,'message'=>'La base de données n’est pas encore configurée. Vous pouvez nous écrire à '.MAIL.'.']);
+  pvs_chat_reply(503, ['ok'=>false,'message'=>$isEnLead ? 'Database is temporarily unavailable. You can email us at '.MAIL.'.' : 'La base de données n’est pas encore configurée. Vous pouvez nous écrire à '.MAIL.'.']);
 }
 
 $serviceName = isset($services[$serviceCode]) ? (string)$services[$serviceCode][0] : 'Projet sur mesure / Conseil général';
@@ -84,7 +85,7 @@ try {
   ]);
 } catch (Throwable $e) {
   error_log('PVS chatbot lead DB insert failed: '.$e->getMessage());
-  pvs_chat_reply(500, ['ok'=>false,'message'=>'Votre demande n’a pas pu être enregistrée. Réessayez ou écrivez-nous à '.$recipient.'.']);
+  pvs_chat_reply(500, ['ok'=>false,'message'=>$isEnLead ? 'Your request could not be saved. Please try again or email us at '.$recipient.'.' : 'Votre demande n’a pas pu être enregistrée. Réessayez ou écrivez-nous à '.$recipient.'.']);
 }
 
 $clean = static fn(string $s): string => str_replace(["\r", "\n"], ' ', $s);
@@ -108,7 +109,9 @@ pvs_chat_reply(200, [
   'ok'        => true,
   'mail_sent' => $mailSent,
   'next_csrf' => $_SESSION['pvs_chat_csrf'],
-  'message'   => $mailSent
-    ? 'Merci ! Votre demande est bien enregistrée. Un expert Prime Vision Solutions vous recontactera très vite.'
-    : 'Merci ! Votre demande a bien été enregistrée dans notre espace. Notre équipe vous recontactera très vite.',
+  'message'   => $isEnLead
+    ? 'Thank you! Your request has been saved. A Prime Vision Solutions specialist will get back to you very soon.'
+    : ($mailSent
+      ? 'Merci ! Votre demande est bien enregistrée. Un expert Prime Vision Solutions vous recontactera très vite.'
+      : 'Merci ! Votre demande a bien été enregistrée dans notre espace. Notre équipe vous recontactera très vite.'),
 ]);

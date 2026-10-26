@@ -4,6 +4,7 @@
   const root = document.getElementById('sc-app');
   if (!root) return;
 
+  const isEn      = (root.getAttribute('data-lang') || document.documentElement.lang || 'fr') === 'en';
   const csrfToken = root.getAttribute('data-csrf') || '';
   const endpoint  = root.getAttribute('data-endpoint') || '/atelier-lead';
   const appPrefix = endpoint.replace(/\/atelier-lead$/, '');
@@ -21,7 +22,7 @@
   const initHeroSrc = heroImgEl ? (heroImgEl.getAttribute('src') || '/assets/img/photos/svc-web.webp') : '/assets/img/photos/svc-web.webp';
   const photoDir    = initHeroSrc.replace(/[^/]+$/, '');
 
-  const SECTORS = {
+  const SECTORS_FR = {
     b2b: {
       label: 'Conseil & Services B2B',
       brand: 'Atelier Horizon',
@@ -144,14 +145,153 @@
     }
   };
 
-  const MOODS = {
+  const SECTORS_EN = {
+    b2b: {
+      label: 'B2B Advisory & Services',
+      brand: 'Horizon Advisory',
+      sub: 'Strategy & Engineering',
+      domain: 'horizon-advisory.com',
+      projType: 'web',
+      eyebrow: 'Tailored business support',
+      title: 'Accelerate your company’s growth with a trusted partner',
+      desc: 'We guide ambitious executives from initial scoping through turnkey delivery, backed by clear and measurable commitments.',
+      ctaPri: 'Book a free call →',
+      ctaSec: 'View case studies',
+      headCta: 'Request a quote',
+      nav1: 'Expertise',
+      heroPhoto: 'svc-web.webp',
+      floatTitle: '+42% qualified inquiries',
+      floatSub: '12-month client average',
+      stats: [['+240', 'Projects delivered'], ['98%', 'Satisfied clients'], ['< 24h', 'Response time'], ['12 yrs', 'Industry track record']],
+      svcHeading: 'Services engineered for measurable outcomes',
+      cards: [
+        ['Strategic Audit & Advisory', 'Full assessment of your goals, costed roadmap and rapid prioritization.'],
+        ['Turnkey Execution', 'Custom build delivered strictly on schedule, quality standards and agreed budget.'],
+        ['Ongoing Care & Peace of Mind', 'Long-term partnership, proactive maintenance and responsive dedicated support.']
+      ],
+      galHeading: 'Recent client projects',
+      gal: [
+        ['about.webp', 'B2B Advisory', 'Valmy Group Transformation'],
+        ['parallax-1.webp', 'Engineering', 'NexaPro Network Platform'],
+        ['svc-ux.webp', 'Custom', 'Studio Nord Client Portal']
+      ]
+    },
+    btp: {
+      label: 'Contractor & Renovation',
+      brand: 'Horizon Home Renovation',
+      sub: 'Certified General Contractor',
+      domain: 'horizon-renovation.com',
+      projType: 'web',
+      eyebrow: 'Licensed & Insured · 10-Year Warranty',
+      title: 'Full renovations, extensions and custom interiors backed by a 10-year guarantee',
+      desc: 'One dedicated project manager to price, coordinate and deliver your works on schedule, starting with a free on-site survey within 48h.',
+      ctaPri: 'Price my renovation for free →',
+      ctaSec: 'Completed projects',
+      headCta: '48h quote',
+      nav1: 'Services',
+      heroPhoto: 'about.webp',
+      floatTitle: '10-Year Structural Warranty',
+      floatSub: 'Free on-site visit within 48h',
+      stats: [['+310', 'Projects delivered'], ['4.9/5', 'Verified reviews'], ['10 yrs', 'Structural warranty'], ['48h', 'Itemized quote']],
+      svcHeading: 'Every trade coordinated under one roof',
+      cards: [
+        ['Full Interior Remodeling', 'Kitchens, bathrooms, flooring, painting and turnkey layout redesign.'],
+        ['Thermal Insulation & Energy', 'High-performance insulation, glazing and energy-efficiency upgrades.'],
+        ['Facade, Roofing & Extensions', 'Home extensions, exterior restoration and landscaping led by a site manager.']
+      ],
+      galHeading: 'Recent before / after renovations',
+      gal: [
+        ['parallax-1.webp', '110 m² Remodel', 'Haussmann Apartment Lyon 6'],
+        ['svc-web.webp', 'Timber Extension', 'Contemporary Home Bordeaux'],
+        ['tarifs.webp', 'Turnkey', 'Offices & Showroom Nantes']
+      ]
+    },
+    shop: {
+      label: 'Online Store & Retail Brand',
+      brand: 'Maison Lumière',
+      sub: 'Artisan Craft & Online Store',
+      domain: 'maison-lumiere.com',
+      projType: 'shop',
+      eyebrow: 'New Collection · Crafted in France',
+      title: 'Timeless workshop pieces delivered to your door in 48 hours',
+      desc: 'Explore our signature collections crafted from noble materials, with interest-free 3-installment checkout and complimentary 30-day returns.',
+      ctaPri: 'Shop the collection →',
+      ctaSec: 'Our workshop commitments',
+      headCta: 'Visit store',
+      nav1: 'Collections',
+      heroPhoto: 'svc-shop.webp',
+      floatTitle: 'Free 24/48h shipping over €80',
+      floatSub: 'Cards, Apple Pay & 3x interest-free',
+      stats: [['18,000+', 'Orders shipped'], ['4.9/5', 'Buyer ratings'], ['48h', 'Tracked delivery'], ['30d', 'Free returns']],
+      svcHeading: 'A seamless shopping experience in every detail',
+      cards: [
+        ['Workshop Craftsmanship', 'Rigorous material selection and individual quality inspection on every batch.'],
+        ['100% Secure Checkout', 'Pay in full or 3 interest-free installments via card, Apple Pay or instant transfer.'],
+        ['Dedicated Care Team', 'Tailored sizing advice, live parcel tracking and effortless free exchanges.']
+      ],
+      galHeading: 'Current bestsellers & limited editions',
+      gal: [
+        ['svc-shop.webp', 'Bestseller', 'Autumn Signature Collection'],
+        ['svc-ux.webp', 'Gift Set', 'Limited Workshop Edition'],
+        ['about.webp', 'Made to order', 'Custom Engraved Pieces']
+      ]
+    },
+    cabinet: {
+      label: 'Legal, Architecture & Healthcare',
+      brand: 'Valmont & Partners',
+      sub: 'Corporate Law, Advisory & Private Wealth',
+      domain: 'valmont-partners.com',
+      projType: 'web',
+      eyebrow: 'Strict Confidentiality · Bar Registered',
+      title: 'Protecting your interests and securing every pivotal decision',
+      desc: 'Our partners advise executives, professionals and families with rigor, clarity and upfront fee transparency.',
+      ctaPri: 'Book a consultation →',
+      ctaSec: 'Practice areas',
+      headCta: 'Book call',
+      nav1: 'Practice',
+      heroPhoto: 'tarifs.webp',
+      floatTitle: 'Initial consultation within 48h',
+      floatSub: 'In-office or secure video call',
+      stats: [['15 yrs', 'Of practice'], ['96%', 'Cases resolved'], ['48h', 'First meeting'], ['100%', 'Transparent fees']],
+      svcHeading: 'Dedicated practice areas',
+      cards: [
+        ['Corporate & Structuring', 'Drafting deeds, commercial contracts, incorporations and M&A transactions.'],
+        ['Litigation & Mediation', 'Rigorous procedural strategy, amicable settlement and dedicated representation.'],
+        ['Compliance & Audits', 'Regulatory alignment, asset protection and ongoing legal monitoring.']
+      ],
+      galHeading: 'Publications, case studies & offices',
+      gal: [
+        ['tarifs.webp', 'The Firm', 'Meeting Suites Paris 8'],
+        ['about.webp', 'Partners', 'Dedicated Senior Counsel'],
+        ['svc-app.webp', 'Client Portal', 'Encrypted Case Tracking']
+      ]
+    }
+  };
+
+  const SECTORS = isEn ? SECTORS_EN : SECTORS_FR;
+
+  const MOODS = isEn ? {
+    minimal:   'Light & Clean',
+    dark:      'Dark Tech',
+    editorial: 'Editorial Cream',
+    bold:      'Glass & Gradients'
+  } : {
     minimal:   'Clair & Épuré',
     dark:      'Sombre Tech',
     editorial: 'Éditorial Crème',
     bold:      'Verre & Dégradés'
   };
 
-  const PALETTES = {
+  const PALETTES = isEn ? {
+    sapphire:   { label: 'Prime Blue',         hex: '#0B5CFF / #00A6FF' },
+    emerald:    { label: 'Emerald & Gold',     hex: '#059669 / #D97706' },
+    violet:     { label: 'Creative Indigo',    hex: '#6D28D9 / #EC4899' },
+    terracotta: { label: 'Artisan Terracotta', hex: '#C2410C / #F59E0B' },
+    copper:     { label: 'Slate & Copper',     hex: '#1E293B / #B45309' },
+    sage:       { label: 'Natural Sage',       hex: '#3F6212 / #84CC16' },
+    burgundy:   { label: 'Prestige Burgundy',  hex: '#9F1239 / #FB7185' },
+    ocean:      { label: 'Ocean Cyan',         hex: '#0284C7 / #06B6D4' }
+  } : {
     sapphire:   { label: 'Bleu Prime',         hex: '#0B5CFF / #00A6FF' },
     emerald:    { label: 'Émeraude & Or',      hex: '#059669 / #D97706' },
     violet:     { label: 'Indigo Créatif',     hex: '#6D28D9 / #EC4899' },
@@ -162,32 +302,58 @@
     ocean:      { label: 'Océan Cyan',         hex: '#0284C7 / #06B6D4' }
   };
 
-  const FONTS = {
+  const FONTS = isEn ? {
+    modern: 'Modern Geometric',
+    serif:  'Prestige Serif',
+    tech:   'Tech & Sharp',
+    warm:   'Warm & Human'
+  } : {
     modern: 'Moderne Géométrique',
     serif:  'Prestige Serif',
     tech:   'Tech & Précis',
     warm:   'Humain & Doux'
   };
 
-  const HEADERS = {
+  const HEADERS = isEn ? {
+    glass:    'Floating Glass Bar',
+    topbar:   'Classic + Top Phone Info Bar',
+    centered: 'Centered Minimal'
+  } : {
     glass:    'Barre flottante Glass',
     topbar:   'Classique + Barre d’infos téléphone',
     centered: 'Minimal centré'
   };
 
-  const LAYOUTS = {
+  const LAYOUTS = isEn ? {
+    split:     'Split Text + HD Photo',
+    centered:  'Centered Immersive',
+    editorial: 'Asymmetric Magazine'
+  } : {
     split:     'Split Texte + Photo HD',
     centered:  'Immersif centré',
     editorial: 'Magazine asymétrique'
   };
 
-  const RADII = {
+  const RADII = isEn ? {
+    rounded: 'Soft Rounded',
+    pill:    'Modern Pill',
+    sharp:   'Architectural Sharp'
+  } : {
     rounded: 'Arrondi doux',
     pill:    'Pilule moderne',
     sharp:   'Carré architecte'
   };
 
-  const FEATURES_META = {
+  const FEATURES_META = isEn ? {
+    reviews:   'Verified Google Reviews (★ 4.9/5)',
+    stats:     'Key Figures & Guarantees',
+    gallery:   'Photo Gallery / Case Studies',
+    booking:   'Online Booking / Express Quote',
+    chatbot:   '24/7 AI Chatbot Bubble',
+    pricing:   'Pricing Plans / Packages',
+    faq:       'Interactive FAQ Accordion',
+    multilang: 'Multilingual Switcher (FR / EN)'
+  } : {
     reviews:   'Avis Google vérifiés (★ 4,9/5)',
     stats:     'Chiffres clés & Garanties',
     gallery:   'Galerie photos / Réalisations',
@@ -226,7 +392,8 @@
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '');
-    return clean ? clean + '.fr' : 'votre-entreprise.fr';
+    const tld = isEn ? '.com' : '.fr';
+    return clean ? clean + tld : (isEn ? 'your-company.com' : 'votre-entreprise.fr');
   }
 
   function setText(id, val) {
@@ -281,7 +448,6 @@
     canvas.setAttribute('data-radius', state.radius);
     browser.setAttribute('data-device', state.device);
 
-    // Contenu sectoriel & identité
     setText('sc-url-text', 'https://www.' + displayDomain);
     setText('pv-logo-mark', firstChar);
     setText('pv-brand-name', displayBrand);
@@ -322,7 +488,6 @@
       setText('pv-g' + n + '-t', g[2]);
     });
 
-    // Modules / Spécificités activés ou désactivés en direct
     setVisible('pv-google-mini', !!state.features.reviews);
     setVisible('pv-mod-reviews', !!state.features.reviews);
     setVisible('pv-mod-stats',   !!state.features.stats);
@@ -335,7 +500,6 @@
     setVisible('pv-mod-faq',     !!state.features.faq);
     setVisible('pv-lang',        !!state.features.multilang);
 
-    // Résumés & formulaire
     const activeFeats = getActiveFeatureLabels();
     const featCountTxt = activeFeats.length + (activeFeats.length > 1 ? ' options' : ' option');
 
@@ -348,22 +512,33 @@
     if (formBadge) {
       const strong = document.createElement('strong');
       strong.textContent = MOODS[state.mood] + ' · ' + PALETTES[state.palette].label + ' · ' + featCountTxt;
-      formBadge.replaceChildren(document.createTextNode('Configuration jointe : '), strong);
+      formBadge.replaceChildren(document.createTextNode(isEn ? 'Attached brief: ' : 'Configuration jointe : '), strong);
     }
 
     const prefillLink = document.getElementById('sc-contact-prefill');
     if (prefillLink) {
       const projSel = document.getElementById('sc-proj-type');
       const svc = projSel ? projSel.value : sec.projType;
-      const subject = 'Projet site web — Style ' + MOODS[state.mood] + ' (' + PALETTES[state.palette].label + ')';
-      const msg = 'Configuration créée dans le Configurateur de Style :\n' +
-        '- Profil : ' + sec.label + (customName ? ' (' + customName + ')' : '') + '\n' +
-        '- Ambiance : ' + MOODS[state.mood] + '\n' +
-        '- Palette : ' + PALETTES[state.palette].label + ' (' + PALETTES[state.palette].hex + ')\n' +
-        '- Typographie : ' + FONTS[state.font] + '\n' +
-        '- Navigation : ' + HEADERS[state.header] + '\n' +
-        '- Hero : ' + LAYOUTS[state.layout] + ' | Boutons : ' + RADII[state.radius] + '\n' +
-        '- Fonctionnalités souhaitées : ' + (activeFeats.join(', ') || 'Standard');
+      const subject = isEn
+        ? 'Website project — Style ' + MOODS[state.mood] + ' (' + PALETTES[state.palette].label + ')'
+        : 'Projet site web — Style ' + MOODS[state.mood] + ' (' + PALETTES[state.palette].label + ')';
+      const msg = isEn
+        ? 'Configuration created in the Web Style Configurator:\n' +
+          '- Industry: ' + sec.label + (customName ? ' (' + customName + ')' : '') + '\n' +
+          '- Mood: ' + MOODS[state.mood] + '\n' +
+          '- Palette: ' + PALETTES[state.palette].label + ' (' + PALETTES[state.palette].hex + ')\n' +
+          '- Typography: ' + FONTS[state.font] + '\n' +
+          '- Navigation: ' + HEADERS[state.header] + '\n' +
+          '- Hero: ' + LAYOUTS[state.layout] + ' | Corners: ' + RADII[state.radius] + '\n' +
+          '- Desired features: ' + (activeFeats.join(', ') || 'Standard')
+        : 'Configuration créée dans le Configurateur de Style :\n' +
+          '- Profil : ' + sec.label + (customName ? ' (' + customName + ')' : '') + '\n' +
+          '- Ambiance : ' + MOODS[state.mood] + '\n' +
+          '- Palette : ' + PALETTES[state.palette].label + ' (' + PALETTES[state.palette].hex + ')\n' +
+          '- Typographie : ' + FONTS[state.font] + '\n' +
+          '- Navigation : ' + HEADERS[state.header] + '\n' +
+          '- Hero : ' + LAYOUTS[state.layout] + ' | Boutons : ' + RADII[state.radius] + '\n' +
+          '- Fonctionnalités souhaitées : ' + (activeFeats.join(', ') || 'Standard');
       prefillLink.href = appPrefix + '/contact?service=' + encodeURIComponent(svc) +
         '&subject=' + encodeURIComponent(subject) +
         '&message=' + encodeURIComponent(msg);
@@ -394,10 +569,9 @@
     state.layout  = pickRandom(Object.keys(LAYOUTS));
     state.radius  = pickRandom(Object.keys(RADII));
 
-    // Sélection aléatoire réaliste de 4 à 7 fonctionnalités
     const allFeatKeys = Object.keys(FEATURES_META);
     const shuffled = allFeatKeys.slice().sort(function () { return Math.random() - 0.5; });
-    const count = 4 + Math.floor(Math.random() * 4); // 4..7
+    const count = 4 + Math.floor(Math.random() * 4);
     const chosenSet = new Set(shuffled.slice(0, count));
     allFeatKeys.forEach(function (k) {
       state.features[k] = chosenSet.has(k);
@@ -412,7 +586,7 @@
 
     syncControlsUI();
     applyConfig();
-    showToast('🎲 Style généré : ' + MOODS[state.mood] + ' · ' + PALETTES[state.palette].label + ' · ' + FONTS[state.font]);
+    showToast((isEn ? '🎲 Generated style: ' : '🎲 Style généré : ') + MOODS[state.mood] + ' · ' + PALETTES[state.palette].label + ' · ' + FONTS[state.font]);
   }
 
   function resetStyle() {
@@ -420,10 +594,9 @@
     if (brandInput) brandInput.value = '';
     syncControlsUI();
     applyConfig();
-    showToast('↺ Configuration par défaut restaurée');
+    showToast(isEn ? '↺ Default configuration restored' : '↺ Configuration par défaut restaurée');
   }
 
-  // Liaisons des boutons d'options
   ['sector', 'mood', 'palette', 'font', 'header', 'layout', 'radius'].forEach(function (attr) {
     controlsEl.querySelectorAll('button[data-' + attr + ']').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -444,7 +617,6 @@
     });
   });
 
-  // Liaisons des checkboxes de fonctionnalités
   controlsEl.querySelectorAll('input[data-feature]').forEach(function (cb) {
     cb.addEventListener('change', function () {
       const key = cb.getAttribute('data-feature');
@@ -453,12 +625,10 @@
     });
   });
 
-  // Nom d'entreprise en temps réel
   if (brandInput) {
     brandInput.addEventListener('input', applyConfig);
   }
 
-  // Format d'écran Desktop / Tablette / Mobile
   root.querySelectorAll('.sc-dev-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       state.device = btn.getAttribute('data-device');
@@ -467,14 +637,12 @@
     });
   });
 
-  // Créneaux interactifs dans le widget RDV de la maquette
   root.querySelectorAll('.pv-slot').forEach(function (slot) {
     slot.addEventListener('click', function () {
       root.querySelectorAll('.pv-slot').forEach(function (s) { s.classList.toggle('is-on', s === slot); });
     });
   });
 
-  // Boutons Aléatoire & Reset
   const randBtn1 = document.getElementById('sc-random-btn');
   const randBtn2 = document.getElementById('sc-bar-random-btn');
   const resetBtn = document.getElementById('sc-reset-btn');
@@ -485,7 +653,6 @@
   const projTypeEl = document.getElementById('sc-proj-type');
   if (projTypeEl) projTypeEl.addEventListener('change', applyConfig);
 
-  // Envoi du formulaire vers /atelier-lead
   const leadForm  = document.getElementById('sc-lead-form');
   const feedback  = document.getElementById('sc-feedback');
   const submitBtn = document.getElementById('sc-submit');
@@ -500,6 +667,7 @@
 
     const payload = {
       csrf: csrfToken,
+      lang: isEn ? 'en' : 'fr',
       source: 'style_config',
       website: document.getElementById('sc-website').value,
       name: document.getElementById('sc-name').value.trim(),
@@ -525,7 +693,7 @@
 
     const origLabel = submitBtn.textContent;
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Envoi de votre brief visuel…';
+    submitBtn.textContent = isEn ? 'Sending your visual brief…' : 'Envoi de votre brief visuel…';
 
     try {
       const res = await fetch(endpoint, {
@@ -535,7 +703,7 @@
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        feedback.textContent = (data && data.message) || 'Veuillez vérifier les champs obligatoires.';
+        feedback.textContent = (data && data.message) || (isEn ? 'Please check the required fields.' : 'Veuillez vérifier les champs obligatoires.');
         feedback.classList.add('is-err');
         feedback.hidden = false;
       } else {
@@ -546,7 +714,7 @@
         applyConfig();
       }
     } catch (_err) {
-      feedback.textContent = 'Erreur réseau momentanée. Veuillez réessayer dans quelques secondes.';
+      feedback.textContent = isEn ? 'Temporary network error. Please try again in a few seconds.' : 'Erreur réseau momentanée. Veuillez réessayer dans quelques secondes.';
       feedback.classList.add('is-err');
       feedback.hidden = false;
     } finally {
