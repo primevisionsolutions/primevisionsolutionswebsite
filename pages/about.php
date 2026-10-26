@@ -1,107 +1,172 @@
 <?php
-$page  = 'about';
+if (!defined('SCHEMA_WITH_ADDRESS')) define('SCHEMA_WITH_ADDRESS', true);
+$page = 'about';
 $title = t('about.seo.title');
 $desc  = t('about.seo.desc');
 $extraCss = ['/assets/css/about.css'];
+$extraJs  = ['/assets/js/about.js'];
 include TEMPLATES_PATH.'/header.php';
 
-$val = [
-  ['message', t('about.val.1.t'), t('about.val.1.d')],
+$vals = [
+  ['user',    t('about.val.1.t'), t('about.val.1.d')],
   ['layers',  t('about.val.2.t'), t('about.val.2.d')],
-  ['tag',     t('about.val.3.t'), t('about.val.3.d')],
+  ['message', t('about.val.3.t'), t('about.val.3.d')],
   ['shield',  t('about.val.4.t'), t('about.val.4.d')],
 ];
-$svcIcons = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'mobile'=>'smartphone', 'ai'=>'spark', 'data'=>'database', 'ux'=>'user', 'maint'=>'shield'];
-$steps = [
-  [t('home.step.1.t'), t('home.step.1.d')],
-  [t('home.step.2.t'), t('home.step.2.d')],
-  [t('home.step.3.t'), t('home.step.3.d')],
-  [t('home.step.4.t'), t('home.step.4.d')],
-  [t('home.step.5.t'), t('home.step.5.d')],
+
+$svcIcons = [
+  'web'    => 'globe',
+  'shop'   => 'cart',
+  'app'    => 'layers',
+  'mobile' => 'smartphone',
+  'ai'     => 'spark',
+  'data'   => 'chart',
+  'ux'     => 'bolt',
+  'maint'  => 'shield',
 ];
-$minWeb = (int)($tarifs['web'][1][0][1] ?? 0);
+
+$promises = [
+  t('about.prom.1'),
+  t('about.prom.2'),
+  t('about.prom.3'),
+  t('about.prom.4'),
+];
 ?>
-
-<section class="band dark center ab-hero"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
-<div class="wrap" style="position:relative">
-  <p class="ab-kicker" data-r><?= e(t('about.kicker')) ?></p>
-  <h1 class="post-h1" data-r style="--i:1"><?= e(t('about.h1')) ?></h1>
-  <p class="lead" data-r style="--i:2"><?= e(t('about.lead')) ?></p>
-  <div class="actions" data-r style="--i:3"><a class="btn" href="/contact"><?= e(t('about.cta1')) ?></a><a class="btn alt" href="/services"><?= e(t('about.cta2')) ?></a></div>
-  <ul class="ab-facts" data-r style="--i:4">
-    <li><b><?= count($services) ?></b><span><?= e(t('about.fact1')) ?></span></li>
-    <li><b>1</b><span><?= e(t('about.fact2')) ?></span></li>
-    <li><b><?= $minWeb ? e(euro($minWeb)) : 'Prix' ?></b><span><?= e(t('about.fact3')) ?></span></li>
-  </ul>
-</div></section>
-
-<section class="band"><div class="wrap ab-split">
-  <div data-r>
-    <p class="ab-eyebrow"><?= e(t('about.mis.eye')) ?></p>
-    <h2><?= e(t('about.mis.h2')) ?></h2>
-    <p><?= e(t('about.mis.p1')) ?></p>
-    <p><?= e(t('about.mis.p2')) ?></p>
-    <div class="actions"><a class="btn alt" href="/realisations"><?= e(t('home.rz.cta')) ?></a><a class="btn alt" href="/tarifs"><?= e(t('home.hero.cta2')) ?></a></div>
+<section class="band hero dark center ab-hero">
+  <span class="ab-mesh" aria-hidden="true"></span>
+  <span class="orb o1" data-par="-.08" aria-hidden="true"></span>
+  <span class="orb o2" data-par=".06" aria-hidden="true"></span>
+  <span class="orb o3" data-par="-.04" aria-hidden="true"></span>
+  <div class="wrap">
+    <p class="ab-kicker" data-r><span class="ab-dot" aria-hidden="true"></span><?= e(t('about.kicker')) ?></p>
+    <h1 data-r style="--i:1"><?= e(t('about.h1_1')) ?> <span class="ab-grad"><?= e(t('about.h1_2')) ?></span></h1>
+    <p class="lead" data-r style="--i:2"><?= e(t('about.lead')) ?></p>
+    <div class="actions" data-r style="--i:3">
+      <a class="btn" href="/contact"><?= e(t('about.cta1')) ?></a>
+      <a class="btn alt" href="#expertises"><?= e(t('about.cta2')) ?></a>
+    </div>
+    <dl class="ab-facts" data-r style="--i:4">
+      <div class="ab-fact">
+        <dt class="sr">Pôles d’expertise</dt>
+        <dd><strong data-count="<?= count($services) ?>"><?= count($services) ?></strong><span><?= e(t('about.fact1')) ?></span></dd>
+      </div>
+      <div class="ab-fact">
+        <dt class="sr">Suivi dédié</dt>
+        <dd><strong data-count="1">1</strong><span><?= e(t('about.fact2')) ?></span></dd>
+      </div>
+      <div class="ab-fact">
+        <dt class="sr">Indépendance client</dt>
+        <dd><strong data-count="100" data-suffix=" %">100 %</strong><span><?= e(t('about.fact3')) ?></span></dd>
+      </div>
+    </dl>
   </div>
-  <div data-r style="--i:1"><?= photo('about', SITE, 'ab-photo') ?></div>
-</div></section>
+</section>
 
-<section class="band ab-vals"><div class="wrap">
-  <p class="ab-eyebrow" data-r><?= e(t('about.val.eye')) ?></p>
-  <h2 data-r><?= e(t('about.val.h2')) ?></h2>
-  <div class="ab-grid ab-g4"><?php foreach ($val as $i => [$ic, $vt, $vd]): ?>
-    <article class="ab-card" data-r style="--i:<?= $i % 4 ?>"><span class="ab-ic"><?= icon($ic) ?></span><h3><?= e($vt) ?></h3><p><?= e($vd) ?></p></article>
-  <?php endforeach; ?></div>
-</div></section>
-
-<section class="band dark ab-exps" id="expertises"><div class="wrap">
-  <p class="ab-eyebrow" data-r><?= e(t('svc.kicker')) ?></p>
-  <h2 data-r><?= e(t('home.exp.h2')) ?></h2>
-  <p class="lead" data-r style="--i:1"><?= e(t('home.exp.lead')) ?></p>
-  <div class="ab-grid ab-g2"><?php $i = 0; foreach ($services as $k => $sv): if (!isset($slugs[$k])) continue; $from = $tarifs[$k][1][0][1] ?? null; ?>
-    <a class="ab-card ab-exp" href="/<?= e($slugs[$k]) ?>" data-r style="--i:<?= $i++ % 2 ?>">
-      <span class="ab-ic"><?= icon($svcIcons[$k] ?? 'spark') ?></span>
-      <h3><?= e($sv[0]) ?></h3><p><?= e($sv[1]) ?></p>
-      <ul class="checks"><?php foreach (($sv[2] ?? []) as $p): ?><li><?= e($p) ?></li><?php endforeach; ?></ul>
-      <span class="ab-foot"><?php if ($from): ?><span class="from"><?= e(t('home.exp.from')) ?> <?= e(euro((int)$from)) ?><?= e($tarifs[$k][0]) ?> HT</span><?php endif; ?><span class="ab-more"><?= e(t('ck.more')) ?><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
-    </a>
-  <?php endforeach; ?></div>
-</div></section>
-
-<section class="band"><div class="wrap"><p class="scrub"><?= e(t('about.scrub')) ?></p></div></section>
-
-<section class="band dark" style="padding-top:0"><div class="wrap">
-  <p class="ab-eyebrow" data-r><?= e(t('home.show.cta2')) ?></p>
-  <h2 data-r><?= e(t('home.steps.h2')) ?></h2>
-  <ol class="steps"><?php foreach ($steps as $i => [$stT, $stD]): ?><li data-n="<?= $i + 1 ?>" data-r><h3><?= e($stT) ?></h3><p><?= e($stD) ?></p></li><?php endforeach; ?></ol>
-</div></section>
-
-<section class="band"><div class="wrap ab-split ab-split-r">
-  <div data-r>
-    <p class="ab-eyebrow"><?= e(t('about.kicker')) ?></p>
-    <h2><?= e(t('svc.over.h2')) ?></h2>
-    <ul class="checks">
-      <li>Artisans, commerçants, cabinets d’architectes, agences de rénovation et professions libérales voulant renforcer leur visibilité et recevoir des demandes qualifiées</li>
-      <li>PME, bureaux d’études et sociétés de services souhaitant remplacer leurs tableurs par une application web ou mobile (iOS &amp; Android) sur mesure</li>
-      <li>Dirigeants et équipes opérationnelles désirant centraliser leurs données (BI, ETL, Data Science), automatiser leurs tâches et répondre plus vite grâce à un assistant IA cadré</li>
-    </ul>
+<section class="band ab-story" aria-labelledby="ab-mission-h">
+  <div class="wrap ab-story-grid">
+    <div class="ab-story-copy" data-r>
+      <p class="ab-eyebrow"><?= e(t('about.mis.eye')) ?></p>
+      <h2 id="ab-mission-h"><?= e(t('about.mis.h2')) ?></h2>
+      <p><?= e(t('about.mis.p1')) ?></p>
+      <p><?= e(t('about.mis.p2')) ?></p>
+    </div>
+    <div class="ab-visual-wrap" data-r style="--i:1">
+      <div class="ab-visual-card" data-par="-.03">
+        <span class="ab-vis-glow" aria-hidden="true"></span>
+        <div class="ab-vis-badge ab-vis-badge--top">
+          <?= icon('globe') ?><span><?= e(t('about.vis.bdg1')) ?></span>
+        </div>
+        <div class="ab-photo-frame">
+          <?= photo('about', SITE, 'ab-photo') ?>
+        </div>
+        <div class="ab-vis-badge ab-vis-badge--bot">
+          <?= icon('shield') ?><span><?= e(t('about.vis.bdg2')) ?></span>
+        </div>
+      </div>
+    </div>
   </div>
-  <aside class="ab-promise" data-r style="--i:1" aria-label="<?= e(t('about.prom.h3')) ?>">
-    <h3><?= e(t('about.prom.h3')) ?></h3>
-    <ul class="checks">
-      <li><?= e(t('about.prom.1')) ?></li>
-      <li><?= e(t('about.prom.2')) ?></li>
-      <li><?= e(t('about.prom.3')) ?></li>
-      <li><?= e(t('about.prom.4')) ?></li>
-    </ul>
-    <a class="btn" href="/tarifs"><?= e(t('home.hero.cta2')) ?></a>
-  </aside>
-</div></section>
+</section>
 
-<section class="band" style="padding-top:0"><div class="wrap ab-legal" data-r>
-  <h2><?= e(t('ft.legal')) ?></h2>
-  <p><strong>PRIME VISION SOLUTIONS</strong> — <?= e(ADDR_STREET.', '.ADDR_CITY) ?>, SIRET 130 493 273 00010 (TVA FR53130493273). <a href="/mentions-legales"><?= e(t('ft.legal')) ?></a>.</p>
-</div></section>
+<section class="band dark ab-exps-band" id="expertises" aria-labelledby="ab-exp-h">
+  <span class="ab-exp-aura" aria-hidden="true"></span>
+  <div class="wrap">
+    <div class="ab-exp-head">
+      <div class="ab-exp-title" data-r>
+        <p class="ab-eyebrow"><?= e(t('about.exp.eye')) ?></p>
+        <h2 id="ab-exp-h"><?= e(t('about.exp.h2')) ?></h2>
+      </div>
+      <div class="ab-exp-intro" data-r style="--i:1">
+        <p class="ab-exp-lead"><?= e(t('about.exp.lead')) ?></p>
+        <p class="ab-exp-seo"><?= e(t('about.exp.seo')) ?></p>
+      </div>
+    </div>
 
-<section class="band cta-band dark center"><?= parallax_img('parallax-2', '-.05') ?><div class="wrap"><h2 data-r><?= e(t('about.cta.h2')) ?></h2><p class="lead" data-r style="--i:1"><?= e(t('about.cta.lead')) ?></p><div class="actions" data-r style="--i:2"><a class="btn" href="/contact"><?= e(t('nav.cta')) ?></a><a class="btn alt" href="/tarifs"><?= e(t('home.hero.cta2')) ?></a></div></div></section>
+    <div class="ab-exp-grid">
+      <?php $idx = 0; foreach ($services as $k => $sv): if (!isset($slugs[$k])) continue; $num = str_pad((string)(++$idx), 2, '0', STR_PAD_LEFT); ?>
+      <article class="ab-exp-card" data-glow data-r style="--i:<?= ($idx - 1) % 2 ?>">
+        <div class="ab-exp-top">
+          <span class="ab-exp-ic" aria-hidden="true"><?= icon($svcIcons[$k] ?? 'spark') ?></span>
+          <span class="ab-exp-num" aria-hidden="true"><?= e($num) ?></span>
+        </div>
+        <h3><a class="ab-exp-title-link" href="/<?= e($slugs[$k]) ?>"><?= e($sv[0]) ?></a></h3>
+        <p class="ab-exp-desc"><?= e(t('about.exp.'.$k, $sv[1])) ?></p>
+        <div class="ab-exp-foot">
+          <a class="ab-exp-btn" href="/<?= e($slugs[$k]) ?>">
+            <span><?= e(t('about.exp.btn')) ?></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </article>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
+<section class="band ab-vals-band" aria-labelledby="ab-vals-h">
+  <div class="wrap">
+    <p class="scrub ab-scrub"><?= e(t('about.scrub')) ?></p>
+
+    <div class="ab-vals-head" data-r>
+      <p class="ab-eyebrow"><?= e(t('about.val.eye')) ?></p>
+      <h2 id="ab-vals-h"><?= e(t('about.val.h2')) ?></h2>
+    </div>
+
+    <div class="ab-val-grid">
+      <?php foreach ($vals as $i => [$ic, $vt, $vd]): ?>
+      <article class="ab-val-card" data-glow data-r style="--i:<?= $i % 4 ?>">
+        <div class="ab-val-top">
+          <span class="ab-val-ic" aria-hidden="true"><?= icon($ic) ?></span>
+          <span class="ab-val-idx" aria-hidden="true">0<?= $i + 1 ?></span>
+        </div>
+        <h3><?= e($vt) ?></h3>
+        <p><?= e($vd) ?></p>
+      </article>
+      <?php endforeach; ?>
+    </div>
+
+    <div class="ab-guarantees" data-r>
+      <div class="ab-guar-head">
+        <span class="ab-guar-ic" aria-hidden="true"><?= icon('check') ?></span>
+        <h3><?= e(t('about.prom.h3')) ?></h3>
+      </div>
+      <ul class="ab-guar-list">
+        <?php foreach ($promises as $pr): ?>
+        <li><?= icon('check') ?><span><?= e($pr) ?></span></li>
+        <?php endforeach; ?>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band dark center cta-band">
+  <?= parallax_img('cta', '', -0.18) ?>
+  <div class="wrap" data-r>
+    <h2><?= e(t('about.cta.h2')) ?></h2>
+    <p class="lead"><?= e(t('about.cta.lead')) ?></p>
+    <div class="actions">
+      <a class="btn" href="/contact"><?= e(t('about.cta1')) ?></a>
+      <a class="btn alt" href="/realisations"><?= e(t('nav.portfolio', 'Réalisations')) ?></a>
+    </div>
+  </div>
+</section>
 <?php include TEMPLATES_PATH.'/footer.php'; ?>
