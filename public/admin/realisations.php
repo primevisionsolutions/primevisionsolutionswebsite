@@ -4,15 +4,14 @@ require dirname(__DIR__, 2).'/src/Admin/lib.php'; need_login();
 $all = real_all(); $today = date('Y-m-d'); $dir = PUBLIC_PATH.'/assets/img/realisations'; $errs = [];
 const RZ_MAX_IMG = 12;
 
-// Image valide : JPG, PNG ou WebP, 4 Mo maximum.
+// Image valide : JPG, PNG ou WebP, 4 Mo maximum, dimensions et MIME réel vérifiés.
 function rz_valid(array $f): bool {
   if (($f['err'] ?? 1) !== UPLOAD_ERR_OK) return false;
-  $t = @getimagesize($f['tmp']);
-  return $t && in_array($t[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true) && $f['size'] <= 4 * 1024 * 1024;
+  return Security::validateUploadedImage((string)$f['tmp'], (int)$f['size'], 4 * 1024 * 1024) !== null;
 }
 // Enregistre l'image sous un nom aléatoire : r-<slug>-<8 hexa>.<ext>
 function rz_store(array $f, string $slug, string $dir): ?string {
-  $t = @getimagesize($f['tmp']); $ext = [IMAGETYPE_JPEG=>'jpg', IMAGETYPE_PNG=>'png', IMAGETYPE_WEBP=>'webp'][$t[2] ?? 0] ?? null;
+  $ext = Security::validateUploadedImage((string)$f['tmp'], (int)$f['size'], 4 * 1024 * 1024);
   if (!$ext) return null;
   if (!is_dir($dir)) @mkdir($dir, 0755, true);
   $name = 'r-'.$slug.'-'.bin2hex(random_bytes(4)).'.'.$ext;

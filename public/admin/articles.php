@@ -41,7 +41,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   if ($op === 'delete_tr' && ok_slug($s) && isset($all[$s]) && $editLang !== 'fr') {
     pvs_delete_entity_translations('article', $s, $editLang);
-    flash('Traduction '.($activeLangs[$editLang]['label'] ?? strtoupper($editLang)).' supprimée (l’article s’affichera en français pour cette langue).');
+    $hasBuiltin = pvs_builtin_article_translation($s, $editLang) !== null;
+    flash($hasBuiltin
+      ? 'Surcharge '.($activeLangs[$editLang]['label'] ?? strtoupper($editLang)).' supprimée (l’article revient à sa traduction intégrée).'
+      : 'Traduction '.($activeLangs[$editLang]['label'] ?? strtoupper($editLang)).' supprimée (l’article s’affichera en français pour cette langue).');
     go('/admin/articles.php?a='.urlencode($s).'&lang='.urlencode($editLang));
   }
 
@@ -183,9 +186,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $up = $_FILES['img'] ?? null;
     if (!$errs && $up && $up['error'] === UPLOAD_ERR_OK) {
-      $t = @getimagesize($up['tmp_name']);
-      $ext = [IMAGETYPE_JPEG=>'jpg', IMAGETYPE_PNG=>'png', IMAGETYPE_WEBP=>'webp'][$t[2] ?? 0] ?? null;
-      if (!$ext || $up['size'] > 3 * 1024 * 1024) $errs[] = 'Image refusée : JPG, PNG ou WebP, 3 Mo maximum.';
+      $ext = Security::validateUploadedImage((string)$up['tmp_name'], (int)$up['size'], 3 * 1024 * 1024);
+      if (!$ext) $errs[] = 'Image refusée : JPG, PNG ou WebP valide (3 Mo et 8000×8000 px maximum).';
       else {
         foreach (glob("$ph/blog-$s.*") ?: [] as $o) @unlink($o);
         if (move_uploaded_file($up['tmp_name'], "$ph/blog-$s.$ext")) $a['img'] = "blog-$s";
@@ -222,7 +224,12 @@ elseif ($slug !== '' && isset($all[$slug])) $cur = $all[$slug];
 if ($cur && empty($cur['_new']) && $multiOn && $editLang !== 'fr'):
   $doneLangs = pvs_entity_translated_langs('article', $cur['slug']);
   $savedTr   = pvs_entity_translation('article', $cur['slug'], $editLang);
-  $tr        = $trForm ?? $savedTr ?? ['h1'=>'', 'title'=>'', 'desc'=>'', 'cat'=>'', 'keywords'=>[], 'imgAlt'=>'', 'body'=>''];
+  $builtinTr = (!$savedTr && $editLang === 'en') ? pvs_builtin_article_translation($cur['slug'], 'en') : null;
+  if ($builtinTr && ($builtinTr['body'] ?? null) instanceof Closure) {
+    $enCat = pvs_localized_catalog($GLOBALS['__pvs_raw_catalog'] ?? require CONFIG_PATH.'/catalog.php', 'en');
+    $builtinTr['body'] = clean_html(($builtinTr['body'])($enCat['tarifs'], $enCat['slugs']));
+  }
+  $tr        = $trForm ?? $savedTr ?? $builtinTr ?? ['h1'=>'', 'title'=>'', 'desc'=>'', 'cat'=>'', 'keywords'=>[], 'imgAlt'=>'', 'body'=>''];
   $langLabel = $activeLangs[$editLang]['label'] ?? strtoupper($editLang);
   $isPublic  = empty($cur['draft']) && $cur['date'] <= $today;
   $pvHref    = $isPublic
@@ -259,7 +266,7 @@ if ($cur && empty($cur['_new']) && $multiOn && $editLang !== 'fr'):
       <h2 style="display:flex;align-items:center;gap:.55rem">
         <?= pvs_flag_svg($editLang, 20) ?>
         <span>Traduction <?= h($langLabel) ?></span>
-        <?php if ($savedTr): ?><span class="tag t-ok">Enregistrée en base</span><?php else: ?><span class="tag t-warn">Non traduit</span><?php endif; ?>
+        <?php if ($savedTr): ?><span class="tag t-ok">Enregistrée en base</span><?php elseif (!empty($builtinTr)): ?><span class="tag t-info">Traduction intégrée active</span><?php else: ?><span class="tag t-warn">Non traduit</span><?php endif; ?>
       </h2>
       <p class="mut" style="margin:.2rem 0 0">L’adresse URL (<code>/blog/<?= h($cur['slug']) ?></code>), la date et l’image de couverture sont partagées avec l’article français.</p>
     </div>

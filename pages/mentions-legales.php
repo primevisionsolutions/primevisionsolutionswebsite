@@ -1,7 +1,8 @@
 <?php
 $page  = 'legal';
-$title = 'Mentions légales | Prime Vision Solutions';
-$desc  = 'Consultez les mentions légales de Prime Vision Solutions : éditeur du site (SIRET, TVA, siège social à Paris), hébergement IONOS et conditions d’utilisation.';
+$title = t('leg.seo.title', 'Mentions légales | Prime Vision Solutions');
+$desc  = t('leg.seo.desc', 'Consultez les mentions légales de Prime Vision Solutions : éditeur du site (SIRET, TVA, siège social à Paris), hébergement IONOS et conditions d’utilisation.');
+$isEnLeg = pvs_current_lang() === 'en';
 include TEMPLATES_PATH.'/header.php';
 ?>
 <section class="band dark center" style="padding-bottom:3.5rem"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
@@ -15,13 +16,55 @@ include TEMPLATES_PATH.'/header.php';
 
 <section class="band" style="padding-top:clamp(2.5rem,5vw,4rem)">
   <div class="wrap prose" style="max-width:820px">
-    <nav class="crumbs" aria-label="Fil d’Ariane" style="max-width:none"><a href="/">Accueil</a> <span aria-hidden="true">/</span> <span aria-current="page">Mentions légales</span></nav>
+    <nav class="crumbs" aria-label="<?= $isEnLeg ? 'Breadcrumb' : 'Fil d’Ariane' ?>" style="max-width:none"><a href="/"><?= e(t('nav.home', 'Accueil')) ?></a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e(t('leg.h1', 'Mentions légales')) ?></span></nav>
+    <?php if ($isEnLeg): ?>
+    <article>
+      <section>
+        <h2>1. Website Publisher</h2>
+        <p>The website <strong>primevisionsolutions.fr</strong> is published and operated by <strong>PRIME VISION SOLUTIONS</strong>.</p>
+        <dl>
+          <dt>Registered office</dt><dd><?= e(ADDR_STREET.', '.ADDR_CITY) ?></dd>
+          <dt>SIRET registration number</dt><dd>13049327300010</dd>
+          <dt>EU VAT number</dt><dd>FR53130493273</dd>
+          <dt>Contact</dt><dd><a href="mailto:<?= e(MAIL) ?>"><?= e(MAIL) ?></a></dd>
+        </dl>
+      </section>
+      <section>
+        <h2>2. Hosting Provider</h2>
+        <p>This website is hosted by <strong>IONOS SARL</strong>, 7 place de la Gare, 57200 Sarreguemines, France.</p>
+        <p>Phone: <a href="tel:+33970808911">+33 (0)9 70 80 89 11</a> · Website: <a href="https://www.ionos.fr/" target="_blank" rel="noopener noreferrer">www.ionos.fr</a></p>
+      </section>
+      <section>
+        <h2>3. Intellectual Property</h2>
+        <p>All content published on this website (copy, illustrations, graphic elements, logos, interactive tools and technical components) is protected under applicable intellectual property laws. Any unauthorized reproduction, distribution or commercial use of protected material is strictly prohibited except as permitted by law or with prior written consent from the rights holders.</p>
+      </section>
+      <section>
+        <h2>4. Information &amp; Liability</h2>
+        <p>PRIME VISION SOLUTIONS strives to keep all information on this website accurate and up to date. Published content and starting prices are provided for informational purposes only and remain subject to change without notice. Access to the website may occasionally be interrupted for maintenance. Nothing on this page excludes any liability that cannot lawfully be excluded under applicable law.</p>
+      </section>
+      <section>
+        <h2>5. External Links</h2>
+        <p>Hyperlinks on this website may point to third-party websites whose content and privacy practices remain the sole responsibility of their respective publishers.</p>
+      </section>
+      <section>
+        <h2>6. Personal Data &amp; Cookies</h2>
+        <p>To learn how personal data is processed on this website and how to exercise your GDPR rights, please read our <a href="/confidentialite">Privacy Policy</a>.</p>
+      </section>
+      <section>
+        <h2>7. Governing Law</h2>
+        <p>These legal notices are governed by French law, subject to any mandatory consumer or data-protection provisions applicable in your jurisdiction.</p>
+      </section>
+      <section>
+        <h2>8. Contact</h2>
+        <p>For any question regarding these legal notices: <a href="mailto:<?= e(MAIL) ?>"><?= e(MAIL) ?></a>.</p>
+      </section>
+    </article>
+    <?php else: ?>
     <article>
       <section>
         <h2>1. Éditeur du site</h2>
         <p>Le site <strong>primevisionsolutions.fr</strong> est exploité par <strong>PRIME VISION SOLUTIONS</strong>.</p>
         <dl>
-          <?php /* À COMPLÉTER puis décommenter : <dt>Forme juridique</dt><dd>SAS, SARL, auto-entrepreneur… (capital si société)</dd> */ ?>
           <dt>Siège social</dt><dd><?= e(ADDR_STREET.', '.ADDR_CITY) ?></dd>
           <dt>SIRET</dt><dd>13049327300010</dd>
           <dt>Numéro de TVA intracommunautaire</dt><dd>FR53130493273</dd>
@@ -57,7 +100,8 @@ include TEMPLATES_PATH.'/header.php';
         <h2>8. Contact</h2>
         <p>Pour toute question : <a href="mailto:<?= e(MAIL) ?>"><?= e(MAIL) ?></a>.</p>
       </section>
-    </article><?php /* Avant publication : vérifiez et complétez les informations d'immatriculation, le représentant légal et les coordonnées obligatoires de l'éditeur. */ ?>
+    </article>
+    <?php endif; ?>
   </div>
 </section>
 <?php include TEMPLATES_PATH.'/footer.php'; ?>

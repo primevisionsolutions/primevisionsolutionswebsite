@@ -15,6 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $me = current_admin(); $new = (string)($_POST['new'] ?? '');
     if ($me === null || !password_verify((string)($_POST['cur'] ?? ''), (string)($me['password_hash'] ?? ''))) $errs[] = 'Mot de passe actuel incorrect.';
     elseif (strlen($new) < 8) $errs[] = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
+    elseif (strlen($new) > 256) $errs[] = 'Le nouveau mot de passe est trop long (256 caractères maximum).';
     elseif ($new !== (string)($_POST['new2'] ?? '')) $errs[] = 'Les deux nouveaux mots de passe sont différents.';
     else {
       admin_user_update((int)$me['id'], $me['first_name'], $me['last_name'], $me['email'], $new);

@@ -14,30 +14,34 @@ function pvs_atelier_reply(int $status, array $data): never {
   exit;
 }
 
+$isEnAt = pvs_current_lang() === 'en';
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-  pvs_atelier_reply(405, ['ok' => false, 'message' => 'Méthode non autorisée.']);
+  pvs_atelier_reply(405, ['ok' => false, 'message' => $isEnAt ? 'Method not allowed.' : 'Méthode non autorisée.']);
 }
 
-$raw = file_get_contents('php://input');
-$input = json_decode($raw ?: '', true);
+$input = Security::readJsonBody(65536);
 if (!is_array($input)) {
-  pvs_atelier_reply(400, ['ok' => false, 'message' => 'Données invalides.']);
+  pvs_atelier_reply(400, ['ok' => false, 'message' => $isEnAt ? 'Invalid payload.' : 'Données invalides.']);
+}
+
+if (($input['lang'] ?? '') === 'en') {
+  $isEnAt = true;
 }
 
 $token = (string)($input['csrf'] ?? '');
 if (empty($_SESSION['pvs_atelier_csrf']) || !hash_equals((string)$_SESSION['pvs_atelier_csrf'], $token)) {
-  pvs_atelier_reply(403, ['ok' => false, 'message' => 'Votre session a expiré. Rechargez la page puis réessayez.']);
+  pvs_atelier_reply(403, ['ok' => false, 'message' => $isEnAt ? 'Your session has expired. Reload the page and try again.' : 'Votre session a expiré. Rechargez la page puis réessayez.']);
 }
 
 // Honeypot anti-spam
 if (!empty($input['website'])) {
-  pvs_atelier_reply(200, ['ok' => true, 'message' => 'Merci, votre demande a bien été enregistrée.']);
+  pvs_atelier_reply(200, ['ok' => true, 'message' => $isEnAt ? 'Thank you, your inquiry has been recorded.' : 'Merci, votre demande a bien été enregistrée.']);
 }
 
 $now = time();
 $recent = array_values(array_filter($_SESSION['pvs_atelier_leads'] ?? [], static fn($t) => is_int($t) && $t > $now - 3600));
-if (count($recent) >= 8) {
-  pvs_atelier_reply(429, ['ok' => false, 'message' => 'Trop de demandes envoyées récemment. Patientez quelques minutes.']);
+if (count($recent) >= 8 || !Security::rateLimit('atelier-lead', 10, 3600)) {
+  pvs_atelier_reply(429, ['ok' => false, 'message' => $isEnAt ? 'Too many requests sent recently. Please wait a few minutes.' : 'Trop de demandes envoyées récemment. Patientez quelques minutes.']);
 }
 
 $cleanOne = static fn(string $s): string => trim((string)preg_replace('/[\r\n\x00-\x1F\x7F]+/u', ' ', $s));
@@ -53,22 +57,22 @@ if (mb_strlen($note, 'UTF-8') > 1200) {
 $consent = !empty($input['consent']);
 
 if (!in_array($source, ['demo_ia', 'style_config', 'mobile_sim'], true)) {
-  pvs_atelier_reply(400, ['ok' => false, 'message' => 'Source d’outil inconnue.']);
+  pvs_atelier_reply(400, ['ok' => false, 'message' => $isEnAt ? 'Unknown tool source.' : 'Source d’outil inconnue.']);
 }
 if ($name === '' || mb_strlen($name, 'UTF-8') > 190) {
-  pvs_atelier_reply(422, ['ok' => false, 'field' => 'name', 'message' => 'Veuillez indiquer votre nom et prénom.']);
+  pvs_atelier_reply(422, ['ok' => false, 'field' => 'name', 'message' => $isEnAt ? 'Please enter your full name.' : 'Veuillez indiquer votre nom et prénom.']);
 }
 if (mb_strlen($email, 'UTF-8') > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-  pvs_atelier_reply(422, ['ok' => false, 'field' => 'email', 'message' => 'Veuillez saisir une adresse e-mail valide.']);
+  pvs_atelier_reply(422, ['ok' => false, 'field' => 'email', 'message' => $isEnAt ? 'Please enter a valid email address.' : 'Veuillez saisir une adresse e-mail valide.']);
 }
 if ($phone !== '' && !preg_match('/^[0-9 +().\-]{6,30}$/', $phone)) {
-  pvs_atelier_reply(422, ['ok' => false, 'field' => 'phone', 'message' => 'Veuillez saisir un numéro de téléphone valide.']);
+  pvs_atelier_reply(422, ['ok' => false, 'field' => 'phone', 'message' => $isEnAt ? 'Please enter a valid phone number.' : 'Veuillez saisir un numéro de téléphone valide.']);
 }
 if (mb_strlen($company, 'UTF-8') > 190) {
-  pvs_atelier_reply(422, ['ok' => false, 'field' => 'company', 'message' => 'Le nom de l’entreprise est trop long.']);
+  pvs_atelier_reply(422, ['ok' => false, 'field' => 'company', 'message' => $isEnAt ? 'Company name is too long.' : 'Le nom de l’entreprise est trop long.']);
 }
 if (!$consent) {
-  pvs_atelier_reply(422, ['ok' => false, 'field' => 'consent', 'message' => 'Veuillez accepter d’être recontacté pour recevoir votre proposition.']);
+  pvs_atelier_reply(422, ['ok' => false, 'field' => 'consent', 'message' => $isEnAt ? 'Please agree to be contacted to receive your proposal.' : 'Veuillez accepter d’être recontacté pour recevoir votre proposition.']);
 }
 
 $cfg = is_array($input['config'] ?? null) ? $input['config'] : [];
@@ -98,7 +102,9 @@ if ($source === 'demo_ia') {
     $lines[] = $note;
   }
   $summaryText = implode("\n", $lines);
-  $confirmMsg  = 'Votre projet d’assistant IA métier ('.$ref.') a bien été transmis ! Un expert Prime Vision Solutions vous recontactera sous 24 h ouvrées avec une proposition adaptée à votre secteur.';
+  $confirmMsg  = $isEnAt
+    ? 'Your custom AI assistant brief ('.$ref.') has been sent! A Prime Vision Solutions specialist will reply within 24 business hours with a tailored proposal.'
+    : 'Votre projet d’assistant IA métier ('.$ref.') a bien été transmis ! Un expert Prime Vision Solutions vous recontactera sous 24 h ouvrées avec une proposition adaptée à votre secteur.';
 } elseif ($source === 'mobile_sim') {
   $ref          = 'MOB-'.date('Ymd').'-'.$randCode;
   $serviceCode  = 'mobile';
@@ -142,7 +148,9 @@ if ($source === 'demo_ia') {
     $lines[] = $note;
   }
   $summaryText = implode("\n", $lines);
-  $confirmMsg  = 'Votre cahier des charges mobile et votre estimation ('.$ref.') ont bien été transmis ! Notre équipe vous recontactera sous 24 h ouvrées avec un chiffrage écrit détaillé.';
+  $confirmMsg  = $isEnAt
+    ? 'Your mobile app configuration and estimate ('.$ref.') have been sent! Our team will reply within 24 business hours with a detailed written quote.'
+    : 'Votre cahier des charges mobile et votre estimation ('.$ref.') ont bien été transmis ! Notre équipe vous recontactera sous 24 h ouvrées avec un chiffrage écrit détaillé.';
 } else {
   $ref         = 'STY-'.date('Ymd').'-'.$randCode;
   $projType    = $cleanOne((string)($cfg['project_type'] ?? 'web'));
@@ -191,7 +199,9 @@ if ($source === 'demo_ia') {
     $lines[] = $note;
   }
   $summaryText = implode("\n", $lines);
-  $confirmMsg  = 'Votre direction artistique et vos options fonctionnelles ('.$ref.') ont bien été jointes à votre demande de devis ! Notre équipe vous recontactera sous 24 h ouvrées.';
+  $confirmMsg  = $isEnAt
+    ? 'Your visual direction and selected features ('.$ref.') have been attached to your quote inquiry! Our team will reply within 24 business hours.'
+    : 'Votre direction artistique et vos options fonctionnelles ('.$ref.') ont bien été jointes à votre demande de devis ! Notre équipe vous recontactera sous 24 h ouvrées.';
 }
 
 $recipient  = defined('MAIL') && MAIL !== '' ? MAIL : 'contact@primevisionsolutions.fr';
@@ -218,7 +228,7 @@ if ($dbOn) {
     $storedInDb = true;
   } catch (Throwable $e) {
     error_log('PVS atelier lead DB insert failed: '.$e->getMessage());
-    pvs_atelier_reply(500, ['ok' => false, 'message' => 'Impossible d’enregistrer votre demande pour le moment. Vous pouvez nous écrire directement à '.$recipient.'.']);
+    pvs_atelier_reply(500, ['ok' => false, 'message' => $isEnAt ? 'Could not save your inquiry right now. You can email us directly at '.$recipient.'.' : 'Impossible d’enregistrer votre demande pour le moment. Vous pouvez nous écrire directement à '.$recipient.'.']);
   }
 }
 
@@ -230,12 +240,14 @@ $mailBody = "Nouvelle demande qualifiée depuis les Démos Interactives Prime Vi
   . "\n".$summaryText."\n\n"
   . "Consentement donné le : ".date('Y-m-d H:i:s');
 
-$encodedSub = function_exists('mb_encode_mimeheader') ? mb_encode_mimeheader($subjectText, 'UTF-8') : $subjectText;
-$headers    = "From: Prime Vision Solutions <{$recipient}>\r\nReply-To: {$email}\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8";
-$mailSent   = @mail($recipient, $encodedSub, $mailBody, $headers);
+$safeRecip  = Security::cleanEmailHeader($recipient);
+$safeReply  = Security::cleanEmailHeader($email);
+$encodedSub = function_exists('mb_encode_mimeheader') ? mb_encode_mimeheader(Security::cleanEmailHeader($subjectText), 'UTF-8') : Security::cleanEmailHeader($subjectText);
+$headers    = "From: Prime Vision Solutions <{$safeRecip}>\r\nReply-To: {$safeReply}\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8";
+$mailSent   = @mail($safeRecip, $encodedSub, $mailBody, $headers);
 
 if (!$dbOn && !$mailSent) {
-  pvs_atelier_reply(503, ['ok' => false, 'message' => 'Envoi indisponible hors-ligne sans base MySQL active.']);
+  pvs_atelier_reply(503, ['ok' => false, 'message' => $isEnAt ? 'Submission unavailable offline without an active database.' : 'Envoi indisponible hors-ligne sans base MySQL active.']);
 }
 
 $_SESSION['pvs_atelier_leads'] = array_merge($recent, [$now]);

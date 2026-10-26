@@ -92,7 +92,10 @@ function goTo(i,o={}){
   const from=steps[cur],to=steps[i],back=i<cur;
   clearTimeout(autoT);
   settle(from);cur=i;paint();
-  if(live)live.textContent='Étape '+(i+1)+' sur '+steps.length+' : '+NAMES[i];
+  if(live){
+    const tpl=I18N.step_tpl||'Étape {i} sur {n} : {name}';
+    live.textContent=tpl.replace('{i}',String(i+1)).replace('{n}',String(steps.length)).replace('{name}',NAMES[i]||'');
+  }
   if(!o.fast)toTop();
   if(rm||o.fast){
     from.hidden=true;to.hidden=false;

@@ -4,10 +4,20 @@
 
 function real_all(): array {
   $stored = cms_db_enabled() ? cms_records('realisation:') : cms_records('realisations/');
+  $lang = function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr';
   $list = [];
   foreach ($stored as $r) {
     if (!is_array($r) || !isset($r['slug'], $r['title'], $r['service'])) continue;
     $r += ['client'=>'','sector'=>'','year'=>'','duration'=>'','summary'=>'','body'=>'','results'=>[],'tech'=>[],'url'=>'','cover'=>'','logo'=>'','gallery'=>[],'date'=>date('Y-m-d'),'draft'=>false];
+    if ($lang !== 'fr' && function_exists('pvs_entity_translation')) {
+      $tr = pvs_entity_translation('realisation', (string)$r['slug'], $lang);
+      if (is_array($tr)) {
+        foreach (['title','sector','duration','summary','body'] as $rf) {
+          if (!empty($tr[$rf]) && is_string($tr[$rf])) $r[$rf] = $tr[$rf];
+        }
+        if (!empty($tr['results']) && is_array($tr['results'])) $r['results'] = $tr['results'];
+      }
+    }
     $list[$r['slug']] = $r;
   }
   uasort($list, fn($a, $b) => strcmp((string)$b['date'], (string)$a['date']));

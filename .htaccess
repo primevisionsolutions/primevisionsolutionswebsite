@@ -1,5 +1,17 @@
+Options -Indexes -MultiViews
+
+# Blocage explicite des fichiers et dossiers internes si le domaine pointe par erreur sur la racine du dépôt
+<FilesMatch "(?:^\.|^migrate\.php$|^MANIFEST\.md$|\.(?:sql|md|log|sh|bak|ini|env|example\.php)$)">
+    Require all denied
+</FilesMatch>
+
+RewriteEngine On
+
+# Interdit tout accès HTTP direct aux répertoires internes hors /public
+RewriteRule ^(?:config|content|database|docs|scripts|src|storage|templates|\.git)(?:/|$) - [F,L,NC]
+RewriteRule ^migrate\.php$ - [F,L,NC]
+
 # Solution de repli : si le domaine pointe sur la racine du projet (et non sur /public),
 # tout est redirigé en interne vers public/. Idéal : pointer le domaine sur /public.
-RewriteEngine On
 RewriteCond %{REQUEST_URI} !^/public/
 RewriteRule ^(.*)$ public/$1 [L]

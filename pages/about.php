@@ -47,15 +47,15 @@ $promises = [
     </div>
     <dl class="ab-facts" data-r style="--i:4">
       <div class="ab-fact">
-        <dt class="sr">Pôles d’expertise</dt>
+        <dt class="sr"><?= e(t('about.fact1')) ?></dt>
         <dd><strong data-count="<?= count($services) ?>"><?= count($services) ?></strong><span><?= e(t('about.fact1')) ?></span></dd>
       </div>
       <div class="ab-fact">
-        <dt class="sr">Suivi dédié</dt>
+        <dt class="sr"><?= e(t('about.fact2')) ?></dt>
         <dd><strong data-count="1">1</strong><span><?= e(t('about.fact2')) ?></span></dd>
       </div>
       <div class="ab-fact">
-        <dt class="sr">Indépendance client</dt>
+        <dt class="sr"><?= e(t('about.fact3')) ?></dt>
         <dd><strong data-count="100" data-suffix=" %">100 %</strong><span><?= e(t('about.fact3')) ?></span></dd>
       </div>
     </dl>

@@ -1,8 +1,9 @@
 <?php
-// Migration vers la nouvelle architecture. Usage, depuis la racine du dépôt :
+// CLI uniquement — Migration vers la nouvelle architecture. Usage, depuis la racine du dépôt :
 //   php migrate.php --dry     (simulation)
 //   php migrate.php           (exécution)
 // À lancer APRÈS avoir dézippé l'archive à la racine du dépôt.
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 $root = __DIR__;
 $dry = in_array('--dry', $argv ?? [], true);
 

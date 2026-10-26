@@ -2,8 +2,11 @@
 
 $avail = pvs_available_languages();
 $configured = pvs_languages();
-if (empty(pvs_db_texts_for_lang('fr'))) {
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   pvs_seed_default_texts('fr');
+  if (isset($configured['en'])) {
+    pvs_seed_default_texts('en');
+  }
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -22,6 +25,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $activateNow = !empty($_POST['activate_now']);
     if (pvs_add_language($code, $activateNow)) {
       pvs_seed_default_texts($code);
+      if ($code !== 'en' && empty(pvs_db_texts_for_lang('en'))) {
+        pvs_seed_default_texts('en');
+      }
       $lbl = $avail[$code]['label'];
       flash($activateNow
         ? 'Langue « '.$lbl.' » ajoutée et activée. Les drapeaux sont visibles sur le site et l’onglet « '.$lbl.' » est disponible dans Textes & prix et Articles.'
@@ -39,7 +45,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $nextState = empty($configured[$code]['is_active']);
     pvs_toggle_language($code, $nextState);
-    if ($nextState) pvs_seed_default_texts($code);
+    if ($nextState) {
+      pvs_seed_default_texts($code);
+      if ($code !== 'en' && empty(pvs_db_texts_for_lang('en'))) {
+        pvs_seed_default_texts('en');
+      }
+    }
     $lbl = $configured[$code]['label'];
     flash($nextState
       ? 'Langue « '.$lbl.' » activée : son drapeau est désormais affiché sur le site et son onglet d’édition est actif.'
@@ -98,7 +109,7 @@ head('Langues du site (Multilingue)', 'languages', 'Ajoutez une langue depuis la
         <span style="display:inline-flex;align-items:center;gap:.35rem">
           <?php foreach ($active as $lc => $lm): ?><span title="<?= h($lm['label']) ?>"><?= pvs_flag_svg($lc, 22) ?></span><?php endforeach; ?>
         </span>
-        <span style="font-size:.9rem"><strong>Sélecteur par drapeaux actif sur le site !</strong> Les onglets de langue sont également activés dans <a href="/admin/texts.php" style="font-weight:700">Textes &amp; prix du site</a> et dans <a href="/admin/articles.php" style="font-weight:700">Articles</a>.</span>
+        <span style="font-size:.9rem"><strong>Sélecteur par drapeaux &amp; détection automatique actifs !</strong> Le site détecte automatiquement la langue du navigateur du visiteur (et affiche la version <strong>anglaise</strong> si sa langue n’est pas disponible sur le site). Les onglets de langue sont activés dans <a href="/admin/texts.php" style="font-weight:700">Textes &amp; prix du site</a> et dans <a href="/admin/articles.php" style="font-weight:700">Articles</a>.</span>
       </div>
       <a class="btn alt sm" href="/" target="_blank" rel="noopener"><?= aico('ext') ?> Voir sur le site</a>
     </div>

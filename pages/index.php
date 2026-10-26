@@ -53,7 +53,7 @@ $why = [
   <h2 data-r><?= e(t('home.exp.h2')) ?></h2>
   <p class="lead" data-r style="--i:1"><?= e(t('home.exp.lead')) ?></p>
   <div class="tiles"><?php $i = 0; foreach ($services as $k => $s): $o = $tarifs[$k][1]; ?>
-    <a class="tile t-<?= e($k) ?><?= in_array($k, $dk, true) ? ' dark' : '' ?>" href="/<?= e($slugs[$k]) ?>" data-r style="--i:<?= $i++ % 2 ?>"><h3><?= e($s[0]) ?></h3><p><?= e($s[1]) ?></p><span class="from"><?= e(t('home.exp.from')) ?> <?= euro((int)$o[0][1]) ?><?= e($tarifs[$k][0]) ?> HT</span><?= vis($k, 'tile-art') ?></a>
+    <a class="tile t-<?= e($k) ?><?= in_array($k, $dk, true) ? ' dark' : '' ?>" href="/<?= e($slugs[$k]) ?>" data-r style="--i:<?= $i++ % 2 ?>"><h3><?= e($s[0]) ?></h3><p><?= e($s[1]) ?></p><span class="from"><?= e(t('home.exp.from')) ?> <?= euro((int)$o[0][1]) ?><?= e($tarifs[$k][0]) ?> <?= e(t('ct.s1.ht', 'HT')) ?></span><?= vis($k, 'tile-art') ?></a>
   <?php endforeach; ?></div>
 </div></section>
 
@@ -82,16 +82,16 @@ $why = [
         <div class="hm-demo-vis" aria-hidden="true">
           <div class="hm-mini-phone">
             <span class="hm-mp-isl"></span>
-            <div class="hm-mp-hd"><i></i><span>Assistant Métier 24h/24</span></div>
-            <div class="hm-mp-b bot">Quel type de projet souhaitez-vous chiffrer ?</div>
-            <div class="hm-mp-b usr">Rénovation 75 m² — 75015</div>
-            <div class="hm-mp-b bot ok">✓ Secteur couvert · Fiche transmise</div>
+            <div class="hm-mp-hd"><i></i><span><?= e(t('home.demo1.ph_hd', 'Assistant Métier 24h/24')) ?></span></div>
+            <div class="hm-mp-b bot"><?= e(t('home.demo1.ph_b1', 'Quel type de projet souhaitez-vous chiffrer ?')) ?></div>
+            <div class="hm-mp-b usr"><?= e(t('home.demo1.ph_u1', 'Rénovation 75 m² — 75015')) ?></div>
+            <div class="hm-mp-b bot ok"><?= e(t('home.demo1.ph_b2', '✓ Secteur couvert · Fiche transmise')) ?></div>
           </div>
           <div class="hm-demo-tags">
-            <span>Artisan / BTP</span>
-            <span>Architecte &amp; Conseil</span>
-            <span>E-commerce</span>
-            <span>Services B2B</span>
+            <span><?= e(t('home.demo1.t1', 'Artisan / BTP')) ?></span>
+            <span><?= e(t('home.demo1.t2', 'Architecte & Conseil')) ?></span>
+            <span><?= e(t('home.demo1.t3', 'E-commerce')) ?></span>
+            <span><?= e(t('home.demo1.t4', 'Services B2B')) ?></span>
           </div>
         </div>
         <div class="hm-demo-body">
@@ -105,7 +105,7 @@ $why = [
       <a class="hm-demo-card hm-demo-style" href="/configurateur-style" data-r style="--i:1">
         <div class="hm-demo-vis" aria-hidden="true">
           <div class="hm-mini-browser">
-            <div class="hm-mb-top"><i></i><i></i><i></i><span>votre-entreprise.fr</span></div>
+            <div class="hm-mb-top"><i></i><i></i><i></i><span><?= e(t('home.demo2.domain', 'votre-entreprise.fr')) ?></span></div>
             <div class="hm-mb-body">
               <div class="hm-mb-swatches">
                 <b style="background:#0B5CFF"></b>
@@ -121,10 +121,10 @@ $why = [
             </div>
           </div>
           <div class="hm-demo-tags">
-            <span>4 ambiances</span>
-            <span>8 palettes</span>
-            <span>Modules à la carte</span>
-            <span> Mode aléatoire 🎲</span>
+            <span><?= e(t('home.demo2.t1', '4 ambiances')) ?></span>
+            <span><?= e(t('home.demo2.t2', '8 palettes')) ?></span>
+            <span><?= e(t('home.demo2.t3', 'Modules à la carte')) ?></span>
+            <span><?= e(t('home.demo2.t4', 'Mode aléatoire 🎲')) ?></span>
           </div>
         </div>
         <div class="hm-demo-body">
@@ -154,10 +154,10 @@ $why = [
             </div>
           </div>
           <div class="hm-demo-tags">
-            <span>iOS &amp; Android</span>
-            <span>Cross-plateforme</span>
-            <span>Push &amp; Offline</span>
-            <span>Budget HT en direct</span>
+            <span><?= e(t('home.demo3.t1', 'iOS & Android')) ?></span>
+            <span><?= e(t('home.demo3.t2', 'Cross-plateforme')) ?></span>
+            <span><?= e(t('home.demo3.t3', 'Push & Offline')) ?></span>
+            <span><?= e(t('home.demo3.t4', 'Budget HT en direct')) ?></span>
           </div>
         </div>
         <div class="hm-demo-body">
@@ -179,7 +179,7 @@ $why = [
 <?php $news = array_slice(blog_articles(), 0, 6); if ($news): ?>
 <section class="band" aria-labelledby="news-h"><div class="wrap" data-news>
   <div class="news-head"><h2 id="news-h" data-r><?= e(t('home.blog.h2')) ?></h2>
-    <div class="news-nav"><button type="button" class="news-btn" data-dir="-1" aria-label="←">←</button><button type="button" class="news-btn" data-dir="1" aria-label="→">→</button></div></div>
+    <div class="news-nav"><button type="button" class="news-btn" data-dir="-1" aria-label="<?= e(t('home.blog.prev', 'Articles précédents')) ?>">←</button><button type="button" class="news-btn" data-dir="1" aria-label="<?= e(t('home.blog.next', 'Articles suivants')) ?>">→</button></div></div>
   <div class="news-track" tabindex="0" role="region" aria-label="<?= e(t('home.blog.h2')) ?>">
   <?php foreach ($news as $na): ?>
     <article class="post-card">

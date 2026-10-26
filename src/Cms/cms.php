@@ -77,7 +77,12 @@ function cms_clients(): array {
     if (!isset($c['id'],$c['name'],$c['logo']) || !preg_match('/^c-[a-f0-9]{8}\.(jpg|png|webp)$/',$c['logo'])) continue;
     if (!is_file(PUBLIC_PATH.'/assets/img/clients/'.$c['logo'])) continue; $items[]=$c;
   }
-  return ['title'=>($d['title']??'')?:'Ils nous font confiance','items'=>$items];
+  $curLang = function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr';
+  $defTitle = ($d['title'] ?? '') ?: 'Ils nous font confiance';
+  $title = function_exists('t')
+    ? ($curLang === 'fr' ? t('home.clients.h2', $defTitle) : t('home.clients.h2'))
+    : $defTitle;
+  return ['title'=>$title, 'items'=>$items];
 }
 
 // Jeton HMAC signé pour prévisualiser un brouillon d'article ou de page sans le rendre public.

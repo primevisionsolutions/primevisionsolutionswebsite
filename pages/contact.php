@@ -37,8 +37,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
   foreach (['type'=>$types, 'budget'=>$budgets, 'delai'=>$delais] as $k => $opts) { $x = $post($k); $v[$k] = isset($opts[$x]) ? $x : $defaults[$k]; }
   if ($v['site'] !== '' && !preg_match('#^https?://#i', $v['site'])) $v['site'] = 'https://'.$v['site'];
 
-  if (!hash_equals((string)$_SESSION['t'], $post('t'))) $err['form'] = 'Votre session a expiré. Rechargez la page puis renvoyez le message.';
+  if (!hash_equals((string)$_SESSION['t'], $post('t'))) $err['form'] = t('ct.e.session', 'Votre session a expiré. Rechargez la page puis renvoyez le message.');
   elseif (!empty($_POST['website'])) { $_SESSION['ct_ok'] = ['svc'=>'', 'email'=>'', 'mail'=>true]; $go(); } // robot : on ignore silencieusement
+  elseif (!Security::rateLimit('contact-form', 6, 600)) $err['form'] = t('ct.e.rate', 'Trop de demandes envoyées récemment. Veuillez patienter quelques minutes avant de réessayer.');
   else {
     if ($v['nom'] === '') $err['nom'] = t('ct.e.nom');
     elseif (mb_strlen($v['nom']) > 190) $err['nom'] = t('ct.e.nom');
@@ -55,6 +56,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     } else {
       $ans = trim($post('captcha'));
       if (!isset($_SESSION['ca']) || !ctype_digit($ans) || (int)$ans !== (int)$_SESSION['ca']) $err['captcha'] = t('ct.e.captcha');
+      unset($_SESSION['ca']); // défi à usage unique
     }
 
     if (!$err) {
@@ -67,9 +69,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
       if ($v['site'] !== '')  $qual[] = 'Site actuel : '.$v['site'];
       if ($v['offre'] !== '') $qual[] = 'Offre qui m’intéresse : '.$v['offre'];
       $dbMessage = $v['message']."\n\n---\n".implode("\n", $qual);
-      $body = "Nom : {$v['nom']}\nE-mail : {$v['email']}\nTéléphone : {$v['tel']}\nEntreprise : {$v['entreprise']}\nService : $svc\n".implode("\n", $qual)."\n\n".$v['message'];
-      $headers = "From: ".MAIL."\r\nReply-To: {$v['email']}\r\nContent-Type: text/plain; charset=UTF-8";
-      $subject = mb_encode_mimeheader("Demande de devis : $svc", 'UTF-8');
+      $safeFrom  = Security::cleanEmailHeader(MAIL);
+      $safeReply = Security::cleanEmailHeader($v['email']);
+      $body = "Nom : {$v['nom']}\nE-mail : {$safeReply}\nTéléphone : {$v['tel']}\nEntreprise : {$v['entreprise']}\nService : $svc\n".implode("\n", $qual)."\n\n".$v['message'];
+      $headers = "From: ".$safeFrom."\r\nReply-To: {$safeReply}\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8";
+      $subject = mb_encode_mimeheader(Security::cleanEmailHeader("Demande de devis : $svc"), 'UTF-8');
       $dbOn = function_exists('cms_db_enabled') && cms_db_enabled(); $stored = true;
       if ($dbOn) {
         try {
@@ -78,11 +82,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
           $stmt->execute(['name'=>$v['nom'],'email'=>$v['email'],'phone'=>$v['tel'] ?: null,'company'=>$v['entreprise'] ?: null,'subject'=>'Demande de devis : '.$svc,'message'=>$dbMessage,'service'=>$v['service'],'status'=>'new']);
         } catch (Throwable $e) { error_log('Contact request DB insert failed: '.$e->getMessage()); $stored = false; }
       }
-      if (!$stored) $err['form'] = 'Votre demande n’a pas pu être enregistrée. Réessayez dans quelques instants ou écrivez-nous directement à '.MAIL.'.';
+      if (!$stored) $err['form'] = t('ct.e.db', 'Votre demande n’a pas pu être enregistrée. Réessayez dans quelques instants ou écrivez-nous directement.') . ' (' . MAIL . ')';
       else {
         $mailSent = @mail(MAIL, $subject, $body, $headers);
         if (!$mailSent) error_log('Contact request: mail() failed.');
-        if (!$dbOn && !$mailSent) $err['form'] = 'L’envoi a échoué. Écrivez-nous directement à '.MAIL.'.';
+        if (!$dbOn && !$mailSent) $err['form'] = t('ct.e.db', 'L’envoi a échoué. Écrivez-nous directement.') . ' (' . MAIL . ')';
         else {
           $_SESSION['t'] = bin2hex(random_bytes(16));
           $_SESSION['ct_ok'] = ['svc'=>$svc, 'email'=>$v['email'], 'mail'=>$mailSent];
@@ -136,16 +140,17 @@ $why = [['tag',t('ct.why.1.t'),t('ct.why.1.d')], ['layers',t('ct.why.2.t'),t('ct
 $reqNoteRaw = e(t('ct.req_note'));
 $reqNoteHtml = str_replace('*', '<span class="ct-star">*</span>', $reqNoteRaw);
 $ctI18n = [
-  'service' => t('ct.e.service'),
-  'msg_min' => t('ct.e.msg_min'),
-  'msg_max' => t('ct.e.msg_max'),
-  'site'    => t('ct.e.site'),
-  'nom'     => t('ct.e.nom'),
-  'email'   => t('ct.e.email'),
-  'tel'     => t('ct.e.tel'),
-  'captcha' => t('ct.e.captcha'),
-  'consent' => t('ct.e.consent'),
-  'names'   => [t('ct.st.1'), t('ct.st.2'), t('ct.st.3')],
+  'service'  => t('ct.e.service'),
+  'msg_min'  => t('ct.e.msg_min'),
+  'msg_max'  => t('ct.e.msg_max'),
+  'site'     => t('ct.e.site'),
+  'nom'      => t('ct.e.nom'),
+  'email'    => t('ct.e.email'),
+  'tel'      => t('ct.e.tel'),
+  'captcha'  => t('ct.e.captcha'),
+  'consent'  => t('ct.e.consent'),
+  'names'    => [t('ct.st.1'), t('ct.st.2'), t('ct.st.3')],
+  'step_tpl' => t('ct.step_live', 'Étape {i} sur {n} : {name}'),
 ];
 
 include TEMPLATES_PATH.'/header.php'; ?>
@@ -218,7 +223,7 @@ include TEMPLATES_PATH.'/header.php'; ?>
         <?php $chips('type', t('ct.q.type'), $types, $v['type']); $chips('budget', t('ct.q.budget'), $budgets, $v['budget']); $chips('delai', t('ct.q.delai'), $delais, $v['delai']); ?>
         <div class="ct-field">
           <label for="f-site"><?= e(t('ct.f_site')) ?> <i class="ct-opt"><?= e($optLbl) ?></i></label>
-          <input id="f-site" name="site" type="text" inputmode="url" autocomplete="url" placeholder="https://www.monsite.fr" maxlength="200" value="<?= e($v['site']) ?>" aria-describedby="e-site"<?= $inv('site') ?>>
+          <input id="f-site" name="site" type="text" inputmode="url" autocomplete="url" placeholder="<?= e(t('ct.f_site_ph', 'https://www.monsite.fr')) ?>" maxlength="200" value="<?= e($v['site']) ?>" aria-describedby="e-site"<?= $inv('site') ?>>
           <?= $em('site') ?>
         </div>
         <div class="ct-nav" data-wiz hidden>
@@ -231,7 +236,7 @@ include TEMPLATES_PATH.'/header.php'; ?>
         <h3 class="ct-t" id="ct-t3" tabindex="-1"><span class="ct-n">3</span><?= e(t('ct.s3.h3')) ?></h3>
         <div class="ct-row">
           <div class="ct-field"><label for="f-nom"><?= e(t('cnt.f_name')) ?> <span class="ct-star">*</span></label><input id="f-nom" name="nom" autocomplete="name" maxlength="190" required value="<?= e($v['nom']) ?>" aria-describedby="e-nom"<?= $inv('nom') ?>><?= $em('nom') ?></div>
-          <div class="ct-field"><label for="f-email"><?= e(t('cnt.f_email')) ?> <span class="ct-star">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="nom@entreprise.fr" required value="<?= e($v['email']) ?>" aria-describedby="e-email"<?= $inv('email') ?>><?= $em('email') ?></div>
+          <div class="ct-field"><label for="f-email"><?= e(t('cnt.f_email')) ?> <span class="ct-star">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="<?= e(t('ct.f_email_ph', 'nom@entreprise.fr')) ?>" required value="<?= e($v['email']) ?>" aria-describedby="e-email"<?= $inv('email') ?>><?= $em('email') ?></div>
         </div>
         <div class="ct-row">
           <div class="ct-field"><label for="f-tel"><?= e(t('cnt.f_phone')) ?> <i class="ct-opt"><?= e($optLbl) ?></i></label><input id="f-tel" name="tel" type="tel" autocomplete="tel" maxlength="25" value="<?= e($v['tel']) ?>" aria-describedby="e-tel"<?= $inv('tel') ?>><?= $em('tel') ?></div>

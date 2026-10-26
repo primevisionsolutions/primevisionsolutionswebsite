@@ -18,7 +18,7 @@ function showPrefs(on){
   if(!prefs||!btnCustom)return;
   prefs.hidden=!on;
   btnCustom.setAttribute('aria-expanded',String(on));
-  btnCustom.textContent=on?'Masquer le détail':'Voir le détail';
+  btnCustom.textContent=on?(btnCustom.dataset.hide||'Masquer le détail'):(btnCustom.dataset.show||'Voir le détail');
 }
 function open(withPrefs){
   opener=document.activeElement;

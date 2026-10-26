@@ -5,13 +5,14 @@ $canonicalPath = '/simulateur';
 $title         = t('sim.seo.title');
 $desc          = t('sim.seo.desc');
 $extraCss      = ['/assets/css/tarifs.css', '/assets/css/simulator.css'];
+$isEnSimPage   = pvs_current_lang() === 'en';
 
 $siteUrl = 'https://primevisionsolutions.fr';
 $extraSchema = [
   '@type'               => 'WebApplication',
-  '@id'                 => $siteUrl.'/simulateur#app',
-  'name'                => 'Simulateur de budget digital Prime Vision Solutions',
-  'url'                 => $siteUrl.'/simulateur',
+  '@id'                 => pvs_canonical_for_lang($siteUrl.'/simulateur').'#app',
+  'name'                => $isEnSimPage ? 'Prime Vision Solutions Digital Budget Estimator' : 'Simulateur de budget digital Prime Vision Solutions',
+  'url'                 => pvs_canonical_for_lang($siteUrl.'/simulateur'),
   'applicationCategory' => 'BusinessApplication',
   'operatingSystem'     => 'All',
   'offers'              => [
@@ -32,11 +33,11 @@ include TEMPLATES_PATH.'/header.php';
     <p class="trf-kicker" data-r><?= e(t('sim.kicker')) ?></p>
     <h1 class="post-h1" data-r style="--i:1"><?= e(t('sim.h1_1')) ?> <span class="trf-grad"><?= e(t('sim.h1_2')) ?></span> <?= e(t('sim.h1_3')) ?></h1>
     <p class="lead" data-r style="--i:2"><?= e(t('sim.lead')) ?></p>
-    <ul class="trf-badges" data-r style="--i:3" aria-label="Avantages du simulateur">
-      <li><?= icon('bolt') ?><span>Calcul instantané depuis notre catalogue</span></li>
-      <li><?= icon('tag') ?><span>Export PDF immédiat &amp; personnalisé</span></li>
-      <li><?= icon('check') ?><span>Envoi en 1 clic sans engagement</span></li>
-      <li><?= icon('shield') ?><span>Code &amp; accès 100 % à vous</span></li>
+    <ul class="trf-badges" data-r style="--i:3" aria-label="<?= $isEnSimPage ? 'Estimator highlights' : 'Avantages du simulateur' ?>">
+      <li><?= icon('bolt') ?><span><?= e(t('sim.bdg.1', 'Calcul instantané depuis notre catalogue')) ?></span></li>
+      <li><?= icon('tag') ?><span><?= e(t('sim.bdg.2', 'Export PDF immédiat & personnalisé')) ?></span></li>
+      <li><?= icon('check') ?><span><?= e(t('sim.bdg.3', 'Envoi en 1 clic sans engagement')) ?></span></li>
+      <li><?= icon('shield') ?><span><?= e(t('sim.bdg.4', 'Code & accès 100 % à vous')) ?></span></li>
     </ul>
   </div>
 </section>
@@ -49,11 +50,11 @@ include TEMPLATES_PATH.'/budget-simulator.php';
 <section class="band cta-band dark center">
   <?= parallax_img('parallax-2', '-.05') ?>
   <div class="wrap">
-    <h2 data-r>Vous souhaitez comparer toutes nos formules ?</h2>
-    <p class="lead" data-r style="--i:1">Consultez l’ensemble de notre grille tarifaire publique ou échangez directement avec notre équipe pour un chiffrage sur mesure.</p>
+    <h2 data-r><?= e(t('sim.cta.h2', 'Vous souhaitez comparer toutes nos formules ?')) ?></h2>
+    <p class="lead" data-r style="--i:1"><?= e(t('sim.cta.lead', 'Consultez l’ensemble de notre grille tarifaire publique ou échangez directement avec notre équipe pour un chiffrage sur mesure.')) ?></p>
     <div class="actions" data-r style="--i:2">
-      <a class="btn" href="/tarifs">Voir toute la grille tarifaire</a>
-      <a class="btn alt" href="/realisations">Découvrir nos réalisations</a>
+      <a class="btn" href="/tarifs"><?= e(t('sim.cta.btn1', 'Voir toute la grille tarifaire')) ?></a>
+      <a class="btn alt" href="/realisations"><?= e(t('sim.cta.btn2', 'Découvrir nos réalisations')) ?></a>
     </div>
   </div>
 </section>

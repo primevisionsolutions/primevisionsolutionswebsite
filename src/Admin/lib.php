@@ -6,8 +6,16 @@ require_once __DIR__.'/users.php';
 define('ROOT', PUBLIC_PATH);
 header('X-Robots-Tag: noindex, nofollow'); header('Cache-Control: no-store'); header('X-Frame-Options: DENY');
 session_name(PVS_AUTH_SESSION);
-session_set_cookie_params(['path'=>(PVS_BASE !== '' ? PVS_BASE : '/'), 'httponly'=>true, 'samesite'=>'Lax', 'secure'=>!empty($_SERVER['HTTPS'])]);
-pvs_session_path(); ini_set('session.use_strict_mode', '1'); session_start();
+session_set_cookie_params([
+  'lifetime' => 0,
+  'path'     => (PVS_BASE !== '' ? PVS_BASE : '/'),
+  'httponly' => true,
+  'samesite' => 'Lax',
+  'secure'   => pvs_is_https(),
+]);
+pvs_session_path(); ini_set('session.use_strict_mode', '1'); ini_set('session.use_only_cookies', '1'); session_start();
+
+const ADMIN_IDLE_TIMEOUT = 7200; // 2 heures d'inactivité maximale
 
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function p(string $k): string { return trim((string)($_POST[$k] ?? '')); }
@@ -20,18 +28,54 @@ function flash(?string $m = null, string $t = 'ok') {
 }
 function ok_slug(string $s): bool { return (bool)preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $s) && strlen($s) <= 80; }
 function current_admin(): ?array { return $GLOBALS['__adm_user'] ?? null; }
+function admin_public_lang(): string {
+  if (!function_exists('pvs_active_languages')) return 'fr';
+  $active = pvs_active_languages();
+  if (count($active) <= 1) return 'fr';
+  if (isset($_GET['lang']) && is_scalar($_GET['lang'])) {
+    $g = strtolower(trim((string)$_GET['lang']));
+    if (isset($active[$g])) return $g;
+  }
+  $ck = defined('PVS_LANG_COOKIE') ? (string)($_COOKIE[PVS_LANG_COOKIE] ?? '') : '';
+  if ($ck !== '' && isset($active[$ck])) return $ck;
+  $det = function_exists('pvs_detect_browser_lang') ? pvs_detect_browser_lang() : null;
+  if ($det !== null && isset($active[$det])) return $det;
+  return isset($active['en']) ? 'en' : 'fr';
+}
 function need_login(): void {
   if (!cms_db_enabled() || !admin_users_ready()) go('/admin/login.php');
   if (admin_users_count() === 0) go('/admin/setup.php');
   $uid = (int)($_SESSION['uid'] ?? 0);
   if (empty($_SESSION['ok']) || $uid <= 0) go('/admin/login.php');
+  $now = time();
+  if (isset($_SESSION['last_seen']) && ($now - (int)$_SESSION['last_seen']) > ADMIN_IDLE_TIMEOUT) {
+    $_SESSION = [];
+    session_regenerate_id(true);
+    flash('Votre session a expiré après 2 heures d’inactivité. Veuillez vous reconnecter.', 'err');
+    go('/admin/login.php');
+  }
   $user = admin_user_find($uid);
-  if ($user === null || !$user['is_active']) {
+  $curPwh = $user !== null ? admin_pw_fingerprint($user['password_hash']) : '';
+  if ($user === null || !$user['is_active'] || (isset($_SESSION['pwh']) && !hash_equals((string)$_SESSION['pwh'], $curPwh))) {
     $_SESSION = [];
     session_regenerate_id(true);
     go('/admin/login.php');
   }
+  $_SESSION['pwh']       = $curPwh;
+  $_SESSION['last_seen'] = $now;
+  if (!isset($_SESSION['regen_at']) || ($now - (int)$_SESSION['regen_at']) > 900) {
+    session_regenerate_id(true);
+    $_SESSION['regen_at'] = $now;
+  }
   $GLOBALS['__adm_user'] = $user;
+}
+function need_super_admin(): void {
+  need_login();
+  $me = current_admin();
+  if (($me['role'] ?? 'super_admin') !== 'super_admin') {
+    flash('Action réservée aux comptes super-administrateurs.', 'err');
+    go('/admin/index.php');
+  }
 }
 // Adresses que le site utilise déjà : une page du tableau de bord ne peut pas les prendre.
 function reserved(string $s): bool {
@@ -54,17 +98,38 @@ function clean_html(string $html): string {
   return trim($out);
 }
 function clean_node(DOMNode $n, array $ok): void {
+  $dropTags = ['script','style','iframe','object','embed','form','link','meta','svg','math','template','noscript','textarea','title','xmp','base','applet','frame','frameset','portal'];
   foreach (iterator_to_array($n->childNodes) as $c) {
-    if ($c->nodeType === XML_COMMENT_NODE) { $n->removeChild($c); continue; }
+    if ($c->nodeType === XML_COMMENT_NODE || $c->nodeType === XML_PI_NODE || $c->nodeType === XML_CDATA_SECTION_NODE) {
+      $n->removeChild($c);
+      continue;
+    }
     if ($c->nodeType !== XML_ELEMENT_NODE) continue;
     $t = strtolower($c->nodeName);
-    if (in_array($t, ['script','style','iframe','object','embed','form','link','meta','svg'], true)) { $n->removeChild($c); continue; }
+    if (in_array($t, $dropTags, true)) { $n->removeChild($c); continue; }
     clean_node($c, $ok);
     if (!isset($ok[$t])) { while ($c->firstChild) $n->insertBefore($c->firstChild, $c); $n->removeChild($c); continue; }
     foreach (iterator_to_array($c->attributes) as $a) {
       $k = strtolower($a->name); $v = trim($a->value);
       $keep = $k === 'class' || in_array($k, $ok[$t], true);
-      if ($keep && ($k === 'href' || $k === 'src') && !preg_match('#^(https?:|mailto:|tel:|/|\#)#i', $v)) $keep = false;
+      if ($keep && $k === 'class') {
+        $vClean = trim((string)preg_replace('/[^A-Za-z0-9 _-]+/', '', $v));
+        if ($vClean === '' || strlen($vClean) > 120) {
+          $keep = false;
+        } elseif ($vClean !== $v) {
+          $c->setAttribute('class', $vClean);
+        }
+      }
+      if ($keep && ($k === 'href' || $k === 'src')) {
+        // Autorise uniquement http(s)://, mailto:, tel:, #ancre ou chemin relatif local commençant par un seul '/' (bloque //evil.com et /\evil.com)
+        $vCheck = (string)preg_replace('/[\x00-\x20\x7F]+/', '', $v);
+        if (!preg_match('#^(?:https?://|mailto:|tel:|/(?![/\\\\])|\#)#i', $vCheck)) {
+          $keep = false;
+        }
+      }
+      if ($keep && in_array($k, ['colspan', 'rowspan', 'width', 'height'], true) && !preg_match('/^\d{1,4}$/', $v)) {
+        $keep = false;
+      }
       if (!$keep) $c->removeAttribute($a->name);
     }
     if ($t === 'a' && $c->getAttribute('target') === '_blank') $c->setAttribute('rel', 'noopener noreferrer');
@@ -406,8 +471,9 @@ function head(string $t, string $on = '', string $sub = ''): void {
   foreach ($groups as $g => $items) foreach ($items as $k => [$l, $u, $ic]) { $pal[] = ['l'=>$l, 'u'=>PVS_BASE.$u, 'g'=>$g]; if ($k === $on) { $group = $g; $label = $l; } }
   foreach ([['Modifier les textes et prix du site', '/admin/texts.php'], ['Gérer les langues (Multilingue)', '/admin/languages.php'], ['Ajouter un utilisateur', '/admin/users.php?new=1'], ['Nouvel article', '/admin/articles.php?new=1'], ['Nouvelle page', '/admin/pages.php?new=1'], ['Nouvelle réalisation', '/admin/realisations.php?new=1'], ['Ajouter un logo client', '/admin/clients.php?new=1']] as [$l, $u]) $pal[] = ['l'=>$l, 'u'=>PVS_BASE.$u, 'g'=>'Créer'];
   $pal[] = ['l'=>'Voir le site', 'u'=>PVS_BASE.'/', 'g'=>'Site'];
+  $admLang = (!$in && admin_public_lang() === 'en') ? 'en' : 'fr';
   ?>
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
+<!doctype html><html lang="<?= h($admLang) ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
 <title><?= h($t) ?> · Administration</title>
 <link rel="stylesheet" href="/assets/css/fonts.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/fonts.css') ?>">
 <?php if ($on === 'articles' || $on === 'pages'): ?>
@@ -444,7 +510,7 @@ function head(string $t, string $on = '', string $sub = ''): void {
   <form method="post" action="/admin/logout.php"><input type="hidden" name="csrf" value="<?= csrf() ?>"><button type="submit" class="vis out-top" title="Se déconnecter"><?= aico('out') ?><span>Se déconnecter</span></button></form>
 </header>
 <main>
-<?php else: ?><main class="login"><div class="lb"><img src="/assets/img/logo-mark.png" alt=""><b>Prime Vision Solutions</b><small>Espace d’administration</small></div>
+<?php else: ?><main class="login"><div class="lb"><img src="/assets/img/logo-mark.png" alt=""><b>Prime Vision Solutions</b><small><?= $admLang === 'en' ? 'Administration portal' : 'Espace d’administration' ?></small></div>
 <?php endif; ?>
 <div class="ph"><h1><?= h($t) ?></h1><?= $sub !== '' ? '<p>'.h($sub).'</p>' : '' ?></div>
 <?php
@@ -481,7 +547,7 @@ $('main table').forEach(tb=>{const rows=$('tr',tb).filter(r=>r.querySelector('td
 // Compteur de caractères (hors champs équipés du compteur SEO enrichi)
 $('textarea[maxlength]:not([data-no-cc])').forEach(t=>{const c=document.createElement('div');c.className='cc';t.after(c);const u=()=>c.textContent=t.value.length+' / '+t.maxLength;t.addEventListener('input',u);u()});
 // Afficher / masquer les champs mot de passe
-$('.pw-tog').forEach(b=>b.addEventListener('click',()=>{const i=b.parentElement.querySelector('input');if(!i)return;const s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Masquer':'Afficher'}));
+$('.pw-tog').forEach(b=>b.addEventListener('click',()=>{const i=b.parentElement.querySelector('input');if(!i)return;const s=i.type==='password',en=root.lang==='en';i.type=s?'text':'password';b.textContent=s?(en?'Hide':'Masquer'):(en?'Show':'Afficher')}));
 // Aperçu des images avant envoi
 $('input[type=file][accept*=image]').forEach(i=>{const b=document.createElement('div');b.className='pv';i.after(b);
   i.addEventListener('change',()=>{b.replaceChildren(...[...i.files].slice(0,12).map(f=>{const m=document.createElement('img');m.src=URL.createObjectURL(f);m.alt='';return m}))})});
@@ -491,7 +557,9 @@ if(open&&items.length&&window.HTMLDialogElement){const d=document.createElement(
   d.innerHTML='<input type="search" placeholder="Aller à une page ou créer…" aria-label="Rechercher"><ul></ul>';document.body.append(d);
   const inp=d.querySelector('input'),ul=d.querySelector('ul');let sel=0,cur=[];
   const draw=()=>{const q=inp.value.trim().toLowerCase();cur=items.filter(x=>!q||(x.l+' '+x.g).toLowerCase().includes(q));sel=Math.min(sel,Math.max(0,cur.length-1));
-    ul.innerHTML=cur.length?cur.map((x,i)=>'<li><a href="'+x.u+'"'+(i===sel?' class="sel"':'')+'>'+x.l+'<small>'+x.g+'</small></a></li>').join(''):'<p>Aucun résultat.</p>'};
+    if(!cur.length){const p=document.createElement('p');p.textContent='Aucun résultat.';ul.replaceChildren(p);return}
+    ul.replaceChildren(...cur.map((x,i)=>{const li=document.createElement('li'),a=document.createElement('a'),sm=document.createElement('small');
+      a.href=x.u;if(i===sel)a.className='sel';sm.textContent=x.g;a.append(document.createTextNode(x.l),sm);li.appendChild(a);return li}))};
   const show=()=>{inp.value='';sel=0;draw();d.showModal();inp.focus()};
   open.addEventListener('click',show);
   addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();d.open?d.close():show()}});

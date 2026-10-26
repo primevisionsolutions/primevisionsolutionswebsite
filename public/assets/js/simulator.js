@@ -7,6 +7,9 @@
   try { schema = JSON.parse(schemaEl ? schemaEl.textContent : '{}'); } catch (_) { schema = null; }
   if (!schema || !schema.services) return;
 
+  const isEn = schema.lang === 'en' || document.documentElement.lang === 'en';
+  const T = schema.i18n || {};
+
   const leadEndpoint = root.getAttribute('data-endpoint') || '/simulateur-lead';
   let csrf = root.getAttribute('data-csrf') || '';
   let quoteRef = root.getAttribute('data-ref') || '';
@@ -72,10 +75,25 @@
     if (a >= 9) {
       const mMin = Math.max(2, Math.floor(a / 4));
       const mMax = Math.max(mMin + 1, Math.ceil(b / 4));
-      return `${mMin} à ${mMax} mois`;
+      return isEn ? `${mMin} to ${mMax} months` : `${mMin} à ${mMax} mois`;
     }
-    if (a === b) return a === 1 ? '1 semaine environ' : `${a} semaines environ`;
-    return `${a} à ${b} semaines`;
+    if (a === b) {
+      if (isEn) return a === 1 ? '~1 week' : `~${a} weeks`;
+      return a === 1 ? '1 semaine environ' : `${a} semaines environ`;
+    }
+    return isEn ? `${a} to ${b} weeks` : `${a} à ${b} semaines`;
+  };
+
+  const getUnitWord = (code, count) => {
+    if (code === 'data') return count > 1 ? (T.unitSourceN || 'sources') : (T.unitSource1 || 'source');
+    if (code === 'mobile' || code === 'app' || code === 'ux') return count > 1 ? (T.unitScreenN || 'écrans') : (T.unitScreen1 || 'écran');
+    return count > 1 ? (T.unitPageN || 'pages') : (T.unitPage1 || 'page');
+  };
+
+  const getExtraWord = (code, count) => {
+    if (code === 'data') return count > 1 ? (T.extraSources || 'sources suppl.') : (T.extraSource || 'source suppl.');
+    if (code === 'mobile' || code === 'app' || code === 'ux') return count > 1 ? (T.extraScreens || 'écrans suppl.') : (T.extraScreen || 'écran suppl.');
+    return count > 1 ? (T.extraPages || 'pages suppl.') : (T.extraPage || 'page suppl.');
   };
 
   const compute = () => {
@@ -89,9 +107,10 @@
     let wMin = tier.w_min;
     let wMax = tier.w_max;
 
+    const tierWord = T.tierWord || (isEn ? 'Tier' : 'Palier');
     const lines = [
       {
-        title: `${svc.label} — Palier ${String(tier.name).trim()}`,
+        title: `${svc.label} — ${tierWord} ${String(tier.name).trim()}`,
         min: minHT,
         max: maxHT,
         included: false
@@ -110,13 +129,8 @@
         maxHT += pMax;
         wMin += (extra >= 6 ? 1 : 0);
         wMax += pWeeks;
-        const unitShort = svc.code === 'data'
-          ? `source${extra > 1 ? 's' : ''} suppl.`
-          : (svc.code === 'mobile' || svc.code === 'app' || svc.code === 'ux'
-            ? `écran${extra > 1 ? 's' : ''} suppl.`
-            : `page${extra > 1 ? 's' : ''} suppl.`);
         lines.push({
-          title: `+ ${extra} ${unitShort}`,
+          title: `+ ${extra} ${getExtraWord(svc.code, extra)}`,
           min: pMin,
           max: pMax,
           included: false
@@ -163,7 +177,7 @@
       wMin = Math.max(1, Math.floor(wMin * urg.time_mult));
       wMax = Math.max(wMin, Math.ceil(wMax * urg.time_mult));
       lines.push({
-        title: 'Cadence prioritaire (+15 %)',
+        title: T.urgLine || (isEn ? 'Priority schedule (+15%)' : 'Cadence prioritaire (+15 %)'),
         min: uMin,
         max: uMax,
         included: false
@@ -228,9 +242,25 @@
     animFrame = requestAnimationFrame(tick);
   };
 
+  const updatePagesHint = (svc) => {
+    const unitWord = getUnitWord(svc.code, state.pages);
+    pagesOut.textContent = `${state.pages} ${unitWord}`;
+    const inc = (svc.pages_inc && svc.pages_inc[state.tier]) ? svc.pages_inc[state.tier] : svc.pages_def;
+    const incUnit = getUnitWord(svc.code, inc);
+    if (state.pages <= inc) {
+      const tpl = T.hintInc || 'Jusqu’à {inc} {unit} inclus dans ce palier sans supplément.';
+      pagesHint.textContent = tpl.replace('{inc}', String(inc)).replace('{unit}', incUnit);
+    } else {
+      const extra = state.pages - inc;
+      const tpl = T.hintExtra || '{inc} inclus dans le palier + {extra} supplémentaire(s) pris en compte dans l’estimation.';
+      pagesHint.textContent = tpl.replace('{inc}', String(inc)).replace('{extra}', String(extra));
+    }
+  };
+
   const renderTiersAndPages = () => {
     const svc = schema.services[state.service];
     tierWrap.innerHTML = '';
+    const fromPrefix = T.fromPrefix || (isEn ? 'From ' : 'Dès ');
     svc.tiers.forEach((t, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -246,7 +276,7 @@
       strong.textContent = String(t.name).trim();
       const price = document.createElement('span');
       price.className = 'sim-tier-price';
-      price.textContent = 'Dès ' + fmtEuro(t.min);
+      price.textContent = fromPrefix + fmtEuro(t.min);
       top.appendChild(strong);
       top.appendChild(price);
 
@@ -273,19 +303,7 @@
       pagesInput.min = String(svc.pages_min);
       pagesInput.max = String(svc.pages_max);
       pagesInput.value = String(state.pages);
-      const unitWord = svc.code === 'data'
-        ? (state.pages > 1 ? 'sources' : 'source')
-        : (svc.code === 'mobile' || svc.code === 'app' || svc.code === 'ux'
-          ? (state.pages > 1 ? 'écrans' : 'écran')
-          : (state.pages > 1 ? 'pages' : 'page'));
-      pagesOut.textContent = `${state.pages} ${unitWord}`;
-      const inc = (svc.pages_inc && svc.pages_inc[state.tier]) ? svc.pages_inc[state.tier] : svc.pages_def;
-      if (state.pages <= inc) {
-        pagesHint.textContent = `Jusqu’à ${inc} ${unitWord} inclus dans ce palier sans supplément.`;
-      } else {
-        const extra = state.pages - inc;
-        pagesHint.textContent = `${inc} inclus dans le palier + ${extra} supplémentaire${extra > 1 ? 's' : ''} pris en compte dans l’estimation.`;
-      }
+      updatePagesHint(svc);
     } else {
       pagesWrap.hidden = true;
     }
@@ -313,7 +331,7 @@
       btn.setAttribute('aria-pressed', (isIncluded || isSelected) ? 'true' : 'false');
 
       if (badge) {
-        badge.textContent = isIncluded ? 'Inclus d’office' : '+' + fmtEuro(opt.min);
+        badge.textContent = isIncluded ? (T.includedBadge || (isEn ? 'Included by default' : 'Inclus d’office')) : '+' + fmtEuro(opt.min);
       }
     });
   };
@@ -322,21 +340,29 @@
     renderOptionsState();
     const res = compute();
 
-    svcSummaryEl.textContent = `${res.svc.label} · Palier ${String(res.tier.name).trim()}`;
+    const tierWord = T.tierWord || (isEn ? 'Tier' : 'Palier');
+    svcSummaryEl.textContent = `${res.svc.label} · ${tierWord} ${String(res.tier.name).trim()}`;
 
     const dispMin = state.taxMode === 'ttc' ? res.minTTC : res.minHT;
     const dispMax = state.taxMode === 'ttc' ? res.maxTTC : res.maxHT;
     animateNumbers(dispMin, dispMax);
 
-    taxUnitEl.textContent = state.taxMode === 'ttc' ? 'TTC' : 'HT';
-    taxSubEl.textContent = state.taxMode === 'ttc'
-      ? `Soit ${fmtEuro(res.minHT)} à ${fmtEuro(res.maxHT)} hors taxes (TVA 20 %)`
-      : `Soit ${fmtEuro(res.minTTC)} à ${fmtEuro(res.maxTTC)} TTC (TVA 20 %)`;
+    const htUnit = T.htUnit || (isEn ? 'ex-VAT' : 'HT');
+    const ttcUnit = T.ttcUnit || (isEn ? 'incl. VAT' : 'TTC');
+    taxUnitEl.textContent = state.taxMode === 'ttc' ? ttcUnit : htUnit;
+
+    if (state.taxMode === 'ttc') {
+      const tpl = T.taxSubTtc || 'Soit {min} à {max} hors taxes (TVA 20 %)';
+      taxSubEl.textContent = tpl.replace('{min}', fmtEuro(res.minHT)).replace('{max}', fmtEuro(res.maxHT));
+    } else {
+      const tpl = T.taxSubHt || 'Soit {min} à {max} TTC (TVA 20 %)';
+      taxSubEl.textContent = tpl.replace('{min}', fmtEuro(res.minTTC)).replace('{max}', fmtEuro(res.maxTTC));
+    }
 
     delayEl.textContent = res.delayLabel;
     maintSummaryEl.textContent = res.maintPlan.price > 0
-      ? `${res.maintPlan.name} (${fmtEuro(res.maintPlan.price)}/m)`
-      : 'Autonomie (0 €)';
+      ? `${res.maintPlan.name} (${fmtEuro(res.maintPlan.price)}${T.perMonthShort || '/m'})`
+      : (T.selfManaged || (isEn ? 'Self-managed (€0)' : 'Autonomie (0 €)'));
 
     linesEl.innerHTML = '';
     res.lines.forEach((l) => {
@@ -346,7 +372,7 @@
       const b = document.createElement('b');
       if (l.included || (l.min === 0 && l.max === 0)) {
         b.className = 'is-inc';
-        b.textContent = 'Inclus';
+        b.textContent = T.includedShort || (isEn ? 'Included' : 'Inclus');
       } else {
         b.textContent = l.min === l.max ? fmtEuro(l.min) : `${fmtEuro(l.min)} – ${fmtEuro(l.max)}`;
       }
@@ -358,20 +384,26 @@
     if (res.maintPlan.price > 0) {
       const liM = document.createElement('li');
       const spM = document.createElement('span');
-      spM.textContent = `Maintenance · Forfait ${res.maintPlan.name}`;
+      spM.textContent = (T.maintLine || 'Maintenance · Forfait {name}').replace('{name}', res.maintPlan.name);
       const bM = document.createElement('b');
-      bM.textContent = `${fmtEuro(res.maintPlan.price)}/mois`;
+      bM.textContent = `${fmtEuro(res.maintPlan.price)}${T.perMonthLong || '/mois'}`;
       liM.appendChild(spM);
       liM.appendChild(bM);
       linesEl.appendChild(liM);
     }
 
     if (mobDelayEl) mobDelayEl.textContent = res.delayLabel;
-    if (mobRangeEl) mobRangeEl.textContent = `${fmtEuro(dispMin)} – ${fmtEuro(dispMax)} ${state.taxMode.toUpperCase()}`;
+    if (mobRangeEl) mobRangeEl.textContent = `${fmtEuro(dispMin)} – ${fmtEuro(dispMax)} ${state.taxMode === 'ttc' ? ttcUnit : htUnit}`;
 
     if (contactLink) {
       const summaryLines = res.lines.map((l) => `- ${l.title}`).join('\n');
-      const msg = `Bonjour,\nVoici l'estimation configurée sur votre simulateur (${quoteRef}) :\n${summaryLines}\nFourchette : ${fmtEuro(res.minHT)} à ${fmtEuro(res.maxHT)} HT (${res.delayLabel}).`;
+      const msgTpl = T.msgHello || "Bonjour,\nVoici l'estimation configurée sur votre simulateur ({ref}) :\n{lines}\nFourchette : {min} à {max} HT ({delay}).";
+      const msg = msgTpl
+        .replace('{ref}', quoteRef)
+        .replace('{lines}', summaryLines)
+        .replace('{min}', fmtEuro(res.minHT))
+        .replace('{max}', fmtEuro(res.maxHT))
+        .replace('{delay}', res.delayLabel);
       const qs = new URLSearchParams({
         service: res.svc.code,
         offre: String(res.tier.name).trim(),
@@ -383,7 +415,6 @@
     }
   };
 
-  // Événements Étape 1 : Services
   svcWrap.querySelectorAll('[data-sim-svc]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const code = btn.getAttribute('data-sim-svc');
@@ -404,25 +435,15 @@
     });
   });
 
-  // Curseur de pages
   if (pagesInput) {
     pagesInput.addEventListener('input', () => {
       state.pages = parseInt(pagesInput.value, 10) || 1;
       const svc = schema.services[state.service];
-      const unitWord = svc.code === 'app' || svc.code === 'ux' ? (state.pages > 1 ? 'écrans' : 'écran') : (state.pages > 1 ? 'pages' : 'page');
-      pagesOut.textContent = `${state.pages} ${unitWord}`;
-      const inc = (svc.pages_inc && svc.pages_inc[state.tier]) ? svc.pages_inc[state.tier] : svc.pages_def;
-      if (state.pages <= inc) {
-        pagesHint.textContent = `Jusqu’à ${inc} ${unitWord} inclus dans ce palier sans supplément.`;
-      } else {
-        const extra = state.pages - inc;
-        pagesHint.textContent = `${inc} inclus dans le palier + ${extra} supplémentaire${extra > 1 ? 's' : ''} pris en compte dans l’estimation.`;
-      }
+      updatePagesHint(svc);
       renderAll();
     });
   }
 
-  // Étape 3 : Options
   optWrap.querySelectorAll('[data-sim-opt]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const key = btn.getAttribute('data-sim-opt');
@@ -437,7 +458,6 @@
     });
   });
 
-  // Étape 4 : Cadence
   urgWrap.querySelectorAll('[data-sim-urg]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const k = btn.getAttribute('data-sim-urg');
@@ -452,7 +472,6 @@
     });
   });
 
-  // Étape 4 : Maintenance
   maintWrap.querySelectorAll('[data-sim-maint-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const id = btn.getAttribute('data-sim-maint-id') || 'none';
@@ -466,7 +485,6 @@
     });
   });
 
-  // Switch HT / TTC
   taxBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       state.taxMode = btn.getAttribute('data-sim-tax') === 'ttc' ? 'ttc' : 'ht';
@@ -479,7 +497,6 @@
     });
   });
 
-  // Réinitialisation
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       state.service = 'web';
@@ -533,7 +550,6 @@
     };
   };
 
-  // Téléchargement direct du devis PDF natif
   const downloadPdf = () => {
     if (!pdfForm || !pdfPayloadInput) return;
     const payload = collectConfigPayload();
@@ -552,7 +568,6 @@
     statusEl.textContent = msg;
   };
 
-  // Envoi en 1 clic vers Demandes de devis (contact_requests)
   if (leadForm) {
     leadForm.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -560,24 +575,24 @@
 
       const payload = collectConfigPayload();
       if (!payload.name) {
-        showStatus('Veuillez renseigner votre nom et prénom.');
+        showStatus(T.errName || 'Veuillez renseigner votre nom et prénom.');
         leadForm.querySelector('input[name="name"]')?.focus();
         return;
       }
       if (!payload.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
-        showStatus('Veuillez renseigner une adresse e-mail professionnelle valide.');
+        showStatus(T.errEmail || 'Veuillez renseigner une adresse e-mail professionnelle valide.');
         leadForm.querySelector('input[name="email"]')?.focus();
         return;
       }
       if (!payload.consent) {
-        showStatus('Veuillez cocher la case d’accord pour que notre équipe puisse vous recontacter.');
+        showStatus(T.errConsent || 'Veuillez cocher la case d’accord pour que notre équipe puisse vous recontacter.');
         return;
       }
 
       submitBtn.disabled = true;
       const lbl = submitBtn.querySelector('span');
       const prevText = lbl ? lbl.textContent : '';
-      if (lbl) lbl.textContent = 'Transmission en cours…';
+      if (lbl) lbl.textContent = T.sending || 'Transmission en cours…';
 
       try {
         const res = await fetch(leadEndpoint, {
@@ -591,7 +606,7 @@
         });
         const data = await res.json().catch(() => null);
         if (!res.ok || !data || !data.ok) {
-          showStatus((data && data.message) ? data.message : 'L’envoi n’a pas abouti. Vous pouvez télécharger votre PDF ci-dessus.');
+          showStatus((data && data.message) ? data.message : (T.errSend || 'L’envoi n’a pas abouti. Vous pouvez télécharger votre PDF ci-dessus.'));
           return;
         }
 
@@ -605,9 +620,9 @@
           root.setAttribute('data-ref', quoteRef);
         }
 
-        showStatus(data.message || 'Votre estimation a bien été transmise à notre équipe !', true);
+        showStatus(data.message || T.savedOk || 'Votre estimation a bien été transmise à notre équipe !', true);
       } catch (_) {
-        showStatus('Connexion momentanément indisponible. Vous pouvez télécharger votre devis PDF ou réessayer.');
+        showStatus(T.errNet || 'Connexion momentanément indisponible. Vous pouvez télécharger votre devis PDF ou réessayer.');
       } finally {
         submitBtn.disabled = false;
         if (lbl && prevText) lbl.textContent = prevText;
@@ -615,7 +630,6 @@
     });
   }
 
-  // Masquage intelligent de la barre mobile quand le cockpit ou le bas de page est visible
   if (mobileBar && 'IntersectionObserver' in window) {
     let simInView = false;
     let formInView = false;
@@ -635,7 +649,6 @@
     if (leadForm) obsForm.observe(leadForm);
   }
 
-  // Pré-sélection éventuelle via paramètre d'URL ?service=shop|app|ai|web|ux
   const urlSvc = new URLSearchParams(window.location.search).get('service');
   if (urlSvc && schema.services[urlSvc]) {
     state.service = urlSvc;

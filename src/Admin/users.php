@@ -7,6 +7,10 @@ declare(strict_types=1);
 const ADMIN_DUMMY_HASH = '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
 const PVS_AUTH_SESSION = 'pvs_auth';
 
+function admin_pw_fingerprint(string $passwordHash): string {
+  return substr(hash('sha256', 'pvs-pwh|'.$passwordHash), 0, 32);
+}
+
 /**
  * Retourne l'utilisateur administrateur actuellement connecté (avec son jeton CSRF)
  * lorsqu'il visite le site public, sans perturber la session publique (PHPSESSID).
@@ -23,7 +27,7 @@ function pvs_public_admin(): ?array {
   $prevId    = session_id();
   if ($wasActive) session_write_close();
 
-  $ok = false; $uid = 0; $csrf = '';
+  $ok = false; $uid = 0; $csrf = ''; $sessPwh = null; $expired = false;
   try {
     session_name(PVS_AUTH_SESSION);
     session_id($sid);
@@ -31,7 +35,13 @@ function pvs_public_admin(): ?array {
     if (@session_start(['use_cookies' => false, 'use_only_cookies' => false, 'use_strict_mode' => false])) {
       $ok = !empty($_SESSION['ok']);
       $uid = (int)($_SESSION['uid'] ?? 0);
-      if ($ok && $uid > 0) {
+      if (isset($_SESSION['last_seen']) && (time() - (int)$_SESSION['last_seen']) > 7200) {
+        $expired = true;
+      }
+      if (isset($_SESSION['pwh']) && is_string($_SESSION['pwh'])) {
+        $sessPwh = $_SESSION['pwh'];
+      }
+      if ($ok && $uid > 0 && !$expired) {
         $csrf = (string)($_SESSION['csrf'] ??= bin2hex(random_bytes(16)));
       }
       session_write_close();
@@ -44,9 +54,12 @@ function pvs_public_admin(): ?array {
   if ($prevId !== '') session_id($prevId);
   if ($wasActive) @session_start(['use_cookies' => false]);
 
-  if (!$ok || $uid <= 0) return $cached = null;
+  if (!$ok || $uid <= 0 || $expired) return $cached = null;
   $user = admin_user_find($uid);
   if ($user === null || !$user['is_active']) return $cached = null;
+  if ($sessPwh !== null && !hash_equals($sessPwh, admin_pw_fingerprint($user['password_hash']))) {
+    return $cached = null;
+  }
   $user['csrf'] = $csrf;
   return $cached = $user;
 }
@@ -243,6 +256,12 @@ function admin_user_update(int $id, string $firstName, string $lastName, string 
     $hash = password_hash($newPassword, PASSWORD_DEFAULT);
     $st = cms_db()->prepare('UPDATE admin_users SET first_name = :fn, last_name = :ln, name = :nm, email = :em, password_hash = :ph WHERE id = :id');
     $ok = $st->execute(['fn' => $fn, 'ln' => $ln, 'nm' => $full, 'em' => $em, 'ph' => $hash, 'id' => $id]);
+    // Si l'administrateur modifie son propre mot de passe, maintenir sa session courante et révoquer toutes les autres
+    if ($ok && session_status() === PHP_SESSION_ACTIVE && (int)($_SESSION['uid'] ?? 0) === $id) {
+      session_regenerate_id(true);
+      $_SESSION['pwh']      = admin_pw_fingerprint($hash);
+      $_SESSION['regen_at'] = time();
+    }
   } else {
     $st = cms_db()->prepare('UPDATE admin_users SET first_name = :fn, last_name = :ln, name = :nm, email = :em WHERE id = :id');
     $ok = $st->execute(['fn' => $fn, 'ln' => $ln, 'nm' => $full, 'em' => $em, 'id' => $id]);
