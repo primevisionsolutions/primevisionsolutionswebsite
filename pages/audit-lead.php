@@ -19,8 +19,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
   pvs_audit_lead_reply(405, ['ok' => false, 'message' => 'Méthode non autorisée.']);
 }
 
-$raw = file_get_contents('php://input');
-$input = json_decode($raw ?: '', true);
+$input = Security::readJsonBody(262144, 24);
 if (!is_array($input)) {
   pvs_audit_lead_reply(400, ['ok' => false, 'message' => 'Données invalides.']);
 }
@@ -36,7 +35,7 @@ if (!empty($input['website'])) {
 
 $now = time();
 $recent = array_values(array_filter($_SESSION['pvs_audit_leads'] ?? [], static fn($t) => is_int($t) && $t > $now - 3600));
-if (count($recent) >= 6) {
+if (count($recent) >= 6 || !Security::rateLimit('audit-lead', 8, 3600)) {
   pvs_audit_lead_reply(429, ['ok' => false, 'message' => 'Trop de demandes envoyées récemment. Patientez quelques minutes.']);
 }
 
@@ -118,9 +117,11 @@ $mailBody = "Nouvelle demande d’analyse expert issue de l’Outil d’Audit Gr
   . "\n".$summaryText."\n\n"
   . "Consentement donné le : ".date('Y-m-d H:i:s');
 
-$encodedSub = function_exists('mb_encode_mimeheader') ? mb_encode_mimeheader($subjectText, 'UTF-8') : $subjectText;
-$headers    = "From: Prime Vision Solutions <{$recipient}>\r\nReply-To: {$email}\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8";
-$mailSent   = @mail($recipient, $encodedSub, $mailBody, $headers);
+$safeRecip  = Security::cleanEmailHeader($recipient);
+$safeReply  = Security::cleanEmailHeader($email);
+$encodedSub = function_exists('mb_encode_mimeheader') ? mb_encode_mimeheader(Security::cleanEmailHeader($subjectText), 'UTF-8') : Security::cleanEmailHeader($subjectText);
+$headers    = "From: Prime Vision Solutions <{$safeRecip}>\r\nReply-To: {$safeReply}\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8";
+$mailSent   = @mail($safeRecip, $encodedSub, $mailBody, $headers);
 
 if (!$dbOn && !$mailSent) {
   pvs_audit_lead_reply(503, ['ok' => false, 'message' => 'Envoi indisponible hors-ligne sans base MySQL active. Votre rapport PDF reste téléchargeable immédiatement.']);

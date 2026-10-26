@@ -27,27 +27,61 @@ function pvs_audit_verify(array $report, string $sig): bool {
 }
 
 /**
- * Vérifie qu'une IP est strictement publique (bloque loopback, LAN, link-local, metadata cloud).
+ * Vérifie qu'une IP est strictement publique (bloque loopback, LAN, link-local, metadata cloud,
+ * CGNAT RFC 6598, benchmark RFC 2544, IPv4-mapped IPv6, NAT64, 6to4 et Teredo).
  */
 function pvs_audit_is_public_ip(string $ip): bool {
   if (!filter_var($ip, FILTER_VALIDATE_IP)) {
     return false;
   }
-  return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+  if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+    return false;
+  }
+  $bin = @inet_pton($ip);
+  if ($bin === false) {
+    return false;
+  }
+  if (strlen($bin) === 4) {
+    $b0 = ord($bin[0]);
+    $b1 = ord($bin[1]);
+    // 100.64.0.0/10 (Carrier-Grade NAT / VPC internes)
+    if ($b0 === 100 && ($b1 & 0xC0) === 64) return false;
+    // 198.18.0.0/15 (Benchmarking RFC 2544)
+    if ($b0 === 198 && ($b1 === 18 || $b1 === 19)) return false;
+  } elseif (strlen($bin) === 16) {
+    // ::ffff:0:0/96 (IPv4-mapped IPv6) ou ::0.0.0.0/96 (IPv4-compatible)
+    if (substr($bin, 0, 12) === str_repeat("\x00", 10)."\xff\xff" || substr($bin, 0, 12) === str_repeat("\x00", 12)) {
+      $v4 = @inet_ntop(substr($bin, 12, 4));
+      return is_string($v4) && pvs_audit_is_public_ip($v4);
+    }
+    // 64:ff9b::/96 ou 64:ff9b:1::/48 (NAT64)
+    if (substr($bin, 0, 4) === "\x00\x64\xff\x9b") return false;
+    // 2002::/16 (6to4 — les octets 2..5 contiennent une IPv4 encapsulée)
+    if (substr($bin, 0, 2) === "\x20\x02") {
+      $v4 = @inet_ntop(substr($bin, 2, 4));
+      return is_string($v4) && pvs_audit_is_public_ip($v4);
+    }
+    // 2001:0000::/32 (Teredo)
+    if (substr($bin, 0, 4) === "\x20\x01\x00\x00") return false;
+  }
+  return true;
 }
 
 /**
  * Résout un nom d'hôte et retourne la première IP publique valide (ou null si interne/invalide).
+ * Vérifie à la fois les enregistrements A et AAAA : si l'un d'eux pointe vers une IP non publique, le domaine est rejeté.
  */
 function pvs_audit_resolve_public_ip(string $host): ?string {
   $host = rtrim(strtolower(trim($host)), '.');
-  if ($host === '' || $host === 'localhost' || str_ends_with($host, '.local') || str_ends_with($host, '.internal') || str_ends_with($host, '.localhost')) {
+  if ($host === '' || $host === 'localhost' || str_ends_with($host, '.local') || str_ends_with($host, '.internal') || str_ends_with($host, '.localhost') || str_ends_with($host, '.lan') || str_ends_with($host, '.home.arpa')) {
     return null;
   }
 
   if (filter_var($host, FILTER_VALIDATE_IP)) {
     return pvs_audit_is_public_ip($host) ? $host : null;
   }
+
+  $candidateIp = null;
 
   $ips = @gethostbynamel($host);
   if (is_array($ips) && $ips) {
@@ -56,7 +90,7 @@ function pvs_audit_resolve_public_ip(string $host): ?string {
         return null;
       }
     }
-    return $ips[0];
+    $candidateIp = $ips[0];
   }
 
   if (function_exists('dns_get_record')) {
@@ -68,14 +102,16 @@ function pvs_audit_resolve_public_ip(string $host): ?string {
           return null;
         }
       }
-      $first6 = (string)($aaaa[0]['ipv6'] ?? '');
-      if ($first6 !== '' && pvs_audit_is_public_ip($first6)) {
-        return $first6;
+      if ($candidateIp === null) {
+        $first6 = (string)($aaaa[0]['ipv6'] ?? '');
+        if ($first6 !== '' && pvs_audit_is_public_ip($first6)) {
+          $candidateIp = $first6;
+        }
       }
     }
   }
 
-  return null;
+  return $candidateIp;
 }
 
 /**
@@ -218,22 +254,32 @@ function pvs_audit_http_get(string $url, int $timeoutSec = 7, int $maxBytes = 15
         return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => (int)round((microtime(true) - $totalStart) * 1000), 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => $errStr !== '' ? $errStr : 'Connexion au serveur impossible.'];
       }
     } else {
+      // Épinglage de l'IP résolue ($pubIp) pour éliminer tout risque de DNS Rebinding TOCTOU sans cURL
+      $safeHost = (string)preg_replace('/[^a-z0-9.\-]/i', '', $host);
+      $ipHost   = str_contains($pubIp, ':') ? "[{$pubIp}]" : $pubIp;
+      $reqPath  = (string)($parts['path'] ?? '/');
+      if ($reqPath === '') $reqPath = '/';
+      if (isset($parts['query']) && $parts['query'] !== '') {
+        $reqPath .= '?'.$parts['query'];
+      }
+      $pinnedUrl = $scheme.'://'.$ipHost.(!in_array($port, [80, 443], true) ? ':'.$port : '').$reqPath;
+
       $ctx = stream_context_create([
         'http' => [
           'method'          => 'GET',
           'timeout'         => $timeoutSec,
           'follow_location' => 0,
           'ignore_errors'   => true,
-          'header'          => "User-Agent: Mozilla/5.0 (compatible; PrimeVisionAudit/1.0; +https://primevisionsolutions.fr/audit-gratuit)\r\nAccept: text/html,application/xhtml+xml,*/*\r\nAccept-Language: fr-FR,fr;q=0.9\r\nConnection: close\r\n",
+          'header'          => "Host: {$safeHost}\r\nUser-Agent: Mozilla/5.0 (compatible; PrimeVisionAudit/1.0; +https://primevisionsolutions.fr/audit-gratuit)\r\nAccept: text/html,application/xhtml+xml,*/*\r\nAccept-Language: fr-FR,fr;q=0.9\r\nConnection: close\r\n",
         ],
         'ssl' => [
           'verify_peer'      => true,
           'verify_peer_name' => true,
           'SNI_enabled'      => true,
-          'peer_name'        => $host,
+          'peer_name'        => $safeHost,
         ],
       ]);
-      $fp = @fopen($currentUrl, 'rb', false, $ctx);
+      $fp = @fopen($pinnedUrl, 'rb', false, $ctx);
       if ($fp === false) {
         return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => (int)round((microtime(true) - $totalStart) * 1000), 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => 'Serveur distant injoignable ou certificat SSL invalide.'];
       }
@@ -264,7 +310,11 @@ function pvs_audit_http_get(string $url, int $timeoutSec = 7, int $maxBytes = 15
       } elseif (!preg_match('~^https?://~i', $loc)) {
         $loc = $scheme.'://'.$host.'/'.ltrim($loc, '/');
       }
-      $currentUrl = $loc;
+      $normRedirect = pvs_audit_normalize_url($loc);
+      if (!$normRedirect['ok'] || !empty($normRedirect['demo'])) {
+        return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => (int)round((microtime(true) - $totalStart) * 1000), 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => 'Redirection vers une adresse non autorisée.'];
+      }
+      $currentUrl = (string)$normRedirect['url'];
       $redirects++;
       continue;
     }

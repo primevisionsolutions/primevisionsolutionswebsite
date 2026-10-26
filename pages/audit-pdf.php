@@ -12,22 +12,32 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
   exit;
 }
 
+$maxPdfBody = 262144;
 $input = null;
-if (isset($_POST['payload']) && is_string($_POST['payload'])) {
-  $input = json_decode($_POST['payload'], true);
+if (isset($_POST['payload']) && is_string($_POST['payload']) && strlen($_POST['payload']) <= $maxPdfBody) {
+  $input = json_decode($_POST['payload'], true, 24);
 } else {
-  $raw = file_get_contents('php://input');
-  $input = json_decode($raw ?: '', true);
-  if (!is_array($input) && is_string($raw) && $raw !== '') {
-    $parsedForm = [];
-    parse_str($raw, $parsedForm);
-    if (isset($parsedForm['payload']) && is_string($parsedForm['payload'])) {
-      $input = json_decode($parsedForm['payload'], true);
-      if (!isset($_POST['csrf']) && isset($parsedForm['csrf'])) {
-        $_POST['csrf'] = (string)$parsedForm['csrf'];
+  $raw = file_get_contents('php://input', false, null, 0, $maxPdfBody + 1);
+  if (is_string($raw) && $raw !== '' && strlen($raw) <= $maxPdfBody) {
+    $input = json_decode($raw, true, 24);
+    if (!is_array($input)) {
+      $parsedForm = [];
+      parse_str($raw, $parsedForm);
+      if (isset($parsedForm['payload']) && is_string($parsedForm['payload'])) {
+        $input = json_decode($parsedForm['payload'], true, 24);
+        if (!isset($_POST['csrf']) && isset($parsedForm['csrf'])) {
+          $_POST['csrf'] = (string)$parsedForm['csrf'];
+        }
       }
     }
   }
+}
+
+if (!Security::rateLimit('audit-pdf', 25, 600)) {
+  http_response_code(429);
+  header('Content-Type: text/plain; charset=utf-8');
+  echo 'Trop de téléchargements rapprochés. Patientez un instant.';
+  exit;
 }
 
 if (!is_array($input)) {

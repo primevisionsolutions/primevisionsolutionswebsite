@@ -1,6 +1,6 @@
 <?php
 require dirname(__DIR__, 2).'/src/Admin/lib.php';
-need_login();
+need_super_admin();
 
 $me = current_admin();
 $myId = (int)($me['id'] ?? 0);

@@ -39,6 +39,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
   if (!hash_equals((string)$_SESSION['t'], $post('t'))) $err['form'] = 'Votre session a expiré. Rechargez la page puis renvoyez le message.';
   elseif (!empty($_POST['website'])) { $_SESSION['ct_ok'] = ['svc'=>'', 'email'=>'', 'mail'=>true]; $go(); } // robot : on ignore silencieusement
+  elseif (!Security::rateLimit('contact-form', 6, 600)) $err['form'] = 'Trop de demandes envoyées récemment. Veuillez patienter quelques minutes avant de réessayer.';
   else {
     if ($v['nom'] === '') $err['nom'] = t('ct.e.nom');
     elseif (mb_strlen($v['nom']) > 190) $err['nom'] = t('ct.e.nom');
@@ -55,6 +56,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     } else {
       $ans = trim($post('captcha'));
       if (!isset($_SESSION['ca']) || !ctype_digit($ans) || (int)$ans !== (int)$_SESSION['ca']) $err['captcha'] = t('ct.e.captcha');
+      unset($_SESSION['ca']); // défi à usage unique
     }
 
     if (!$err) {
@@ -67,9 +69,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
       if ($v['site'] !== '')  $qual[] = 'Site actuel : '.$v['site'];
       if ($v['offre'] !== '') $qual[] = 'Offre qui m’intéresse : '.$v['offre'];
       $dbMessage = $v['message']."\n\n---\n".implode("\n", $qual);
-      $body = "Nom : {$v['nom']}\nE-mail : {$v['email']}\nTéléphone : {$v['tel']}\nEntreprise : {$v['entreprise']}\nService : $svc\n".implode("\n", $qual)."\n\n".$v['message'];
-      $headers = "From: ".MAIL."\r\nReply-To: {$v['email']}\r\nContent-Type: text/plain; charset=UTF-8";
-      $subject = mb_encode_mimeheader("Demande de devis : $svc", 'UTF-8');
+      $safeFrom  = Security::cleanEmailHeader(MAIL);
+      $safeReply = Security::cleanEmailHeader($v['email']);
+      $body = "Nom : {$v['nom']}\nE-mail : {$safeReply}\nTéléphone : {$v['tel']}\nEntreprise : {$v['entreprise']}\nService : $svc\n".implode("\n", $qual)."\n\n".$v['message'];
+      $headers = "From: ".$safeFrom."\r\nReply-To: {$safeReply}\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8";
+      $subject = mb_encode_mimeheader(Security::cleanEmailHeader("Demande de devis : $svc"), 'UTF-8');
       $dbOn = function_exists('cms_db_enabled') && cms_db_enabled(); $stored = true;
       if ($dbOn) {
         try {

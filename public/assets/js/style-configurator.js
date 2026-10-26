@@ -346,8 +346,9 @@
 
     const formBadge = document.getElementById('sc-form-badge');
     if (formBadge) {
-      formBadge.innerHTML = 'Configuration jointe : <strong>' +
-        MOODS[state.mood] + ' · ' + PALETTES[state.palette].label + ' · ' + featCountTxt + '</strong>';
+      const strong = document.createElement('strong');
+      strong.textContent = MOODS[state.mood] + ' · ' + PALETTES[state.palette].label + ' · ' + featCountTxt;
+      formBadge.replaceChildren(document.createTextNode('Configuration jointe : '), strong);
     }
 
     const prefillLink = document.getElementById('sc-contact-prefill');

@@ -27,9 +27,13 @@ function nl_ready(): bool {
 }
 
 function nl_mail(string $to, string $subject, string $body): bool {
-  $headers = 'From: '.SITE.' <'.MAIL.">\r\nReply-To: ".MAIL."\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8";
-  $subject = function_exists('mb_encode_mimeheader') ? mb_encode_mimeheader($subject, 'UTF-8') : $subject;
-  $sent = @mail($to, $subject, $body, $headers);
+  $safeTo   = Security::cleanEmailHeader($to);
+  $safeFrom = Security::cleanEmailHeader(MAIL);
+  $safeSite = Security::cleanEmailHeader(SITE);
+  if ($safeTo === '' || !filter_var($safeTo, FILTER_VALIDATE_EMAIL)) return false;
+  $headers = 'From: '.$safeSite.' <'.$safeFrom.">\r\nReply-To: ".$safeFrom."\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8";
+  $subject = function_exists('mb_encode_mimeheader') ? mb_encode_mimeheader(Security::cleanEmailHeader($subject), 'UTF-8') : Security::cleanEmailHeader($subject);
+  $sent = @mail($safeTo, $subject, $body, $headers);
   if (!$sent) error_log('Newsletter : mail() a échoué.');
   return $sent;
 }

@@ -31,8 +31,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($up && !in_array($up['error'], [UPLOAD_ERR_OK, UPLOAD_ERR_NO_FILE], true)) $errs[] = 'Échec du téléversement (fichier trop lourd ?).';
     if ($new && !$has && !$errs) $errs[] = 'Ajoutez le logo du client.';
     if ($has) {
-      $t = @getimagesize($up['tmp_name']); $ext = [IMAGETYPE_JPEG=>'jpg', IMAGETYPE_PNG=>'png', IMAGETYPE_WEBP=>'webp'][$t[2] ?? 0] ?? null;
-      if (!$ext || $up['size'] > 2 * 1024 * 1024) $errs[] = 'Logo refusé : JPG, PNG ou WebP, 2 Mo maximum.';
+      $ext = Security::validateUploadedImage((string)$up['tmp_name'], (int)$up['size'], 2 * 1024 * 1024);
+      if (!$ext) $errs[] = 'Logo refusé : JPG, PNG ou WebP valide (2 Mo et 8000×8000 px maximum).';
     }
     if (!$errs && $has) {
       if (!is_dir($dir)) @mkdir($dir, 0755, true);

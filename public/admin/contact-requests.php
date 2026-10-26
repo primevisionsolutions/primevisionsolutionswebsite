@@ -26,9 +26,11 @@ if ($dbReady) {
     if ($f !== '') { $where .= ' AND status = :st'; $args['st'] = $f; }
     if ($q !== '') { $where .= ' AND (name LIKE :q OR email LIKE :q OR company LIKE :q OR subject LIKE :q OR message LIKE :q)'; $args['q'] = '%'.addcslashes($q, '%_\\').'%'; }
 
-    if (($_GET['export'] ?? '') === '1') { // CSV (séparateur « ; », UTF-8 avec BOM pour Excel, protégé contre l'injection de formules)
-      $safe = fn($v) => preg_match('/^[=+\-@\t\r]/', (string)$v) ? "'".$v : (string)$v;
+    if (($_GET['export'] ?? '') === '1') { // CSV (séparateur « ; », UTF-8 avec BOM pour Excel, protégé contre l'injection de formules / DDE)
+      $safe = fn($v) => preg_match('/^[\s\x00-\x1F]*[=+\-@|]/', (string)$v) ? "'".$v : (string)$v;
       header('Content-Type: text/csv; charset=utf-8');
+      header('X-Content-Type-Options: nosniff');
+      header('Cache-Control: private, no-store');
       header('Content-Disposition: attachment; filename="demandes-devis-'.date('Y-m-d').'.csv"');
       $out = fopen('php://output', 'w'); fwrite($out, "\xEF\xBB\xBF");
       fputcsv($out, ['date', 'nom', 'email', 'telephone', 'entreprise', 'service', 'statut', 'sujet', 'message', 'notes'], ';');

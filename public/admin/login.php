@@ -32,8 +32,11 @@ if ($dbReady && $_SERVER['REQUEST_METHOD'] === 'POST') {
       unset($att[$ipKey]);
       cms_save('attempts.json', $att);
       session_regenerate_id(true);
-      $_SESSION['ok'] = 1;
-      $_SESSION['uid'] = $user['id'];
+      $_SESSION['ok']        = 1;
+      $_SESSION['uid']       = $user['id'];
+      $_SESSION['pwh']       = admin_pw_fingerprint($user['password_hash']);
+      $_SESSION['last_seen'] = $now;
+      $_SESSION['regen_at']  = $now;
       unset($_SESSION['csrf']);
       $GLOBALS['__adm_user'] = $user;
       admin_audit('user.login', (string)$user['id'], ['email' => $user['email']]);

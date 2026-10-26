@@ -387,7 +387,7 @@ function pvs_boot_locale(): string {
         setcookie(PVS_LANG_COOKIE, $chosen, [
           'expires'  => time() + 180 * 86400,
           'path'     => (defined('PVS_BASE') && PVS_BASE !== '') ? PVS_BASE : '/',
-          'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+          'secure'   => function_exists('pvs_is_https') ? pvs_is_https() : (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
           'httponly' => true,
           'samesite' => 'Lax',
         ]);
@@ -511,8 +511,19 @@ function pvs_texts_flat_defs(): array {
 
 /**
  * Nettoyage strict d'un texte ou titre éditable : AUCUN HTML ni CSS autorisé pour préserver le style du site.
+ * Accepte les deux signatures :
+ *   - pvs_clean_plain_text($val, bool $multiline, int $maxLen)
+ *   - pvs_clean_plain_text($val, int $maxLen, bool $singleLine)
  */
-function pvs_clean_plain_text(string $val, int $maxLen = 500, bool $singleLine = true): string {
+function pvs_clean_plain_text(string $val, bool|int $multilineOrMax = false, int|bool $maxLenOrSingle = 500): string {
+  if (is_bool($multilineOrMax)) {
+    $singleLine = !$multilineOrMax;
+    $maxLen     = is_int($maxLenOrSingle) && $maxLenOrSingle > 0 ? $maxLenOrSingle : 500;
+  } else {
+    $maxLen     = $multilineOrMax > 0 ? $multilineOrMax : 500;
+    $singleLine = is_bool($maxLenOrSingle) ? $maxLenOrSingle : true;
+  }
+
   // Supprime tout bloc <script> ou <style> et son contenu avant strip_tags
   $val = (string)preg_replace('#<(script|style)\b[^>]*>.*?</\1>#isu', '', $val);
   $val = strip_tags($val);
@@ -524,8 +535,8 @@ function pvs_clean_plain_text(string $val, int $maxLen = 500, bool $singleLine =
     $val = (string)preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/u', '', $val);
     $val = trim($val);
   }
-  if ($maxLen > 0 && mb_strlen($val) > $maxLen) {
-    $val = mb_substr($val, 0, $maxLen);
+  if ($maxLen > 0 && mb_strlen($val, 'UTF-8') > $maxLen) {
+    $val = mb_substr($val, 0, $maxLen, 'UTF-8');
   }
   return $val;
 }

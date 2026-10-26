@@ -12,11 +12,13 @@ if ($ready) {
   try {
     $db = cms_db();
     if (($_GET['export'] ?? '') === '1') { // CSV des abonnés confirmés (séparateur « ; », UTF-8 avec BOM pour Excel)
-      $safe = fn($v) => preg_match('/^[=+\-@\t\r]/', (string)$v) ? "'".$v : (string)$v; // anti-injection de formules
+      $safe = fn($v) => preg_match('/^[\s\x00-\x1F]*[=+\-@|]/', (string)$v) ? "'".$v : (string)$v; // anti-injection de formules / DDE
       header('Content-Type: text/csv; charset=utf-8');
+      header('X-Content-Type-Options: nosniff');
+      header('Cache-Control: private, no-store');
       header('Content-Disposition: attachment; filename="newsletter-abonnes-'.date('Y-m-d').'.csv"');
       $out = fopen('php://output', 'w'); fwrite($out, "\xEF\xBB\xBF"); fputcsv($out, ['email', 'confirme_le', 'source'], ';');
-      foreach ($db->query("SELECT email, confirmed_at, source FROM newsletter_subscribers WHERE status = 'confirmed' ORDER BY email") as $r) fputcsv($out, [$safe($r['email']), $r['confirmed_at'], $r['source']], ';');
+      foreach ($db->query("SELECT email, confirmed_at, source FROM newsletter_subscribers WHERE status = 'confirmed' ORDER BY email") as $r) fputcsv($out, array_map($safe, [$r['email'], $r['confirmed_at'] ?? '', $r['source'] ?? '']), ';');
       fclose($out); exit;
     }
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {

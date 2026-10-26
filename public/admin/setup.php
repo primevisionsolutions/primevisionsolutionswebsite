@@ -15,14 +15,17 @@ $kf = STORAGE_PATH.'/data/install-key.txt';
 if ($cfgKey === '' && !$hasLegacyHash) {
   if (!is_file($kf) && pvs_is_local()) {
     @is_dir(dirname($kf)) || @mkdir(dirname($kf), 0750, true);
-    @file_put_contents($kf, bin2hex(random_bytes(16))."\n");
+    @file_put_contents($kf, bin2hex(random_bytes(16))."\n", LOCK_EX);
+    @chmod($kf, 0600);
   }
 }
 $expectedKey = $cfgKey !== '' ? $cfgKey : (is_file($kf) ? trim((string)file_get_contents($kf)) : '');
 $canInitialize = ($expectedKey !== '' || $hasLegacyHash);
 
-$errs = [];
-$vals = ['last_name' => '', 'first_name' => '', 'email' => ''];
+$ipKey = hash('sha256', 'setup|'.($_SERVER['REMOTE_ADDR'] ?? '?'));
+$now   = time();
+$errs  = [];
+$vals  = ['last_name' => '', 'first_name' => '', 'email' => ''];
 
 if ($canInitialize && $_SERVER['REQUEST_METHOD'] === 'POST') {
   $vals = [
@@ -30,30 +33,42 @@ if ($canInitialize && $_SERVER['REQUEST_METHOD'] === 'POST') {
     'first_name' => p('first_name'),
     'email'      => p('email'),
   ];
-  $secret = p('key');
-  $keyValid = ($expectedKey !== '' && hash_equals($expectedKey, $secret))
-           || ($hasLegacyHash && password_verify((string)($_POST['key'] ?? ''), $legacyAdmin['hash']));
+  $att    = array_filter(cms_json('attempts.json'), fn($x) => is_array($x) && (($x['t'] ?? 0) > $now - 900));
+  $curAtt = $att[$ipKey] ?? ['n' => 0, 't' => 0];
 
   if (!csrf_ok()) {
     $errs[] = 'La session a expiré, rechargez la page.';
-  } elseif (!$keyValid) {
-    $errs[] = $hasLegacyHash
-      ? 'Code d’installation ou ancien mot de passe administrateur incorrect.'
-      : 'Code d’installation incorrect.';
+  } elseif (($curAtt['n'] ?? 0) >= 5 || !Security::rateLimit('admin-setup', 6, 900)) {
+    $errs[] = 'Trop d’essais infructueux. Réessayez dans 15 minutes.';
   } else {
-    $errs = admin_user_validate([
-      'last_name'        => $vals['last_name'],
-      'first_name'       => $vals['first_name'],
-      'email'            => $vals['email'],
-      'password'         => (string)($_POST['pw'] ?? ''),
-      'password_confirm' => (string)($_POST['pw2'] ?? ''),
-    ], null, true);
+    $secret = p('key');
+    $keyValid = ($expectedKey !== '' && hash_equals($expectedKey, $secret))
+             || ($hasLegacyHash && password_verify((string)($_POST['key'] ?? ''), $legacyAdmin['hash']));
 
-    if (!$errs) {
-      admin_user_create($vals['first_name'], $vals['last_name'], $vals['email'], (string)$_POST['pw']);
-      if (is_file($kf)) @unlink($kf);
-      flash('Premier compte utilisateur créé. Vous pouvez maintenant vous connecter.');
-      go('/admin/login.php');
+    if (!$keyValid) {
+      $att[$ipKey] = ['n' => (int)($curAtt['n'] ?? 0) + 1, 't' => $now];
+      cms_save('attempts.json', $att);
+      usleep(300000);
+      $errs[] = $hasLegacyHash
+        ? 'Code d’installation ou ancien mot de passe administrateur incorrect.'
+        : 'Code d’installation incorrect.';
+    } else {
+      $errs = admin_user_validate([
+        'last_name'        => $vals['last_name'],
+        'first_name'       => $vals['first_name'],
+        'email'            => $vals['email'],
+        'password'         => (string)($_POST['pw'] ?? ''),
+        'password_confirm' => (string)($_POST['pw2'] ?? ''),
+      ], null, true);
+
+      if (!$errs) {
+        unset($att[$ipKey]);
+        cms_save('attempts.json', $att);
+        admin_user_create($vals['first_name'], $vals['last_name'], $vals['email'], (string)$_POST['pw']);
+        if (is_file($kf)) @unlink($kf);
+        flash('Premier compte utilisateur créé. Vous pouvez maintenant vous connecter.');
+        go('/admin/login.php');
+      }
     }
   }
 }
@@ -71,7 +86,7 @@ foreach ($errs as $e) echo '<p class="fl err">'.aico('alert').'<span>'.h($e).'</
   <input type="hidden" name="csrf" value="<?= csrf() ?>">
   <p class="mut">Créez le premier compte utilisateur dans la base de données. Les comptes suivants pourront être ajoutés directement depuis le tableau de bord.</p>
   <?php if (pvs_is_local() && $cfgKey === '' && $expectedKey !== ''): ?>
-    <p class="fl"><?= aico('check') ?><span>Environnement local détecté : code d’installation généré dans <code>storage/data/install-key.txt</code> → <code><?= h($expectedKey) ?></code></span></p>
+    <p class="fl"><?= aico('check') ?><span>Environnement local détecté : copiez le code d’installation généré dans le fichier privé <code>storage/data/install-key.txt</code>.</span></p>
   <?php endif; ?>
 
   <label for="setup-key"><?= $hasLegacyHash ? 'Code d’installation ou ancien mot de passe admin' : 'Code d’installation' ?></label>

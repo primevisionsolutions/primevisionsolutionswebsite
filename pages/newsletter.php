@@ -23,7 +23,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
   if ($post('website') !== '') $respond(true, $okMsg); // robot : on ignore silencieusement
   $now = time();
   $hits = array_values(array_filter((array)($_SESSION['nl_hits'] ?? []), fn($x) => is_int($x) && $x > $now - 3600));
-  if (count($hits) >= 5) $respond(false, 'Trop de tentatives. Réessayez dans un moment.', 429);
+  if (count($hits) >= 5 || !Security::rateLimit('newsletter-sub', 8, 3600)) $respond(false, 'Trop de tentatives. Réessayez dans un moment.', 429);
   $email = mb_strtolower($post('email'));
   if ($email === '' || mb_strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) $respond(false, 'Indiquez une adresse e-mail valide, par exemple nom@entreprise.fr.', 422);
   if ($post('consent') !== '1') $respond(false, 'Cochez la case pour confirmer votre accord.', 422);

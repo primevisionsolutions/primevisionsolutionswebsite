@@ -15,8 +15,7 @@ function pvs_chat_reply(int $status, array $data): never {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') pvs_chat_reply(405, ['ok'=>false,'message'=>'Méthode non autorisée.']);
 
-$raw = file_get_contents('php://input');
-$input = json_decode($raw ?: '', true);
+$input = Security::readJsonBody(32768);
 if (!is_array($input)) pvs_chat_reply(400, ['ok'=>false,'message'=>'La demande est illisible. Réessayez.']);
 
 $token = (string)($input['csrf'] ?? '');
@@ -27,7 +26,7 @@ if (!empty($input['website'])) pvs_chat_reply(200, ['ok'=>true,'message'=>'Merci
 
 $now = time();
 $recent = array_values(array_filter($_SESSION['pvs_chat_submits'] ?? [], fn($t) => is_int($t) && $t > $now - 3600));
-if (count($recent) >= 4) pvs_chat_reply(429, ['ok'=>false,'message'=>'Trop de demandes ont été envoyées. Réessayez dans un moment.']);
+if (count($recent) >= 4 || !Security::rateLimit('chatbot-lead', 8, 3600)) pvs_chat_reply(429, ['ok'=>false,'message'=>'Trop de demandes ont été envoyées. Réessayez dans un moment.']);
 
 $name  = trim((string)preg_replace('/[\r\n\x00-\x1F\x7F]+/u', ' ', (string)($input['name'] ?? '')));
 $phone = trim((string)preg_replace('/[\r\n\x00-\x1F\x7F]+/u', ' ', (string)($input['phone'] ?? '')));
@@ -95,9 +94,11 @@ $body = "Nouvelle demande de rendez-vous via l’assistant Prime Vision Solution
       . "E-mail : ".$clean($email)."\n"
       . "Service : ".$clean($serviceName)."\n\n"
       . $summary."\n\nConsentement donné le : ".date('Y-m-d H:i:s');
-$subject = function_exists('mb_encode_mimeheader') ? mb_encode_mimeheader($subjectText, 'UTF-8') : $subjectText;
-$headers = "From: Prime Vision Solutions <".$recipient.">\r\nReply-To: ".$clean($email)."\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8";
-$mailSent = @mail($recipient, $subject, $body, $headers);
+$safeRecip = Security::cleanEmailHeader($recipient);
+$safeReply = Security::cleanEmailHeader($email);
+$subject   = function_exists('mb_encode_mimeheader') ? mb_encode_mimeheader(Security::cleanEmailHeader($subjectText), 'UTF-8') : Security::cleanEmailHeader($subjectText);
+$headers   = "From: Prime Vision Solutions <".$safeRecip.">\r\nReply-To: ".$safeReply."\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8";
+$mailSent  = @mail($safeRecip, $subject, $body, $headers);
 
 $_SESSION['pvs_chat_submits'] = array_merge($recent, [$now]);
 $_SESSION['pvs_chat_csrf'] = bin2hex(random_bytes(32));

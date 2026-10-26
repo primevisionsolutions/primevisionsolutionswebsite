@@ -183,9 +183,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $up = $_FILES['img'] ?? null;
     if (!$errs && $up && $up['error'] === UPLOAD_ERR_OK) {
-      $t = @getimagesize($up['tmp_name']);
-      $ext = [IMAGETYPE_JPEG=>'jpg', IMAGETYPE_PNG=>'png', IMAGETYPE_WEBP=>'webp'][$t[2] ?? 0] ?? null;
-      if (!$ext || $up['size'] > 3 * 1024 * 1024) $errs[] = 'Image refusée : JPG, PNG ou WebP, 3 Mo maximum.';
+      $ext = Security::validateUploadedImage((string)$up['tmp_name'], (int)$up['size'], 3 * 1024 * 1024);
+      if (!$ext) $errs[] = 'Image refusée : JPG, PNG ou WebP valide (3 Mo et 8000×8000 px maximum).';
       else {
         foreach (glob("$ph/blog-$s.*") ?: [] as $o) @unlink($o);
         if (move_uploaded_file($up['tmp_name'], "$ph/blog-$s.$ext")) $a['img'] = "blog-$s";

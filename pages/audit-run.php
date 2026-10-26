@@ -19,8 +19,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
   pvs_audit_json(405, ['ok' => false, 'message' => 'Méthode non autorisée.']);
 }
 
-$raw = file_get_contents('php://input');
-$input = json_decode($raw ?: '', true);
+$input = Security::readJsonBody(8192);
 if (!is_array($input)) {
   pvs_audit_json(400, ['ok' => false, 'message' => 'Requête d’audit invalide.']);
 }

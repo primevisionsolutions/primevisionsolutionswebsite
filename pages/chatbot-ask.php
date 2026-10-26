@@ -19,8 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   pvs_ask_reply(405, ['ok' => false, 'message' => 'Méthode non autorisée.']);
 }
 
-$raw = file_get_contents('php://input');
-$input = json_decode($raw ?: '', true);
+$input = Security::readJsonBody(8192);
 if (!is_array($input)) {
   pvs_ask_reply(400, ['ok' => false, 'message' => 'Requête invalide.']);
 }
@@ -30,10 +29,10 @@ if (empty($_SESSION['pvs_chat_csrf']) || !hash_equals((string)$_SESSION['pvs_cha
   pvs_ask_reply(403, ['ok' => false, 'message' => 'Session expirée. Rechargez la page pour continuer.']);
 }
 
-// Protection anti-rafale souple (35 messages / minute par session, 0 facturation).
+// Protection anti-rafale souple (35 messages / minute par session, 50 / minute par IP, 0 facturation).
 $now = time();
 $burst = array_values(array_filter($_SESSION['pvs_chat_asks'] ?? [], fn($t) => is_int($t) && $t > $now - 60));
-if (count($burst) >= 35) {
+if (count($burst) >= 35 || !Security::rateLimit('chatbot-ask', 50, 60)) {
   pvs_ask_reply(429, ['ok' => false, 'message' => 'Vous envoyez des messages très vite : patientez quelques secondes avant la prochaine question.']);
 }
 $_SESSION['pvs_chat_asks'] = array_merge($burst, [$now]);

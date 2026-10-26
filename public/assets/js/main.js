@@ -40,8 +40,13 @@ $('.nav-item.has-sub').forEach(it=>{
   it.addEventListener('keydown',e=>{if(e.key==='Escape'&&it.classList.contains('open')){e.stopPropagation();set(false);btn.focus()}});
 });
 
-// Phrase révélée mot à mot (spans mis en cache une seule fois au démarrage)
-const scrubs=$('.scrub').map(p=>{p.innerHTML=p.textContent.trim().split(/\s+/).map(w=>`<span>${w}</span>`).join(' ');return{el:p,ws:$('span',p),on:-1}});
+// Phrase révélée mot à mot (spans construits via DOM sans innerHTML pour prévenir tout DOM XSS)
+const scrubs=$('.scrub').map(p=>{
+  const words=p.textContent.trim().split(/\s+/).filter(Boolean),frag=document.createDocumentFragment(),ws=[];
+  words.forEach((w,i)=>{if(i>0)frag.appendChild(document.createTextNode(' '));const s=document.createElement('span');s.textContent=w;ws.push(s);frag.appendChild(s)});
+  p.replaceChildren(frag);
+  return{el:p,ws,on:-1};
+});
 const steps=$('.steps')[0],pars=$('[data-par]:not(.bgimg)').map(el=>({el,k:parseFloat(el.dataset.par)||0}));
 // Apparitions
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -6% 0px'});

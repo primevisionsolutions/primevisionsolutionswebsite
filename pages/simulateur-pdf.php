@@ -12,20 +12,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
   exit;
 }
 
-// Accepte soit un envoi de formulaire classique (payload JSON dans $_POST['payload']), soit un corps JSON direct
+// Accepte soit un envoi de formulaire classique (payload JSON dans $_POST['payload']), soit un corps JSON direct (plafond 128 Ko)
+$maxSimPdfBody = 131072;
 $input = null;
-if (isset($_POST['payload']) && is_string($_POST['payload'])) {
-  $input = json_decode($_POST['payload'], true);
+if (isset($_POST['payload']) && is_string($_POST['payload']) && strlen($_POST['payload']) <= $maxSimPdfBody) {
+  $input = json_decode($_POST['payload'], true, 20);
 } else {
-  $raw = file_get_contents('php://input');
-  $input = json_decode($raw ?: '', true);
-  if (!is_array($input) && is_string($raw) && $raw !== '') {
-    $parsedForm = [];
-    parse_str($raw, $parsedForm);
-    if (isset($parsedForm['payload']) && is_string($parsedForm['payload'])) {
-      $input = json_decode($parsedForm['payload'], true);
-      if (!isset($_POST['csrf']) && isset($parsedForm['csrf'])) {
-        $_POST['csrf'] = (string)$parsedForm['csrf'];
+  $raw = file_get_contents('php://input', false, null, 0, $maxSimPdfBody + 1);
+  if (is_string($raw) && $raw !== '' && strlen($raw) <= $maxSimPdfBody) {
+    $input = json_decode($raw, true, 20);
+    if (!is_array($input)) {
+      $parsedForm = [];
+      parse_str($raw, $parsedForm);
+      if (isset($parsedForm['payload']) && is_string($parsedForm['payload'])) {
+        $input = json_decode($parsedForm['payload'], true, 20);
+        if (!isset($_POST['csrf']) && isset($parsedForm['csrf'])) {
+          $_POST['csrf'] = (string)$parsedForm['csrf'];
+        }
       }
     }
   }
@@ -46,10 +49,10 @@ if (empty($_SESSION['pvs_sim_csrf']) || !hash_equals((string)$_SESSION['pvs_sim_
   exit;
 }
 
-// Anti-abus souple (25 téléchargements PDF / 10 minutes par session)
+// Anti-abus souple (25 téléchargements PDF / 10 minutes par session et 35 / 10 min par IP)
 $now = time();
 $dl = array_values(array_filter($_SESSION['pvs_sim_pdfs'] ?? [], static fn($t) => is_int($t) && $t > $now - 600));
-if (count($dl) >= 25) {
+if (count($dl) >= 25 || !Security::rateLimit('simulateur-pdf', 35, 600)) {
   http_response_code(429);
   header('Content-Type: text/plain; charset=utf-8');
   echo 'Trop de téléchargements rapprochés. Patientez un instant.';
