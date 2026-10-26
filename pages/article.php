@@ -33,22 +33,118 @@ if (isset($published[$slug])) {
   header('Cache-Control: no-store, private, max-age=0');
 }
 $siteUrl = 'https://primevisionsolutions.fr';
+$curLang = pvs_current_lang();
+$artLang = !empty($a['_lang']) && is_string($a['_lang']) ? $a['_lang'] : 'fr';
 $page = 'blog'; $webType = 'WebPage'; $ogType = 'article';
-$canonicalPath = '/blog/'.$slug; $canonical = $siteUrl.$canonicalPath;
+$canonicalPath = '/blog/'.$slug;
+$baseCanonical = $siteUrl.$canonicalPath;
+$canonical = pvs_canonical_for_lang($baseCanonical, $curLang);
 $title = $a['title']; $desc = $a['desc'];
-$crumbTrail = [[t('nav.blog', 'Blog'), $siteUrl.'/blog'], [$a['short'] ?? $a['h1'], $canonical]];
+$crumbTrail = [[t('nav.blog', 'Blog'), $siteUrl.'/blog'], [$a['short'] ?? $a['h1'], $baseCanonical]];
 
-// Corps de l'article : on ajoute un identifiant à chaque titre h2 et on construit le sommaire.
-$html = blog_html($a, $tarifs, $slugs);
-$toc = []; $used = [];
-$html = preg_replace_callback('#<h2>(.*?)</h2>#su', function ($m) use (&$toc, &$used) {
-  $id = blog_slug($m[1]) ?: 'section'; $base = $id; $j = 2;
-  while (isset($used[$id])) $id = $base.'-'.$j++;
-  $used[$id] = 1; $toc[] = [$id, strip_tags($m[1])];
-  return '<h2 id="'.$id.'">'.$m[1].'</h2>';
-}, $html);
-$toc = array_values(array_filter($toc, fn($t) => $t[1] !== 'Parlons de votre projet'));
+// Corps de l'article : identifiants automatiques sur les titres H2 & H3 (hors bloc .post-cta) + sommaire hiérarchique.
+$rawHtml = blog_html($a, $tarifs, $slugs);
+$ctaBlocks = [];
+$maskedHtml = (string)preg_replace_callback('~<div\s+class="post-cta"[^>]*>.*?</div>~si', static function (array $m) use (&$ctaBlocks): string {
+  $tok = '<!--PVS_POST_CTA_'.count($ctaBlocks).'-->';
+  $ctaBlocks[$tok] = $m[0];
+  return $tok;
+}, $rawHtml);
+
+$toc = [];
+$used = [];
+$maskedHtml = (string)preg_replace_callback('~<h([23])\b([^>]*)>(.*?)</h\1>~siu', static function (array $m) use (&$toc, &$used): string {
+  $lvl   = (int)$m[1];
+  $attrs = (string)$m[2];
+  $inner = (string)$m[3];
+  $plain = trim(html_entity_decode(strip_tags($inner), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+  if ($plain === '') return $m[0];
+
+  if (preg_match('/\bid\s*=\s*(["\'])([^"\']+)\1/i', $attrs, $idm)) {
+    $id = trim($idm[2]);
+  } else {
+    $id = blog_slug($plain) ?: 'section';
+    $baseId = $id;
+    $j = 2;
+    while (isset($used[$id])) $id = $baseId.'-'.$j++;
+    $attrs = ' id="'.e($id).'"'.$attrs;
+  }
+  $used[$id] = 1;
+  if ($plain !== 'Parlons de votre projet') {
+    $toc[] = ['level' => $lvl, 'id' => $id, 'text' => $plain];
+  }
+  return '<h'.$lvl.$attrs.'>'.$inner.'</h'.$lvl.'>';
+}, $maskedHtml);
+
+$html = $ctaBlocks ? strtr($maskedHtml, $ctaBlocks) : $maskedHtml;
+
+$tocTree = [];
+foreach ($toc as $item) {
+  if ($item['level'] === 2 || empty($tocTree)) {
+    $tocTree[] = ['id' => $item['id'], 'text' => $item['text'], 'children' => []];
+  } else {
+    $tocTree[count($tocTree) - 1]['children'][] = ['id' => $item['id'], 'text' => $item['text']];
+  }
+}
 $minutes = blog_minutes($html);
+
+// Bannière contextuelle de maillage interne (simulateur métier ou audit gratuit selon le sujet de l'article).
+$artSvc = (string)($a['service'] ?? 'web');
+$artHay = mb_strtolower($slug.' '.($a['cat'] ?? '').' '.implode(' ', (array)($a['keywords'] ?? [])), 'UTF-8');
+if ($artSvc === 'mobile' || preg_match('/\b(mobile|ios|android|flutter|react native)\b/u', $artHay)) {
+  $bnr = [
+    'icon'     => 'smartphone',
+    'h'        => t('blg.bnr.msim.h'),
+    'p'        => t('blg.bnr.msim.p'),
+    'href'     => '/simulateur-mobile',
+    'btn'      => t('blg.bnr.msim.btn'),
+    'alt_href' => '/simulateur?service=mobile',
+    'alt_btn'  => t('ftr.sim'),
+  ];
+} elseif ($artSvc === 'ai' || preg_match('/\b(chatbot|ia|rag|automatisation)\b/u', $artHay)) {
+  $bnr = [
+    'icon'     => 'spark',
+    'h'        => t('blg.bnr.ai.h'),
+    'p'        => t('blg.bnr.ai.p'),
+    'href'     => '/demo-ia',
+    'btn'      => t('blg.bnr.ai.btn'),
+    'alt_href' => '/simulateur?service=ai',
+    'alt_btn'  => t('ftr.sim'),
+  ];
+} elseif (preg_match('/\b(audit|seo|performance|vitesse|core-web-vitals|core web vitals|securite|rgpd|https|maintenance)\b/u', $artHay) || $artSvc === 'maint') {
+  $bnr = [
+    'icon'     => 'shield',
+    'h'        => t('blg.bnr.audit.h'),
+    'p'        => t('blg.bnr.audit.p'),
+    'href'     => '/audit-gratuit',
+    'btn'      => t('blg.bnr.audit.btn'),
+    'alt_href' => '/simulateur?service='.rawurlencode(isset($services[$artSvc]) ? $artSvc : 'web'),
+    'alt_btn'  => t('ftr.sim'),
+  ];
+} elseif (preg_match('/\b(design|ux|ui|charte|identite|style|maquette)\b/u', $artHay) || $artSvc === 'ux') {
+  $bnr = [
+    'icon'     => 'layers',
+    'h'        => t('blg.bnr.style.h'),
+    'p'        => t('blg.bnr.style.p'),
+    'href'     => '/configurateur-style',
+    'btn'      => t('blg.bnr.style.btn'),
+    'alt_href' => '/audit-gratuit',
+    'alt_btn'  => t('ftr.audit'),
+  ];
+} else {
+  $simSvc  = isset($services[$artSvc]) ? $artSvc : 'web';
+  $secHref = ($simSvc === 'web') ? '/configurateur-style' : '/audit-gratuit';
+  $secBtn  = ($simSvc === 'web') ? t('ftr.style') : t('ftr.audit');
+  $bnr = [
+    'icon'     => $simSvc === 'data' ? 'database' : ($simSvc === 'shop' ? 'cart' : 'tag'),
+    'h'        => t('blg.bnr.sim.h'),
+    'p'        => t('blg.bnr.sim.p'),
+    'href'     => '/simulateur?service='.rawurlencode($simSvc),
+    'btn'      => t('blg.bnr.sim.btn'),
+    'alt_href' => $secHref,
+    'alt_btn'  => $secBtn,
+  ];
+}
 
 $artImgUrl = $siteUrl.'/assets/img/og-image.png';
 if (!empty($a['img'])) {
@@ -64,7 +160,7 @@ if (!empty($a['img'])) {
 
 $extraSchema = [
   '@type'=>'BlogPosting', '@id'=>$canonical.'#article', 'headline'=>$a['h1'], 'description'=>$desc,
-  'datePublished'=>$a['date'], 'dateModified'=>$a['updated'] ?? $a['date'], 'inLanguage'=>'fr-FR',
+  'datePublished'=>$a['date'], 'dateModified'=>$a['updated'] ?? $a['date'], 'inLanguage'=>pvs_bcp47_lang($artLang),
   'mainEntityOfPage'=>['@id'=>$canonical.'#webpage'], 'url'=>$canonical,
   'image'=>$artImgUrl,
   'author'=>['@id'=>$siteUrl.'/#organization'], 'publisher'=>['@id'=>$siteUrl.'/#organization'],
@@ -86,6 +182,7 @@ $shares = [
 $iconLink  = $stroke('<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>');
 $iconShare = $stroke('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>');
 include TEMPLATES_PATH.'/header.php'; ?>
+<div class="art-progress" aria-hidden="true"><span class="art-progress-bar" data-art-progress></span></div>
 <?php if ($isPreview):
   $pvReason = !empty($a['draft'])
     ? (($a['_src'] ?? '') === 'code' ? 'masqué' : 'en brouillon')
@@ -105,27 +202,73 @@ include TEMPLATES_PATH.'/header.php'; ?>
 <h1 class="post-h1" data-r style="--i:1"><?= e($a['h1']) ?></h1><p class="lead" data-r style="--i:2"><?= e($desc) ?></p></div></section>
 
 <section class="band" style="padding-top:clamp(2rem,5vw,3.5rem)"><div class="wrap">
-  <nav class="crumbs" aria-label="Fil d’Ariane"><a href="/"><?= e(t('nav.home')) ?></a> <span aria-hidden="true">/</span> <a href="/blog"><?= e(t('nav.blog')) ?></a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e($a['short'] ?? $a['h1']) ?></span></nav>
-  <article class="article">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/"><?= e(t('nav.home')) ?></a> <span aria-hidden="true">/</span> <a href="/blog"><?= e(t('nav.blog')) ?></a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e($a['short'] ?? $a['h1']) ?></span></nav>
+  <article class="article" data-art-root>
     <?= photo($a['img'] ?? '', $a['imgAlt'] ?? '', 'banner post-banner', false) ?>
-    <?php if (count($toc) > 2): ?>
-    <nav class="toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h"><?= e(t('blg.toc', 'Dans cet article')) ?></p><ol><?php foreach ($toc as [$id, $tocT]): ?><li><a href="#<?= $id ?>"><?= htmlspecialchars($tocT) ?></a></li><?php endforeach; ?></ol></nav>
+    <?php if (count($toc) >= 2): ?>
+    <nav class="toc" aria-labelledby="toc-h" data-toc>
+      <div class="toc-head">
+        <p class="toc-h" id="toc-h">
+          <svg class="toc-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span><?= e(t('blg.toc', 'Dans cet article')) ?></span>
+        </p>
+        <div class="toc-tools">
+          <span class="toc-pct" data-toc-pct hidden>0 %</span>
+          <button type="button" class="toc-toggle" data-toc-toggle aria-expanded="true" aria-controls="toc-list" data-show="<?= e(t('blg.toc_show')) ?>" data-hide="<?= e(t('blg.toc_hide')) ?>">
+            <span data-toc-toggle-lbl><?= e(t('blg.toc_hide')) ?></span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <?php foreach ($tocTree as $ti => $node): ?>
+        <li class="toc-item">
+          <a class="toc-link" href="#<?= e($node['id']) ?>" data-toc-link="<?= e($node['id']) ?>">
+            <span class="toc-num"><?= sprintf('%02d', $ti + 1) ?></span>
+            <span class="toc-txt"><?= e($node['text']) ?></span>
+          </a>
+          <?php if (!empty($node['children'])): ?>
+          <ul class="toc-sub">
+            <?php foreach ($node['children'] as $child): ?>
+            <li class="toc-sub-item"><a class="toc-link toc-sub-link" href="#<?= e($child['id']) ?>" data-toc-link="<?= e($child['id']) ?>" data-toc-parent="<?= e($node['id']) ?>"><?= e($child['text']) ?></a></li>
+            <?php endforeach; ?>
+          </ul>
+          <?php endif; ?>
+        </li>
+        <?php endforeach; ?>
+      </ol>
+    </nav>
     <?php endif; ?>
-    <div class="article-body"><?= $html ?></div>
+    <div class="article-body" data-art-body><?= $html ?></div>
 
-    <aside class="sh" data-share data-url="<?= e($canonical) ?>" data-title="<?= e($a['h1']) ?>" aria-labelledby="sh-h">
+    <aside class="art-tool-banner" aria-labelledby="art-bnr-h" data-r>
+      <div class="art-bnr-in">
+        <div class="art-bnr-ic" aria-hidden="true"><?= icon($bnr['icon']) ?></div>
+        <div class="art-bnr-copy">
+          <p class="art-bnr-kicker"><?= e(t('blg.bnr.kicker')) ?></p>
+          <h2 id="art-bnr-h"><?= e($bnr['h']) ?></h2>
+          <p><?= e($bnr['p']) ?></p>
+        </div>
+        <div class="art-bnr-actions">
+          <a class="btn" href="<?= e($bnr['href']) ?>"><?= e($bnr['btn']) ?></a>
+          <a class="btn alt" href="<?= e($bnr['alt_href']) ?>"><?= e($bnr['alt_btn']) ?></a>
+        </div>
+      </div>
+    </aside>
+
+    <aside class="sh" data-share data-url="<?= e($canonical) ?>" data-title="<?= e($a['h1']) ?>" data-copy-lbl="<?= e(t('blg.copy_btn')) ?>" data-copied-lbl="<?= e(t('blg.copied_btn')) ?>" data-copied-msg="<?= e(t('blg.copied_msg')) ?>" data-copy-err="<?= e(t('blg.copy_err')) ?>" aria-labelledby="sh-h">
       <p class="sh-h" id="sh-h"><?= e(t('blg.share', 'Cet article vous a été utile ? Partagez-le')) ?></p>
       <ul class="sh-list">
         <?php foreach ($shares as $k => [$label, $href, $svg, $pop]): ?>
-        <li><a class="sh-b sh-<?= $k ?>" href="<?= e($href) ?>"<?= $pop ? ' data-pop target="_blank" rel="noopener noreferrer"' : '' ?> aria-label="Partager sur <?= e($label) ?><?= $pop ? ' (nouvel onglet)' : '' ?>"><?= $svg ?><span><?= e($label) ?></span></a></li>
+        <li><a class="sh-b sh-<?= $k ?>" href="<?= e($href) ?>"<?= $pop ? ' data-pop target="_blank" rel="noopener noreferrer"' : '' ?> aria-label="<?= e(t('blg.share_on').' '.$label) ?>"><?= $svg ?><span><?= e($label) ?></span></a></li>
         <?php endforeach; ?>
-        <li><button type="button" class="sh-b sh-copy" data-copy><?= $iconLink ?><span>Copier le lien</span></button></li>
-        <li><button type="button" class="sh-b sh-native" data-native hidden><?= $iconShare ?><span>Plus d’options</span></button></li>
+        <li><button type="button" class="sh-b sh-copy" data-copy><?= $iconLink ?><span><?= e(t('blg.copy_btn')) ?></span></button></li>
+        <li><button type="button" class="sh-b sh-native" data-native hidden><?= $iconShare ?><span><?= e(t('blg.share_more')) ?></span></button></li>
       </ul>
       <p class="sh-st" role="status" aria-live="polite"></p>
     </aside>
 
-    <p class="post-updated">Publié le <time datetime="<?= $a['date'] ?>"><?= blog_date($a['date']) ?></time><?php if (($a['updated'] ?? $a['date']) !== $a['date']): ?>, mis à jour le <time datetime="<?= $a['updated'] ?>"><?= blog_date($a['updated']) ?></time><?php endif; ?> par l’équipe Prime Vision Solutions.</p>
+    <p class="post-updated"><?= e(t('blg.pub_on')) ?> <time datetime="<?= e($a['date']) ?>"><?= e(blog_date($a['date'])) ?></time><?php if (($a['updated'] ?? $a['date']) !== $a['date']): ?>, <?= e(t('blg.upd_on')) ?> <time datetime="<?= e($a['updated']) ?>"><?= e(blog_date($a['updated'])) ?></time><?php endif; ?> <?= e(t('blg.by_team')) ?></p>
   </article>
   <p class="back"><a href="/blog"><?= e(t('blg.back', '← Tous les articles')) ?></a></p>
 </div></section>

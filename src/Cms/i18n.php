@@ -364,6 +364,28 @@ function pvs_og_locale(?string $lang = null): string {
 }
 
 /**
+ * Code de langue normalisé BCP-47 (ex. fr-FR, en-US, es-ES, ar) pour Schema.org inLanguage.
+ */
+function pvs_bcp47_lang(?string $lang = null): string {
+  $lang ??= pvs_current_lang();
+  if ($lang === 'ar') return 'ar';
+  return str_replace('_', '-', pvs_og_locale($lang));
+}
+
+/**
+ * Construit l'URL canonique propre à une langue active (?lang=xx hors français).
+ * En mode monolingue ou pour le français ('fr'), retourne l'URL canonique de base intacte.
+ */
+function pvs_canonical_for_lang(string $baseCanonical, ?string $lang = null): string {
+  $lang ??= pvs_current_lang();
+  if ($lang === '' || $lang === 'fr') return $baseCanonical;
+  $active = pvs_active_languages();
+  if (count($active) <= 1 || !isset($active[$lang])) return $baseCanonical;
+  $sep = str_contains($baseCanonical, '?') ? '&' : '?';
+  return $baseCanonical.$sep.'lang='.rawurlencode($lang);
+}
+
+/**
  * Construit le lien de bascule de langue sur la page courante (compatible sous-dossier Laragon et IONOS).
  */
 function pvs_lang_switch_url(string $targetLang): string {

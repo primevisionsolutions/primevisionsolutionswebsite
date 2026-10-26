@@ -45,6 +45,6 @@ function real_card(array $r, array $services, $i = 0): string {
     .'<span class="rz-media">'.$media.'<span class="rz-chip">'.e($svc).'</span></span>'
     .'<span class="rz-body">'.($meta !== '' ? '<span class="rz-meta">'.e($meta).'</span>' : '')
     .'<h3>'.e($r['title']).'</h3>'.(trim($r['summary']) !== '' ? '<p>'.e($r['summary']).'</p>' : '')
-    .'<span class="rz-more">Voir la réalisation<span class="sr"> : '.e($r['title']).'</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>'
+    .'<span class="rz-more">'.e(t('rzp.card_more')).'<span class="sr"> : '.e($r['title']).'</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>'
     .'</span></a></div>';
 }

@@ -42,8 +42,34 @@ foreach ($reals as $rp) {
 
 $x = static fn(string $s): string => htmlspecialchars($s, ENT_XML1 | ENT_QUOTES, 'UTF-8');
 
+$activeLangs = pvs_active_languages();
+$multiLang   = count($activeLangs) > 1;
+
+$emitUrlGroup = static function (string $baseLoc, string $lastmod) use ($x, $activeLangs, $multiLang): void {
+  if (!$multiLang) {
+    echo '  <url><loc>'.$x($baseLoc).'</loc>'.($lastmod !== '' ? '<lastmod>'.$x($lastmod).'</lastmod>' : '').'</url>'."\n";
+    return;
+  }
+  $links = '';
+  foreach ($activeLangs as $hlCode => $_hlMeta) {
+    $hlHref = pvs_canonical_for_lang($baseLoc, $hlCode);
+    $links .= "\n".'    <xhtml:link rel="alternate" hreflang="'.$x($hlCode).'" href="'.$x($hlHref).'"/>';
+  }
+  $links .= "\n".'    <xhtml:link rel="alternate" hreflang="x-default" href="'.$x($baseLoc).'"/>';
+
+  foreach ($activeLangs as $locCode => $_locMeta) {
+    $locHref = pvs_canonical_for_lang($baseLoc, $locCode);
+    echo '  <url>'."\n"
+      .'    <loc>'.$x($locHref).'</loc>'
+      .($lastmod !== '' ? "\n".'    <lastmod>'.$x($lastmod).'</lastmod>' : '')
+      .$links."\n"
+      .'  </url>'."\n";
+  }
+};
+
 echo '<?xml version="1.0" encoding="UTF-8"?>'."\n";
-echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+  .($multiLang ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : '').'>'."\n";
 foreach ($urls as $path => $files) {
   $t = 0;
   foreach ($files as $f) {
@@ -52,18 +78,18 @@ foreach ($urls as $path => $files) {
   }
   if ($path === '/blog' && $latestBlogTs > $t) $t = $latestBlogTs;
   if (($path === '/realisations' || $path === '/') && $latestRealTs > $t) $t = $latestRealTs;
-  echo '  <url><loc>'.$x($base.$path).'</loc>'.($t ? '<lastmod>'.date('Y-m-d', $t).'</lastmod>' : '').'</url>'."\n";
+  $emitUrlGroup($base.$path, $t ? date('Y-m-d', $t) : '');
 }
 foreach ($blog as $p) {
   $lm = (string)($p['updated'] ?? $p['date'] ?? '');
-  echo '  <url><loc>'.$x($base.'/blog/'.$p['slug']).'</loc>'.($lm !== '' ? '<lastmod>'.$x($lm).'</lastmod>' : '').'</url>'."\n";
+  $emitUrlGroup($base.'/blog/'.$p['slug'], $lm);
 }
 foreach ($reals as $r) {
   $lm = (string)($r['date'] ?? '');
-  echo '  <url><loc>'.$x($base.'/realisations/'.$r['slug']).'</loc>'.($lm !== '' ? '<lastmod>'.$x($lm).'</lastmod>' : '').'</url>'."\n";
+  $emitUrlGroup($base.'/realisations/'.$r['slug'], $lm);
 }
 foreach (cms_pages() as $p) {
   $lm = (string)($p['updated'] ?? date('Y-m-d'));
-  echo '  <url><loc>'.$x($base.'/'.$p['slug']).'</loc><lastmod>'.$x($lm).'</lastmod></url>'."\n";
+  $emitUrlGroup($base.'/'.$p['slug'], $lm);
 }
 echo '</urlset>'."\n";

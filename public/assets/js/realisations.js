@@ -23,7 +23,7 @@ function apply(animate){
   const clean=st.cat==='all'&&!st.tech.size&&!term;
   if(clean&&shown.length>=3)shown[0].setAttribute('data-feat','');
   if(animate&&!rm){void grid.offsetWidth;shown.forEach((el,i)=>{el.style.setProperty('--d',Math.min(i,10));el.classList.add('rzp-pop')})}
-  out.textContent=shown.length;lab.textContent='réalisation'+(shown.length>1?'s':'');
+  out.textContent=shown.length;lab.textContent=(shown.length>1?lab.dataset.plural:lab.dataset.singular)||('réalisation'+(shown.length>1?'s':''));
   empty.hidden=shown.length>0;grid.hidden=!shown.length;
   cats.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===st.cat)));
   chips.forEach(b=>b.setAttribute('aria-pressed',String(st.tech.has(b.dataset.tech))));

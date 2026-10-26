@@ -17,23 +17,24 @@ const sum=one('#ct-sum'),list=one('ul',sum),btn=one('.ct-submit',f),pr=one('#ct-
   steps=all('.ct-step',f),stepper=one('#ct-stepper'),live=one('#ct-live'),card=one('.ct-card');
 const val=n=>{const e=f.elements[n];return e&&e.value!==undefined?String(e.value).trim():''};
 
+const I18N=window.PVS_CT_I18N||{};
 // Règles identiques à celles du serveur (messages compris)
 const RULES={
-  service:()=>val('service')?'':'Choisissez le service concerné.',
-  message:()=>{const n=val('message').length;return n<10?'Décrivez votre projet en quelques mots (10 caractères minimum).':n>3000?'Votre message est trop long (3 000 caractères maximum).':''},
-  site:()=>{const v=val('site');if(!v)return'';try{const u=new URL(/^https?:\/\//i.test(v)?v:'https://'+v);return /\.[^.]{2,}$/.test(u.hostname)&&v.length<=200?'':'Indiquez une adresse valide, par exemple https://www.monsite.fr.'}catch(e){return'Indiquez une adresse valide, par exemple https://www.monsite.fr.'}},
-  nom:()=>{const v=val('nom');return !v?'Indiquez votre nom.':v.length>190?'Votre nom est trop long (190 caractères maximum).':''},
-  email:()=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email'))?'':'Indiquez une adresse e-mail valide, par exemple nom@entreprise.fr.',
-  tel:()=>{const v=val('tel');return !v||/^[0-9 +().\-]{6,25}$/.test(v)?'':'Indiquez un numéro valide (chiffres, espaces, + . - ( ) uniquement).'},
+  service:()=>val('service')?'':(I18N.service||'Choisissez le service concerné.'),
+  message:()=>{const n=val('message').length;return n<10?(I18N.msg_min||'Décrivez votre projet en quelques mots (10 caractères minimum).'):n>3000?(I18N.msg_max||'Votre message est trop long (3 000 caractères maximum).'):''},
+  site:()=>{const v=val('site');if(!v)return'';try{const u=new URL(/^https?:\/\//i.test(v)?v:'https://'+v);return /\.[^.]{2,}$/.test(u.hostname)&&v.length<=200?'':(I18N.site||'Indiquez une adresse valide, par exemple https://www.monsite.fr.')}catch(e){return I18N.site||'Indiquez une adresse valide, par exemple https://www.monsite.fr.'}},
+  nom:()=>{const v=val('nom');return !v?(I18N.nom||'Indiquez votre nom.'):v.length>190?(I18N.nom||'Votre nom est trop long (190 caractères maximum).'):''},
+  email:()=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email'))?'':(I18N.email||'Indiquez une adresse e-mail valide, par exemple nom@entreprise.fr.'),
+  tel:()=>{const v=val('tel');return !v||/^[0-9 +().\-]{6,25}$/.test(v)?'':(I18N.tel||'Indiquez un numéro valide (chiffres, espaces, + . - ( ) uniquement).')},
   captcha:()=>{
-    if(one('#f-captcha'))return /^\d+$/.test(val('captcha'))?'':'Répondez au calcul pour continuer.';
-    if(one('#ct-captcha')){const t=f.elements['cf-turnstile-response'];return t&&t.value?'':'Validez la vérification anti-robot avant d’envoyer.'}
+    if(one('#f-captcha'))return /^\d+$/.test(val('captcha'))?'':(I18N.captcha||'Répondez au calcul pour continuer.');
+    if(one('#ct-captcha')){const t=f.elements['cf-turnstile-response'];return t&&t.value?'':(I18N.captcha||'Validez la vérification anti-robot avant d’envoyer.')}
     return''},
-  consent:()=>f.elements.consent&&f.elements.consent.checked?'':'Cochez la case pour que nous puissions vous répondre.'
+  consent:()=>f.elements.consent&&f.elements.consent.checked?'':(I18N.consent||'Cochez la case pour que nous puissions vous répondre.')
 };
 const ORDER=['service','message','site','nom','email','tel','captcha','consent'];
 const STEP_FIELDS=[['service'],['message','site'],['nom','email','tel','captcha','consent']];
-const NAMES=['Service','Projet','Coordonnées'];
+const NAMES=I18N.names||['Service','Projet','Coordonnées'];
 const target=n=>n==='service'?one('#ct-g-service'):n==='captcha'?(one('#f-captcha')||one('#ct-captcha')):one('#f-'+n);
 const stepOf=n=>{const t=target(n);return t?steps.indexOf(t.closest('.ct-step')):-1};
 
