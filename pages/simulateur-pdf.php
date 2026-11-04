@@ -5,11 +5,16 @@ pvs_session_start();
 require_once SRC_PATH.'/Cms/simulator.php';
 require_once SRC_PATH.'/Cms/pdf-quote.php';
 
-$isEnPdf = pvs_current_lang() === 'en';
+$simPdfLang = pvs_current_lang();
+$LSP = static fn(string $fr, string $en, string $it): string => match ($simPdfLang) {
+  'en'    => $en,
+  'it'    => $it,
+  default => $fr,
+};
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
   http_response_code(405);
   header('Content-Type: text/plain; charset=utf-8');
-  echo $isEnPdf ? 'Method not allowed.' : 'Méthode non autorisée.';
+  echo $LSP('Méthode non autorisée.', 'Method not allowed.', 'Metodo non consentito.');
   exit;
 }
 
@@ -38,7 +43,7 @@ if (isset($_POST['payload']) && is_string($_POST['payload']) && strlen($_POST['p
 if (!is_array($input)) {
   http_response_code(400);
   header('Content-Type: text/plain; charset=utf-8');
-  echo $isEnPdf ? 'Invalid request.' : 'Requête invalide.';
+  echo $LSP('Requête invalide.', 'Invalid request.', 'Richiesta non valida.');
   exit;
 }
 
@@ -46,7 +51,7 @@ $token = (string)($input['csrf'] ?? ($_POST['csrf'] ?? ''));
 if (empty($_SESSION['pvs_sim_csrf']) || !hash_equals((string)$_SESSION['pvs_sim_csrf'], $token)) {
   http_response_code(403);
   header('Content-Type: text/plain; charset=utf-8');
-  echo $isEnPdf ? 'Session expired. Please reload the estimator page.' : 'Session expirée. Veuillez recharger la page du simulateur.';
+  echo $LSP('Session expirée. Veuillez recharger la page du simulateur.', 'Session expired. Please reload the estimator page.', 'Sessione scaduta. Ricarica la pagina del simulatore.');
   exit;
 }
 
@@ -56,7 +61,7 @@ $dl = array_values(array_filter($_SESSION['pvs_sim_pdfs'] ?? [], static fn($t) =
 if (count($dl) >= 25 || !Security::rateLimit('simulateur-pdf', 35, 600)) {
   http_response_code(429);
   header('Content-Type: text/plain; charset=utf-8');
-  echo $isEnPdf ? 'Too many rapid downloads. Please wait a moment.' : 'Trop de téléchargements rapprochés. Patientez un instant.';
+  echo $LSP('Trop de téléchargements rapprochés. Patientez un instant.', 'Too many rapid downloads. Please wait a moment.', 'Troppi download ravvicinati. Attendi un istante.');
   exit;
 }
 $_SESSION['pvs_sim_pdfs'] = array_merge($dl, [$now]);
@@ -88,7 +93,7 @@ $company = [
 ];
 
 $pdfBinary = pvs_pdf_build_quote($calc, $client, $company, $ref);
-$filename  = ($isEnPdf ? 'Budget-Estimate-Prime-Vision-Solutions-' : 'Devis-Estimatif-Prime-Vision-Solutions-').$ref.'.pdf';
+$filename  = $LSP('Devis-Estimatif-Prime-Vision-Solutions-', 'Budget-Estimate-Prime-Vision-Solutions-', 'Preventivo-Estimativo-Prime-Vision-Solutions-').$ref.'.pdf';
 
 header('Content-Type: application/pdf');
 header('Content-Disposition: attachment; filename="'.$filename.'"');

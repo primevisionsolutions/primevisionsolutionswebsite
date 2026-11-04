@@ -15,29 +15,34 @@ function pvs_sim_reply(int $status, array $data): never {
   exit;
 }
 
-$isEnSimLead = pvs_current_lang() === 'en';
+$simLeadLang = pvs_current_lang();
+$LSL = static fn(string $fr, string $en, string $it): string => match ($simLeadLang) {
+  'en'    => $en,
+  'it'    => $it,
+  default => $fr,
+};
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-  pvs_sim_reply(405, ['ok' => false, 'message' => $isEnSimLead ? 'Method not allowed.' : 'Méthode non autorisée.']);
+  pvs_sim_reply(405, ['ok' => false, 'message' => $LSL('Méthode non autorisée.', 'Method not allowed.', 'Metodo non consentito.')]);
 }
 
 $input = Security::readJsonBody(65536);
 if (!is_array($input)) {
-  pvs_sim_reply(400, ['ok' => false, 'message' => $isEnSimLead ? 'Invalid estimate payload.' : 'Données de simulation invalides.']);
+  pvs_sim_reply(400, ['ok' => false, 'message' => $LSL('Données de simulation invalides.', 'Invalid estimate payload.', 'Dati di simulazione non validi.')]);
 }
 
 $token = (string)($input['csrf'] ?? '');
 if (empty($_SESSION['pvs_sim_csrf']) || !hash_equals((string)$_SESSION['pvs_sim_csrf'], $token)) {
-  pvs_sim_reply(403, ['ok' => false, 'message' => $isEnSimLead ? 'Your session has expired. Reload the page and try again.' : 'Votre session a expiré. Rechargez la page puis réessayez.']);
+  pvs_sim_reply(403, ['ok' => false, 'message' => $LSL('Votre session a expiré. Rechargez la page puis réessayez.', 'Your session has expired. Reload the page and try again.', 'La sessione è scaduta. Ricarica la pagina e riprova.')]);
 }
 
 if (!empty($input['website'])) {
-  pvs_sim_reply(200, ['ok' => true, 'message' => $isEnSimLead ? 'Thank you, your estimate has been submitted.' : 'Merci, votre estimation a bien été transmise.']);
+  pvs_sim_reply(200, ['ok' => true, 'message' => $LSL('Merci, votre estimation a bien été transmise.', 'Thank you, your estimate has been submitted.', 'Grazie, la tua stima è stata inviata.')]);
 }
 
 $now = time();
 $recent = array_values(array_filter($_SESSION['pvs_sim_submits'] ?? [], static fn($t) => is_int($t) && $t > $now - 3600));
 if (count($recent) >= 6 || !Security::rateLimit('simulateur-lead', 8, 3600)) {
-  pvs_sim_reply(429, ['ok' => false, 'message' => $isEnSimLead ? 'Too many requests sent recently. Please try again in a few minutes.' : 'Trop de demandes ont été envoyées récemment. Réessayez dans quelques minutes.']);
+  pvs_sim_reply(429, ['ok' => false, 'message' => $LSL('Trop de demandes ont été envoyées récemment. Réessayez dans quelques minutes.', 'Too many requests sent recently. Please try again in a few minutes.', 'Troppe richieste inviate di recente. Riprova tra qualche minuto.')]);
 }
 
 $cleanOne = static fn(string $s): string => trim((string)preg_replace('/[\r\n\x00-\x1F\x7F]+/u', ' ', $s));
@@ -52,19 +57,19 @@ if (mb_strlen($note, 'UTF-8') > 1200) {
 $consent = !empty($input['consent']);
 
 if ($name === '' || mb_strlen($name, 'UTF-8') > 190) {
-  pvs_sim_reply(422, ['ok' => false, 'field' => 'name', 'message' => $isEnSimLead ? 'Please enter your full name.' : 'Veuillez indiquer votre nom et prénom.']);
+  pvs_sim_reply(422, ['ok' => false, 'field' => 'name', 'message' => $LSL('Veuillez indiquer votre nom et prénom.', 'Please enter your full name.', 'Inserisci nome e cognome.')]);
 }
 if (mb_strlen($email, 'UTF-8') > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-  pvs_sim_reply(422, ['ok' => false, 'field' => 'email', 'message' => $isEnSimLead ? 'Please enter a valid work email address.' : 'Veuillez saisir une adresse e-mail professionnelle valide.']);
+  pvs_sim_reply(422, ['ok' => false, 'field' => 'email', 'message' => $LSL('Veuillez saisir une adresse e-mail professionnelle valide.', 'Please enter a valid work email address.', 'Inserisci un indirizzo e-mail aziendale valido.')]);
 }
 if ($phone !== '' && !preg_match('/^[0-9 +().\-]{6,30}$/', $phone)) {
-  pvs_sim_reply(422, ['ok' => false, 'field' => 'phone', 'message' => $isEnSimLead ? 'Please enter a valid phone number.' : 'Veuillez saisir un numéro de téléphone valide.']);
+  pvs_sim_reply(422, ['ok' => false, 'field' => 'phone', 'message' => $LSL('Veuillez saisir un numéro de téléphone valide.', 'Please enter a valid phone number.', 'Inserisci un numero di telefono valido.')]);
 }
 if (mb_strlen($company, 'UTF-8') > 190) {
-  pvs_sim_reply(422, ['ok' => false, 'field' => 'company', 'message' => $isEnSimLead ? 'Company name is too long (190 characters max).' : 'Le nom de l’entreprise est trop long (190 caractères max).']);
+  pvs_sim_reply(422, ['ok' => false, 'field' => 'company', 'message' => $LSL('Le nom de l’entreprise est trop long (190 caractères max).', 'Company name is too long (190 characters max).', 'Il nome dell’azienda è troppo lungo (max 190 caratteri).')]);
 }
 if (!$consent) {
-  pvs_sim_reply(422, ['ok' => false, 'field' => 'consent', 'message' => $isEnSimLead ? 'Please agree to be contacted to receive your exact quote.' : 'Veuillez accepter d’être recontacté pour recevoir votre devis définitif.']);
+  pvs_sim_reply(422, ['ok' => false, 'field' => 'consent', 'message' => $LSL('Veuillez accepter d’être recontacté pour recevoir votre devis définitif.', 'Please agree to be contacted to receive your exact quote.', 'Accetta di essere ricontattato per ricevere il preventivo definitivo.')]);
 }
 
 $configInput = is_array($input['config'] ?? null) ? $input['config'] : [];
@@ -102,7 +107,11 @@ if ($dbOn) {
     $storedInDb = true;
   } catch (Throwable $e) {
     error_log('PVS simulator lead DB insert failed: '.$e->getMessage());
-    pvs_sim_reply(500, ['ok' => false, 'message' => $isEnSimLead ? 'Could not save your estimate right now. You can download your PDF or email us at '.$recipient.'.' : 'Impossible d’enregistrer votre estimation pour le moment. Vous pouvez télécharger votre PDF ou nous écrire à '.$recipient.'.']);
+    pvs_sim_reply(500, ['ok' => false, 'message' => $LSL(
+      'Impossible d’enregistrer votre estimation pour le moment. Vous pouvez télécharger votre PDF ou nous écrire à '.$recipient.'.',
+      'Could not save your estimate right now. You can download your PDF or email us at '.$recipient.'.',
+      'Impossibile salvare la stima in questo momento. Puoi scaricare il PDF o scriverci a '.$recipient.'.'
+    )]);
   }
 }
 
@@ -121,7 +130,11 @@ $headers    = "From: Prime Vision Solutions <{$safeRecip}>\r\nReply-To: {$safeRe
 $mailSent   = @mail($safeRecip, $encodedSub, $mailBody, $headers);
 
 if (!$dbOn && !$mailSent) {
-  pvs_sim_reply(503, ['ok' => false, 'message' => $isEnSimLead ? 'Submission unavailable in offline mode without a configured database. Your PDF estimate remains downloadable right below.' : 'Envoi indisponible en environnement hors-ligne sans base configurée. Votre devis PDF reste téléchargeable immédiatement ci-dessous.']);
+  pvs_sim_reply(503, ['ok' => false, 'message' => $LSL(
+    'Envoi indisponible en environnement hors-ligne sans base configurée. Votre devis PDF reste téléchargeable immédiatement ci-dessous.',
+    'Submission unavailable in offline mode without a configured database. Your PDF estimate remains downloadable right below.',
+    'Invio non disponibile in modalità offline senza database configurato. Il preventivo PDF resta scaricabile subito qui sotto.'
+  )]);
 }
 
 $_SESSION['pvs_sim_submits'] = array_merge($recent, [$now]);
@@ -133,7 +146,9 @@ pvs_sim_reply(200, [
   'stored_db' => $storedInDb,
   'mail_sent' => $mailSent,
   'next_csrf' => $_SESSION['pvs_sim_csrf'],
-  'message'   => $isEnSimLead
-    ? 'Your configuration ('.$ref.') has been sent to our team! A Prime Vision Solutions specialist will reply within 24 business hours with your exact fixed-price quote.'
-    : 'Votre configuration ('.$ref.') a bien été transmise à notre équipe ! Un expert Prime Vision Solutions vous recontactera sous 24 h ouvrées avec votre devis définitif.',
+  'message'   => $LSL(
+    'Votre configuration ('.$ref.') a bien été transmise à notre équipe ! Un expert Prime Vision Solutions vous recontactera sous 24 h ouvrées avec votre devis définitif.',
+    'Your configuration ('.$ref.') has been sent to our team! A Prime Vision Solutions specialist will reply within 24 business hours with your exact fixed-price quote.',
+    'La tua configurazione ('.$ref.') è stata inviata al nostro team! Uno specialista Prime Vision Solutions ti risponderà entro 24 ore lavorative con il preventivo definitivo.'
+  ),
 ]);

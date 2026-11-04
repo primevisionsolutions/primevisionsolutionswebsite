@@ -17,13 +17,13 @@ $title = $c['title'];
 $desc  = $c['desc'];
 $crumbLabel = $services[$k][0];
 $crumbTrail = [[t('nav.services', 'Services'), pvs_canonical_for_lang($siteUrl.'/services')], [$services[$k][0], pvs_canonical_for_lang($siteUrl.$canonicalPath)]];
-$isEnSvcP = pvs_current_lang() === 'en';
+$svcPLang = pvs_current_lang();
 
 // Schéma Service + FAQPage : les prix viennent directement de $tarifs, donc toujours identiques à ceux affichés sur la page.
 $offerList = [];
 foreach ($offers as $o) {
   $ps = ['@type' => 'UnitPriceSpecification', 'minPrice' => $o[1], 'priceCurrency' => 'EUR', 'valueAddedTaxIncluded' => false];
-  if ($unit !== '') { $ps['unitCode'] = 'MON'; $ps['unitText'] = $isEnSvcP ? 'month' : 'mois'; }
+  if ($unit !== '') { $ps['unitCode'] = 'MON'; $ps['unitText'] = match ($svcPLang) { 'en' => 'month', 'it' => 'mese', default => 'mois' }; }
   $offerList[] = ['@type' => 'Offer', 'name' => $o[0], 'url' => pvs_canonical_for_lang($siteUrl.$canonicalPath).'#tarifs', 'priceSpecification' => $ps, 'itemOffered' => ['@type' => 'Service', 'name' => $services[$k][0].' : '.$o[0]]];
 }
 $extraSchemas = [
@@ -59,13 +59,13 @@ $k = $key;
 ?>
 <section class="band dark center" style="padding-bottom:4rem"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
 <div class="wrap" style="position:relative">
-  <nav class="crumbs-hero" aria-label="<?= $isEnSvcP ? 'Breadcrumb' : 'Fil d’Ariane' ?>" data-r><a href="/"><?= e(t('nav.home')) ?></a> <span aria-hidden="true">/</span> <a href="/services"><?= e(t('nav.services')) ?></a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e($services[$k][0]) ?></span></nav>
+  <nav class="crumbs-hero" aria-label="<?= match ($svcPLang) { 'en' => 'Breadcrumb', 'it' => 'Percorso di navigazione', default => 'Fil d’Ariane' } ?>" data-r><a href="/"><?= e(t('nav.home')) ?></a> <span aria-hidden="true">/</span> <a href="/services"><?= e(t('nav.services')) ?></a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e($services[$k][0]) ?></span></nav>
   <h1 class="post-h1" data-r style="--i:1"><?= e($c['h1']) ?></h1>
   <p class="lead" data-r style="--i:2"><?= e($services[$k][1]) ?></p>
   <div class="actions" data-r style="--i:3">
     <a class="btn" href="/contact?service=<?= e($k) ?>"><?= e(t('home.hero.cta1')) ?></a>
     <?php if ($k === 'mobile'): ?>
-      <a class="btn alt" href="/simulateur-mobile"><?= icon('smartphone') ?> <?= e(t('msim.cta_short', $isEnSvcP ? 'Mobile App Simulator' : 'Simulateur d’app mobile')) ?></a>
+      <a class="btn alt" href="/simulateur-mobile"><?= icon('smartphone') ?> <?= e(t('msim.cta_short', 'Simulateur d’app mobile')) ?></a>
     <?php elseif ($k === 'web'): ?>
       <a class="btn alt" href="/configurateur-style"><?= icon('layers') ?> <?= e(t('ft.link_style', 'Configurateur de Style')) ?></a>
     <?php endif; ?>
@@ -92,7 +92,7 @@ $k = $key;
 </div></section>
 
 <section class="psec" id="tarifs"><div class="wrap">
-  <h2 data-r><?= e(t('svcp.price_pre')) ?> <?= e($isEnSvcP ? $services[$k][0] : (mb_strtolower(mb_substr($services[$k][0], 0, 1)).mb_substr($services[$k][0], 1))) ?></h2>
+  <h2 data-r><?= e(t('svcp.price_pre')) ?> <?= e($svcPLang !== 'fr' ? $services[$k][0] : (mb_strtolower(mb_substr($services[$k][0], 0, 1)).mb_substr($services[$k][0], 1))) ?></h2>
   <p class="lead" data-r><?= e(t('svcp.price_lead')) ?></p>
   <div class="pcards"><?php foreach ($offers as $j => $o): ?>
     <article class="pcard<?= !empty($o[4]) ? ' feat' : '' ?>" data-r style="--i:<?= (int)$j ?>">
@@ -108,7 +108,7 @@ $k = $key;
       <a class="btn" href="/simulateur?service=<?= e($k) ?>"><?= icon('bolt') ?> <?= e(t('fab.sim_title', 'Simuler mon budget')) ?></a>
     <?php endif; ?>
     <?php if ($k === 'mobile'): ?>
-      <a class="btn alt" href="/simulateur-mobile"><?= icon('smartphone') ?> <?= e(t('msim.cta_short', $isEnSvcP ? 'Visual iOS / Android Simulator' : 'Simulateur visuel iOS / Android')) ?></a>
+      <a class="btn alt" href="/simulateur-mobile"><?= icon('smartphone') ?> <?= e(t('msim.cta_short', 'Simulateur visuel iOS / Android')) ?></a>
     <?php endif; ?>
     <a class="btn alt" href="/tarifs#<?= e($k) ?>"><?= e(t('home.hero.cta2')) ?></a>
     <a class="btn alt" href="/realisations"><?= e(t('home.rz.cta')) ?></a>

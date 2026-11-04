@@ -73,9 +73,11 @@ function apply(animate){
   const wMany=(word&&word.dataset.many)||'offres';
   if(word)word.textContent=shown.length>1?wMany:wOne;
   if(sub){
-    const isEn=document.documentElement.lang==='en';
+    const lg=document.documentElement.lang||'fr';
     sub.textContent=shown.length
-      ?(svcSeen.size>1?(isEn?`across ${svcSeen.size} specialties`:`réparties sur ${svcSeen.size} expertises`):(isEn?'in selected specialty':'dans l’expertise sélectionnée'))
+      ?(svcSeen.size>1
+        ?(lg==='en'?`across ${svcSeen.size} specialties`:(lg==='it'?`su ${svcSeen.size} ambiti`:`réparties sur ${svcSeen.size} expertises`))
+        :(lg==='en'?'in selected specialty':(lg==='it'?'nell’ambito selezionato':'dans l’expertise sélectionnée')))
       :'';
   }
   empty.hidden=shown.length>0;

@@ -2,7 +2,7 @@
 $page  = 'legal';
 $title = t('leg.seo.title', 'Mentions légales | Prime Vision Solutions');
 $desc  = t('leg.seo.desc', 'Consultez les mentions légales de Prime Vision Solutions : éditeur du site (SIRET, TVA, siège social à Paris), hébergement IONOS et conditions d’utilisation.');
-$isEnLeg = pvs_current_lang() === 'en';
+$legLang = pvs_current_lang();
 include TEMPLATES_PATH.'/header.php';
 ?>
 <section class="band dark center" style="padding-bottom:3.5rem"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
@@ -16,8 +16,8 @@ include TEMPLATES_PATH.'/header.php';
 
 <section class="band" style="padding-top:clamp(2.5rem,5vw,4rem)">
   <div class="wrap prose" style="max-width:820px">
-    <nav class="crumbs" aria-label="<?= $isEnLeg ? 'Breadcrumb' : 'Fil d’Ariane' ?>" style="max-width:none"><a href="/"><?= e(t('nav.home', 'Accueil')) ?></a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e(t('leg.h1', 'Mentions légales')) ?></span></nav>
-    <?php if ($isEnLeg): ?>
+    <nav class="crumbs" aria-label="<?= match ($legLang) { 'en' => 'Breadcrumb', 'it' => 'Percorso di navigazione', default => 'Fil d’Ariane' } ?>" style="max-width:none"><a href="/"><?= e(t('nav.home', 'Accueil')) ?></a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e(t('leg.h1', 'Mentions légales')) ?></span></nav>
+    <?php if ($legLang === 'en'): ?>
     <article>
       <section>
         <h2>1. Website Publisher</h2>
@@ -57,6 +57,48 @@ include TEMPLATES_PATH.'/header.php';
       <section>
         <h2>8. Contact</h2>
         <p>For any question regarding these legal notices: <a href="mailto:<?= e(MAIL) ?>"><?= e(MAIL) ?></a>.</p>
+      </section>
+    </article>
+    <?php elseif ($legLang === 'it'): ?>
+    <article>
+      <section>
+        <h2>1. Editore del sito</h2>
+        <p>Il sito <strong>primevisionsolutions.fr</strong> è edito e gestito da <strong>PRIME VISION SOLUTIONS</strong>.</p>
+        <dl>
+          <dt>Sede legale</dt><dd><?= e(ADDR_STREET.', '.ADDR_CITY) ?></dd>
+          <dt>Numero SIRET</dt><dd>13049327300010</dd>
+          <dt>Partita IVA intracomunitaria</dt><dd>FR53130493273</dd>
+          <dt>Contatto</dt><dd><a href="mailto:<?= e(MAIL) ?>"><?= e(MAIL) ?></a></dd>
+        </dl>
+      </section>
+      <section>
+        <h2>2. Hosting</h2>
+        <p>Il sito è ospitato da <strong>IONOS SARL</strong>, 7 place de la Gare, 57200 Sarreguemines, Francia.</p>
+        <p>Telefono: <a href="tel:+33970808911">+33 (0)9 70 80 89 11</a> · Sito: <a href="https://www.ionos.fr/" target="_blank" rel="noopener noreferrer">www.ionos.fr</a></p>
+      </section>
+      <section>
+        <h2>3. Proprietà intellettuale</h2>
+        <p>I contenuti pubblicati sul sito (testi, illustrazioni, elementi grafici, loghi, strumenti interattivi e componenti tecnici) sono protetti dalle norme vigenti in materia di proprietà intellettuale. Qualsiasi riproduzione, diffusione o utilizzo non autorizzato degli elementi protetti è vietato, salvo eccezioni previste dalla legge o autorizzazione scritta dei titolari dei diritti.</p>
+      </section>
+      <section>
+        <h2>4. Informazioni e responsabilità</h2>
+        <p>PRIME VISION SOLUTIONS si impegna a fornire informazioni esatte e aggiornate. I contenuti e i prezzi indicativi pubblicati hanno valore informativo e possono variare senza preavviso. L’accesso al sito può essere temporaneamente sospeso, in particolare per operazioni di manutenzione. Nessuna disposizione di questa pagina esclude responsabilità che non possano essere legalmente escluse.</p>
+      </section>
+      <section>
+        <h2>5. Collegamenti esterni</h2>
+        <p>Il sito può contenere collegamenti verso siti di terze parti, i cui contenuti e pratiche ricadono sotto l’esclusiva responsabilità dei rispettivi editori.</p>
+      </section>
+      <section>
+        <h2>6. Dati personali e cookie</h2>
+        <p>Per conoscere le modalità di trattamento dei dati personali su questo sito e come esercitare i tuoi diritti GDPR, consulta la nostra <a href="/confidentialite">Informativa sulla privacy</a>.</p>
+      </section>
+      <section>
+        <h2>7. Legge applicabile</h2>
+        <p>Le presenti note legali sono regolate dal diritto francese, fatte salve le disposizioni imperative in materia di tutela dei consumatori o protezione dei dati eventualmente applicabili nella tua giurisdizione.</p>
+      </section>
+      <section>
+        <h2>8. Contatto</h2>
+        <p>Per qualsiasi domanda relativa alle presenti note legali: <a href="mailto:<?= e(MAIL) ?>"><?= e(MAIL) ?></a>.</p>
       </section>
     </article>
     <?php else: ?>

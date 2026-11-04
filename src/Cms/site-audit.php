@@ -120,10 +120,12 @@ function pvs_audit_resolve_public_ip(string $host): ?string {
  * @return array{ok:bool,url?:string,host?:string,scheme?:string,error?:string,demo?:string}
  */
 function pvs_audit_normalize_url(string $raw, ?string $lang = null): array {
-  $isEn = (($lang ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr')) === 'en');
+  $lg = ($lang ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr'));
+  if (!in_array($lg, ['en', 'it'], true)) $lg = 'fr';
+  $L = static fn(string $fr, string $en, string $it): string => match ($lg) { 'en' => $en, 'it' => $it, default => $fr };
   $raw = trim($raw);
   if ($raw === '') {
-    return ['ok' => false, 'error' => $isEn ? 'Please enter the website URL you want to audit (e.g. yourwebsite.com).' : 'Veuillez saisir l’adresse du site web à auditer (ex. votresite.fr).'];
+    return ['ok' => false, 'error' => $L('Veuillez saisir l’adresse du site web à auditer (ex. votresite.fr).', 'Please enter the website URL you want to audit (e.g. yourwebsite.com).', 'Inserisci l’indirizzo del sito web da analizzare (es. tuosito.it).')];
   }
 
   if (in_array($raw, ['demo:pme-vitrine', 'demo:ecommerce', 'demo:reference'], true)) {
@@ -136,21 +138,21 @@ function pvs_audit_normalize_url(string $raw, ?string $lang = null): array {
 
   $parts = @parse_url($raw);
   if (!is_array($parts) || empty($parts['host'])) {
-    return ['ok' => false, 'error' => $isEn ? 'Invalid URL format. Expected example: https://yourwebsite.com' : 'Format d’adresse invalide. Exemple attendu : https://votresite.fr'];
+    return ['ok' => false, 'error' => $L('Format d’adresse invalide. Exemple attendu : https://votresite.fr', 'Invalid URL format. Expected example: https://yourwebsite.com', 'Formato URL non valido. Esempio atteso: https://tuosito.it')];
   }
 
   $scheme = strtolower((string)($parts['scheme'] ?? 'https'));
   if (!in_array($scheme, ['http', 'https'], true)) {
-    return ['ok' => false, 'error' => $isEn ? 'Only HTTP and HTTPS protocols are supported.' : 'Seuls les protocoles HTTP et HTTPS sont pris en charge.'];
+    return ['ok' => false, 'error' => $L('Seuls les protocoles HTTP et HTTPS sont pris en charge.', 'Only HTTP and HTTPS protocols are supported.', 'Sono supportati solo i protocolli HTTP e HTTPS.')];
   }
 
   if (!empty($parts['user']) || !empty($parts['pass'])) {
-    return ['ok' => false, 'error' => $isEn ? 'Credentials in the URL are not allowed.' : 'Les identifiants dans l’URL ne sont pas autorisés.'];
+    return ['ok' => false, 'error' => $L('Les identifiants dans l’URL ne sont pas autorisés.', 'Credentials in the URL are not allowed.', 'Le credenziali nell’URL non sono consentite.')];
   }
 
   $port = isset($parts['port']) ? (int)$parts['port'] : 0;
   if ($port !== 0 && $port !== 80 && $port !== 443) {
-    return ['ok' => false, 'error' => $isEn ? 'Only standard web ports (80 and 443) are allowed.' : 'Seuls les ports web standards (80 et 443) sont autorisés.'];
+    return ['ok' => false, 'error' => $L('Seuls les ports web standards (80 et 443) sont autorisés.', 'Only standard web ports (80 and 443) are allowed.', 'Sono consentite solo le porte web standard (80 e 443).')];
   }
 
   $host = strtolower((string)$parts['host']);
@@ -160,7 +162,7 @@ function pvs_audit_normalize_url(string $raw, ?string $lang = null): array {
   }
 
   if (!str_contains($host, '.') || strlen($host) > 253) {
-    return ['ok' => false, 'error' => $isEn ? 'Please enter a valid public domain name (e.g. company.com).' : 'Veuillez indiquer un nom de domaine public valide (ex. entreprise.fr).'];
+    return ['ok' => false, 'error' => $L('Veuillez indiquer un nom de domaine public valide (ex. entreprise.fr).', 'Please enter a valid public domain name (e.g. company.com).', 'Inserisci un nome di dominio pubblico valido (es. azienda.it).')];
   }
 
   $path = (string)($parts['path'] ?? '/');
@@ -177,7 +179,9 @@ function pvs_audit_normalize_url(string $raw, ?string $lang = null): array {
  * @return array{ok:bool,status:int,final_url:string,ttfb_ms:int,total_ms:int,headers:array<string,string>,body:string,size_bytes:int,redirects:int,https_downgraded?:bool,error?:string}
  */
 function pvs_audit_http_get(string $url, int $timeoutSec = 7, int $maxBytes = 1572864, int $maxRedirects = 4, ?string $lang = null): array {
-  $isEn = (($lang ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr')) === 'en');
+  $lg = ($lang ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr'));
+  if (!in_array($lg, ['en', 'it'], true)) $lg = 'fr';
+  $L = static fn(string $fr, string $en, string $it): string => match ($lg) { 'en' => $en, 'it' => $it, default => $fr };
   $currentUrl = $url;
   $redirects  = 0;
   $totalStart = microtime(true);
@@ -185,18 +189,18 @@ function pvs_audit_http_get(string $url, int $timeoutSec = 7, int $maxBytes = 15
   for ($hop = 0; $hop <= $maxRedirects; $hop++) {
     $parts = @parse_url($currentUrl);
     if (!is_array($parts) || empty($parts['host'])) {
-      return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => 0, 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => $isEn ? 'Invalid redirect URL.' : 'URL de redirection invalide.'];
+      return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => 0, 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => $L('URL de redirection invalide.', 'Invalid redirect URL.', 'URL di reindirizzamento non valido.')];
     }
     $scheme = strtolower((string)($parts['scheme'] ?? 'https'));
     $host   = strtolower((string)$parts['host']);
     $port   = isset($parts['port']) ? (int)$parts['port'] : ($scheme === 'https' ? 443 : 80);
     if (!in_array($scheme, ['http', 'https'], true) || !in_array($port, [80, 443], true)) {
-      return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => 0, 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => $isEn ? 'Disallowed target protocol or port.' : 'Protocole ou port cible non autorisé.'];
+      return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => 0, 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => $L('Protocole ou port cible non autorisé.', 'Disallowed target protocol or port.', 'Protocollo o porta di destinazione non consentiti.')];
     }
 
     $pubIp = pvs_audit_resolve_public_ip($host);
     if ($pubIp === null) {
-      return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => 0, 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => $isEn ? 'Unable to resolve this public domain (check the domain spelling or network connection).' : 'Impossible de résoudre ce domaine public (vérifiez l’orthographe du nom de domaine ou la connexion réseau).'];
+      return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => 0, 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => $L('Impossible de résoudre ce domaine public (vérifiez l’orthographe du nom de domaine ou la connexion réseau).', 'Unable to resolve this public domain (check the domain spelling or network connection).', 'Impossibile risolvere questo dominio pubblico (verifica l’ortografia del dominio o la connessione di rete).')];
     }
 
     $respHeaders = [];
@@ -253,7 +257,7 @@ function pvs_audit_http_get(string $url, int $timeoutSec = 7, int $maxBytes = 15
 
       // Si échec lié au dépassement volontaire de maxBytes mais qu'on a déjà reçu un statut 200 et le HTML, c'est OK
       if ($errno !== 0 && !($errno === CURLE_WRITE_ERROR && $status > 0 && $body !== '')) {
-        return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => (int)round((microtime(true) - $totalStart) * 1000), 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => $errStr !== '' ? $errStr : ($isEn ? 'Could not connect to the remote server.' : 'Connexion au serveur impossible.')];
+        return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => (int)round((microtime(true) - $totalStart) * 1000), 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => $errStr !== '' ? $errStr : $L('Connexion au serveur impossible.', 'Could not connect to the remote server.', 'Impossibile connettersi al server remoto.')];
       }
     } else {
       // Épinglage de l'IP résolue ($pubIp) pour éliminer tout risque de DNS Rebinding TOCTOU sans cURL
@@ -283,7 +287,7 @@ function pvs_audit_http_get(string $url, int $timeoutSec = 7, int $maxBytes = 15
       ]);
       $fp = @fopen($pinnedUrl, 'rb', false, $ctx);
       if ($fp === false) {
-        return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => (int)round((microtime(true) - $totalStart) * 1000), 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => $isEn ? 'Remote server unreachable or invalid SSL certificate.' : 'Serveur distant injoignable ou certificat SSL invalide.'];
+        return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => (int)round((microtime(true) - $totalStart) * 1000), 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => $L('Serveur distant injoignable ou certificat SSL invalide.', 'Remote server unreachable or invalid SSL certificate.', 'Server remoto irraggiungibile o certificato SSL non valido.')];
       }
       $ttfbMs = (int)round((microtime(true) - $hopStart) * 1000);
       $meta = stream_get_meta_data($fp);
@@ -312,9 +316,9 @@ function pvs_audit_http_get(string $url, int $timeoutSec = 7, int $maxBytes = 15
       } elseif (!preg_match('~^https?://~i', $loc)) {
         $loc = $scheme.'://'.$host.'/'.ltrim($loc, '/');
       }
-      $normRedirect = pvs_audit_normalize_url($loc, $lang);
+      $normRedirect = pvs_audit_normalize_url($loc, $lg);
       if (!$normRedirect['ok'] || !empty($normRedirect['demo'])) {
-        return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => (int)round((microtime(true) - $totalStart) * 1000), 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => $isEn ? 'Redirect to a disallowed address.' : 'Redirection vers une adresse non autorisée.'];
+        return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => (int)round((microtime(true) - $totalStart) * 1000), 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => $L('Redirection vers une adresse non autorisée.', 'Redirect to a disallowed address.', 'Reindirizzamento verso un indirizzo non consentito.')];
       }
       $currentUrl = (string)$normRedirect['url'];
       $redirects++;
@@ -336,7 +340,7 @@ function pvs_audit_http_get(string $url, int $timeoutSec = 7, int $maxBytes = 15
     ];
   }
 
-  return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => 0, 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => $isEn ? 'Too many consecutive redirects on this URL.' : 'Trop de redirections successives sur cette adresse.'];
+  return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => 0, 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => $L('Trop de redirections successives sur cette adresse.', 'Too many consecutive redirects on this URL.', 'Troppi reindirizzamenti consecutivi su questo URL.')];
 }
 
 /**
@@ -363,7 +367,8 @@ function pvs_audit_to_utf8(string $html, string $contentTypeHeader = ''): string
  * @return list<string>
  */
 function pvs_audit_detect_tech(string $html, array $headers, ?string $lang = null): array {
-  $isEn = (($lang ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr')) === 'en');
+  $lg = ($lang ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr'));
+  if (!in_array($lg, ['en', 'it'], true)) $lg = 'fr';
   $tech = [];
   $low  = strtolower($html);
   $srv  = strtolower(($headers['server'] ?? '').' '.($headers['x-powered-by'] ?? '').' '.($headers['via'] ?? ''));
@@ -397,7 +402,11 @@ function pvs_audit_detect_tech(string $html, array $headers, ?string $lang = nul
   }
 
   if (!$tech) {
-    $tech[] = $isEn ? 'Custom HTML5 / CSS3' : 'HTML5 / CSS3 sur mesure';
+    $tech[] = match ($lg) {
+      'en'    => 'Custom HTML5 / CSS3',
+      'it'    => 'HTML5 / CSS3 su misura',
+      default => 'HTML5 / CSS3 sur mesure',
+    };
   }
   return array_slice($tech, 0, 8);
 }
@@ -420,7 +429,9 @@ function pvs_audit_recommendations(
   array $slugs = [],
   ?string $lang = null
 ): array {
-  $isEn = (($lang ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr')) === 'en');
+  $lg = ($lang ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr'));
+  if (!in_array($lg, ['en', 'it'], true)) $lg = 'fr';
+  $L = static fn(string $fr, string $en, string $it): string => match ($lg) { 'en' => $en, 'it' => $it, default => $fr };
   if (!$services && isset($GLOBALS['services']) && is_array($GLOBALS['services'])) {
     $services = $GLOBALS['services'];
   }
@@ -435,15 +446,15 @@ function pvs_audit_recommendations(
     $services = $services ?: ($fallback['services'] ?? []);
     $tarifs   = $tarifs   ?: ($fallback['tarifs']   ?? []);
     $slugs    = $slugs    ?: ($fallback['slugs']    ?? []);
-    if ($isEn && function_exists('pvs_localized_catalog')) {
-      $loc = pvs_localized_catalog('en', $services, $tarifs);
+    if ($lg !== 'fr' && function_exists('pvs_localized_catalog')) {
+      $loc = pvs_localized_catalog($lg, $services, $tarifs);
       $services = $loc['services'];
       $tarifs   = $loc['tarifs'];
     }
   }
 
   $recs = [];
-  $add = static function (string $key, string $reason) use (&$recs, $services, $tarifs, $slugs, $isEn): void {
+  $add = static function (string $key, string $reason) use (&$recs, $services, $tarifs, $slugs, $L): void {
     foreach ($recs as $r) {
       if ($r['service_key'] === $key) return;
     }
@@ -453,7 +464,7 @@ function pvs_audit_recommendations(
     $simKey = in_array($key, ['web', 'shop', 'app', 'mobile', 'ai', 'data', 'ux', 'maint'], true) ? $key : 'web';
     $recs[] = [
       'service_key' => $key,
-      'title'       => (string)($services[$key][0] ?? ($isEn ? 'Digital Engineering' : 'Accompagnement digital')),
+      'title'       => (string)($services[$key][0] ?? $L('Accompagnement digital', 'Digital Engineering', 'Ingegneria digitale')),
       'reason'      => $reason,
       'from_eur'    => $from,
       'unit'        => $unit,
@@ -463,43 +474,59 @@ function pvs_audit_recommendations(
   };
 
   if ($isEcommerce && (($pillars['perf']['pct'] ?? 100) < 82 || ($pillars['seo']['pct'] ?? 100) < 82)) {
-    $add('shop', $isEn
-      ? 'Optimize mobile loading speed, checkout flow and product SEO across your online store.'
-      : 'Optimiser la vitesse mobile, le tunnel d’achat et le référencement produit de votre boutique en ligne.');
+    $add('shop', $L(
+      'Optimiser la vitesse mobile, le tunnel d’achat et le référencement produit de votre boutique en ligne.',
+      'Optimize mobile loading speed, checkout flow and product SEO across your online store.',
+      'Ottimizzare la velocità mobile, il checkout e la SEO prodotto del tuo negozio online.'
+    ));
   } elseif (($pillars['perf']['pct'] ?? 100) < 78 || ($pillars['seo']['pct'] ?? 100) < 78 || ($pillars['ux']['pct'] ?? 100) < 78) {
-    $add('web', $isEn
-      ? 'Rebuild or optimize your website on a fast, mobile-first foundation engineered to rank higher on Google.'
-      : 'Refondre ou optimiser votre site sur un socle rapide, mobile-first et structuré pour remonter sur Google.');
+    $add('web', $L(
+      'Refondre ou optimiser votre site sur un socle rapide, mobile-first et structuré pour remonter sur Google.',
+      'Rebuild or optimize your website on a fast, mobile-first foundation engineered to rank higher on Google.',
+      'Rifare o ottimizzare il tuo sito su una base veloce, mobile-first e strutturata per salire su Google.'
+    ));
   }
 
   if (!$hasChatbot || ($pillars['conv']['pct'] ?? 100) < 80) {
-    $add('ai', $isEn
-      ? 'Embed a custom AI assistant to answer visitors 24/7 and automatically qualify your quote inquiries.'
-      : 'Intégrer un assistant IA sur mesure pour répondre 24h/24 aux visiteurs et qualifier automatiquement vos devis.');
+    $add('ai', $L(
+      'Intégrer un assistant IA sur mesure pour répondre 24h/24 aux visiteurs et qualifier automatiquement vos devis.',
+      'Embed a custom AI assistant to answer visitors 24/7 and automatically qualify your quote inquiries.',
+      'Integrare un assistente IA su misura per rispondere 24/7 ai visitatori e qualificare automaticamente i preventivi.'
+    ));
   }
 
   if (($pillars['sec']['pct'] ?? 100) < 85) {
-    $add('maint', $isEn
-      ? 'Harden HTTP security headers, automate daily backups and monitor uptime continuously.'
-      : 'Sécuriser les en-têtes HTTP, automatiser les sauvegardes et surveiller la disponibilité en continu.');
+    $add('maint', $L(
+      'Sécuriser les en-têtes HTTP, automatiser les sauvegardes et surveiller la disponibilité en continu.',
+      'Harden HTTP security headers, automate daily backups and monitor uptime continuously.',
+      'Rafforzare gli header di sicurezza HTTP, automatizzare i backup giornalieri e monitorare la disponibilità.'
+    ));
   }
 
   if (($pillars['ux']['pct'] ?? 100) < 85 && count($recs) < 3) {
-    $add('ux', $isEn
-      ? 'Streamline user journeys, mobile readability and calls to action to increase conversion rates.'
-      : 'Clarifier les parcours utilisateurs, la lisibilité mobile et vos appels à l’action pour convertir davantage.');
+    $add('ux', $L(
+      'Clarifier les parcours utilisateurs, la lisibilité mobile et vos appels à l’action pour convertir davantage.',
+      'Streamline user journeys, mobile readability and calls to action to increase conversion rates.',
+      'Chiarire i percorsi utente, la leggibilità mobile e gli inviti all’azione per aumentare le conversioni.'
+    ));
   }
 
   if (!$recs) {
-    $add('ai', $isEn
-      ? 'Go further by automating 24/7 visitor engagement and commercial lead pre-qualification.'
-      : 'Aller encore plus loin en automatisant l’accueil client et la pré-qualification commerciale 24h/24.');
-    $add('data', $isEn
-      ? 'Centralize your sales and web metrics on a live executive BI & Data Science dashboard.'
-      : 'Centraliser vos flux commerciaux et web sur un tableau de bord décisionnel (BI & Data Science) en temps réel.');
-    $add('maint', $isEn
-      ? 'Preserve this high standard of speed, security and SEO rankings over the long term.'
-      : 'Maintenir ce haut niveau de performance, de sécurité et de référencement dans la durée.');
+    $add('ai', $L(
+      'Aller encore plus loin en automatisant l’accueil client et la pré-qualification commerciale 24h/24.',
+      'Go further by automating 24/7 visitor engagement and commercial lead pre-qualification.',
+      'Fare un passo in più automatizzando l’accoglienza clienti e la pre-qualifica commerciale 24/7.'
+    ));
+    $add('data', $L(
+      'Centraliser vos flux commerciaux et web sur un tableau de bord décisionnel (BI & Data Science) en temps réel.',
+      'Centralize your sales and web metrics on a live executive BI & Data Science dashboard.',
+      'Centralizzare i dati commerciali e web in una dashboard direzionale BI & Data Science in tempo reale.'
+    ));
+    $add('maint', $L(
+      'Maintenir ce haut niveau de performance, de sécurité et de référencement dans la durée.',
+      'Preserve this high standard of speed, security and SEO rankings over the long term.',
+      'Mantenere nel tempo questo elevato livello di velocità, sicurezza e posizionamento SEO.'
+    ));
   }
 
   return array_slice($recs, 0, 3);
@@ -521,12 +548,13 @@ function pvs_audit_evaluate(
   array $slugs = [],
   ?string $lang = null
 ): array {
-  $curLang   = ($lang ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr')) === 'en' ? 'en' : 'fr';
-  $isEn      = ($curLang === 'en');
+  $rawLang   = $lang ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr');
+  $curLang   = in_array($rawLang, ['en', 'it'], true) ? $rawLang : 'fr';
+  $L         = static fn(string $fr, string $en, string $it): string => match ($curLang) { 'en' => $en, 'it' => $it, default => $fr };
   $finalUrl  = (string)$probe['final_url'];
   $parts     = @parse_url($finalUrl) ?: [];
   $scheme    = strtolower((string)($parts['scheme'] ?? 'https'));
-  $host      = strtolower((string)($parts['host'] ?? ($isEn ? 'example.com' : 'exemple.fr')));
+  $host      = strtolower((string)($parts['host'] ?? $L('exemple.fr', 'example.com', 'esempio.it')));
   $isHttps   = ($scheme === 'https');
   $httpRedir = (bool)($probe['http_redirects_to_https'] ?? $isHttps);
   $hasRobots = (bool)($probe['has_robots_txt'] ?? false);
@@ -538,19 +566,29 @@ function pvs_audit_evaluate(
   $html      = pvs_audit_to_utf8((string)($probe['body'] ?? ''), (string)($headers['content-type'] ?? ''));
 
   $checks = [];
-  $pillarScores = $isEn ? [
-    'perf' => ['key' => 'perf', 'label' => 'Performance & Speed',       'short' => 'Performance', 'score' => 0, 'max' => 20],
-    'seo'  => ['key' => 'seo',  'label' => 'Organic Search (SEO)',      'short' => 'On-Page SEO', 'score' => 0, 'max' => 25],
-    'sec'  => ['key' => 'sec',  'label' => 'Security & GDPR Trust',     'short' => 'Security',    'score' => 0, 'max' => 20],
-    'ux'   => ['key' => 'ux',   'label' => 'Mobile, UX & Accessibility','short' => 'Mobile & UX', 'score' => 0, 'max' => 20],
-    'conv' => ['key' => 'conv', 'label' => 'Conversion & AI Readiness', 'short' => 'Conversion',  'score' => 0, 'max' => 15],
-  ] : [
-    'perf' => ['key' => 'perf', 'label' => 'Performance & Vitesse',      'short' => 'Performance', 'score' => 0, 'max' => 20],
-    'seo'  => ['key' => 'seo',  'label' => 'Référencement Naturel (SEO)', 'short' => 'SEO On-Page', 'score' => 0, 'max' => 25],
-    'sec'  => ['key' => 'sec',  'label' => 'Sécurité & Confiance RGPD',   'short' => 'Sécurité',    'score' => 0, 'max' => 20],
-    'ux'   => ['key' => 'ux',   'label' => 'Mobile, UX & Accessibilité',  'short' => 'Mobile & UX', 'score' => 0, 'max' => 20],
-    'conv' => ['key' => 'conv', 'label' => 'Conversion & IA-Readiness',   'short' => 'Conversion',  'score' => 0, 'max' => 15],
-  ];
+  $pillarScores = match ($curLang) {
+    'en' => [
+      'perf' => ['key' => 'perf', 'label' => 'Performance & Speed',       'short' => 'Performance', 'score' => 0, 'max' => 20],
+      'seo'  => ['key' => 'seo',  'label' => 'Organic Search (SEO)',      'short' => 'On-Page SEO', 'score' => 0, 'max' => 25],
+      'sec'  => ['key' => 'sec',  'label' => 'Security & GDPR Trust',     'short' => 'Security',    'score' => 0, 'max' => 20],
+      'ux'   => ['key' => 'ux',   'label' => 'Mobile, UX & Accessibility','short' => 'Mobile & UX', 'score' => 0, 'max' => 20],
+      'conv' => ['key' => 'conv', 'label' => 'Conversion & AI Readiness', 'short' => 'Conversion',  'score' => 0, 'max' => 15],
+    ],
+    'it' => [
+      'perf' => ['key' => 'perf', 'label' => 'Performance & Velocità',      'short' => 'Performance', 'score' => 0, 'max' => 20],
+      'seo'  => ['key' => 'seo',  'label' => 'Posizionamento SEO Organico', 'short' => 'SEO On-Page', 'score' => 0, 'max' => 25],
+      'sec'  => ['key' => 'sec',  'label' => 'Sicurezza & Conformità GDPR', 'short' => 'Sicurezza',   'score' => 0, 'max' => 20],
+      'ux'   => ['key' => 'ux',   'label' => 'Mobile, UX & Accessibilità',  'short' => 'Mobile & UX', 'score' => 0, 'max' => 20],
+      'conv' => ['key' => 'conv', 'label' => 'Conversione & IA-Readiness',  'short' => 'Conversione', 'score' => 0, 'max' => 15],
+    ],
+    default => [
+      'perf' => ['key' => 'perf', 'label' => 'Performance & Vitesse',      'short' => 'Performance', 'score' => 0, 'max' => 20],
+      'seo'  => ['key' => 'seo',  'label' => 'Référencement Naturel (SEO)', 'short' => 'SEO On-Page', 'score' => 0, 'max' => 25],
+      'sec'  => ['key' => 'sec',  'label' => 'Sécurité & Confiance RGPD',   'short' => 'Sécurité',    'score' => 0, 'max' => 20],
+      'ux'   => ['key' => 'ux',   'label' => 'Mobile, UX & Accessibilité',  'short' => 'Mobile & UX', 'score' => 0, 'max' => 20],
+      'conv' => ['key' => 'conv', 'label' => 'Conversion & IA-Readiness',   'short' => 'Conversion',  'score' => 0, 'max' => 15],
+    ],
+  };
 
   $addCheck = static function (
     string $pillar,
@@ -699,142 +737,142 @@ function pvs_audit_evaluate(
     $txt  = mb_strtolower(trim((string)preg_replace('/\s+/u', ' ', $a->textContent)), 'UTF-8');
     if (str_starts_with($href, 'tel:')) $hasTelLink = true;
     if (str_starts_with($href, 'mailto:')) $hasMailLink = true;
-    if (str_contains($href, 'mention') || str_contains($href, 'legal') || str_contains($href, 'imprint') || str_contains($txt, 'mentions légales') || str_contains($txt, 'legal notice')) $hasLegalLink = true;
+    if (str_contains($href, 'mention') || str_contains($href, 'legal') || str_contains($href, 'imprint') || str_contains($href, 'note-legali') || str_contains($txt, 'mentions légales') || str_contains($txt, 'legal notice') || str_contains($txt, 'note legali')) $hasLegalLink = true;
     if (str_contains($href, 'confidentialit') || str_contains($href, 'privacy') || str_contains($href, 'rgpd') || str_contains($href, 'gdpr') || str_contains($txt, 'confidentialité') || str_contains($txt, 'privacy')) $hasPrivacyLink = true;
-    if (preg_match('/(devis|contact|rendez-vous|appeler|simuler|essai|audit|commander|réserver|quote|book|call|schedule|demo|pricing|get started|start)/u', $txt.' '.$href)) $ctaCount++;
+    if (preg_match('/(devis|contact|rendez-vous|appeler|simuler|essai|audit|commander|réserver|quote|book|call|schedule|demo|pricing|get started|start|preventivo|contatt|prenota|chiama|inizia)/u', $txt.' '.$href)) $ctaCount++;
   }
 
   $lowHtml = strtolower($html);
-  $hasCookieBanner = (bool)preg_match('/(cookie|consent|tarteaucitron|axeptio|didomi|complianz|cookiebot|rgpd|gdpr)/i', $lowHtml);
+  $hasCookieBanner = (bool)preg_match('/(cookie|consent|tarteaucitron|axeptio|didomi|complianz|cookiebot|rgpd|gdpr|iubenda)/i', $lowHtml);
   $hasChatbot      = (bool)preg_match('/(pvs-chat|chatbot|crisp\.chat|intercom|tawk\.to|tidio|hubspot|livechat|drift|zendesk|messenger)/i', $lowHtml);
-  $isEcommerce     = (bool)preg_match('/(woocommerce|shopify|prestashop|panier|add-to-cart|checkout)/i', $lowHtml);
+  $isEcommerce     = (bool)preg_match('/(woocommerce|shopify|prestashop|panier|carrello|add-to-cart|checkout)/i', $lowHtml);
 
   // =========================================================================
   // PILIER 1 : PERFORMANCE & VITESSE (20 pts)
   // =========================================================================
-  $tPerf1 = $isEn ? 'Server response time (TTFB)' : 'Temps de réponse serveur (TTFB)';
+  $tPerf1 = $L('Temps de réponse serveur (TTFB)', 'Server response time (TTFB)', 'Tempo di risposta del server (TTFB)');
   if ($ttfbMs <= 420) {
-    $addCheck('perf', $tPerf1, 'pass', 6, 6, $ttfbMs.' ms', $isEn ? 'Excellent server response time (< 420 ms), ideal for Core Web Vitals and mobile UX.' : 'Excellent temps de réponse serveur (< 420 ms), idéal pour les Core Web Vitals et l’expérience mobile.', 'Élevé');
+    $addCheck('perf', $tPerf1, 'pass', 6, 6, $ttfbMs.' ms', $L('Excellent temps de réponse serveur (< 420 ms), idéal pour les Core Web Vitals et l’expérience mobile.', 'Excellent server response time (< 420 ms), ideal for Core Web Vitals and mobile UX.', 'Ottimo tempo di risposta del server (< 420 ms), ideale per Core Web Vitals ed esperienza mobile.'), 'Élevé');
   } elseif ($ttfbMs <= 850) {
-    $addCheck('perf', $tPerf1, 'warn', 3, 6, $ttfbMs.' ms', $isEn ? 'Room for improvement (target < 400 ms). Server-side caching or tuned hosting will speed up initial paint.' : 'Temps de réponse perfectible (objectif < 400 ms). Un cache serveur ou un hébergement optimisé accélérera l’affichage.', 'Élevé');
+    $addCheck('perf', $tPerf1, 'warn', 3, 6, $ttfbMs.' ms', $L('Temps de réponse perfectible (objectif < 400 ms). Un cache serveur ou un hébergement optimisé accélérera l’affichage.', 'Room for improvement (target < 400 ms). Server-side caching or tuned hosting will speed up initial paint.', 'Margine di miglioramento (obiettivo < 400 ms). Cache server o hosting ottimizzato velocizzeranno il caricamento.'), 'Élevé');
   } else {
-    $addCheck('perf', $tPerf1, 'fail', 1, 6, $ttfbMs.' ms', $isEn ? 'Slow server (> 850 ms): hurts mobile bounce rates and Google crawl budget.' : 'Serveur lent (> 850 ms) : pénalise le taux de rebond mobile et le budget d’exploration Google.', 'Critique');
+    $addCheck('perf', $tPerf1, 'fail', 1, 6, $ttfbMs.' ms', $L('Serveur lent (> 850 ms) : pénalise le taux de rebond mobile et le budget d’exploration Google.', 'Slow server (> 850 ms): hurts mobile bounce rates and Google crawl budget.', 'Server lento (> 850 ms): penalizza la frequenza di rimbalzo mobile e il crawl budget di Google.'), 'Critique');
   }
 
   $encHeader = strtolower((string)($headers['content-encoding'] ?? ''));
   $varyHeader = strtolower((string)($headers['vary'] ?? ''));
-  $tPerf2 = $isEn ? 'Network compression (Brotli / Gzip)' : 'Compression réseau (Brotli / Gzip)';
+  $tPerf2 = $L('Compression réseau (Brotli / Gzip)', 'Network compression (Brotli / Gzip)', 'Compressione di rete (Brotli / Gzip)');
   if ($encHeader !== '' || str_contains($varyHeader, 'accept-encoding') || $sizeBytes < 32768) {
-    $encLabel = $encHeader !== '' ? strtoupper($encHeader) : ($isEn ? 'Active / Lean payload' : 'Active / Flux léger');
-    $addCheck('perf', $tPerf2, 'pass', 4, 4, $encLabel, $isEn ? 'Text assets are compressed or lean to minimize transfer time over mobile networks.' : 'Le flux texte est compressé ou optimisé pour réduire le temps de transfert sur réseau mobile.', 'Moyen');
+    $encLabel = $encHeader !== '' ? strtoupper($encHeader) : $L('Active / Flux léger', 'Active / Lean payload', 'Attiva / Payload leggero');
+    $addCheck('perf', $tPerf2, 'pass', 4, 4, $encLabel, $L('Le flux texte est compressé ou optimisé pour réduire le temps de transfert sur réseau mobile.', 'Text assets are compressed or lean to minimize transfer time over mobile networks.', 'Le risorse testuali sono compresse o leggere per ridurre i tempi di trasferimento su rete mobile.'), 'Moyen');
   } else {
-    $addCheck('perf', $tPerf2, 'fail', 0, 4, $isEn ? 'Not detected' : 'Non détectée', $isEn ? 'Enable Brotli or Gzip compression on your web server to shrink transferred bytes by 65–80%.' : 'Activez la compression Brotli ou Gzip sur votre serveur web pour réduire de 65 à 80 % le poids transféré.', 'Élevé');
+    $addCheck('perf', $tPerf2, 'fail', 0, 4, $L('Non détectée', 'Not detected', 'Non rilevata'), $L('Activez la compression Brotli ou Gzip sur votre serveur web pour réduire de 65 à 80 % le poids transféré.', 'Enable Brotli or Gzip compression on your web server to shrink transferred bytes by 65–80%.', 'Attiva la compressione Brotli o Gzip sul server web per ridurre del 65–80% i byte trasferiti.'), 'Élevé');
   }
 
   $htmlKb = max(1, (int)round($sizeBytes / 1024));
-  $kbUnit = $isEn ? ' KB' : ' Ko';
-  $tPerf3 = $isEn ? 'Initial HTML document weight' : 'Poids du document HTML initial';
+  $kbUnit = $L(' Ko', ' KB', ' KB');
+  $tPerf3 = $L('Poids du document HTML initial', 'Initial HTML document weight', 'Peso del documento HTML iniziale');
   if ($htmlKb <= 130) {
-    $addCheck('perf', $tPerf3, 'pass', 4, 4, $htmlKb.$kbUnit, $isEn ? 'Lean, clean HTML document enabling fast First & Largest Contentful Paint (FCP / LCP).' : 'Document HTML léger et propre, favorisant un premier rendu rapide (FCP / LCP).', 'Moyen');
+    $addCheck('perf', $tPerf3, 'pass', 4, 4, $htmlKb.$kbUnit, $L('Document HTML léger et propre, favorisant un premier rendu rapide (FCP / LCP).', 'Lean, clean HTML document enabling fast First & Largest Contentful Paint (FCP / LCP).', 'Documento HTML leggero e pulito che favorisce un rendering rapido (FCP / LCP).'), 'Moyen');
   } elseif ($htmlKb <= 280) {
-    $addCheck('perf', $tPerf3, 'warn', 2, 4, $htmlKb.$kbUnit, $isEn ? 'Fairly dense HTML document. Externalize bulky inline CSS/JS and trim DOM nodes.' : 'Document HTML assez dense. Externalisez les styles/scripts volumineux et allégez le DOM.', 'Moyen');
+    $addCheck('perf', $tPerf3, 'warn', 2, 4, $htmlKb.$kbUnit, $L('Document HTML assez dense. Externalisez les styles/scripts volumineux et allégez le DOM.', 'Fairly dense HTML document. Externalize bulky inline CSS/JS and trim DOM nodes.', 'Documento HTML piuttosto denso. Esternalizza CSS/JS inline voluminosi e snellisci il DOM.'), 'Moyen');
   } else {
-    $addCheck('perf', $tPerf3, 'fail', 0, 4, $htmlKb.$kbUnit, $isEn ? 'Heavy HTML (> 280 KB), frequently caused by bloated page builders.' : 'HTML très lourd (> 280 Ko), souvent causé par un constructeur de page surchargé.', 'Élevé');
+    $addCheck('perf', $tPerf3, 'fail', 0, 4, $htmlKb.$kbUnit, $L('HTML très lourd (> 280 Ko), souvent causé par un constructeur de page surchargé.', 'Heavy HTML (> 280 KB), frequently caused by bloated page builders.', 'HTML molto pesante (> 280 KB), spesso causato da page builder sovraccarichi.'), 'Élevé');
   }
 
   $cacheHeader = strtolower((string)($headers['cache-control'] ?? '').' '.(string)($headers['etag'] ?? '').' '.(string)($headers['expires'] ?? ''));
-  $tPerf4 = $isEn ? 'HTTP caching & asset hints' : 'Politique de cache HTTP & ressources';
+  $tPerf4 = $L('Politique de cache HTTP & ressources', 'HTTP caching & asset hints', 'Politica di cache HTTP & risorse');
   if ($cacheHeader !== '' && !str_contains($cacheHeader, 'no-store')) {
-    $addCheck('perf', $tPerf4, 'pass', 3, 3, $isEn ? 'Configured' : 'Configurée', $isEn ? 'HTTP caching or validation headers are active.' : 'Des directives de cache ou de validation HTTP sont présentes.', 'Moyen');
+    $addCheck('perf', $tPerf4, 'pass', 3, 3, $L('Configurée', 'Configured', 'Configurata'), $L('Des directives de cache ou de validation HTTP sont présentes.', 'HTTP caching or validation headers are active.', 'Sono attive direttive di cache o validazione HTTP.'), 'Moyen');
   } elseif ($preconnectCount > 0) {
-    $addCheck('perf', $tPerf4, 'warn', 2, 3, $isEn ? 'Preconnect hints active' : 'Préconnexions actives', $isEn ? 'Add explicit Cache-Control headers on static assets to speed up repeat visits.' : 'Ajoutez des en-têtes Cache-Control explicites sur les actifs statiques pour accélérer les visites répétées.', 'Moyen');
+    $addCheck('perf', $tPerf4, 'warn', 2, 3, $L('Préconnexions actives', 'Preconnect hints active', 'Preconnect attivi'), $L('Ajoutez des en-têtes Cache-Control explicites sur les actifs statiques pour accélérer les visites répétées.', 'Add explicit Cache-Control headers on static assets to speed up repeat visits.', 'Aggiungi header Cache-Control espliciti sulle risorse statiche per velocizzare le visite successive.'), 'Moyen');
   } else {
-    $addCheck('perf', $tPerf4, 'warn', 1, 3, $isEn ? 'Partial' : 'Partielle', $isEn ? 'Configure Cache-Control / ETag headers and preconnect directives for faster repeat loads.' : 'Configurez Cache-Control / ETag et des directives preconnect pour accélérer les retours visiteurs.', 'Moyen');
+    $addCheck('perf', $tPerf4, 'warn', 1, 3, $L('Partielle', 'Partial', 'Parziale'), $L('Configurez Cache-Control / ETag et des directives preconnect pour accélérer les retours visiteurs.', 'Configure Cache-Control / ETag headers and preconnect directives for faster repeat loads.', 'Configura Cache-Control / ETag e direttive preconnect per velocizzare i caricamenti successivi.'), 'Moyen');
   }
 
   $mediaGood = ($imgTotal === 0) || ($modernImgCount > 0 && $syncHeadScripts <= 2);
-  $tPerf5 = $isEn ? 'Non-blocking scripts & WebP/AVIF formats' : 'Scripts non-bloquants & formats WebP/AVIF';
+  $tPerf5 = $L('Scripts non-bloquants & formats WebP/AVIF', 'Non-blocking scripts & WebP/AVIF formats', 'Script non bloccanti & formati WebP/AVIF');
   if ($mediaGood && $syncHeadScripts === 0) {
-    $addCheck('perf', $tPerf5, 'pass', 3, 3, $isEn ? 'Optimized (0 blocking scripts)' : 'Optimisé (0 script bloquant)', $isEn ? 'Zero render-blocking synchronous scripts in <head> and modern image formats detected.' : 'Aucun script synchrone bloquant dans <head> et médias modernes détectés.', 'Élevé');
+    $addCheck('perf', $tPerf5, 'pass', 3, 3, $L('Optimisé (0 script bloquant)', 'Optimized (0 blocking scripts)', 'Ottimizzato (0 script bloccanti)'), $L('Aucun script synchrone bloquant dans <head> et médias modernes détectés.', 'Zero render-blocking synchronous scripts in <head> and modern image formats detected.', 'Nessuno script sincrono bloccante in <head> e formati immagine moderni rilevati.'), 'Élevé');
   } elseif ($syncHeadScripts <= 3 && ($modernImgCount > 0 || $lazyImgCount > 0)) {
-    $addCheck('perf', $tPerf5, 'warn', 2, 3, $syncHeadScripts.($isEn ? ' blocking script(s)' : ' script(s) bloquant(s)'), $isEn ? 'Add defer to JS tags and convert all remaining photos to WebP/AVIF.' : 'Ajoutez l’attribut defer aux scripts JS et généralisez le format WebP/AVIF sur toutes les photos.', 'Moyen');
+    $addCheck('perf', $tPerf5, 'warn', 2, 3, $syncHeadScripts.$L(' script(s) bloquant(s)', ' blocking script(s)', ' script bloccante/i'), $L('Ajoutez l’attribut defer aux scripts JS et généralisez le format WebP/AVIF sur toutes les photos.', 'Add defer to JS tags and convert all remaining photos to WebP/AVIF.', 'Aggiungi l’attributo defer agli script JS e converti tutte le immagini residue in WebP/AVIF.'), 'Moyen');
   } else {
-    $addCheck('perf', $tPerf5, 'fail', 0, 3, $syncHeadScripts.($isEn ? ' blocking script(s)' : ' script(s) bloquant(s)'), $isEn ? 'Synchronous scripts in <head> or unoptimized legacy images are delaying first paint.' : 'Des scripts synchrones dans <head> ou des images non converties en WebP ralentissent l’affichage initial.', 'Élevé');
+    $addCheck('perf', $tPerf5, 'fail', 0, 3, $syncHeadScripts.$L(' script(s) bloquant(s)', ' blocking script(s)', ' script bloccante/i'), $L('Des scripts synchrones dans <head> ou des images non converties en WebP ralentissent l’affichage initial.', 'Synchronous scripts in <head> or unoptimized legacy images are delaying first paint.', 'Script sincroni in <head> o immagini non convertite in WebP rallentano il primo rendering.'), 'Élevé');
   }
 
   // =========================================================================
   // PILIER 2 : RÉFÉRENCEMENT NATUREL SEO (25 pts)
   // =========================================================================
-  $tSeo1 = $isEn ? 'SEO <title> tag' : 'Balise <title> SEO';
-  $charsLbl = $isEn ? ' characters' : ' caractères';
+  $tSeo1 = $L('Balise <title> SEO', 'SEO <title> tag', 'Tag <title> SEO');
+  $charsLbl = $L(' caractères', ' characters', ' caratteri');
   if ($titleLen >= 30 && $titleLen <= 66) {
-    $addCheck('seo', $tSeo1, 'pass', 5, 5, $titleLen.$charsLbl, $isEn ? 'Ideal length for full, compelling display in Google search results.' : 'Longueur idéale pour un affichage complet et incitatif dans les résultats Google.', 'Critique');
+    $addCheck('seo', $tSeo1, 'pass', 5, 5, $titleLen.$charsLbl, $L('Longueur idéale pour un affichage complet et incitatif dans les résultats Google.', 'Ideal length for full, compelling display in Google search results.', 'Lunghezza ideale per una visualizzazione completa ed efficace nei risultati Google.'), 'Critique');
   } elseif ($titleLen > 0) {
-    $addCheck('seo', $tSeo1, 'warn', 3, 5, $titleLen.$charsLbl, $isEn ? 'Present, but suboptimal length (aim for 35–62 characters including your primary keyword).' : 'Présente mais longueur sous-optimale (visez entre 35 et 62 caractères avec votre mot-clé principal).', 'Élevé');
+    $addCheck('seo', $tSeo1, 'warn', 3, 5, $titleLen.$charsLbl, $L('Présente mais longueur sous-optimale (visez entre 35 et 62 caractères avec votre mot-clé principal).', 'Present, but suboptimal length (aim for 35–62 characters including your primary keyword).', 'Presente ma lunghezza non ottimale (punta a 35–62 caratteri con la parola chiave principale).'), 'Élevé');
   } else {
-    $addCheck('seo', $tSeo1, 'fail', 0, 5, $isEn ? 'Missing' : 'Absente', $isEn ? 'No <title> tag detected: critical negative impact on Google rankings.' : 'Aucune balise <title> détectée : impact critique sur votre positionnement Google.', 'Critique');
+    $addCheck('seo', $tSeo1, 'fail', 0, 5, $L('Absente', 'Missing', 'Assente'), $L('Aucune balise <title> détectée : impact critique sur votre positionnement Google.', 'No <title> tag detected: critical negative impact on Google rankings.', 'Nessun tag <title> rilevato: impatto critico sul posizionamento Google.'), 'Critique');
   }
 
-  $tSeo2 = $isEn ? 'Commercial meta description' : 'Méta-description commerciale';
+  $tSeo2 = $L('Méta-description commerciale', 'Commercial meta description', 'Meta description commerciale');
   if ($descLen >= 110 && $descLen <= 168) {
-    $addCheck('seo', $tSeo2, 'pass', 4, 4, $descLen.$charsLbl, $isEn ? 'Well-calibrated meta description to maximize Google click-through rate (CTR).' : 'Méta-description bien calibrée pour maximiser le taux de clic (CTR) dans Google.', 'Élevé');
+    $addCheck('seo', $tSeo2, 'pass', 4, 4, $descLen.$charsLbl, $L('Méta-description bien calibrée pour maximiser le taux de clic (CTR) dans Google.', 'Well-calibrated meta description to maximize Google click-through rate (CTR).', 'Meta description ben calibrata per massimizzare il tasso di clic (CTR) su Google.'), 'Élevé');
   } elseif ($descLen > 0) {
-    $addCheck('seo', $tSeo2, 'warn', 2, 4, $descLen.$charsLbl, $isEn ? 'Adjust meta description to 120–160 characters to avoid truncation in Google results.' : 'Ajustez la méta-description entre 120 et 160 caractères pour éviter toute troncature dans Google.', 'Moyen');
+    $addCheck('seo', $tSeo2, 'warn', 2, 4, $descLen.$charsLbl, $L('Ajustez la méta-description entre 120 et 160 caractères pour éviter toute troncature dans Google.', 'Adjust meta description to 120–160 characters to avoid truncation in Google results.', 'Calibra la meta description tra 120 e 160 caratteri per evitare troncamenti su Google.'), 'Moyen');
   } else {
-    $addCheck('seo', $tSeo2, 'fail', 0, 4, $isEn ? 'Missing' : 'Absente', $isEn ? 'Add a unique meta description summarizing your value proposition and call to action.' : 'Ajoutez une méta-description unique résumant votre proposition de valeur et un appel à l’action.', 'Élevé');
+    $addCheck('seo', $tSeo2, 'fail', 0, 4, $L('Absente', 'Missing', 'Assente'), $L('Ajoutez une méta-description unique résumant votre proposition de valeur et un appel à l’action.', 'Add a unique meta description summarizing your value proposition and call to action.', 'Aggiungi una meta description unica che riassuma la tua proposta di valore e un invito all’azione.'), 'Élevé');
   }
 
   $h1Count = count($h1List);
-  $tSeo3 = $isEn ? 'Heading hierarchy (H1, H2, H3)' : 'Hiérarchie des titres (H1, H2, H3)';
+  $tSeo3 = $L('Hiérarchie des titres (H1, H2, H3)', 'Heading hierarchy (H1, H2, H3)', 'Gerarchia dei titoli (H1, H2, H3)');
   if ($h1Count === 1 && $h2Count >= 2) {
-    $addCheck('seo', $tSeo3, 'pass', 5, 5, '1 H1 · '.$h2Count.' H2 · '.$h3Count.' H3', $isEn ? 'Clear editorial hierarchy with a single H1 and structured H2/H3 subheadings.' : 'Structure éditoriale claire avec un H1 unique et des sous-titres H2/H3 bien hiérarchisés.', 'Élevé');
+    $addCheck('seo', $tSeo3, 'pass', 5, 5, '1 H1 · '.$h2Count.' H2 · '.$h3Count.' H3', $L('Structure éditoriale claire avec un H1 unique et des sous-titres H2/H3 bien hiérarchisés.', 'Clear editorial hierarchy with a single H1 and structured H2/H3 subheadings.', 'Struttura editoriale chiara con un singolo H1 e sottotitoli H2/H3 ben gerarchizzati.'), 'Élevé');
   } elseif ($h1Count === 1) {
-    $addCheck('seo', $tSeo3, 'warn', 3, 5, '1 H1 · '.$h2Count.' H2', $isEn ? 'Single H1 detected, but enrich your sections with topical H2 subheadings.' : 'H1 unique présent, mais enrichissez vos sections avec des sous-titres H2 thématiques.', 'Moyen');
+    $addCheck('seo', $tSeo3, 'warn', 3, 5, '1 H1 · '.$h2Count.' H2', $L('H1 unique présent, mais enrichissez vos sections avec des sous-titres H2 thématiques.', 'Single H1 detected, but enrich your sections with topical H2 subheadings.', 'Singolo H1 presente, ma arricchisci le sezioni con sottotitoli H2 tematici.'), 'Moyen');
   } elseif ($h1Count > 1) {
-    $addCheck('seo', $tSeo3, 'warn', 2, 5, $h1Count.($isEn ? ' H1 tags detected' : ' balises H1 détectées'), $isEn ? 'Keep a single primary H1 per page and convert extra headings to H2.' : 'Conservez un seul H1 principal par page et transformez les autres en H2.', 'Élevé');
+    $addCheck('seo', $tSeo3, 'warn', 2, 5, $h1Count.$L(' balises H1 détectées', ' H1 tags detected', ' tag H1 rilevati'), $L('Conservez un seul H1 principal par page et transformez les autres en H2.', 'Keep a single primary H1 per page and convert extra headings to H2.', 'Mantieni un solo H1 principale per pagina e trasforma gli altri in H2.'), 'Élevé');
   } else {
-    $addCheck('seo', $tSeo3, 'fail', 0, 5, $isEn ? 'No H1' : 'Aucun H1', $isEn ? 'Add a clear primary <h1> heading stating your core service and target market.' : 'Ajoutez un titre principal <h1> explicite intégrant votre activité et votre zone cible.', 'Critique');
+    $addCheck('seo', $tSeo3, 'fail', 0, 5, $L('Aucun H1', 'No H1', 'Nessun H1'), $L('Ajoutez un titre principal <h1> explicite intégrant votre activité et votre zone cible.', 'Add a clear primary <h1> heading stating your core service and target market.', 'Aggiungi un titolo principale <h1> esplicito che indichi attività e mercato di riferimento.'), 'Critique');
   }
 
   $isNoIndex = str_contains($metaRobots, 'noindex');
-  $tSeo4 = $isEn ? 'Indexability, canonical URL & language' : 'Indexabilité, URL canonique & langue';
+  $tSeo4 = $L('Indexabilité, URL canonique & langue', 'Indexability, canonical URL & language', 'Indicizzabilità, URL canonico & lingua');
   if (!$isNoIndex && $canonical !== '' && $htmlLang !== '') {
-    $addCheck('seo', $tSeo4, 'pass', 4, 4, 'Canonical + lang="'.$htmlLang.'"', $isEn ? 'Indexable page protected against duplicate content (canonical) with declared language.' : 'Page indexable, protégée contre le contenu dupliqué (canonical) et langue déclarée.', 'Élevé');
+    $addCheck('seo', $tSeo4, 'pass', 4, 4, 'Canonical + lang="'.$htmlLang.'"', $L('Page indexable, protégée contre le contenu dupliqué (canonical) et langue déclarée.', 'Indexable page protected against duplicate content (canonical) with declared language.', 'Pagina indicizzabile, protetta dai contenuti duplicati (canonical) con lingua dichiarata.'), 'Élevé');
   } elseif (!$isNoIndex && ($canonical !== '' || $htmlLang !== '')) {
-    $addCheck('seo', $tSeo4, 'warn', 2, 4, ($canonical !== '' ? 'Canonical OK' : ($isEn ? 'No canonical' : 'Canonical absent')).' · '.($htmlLang !== '' ? 'lang='.$htmlLang : ($isEn ? 'No lang' : 'lang absent')), $isEn ? 'Specify both rel="canonical" and the lang attribute on the <html> tag.' : 'Complétez à la fois rel="canonical" et l’attribut lang="fr" sur la balise <html>.', 'Moyen');
+    $addCheck('seo', $tSeo4, 'warn', 2, 4, ($canonical !== '' ? 'Canonical OK' : $L('Canonical absent', 'No canonical', 'Canonical assente')).' · '.($htmlLang !== '' ? 'lang='.$htmlLang : $L('lang absent', 'No lang', 'lang assente')), $L('Complétez à la fois rel="canonical" et l’attribut lang="fr" sur la balise <html>.', 'Specify both rel="canonical" and the lang attribute on the <html> tag.', 'Specifica sia rel="canonical" sia l’attributo lang sul tag <html>.'), 'Moyen');
   } else {
-    $addCheck('seo', $tSeo4, 'fail', 0, 4, $isNoIndex ? ($isEn ? 'Blocked (noindex!)' : 'Bloqué (noindex !)') : ($isEn ? 'Canonical & lang missing' : 'Canonical & lang absents'), $isNoIndex ? ($isEn ? 'Warning: a noindex directive is preventing Google from indexing this page!' : 'Attention : une directive noindex empêche Google d’indexer cette page !') : ($isEn ? 'Add a rel="canonical" link tag and declare the page language on <html>.' : 'Ajoutez une balise rel="canonical" et l’attribut lang="fr".'), 'Critique');
+    $addCheck('seo', $tSeo4, 'fail', 0, 4, $isNoIndex ? $L('Bloqué (noindex !)', 'Blocked (noindex!)', 'Bloccato (noindex!)') : $L('Canonical & lang absents', 'Canonical & lang missing', 'Canonical & lang assenti'), $isNoIndex ? $L('Attention : une directive noindex empêche Google d’indexer cette page !', 'Warning: a noindex directive is preventing Google from indexing this page!', 'Attenzione: una direttiva noindex impedisce a Google di indicizzare questa pagina!') : $L('Ajoutez une balise rel="canonical" et l’attribut lang="fr".', 'Add a rel="canonical" link tag and declare the page language on <html>.', 'Aggiungi un tag rel="canonical" e dichiara la lingua sul tag <html>.'), 'Critique');
   }
 
   $ogComplete = ($ogTitle !== '' && $ogDesc !== '' && $ogImage !== '');
-  $tSeo5 = $isEn ? 'Schema.org JSON-LD & Open Graph' : 'Données structurées Schema.org & Open Graph';
+  $tSeo5 = $L('Données structurées Schema.org & Open Graph', 'Schema.org JSON-LD & Open Graph', 'Dati strutturati Schema.org & Open Graph');
   if ($jsonLdCount > 0 && $ogComplete) {
-    $addCheck('seo', $tSeo5, 'pass', 4, 4, $jsonLdCount.($isEn ? ' JSON-LD block(s) + full OG' : ' bloc(s) JSON-LD + OG complet'), $isEn ? 'Rich Schema.org structured data and complete Open Graph social cards.' : 'Balisage riche Schema.org et aperçu social Open Graph complets.', 'Moyen');
+    $addCheck('seo', $tSeo5, 'pass', 4, 4, $jsonLdCount.$L(' bloc(s) JSON-LD + OG complet', ' JSON-LD block(s) + full OG', ' blocco/hi JSON-LD + OG completo'), $L('Balisage riche Schema.org et aperçu social Open Graph complets.', 'Rich Schema.org structured data and complete Open Graph social cards.', 'Dati strutturati Schema.org ricchi e anteprima social Open Graph completa.'), 'Moyen');
   } elseif ($jsonLdCount > 0 || $ogTitle !== '') {
-    $addCheck('seo', $tSeo5, 'warn', 2, 4, ($jsonLdCount > 0 ? ($isEn ? 'JSON-LD active' : 'JSON-LD actif') : ($isEn ? 'No JSON-LD' : 'JSON-LD absent')).' · '.($ogComplete ? ($isEn ? 'Full OG' : 'OG complet') : ($isEn ? 'Partial OG' : 'OG partiel')), $isEn ? 'Complete JSON-LD entities (Organization, WebSite, FAQPage) and og:image.' : 'Complétez les données structurées JSON-LD (Organization, WebSite, FAQPage) et og:image.', 'Moyen');
+    $addCheck('seo', $tSeo5, 'warn', 2, 4, ($jsonLdCount > 0 ? $L('JSON-LD actif', 'JSON-LD active', 'JSON-LD attivo') : $L('JSON-LD absent', 'No JSON-LD', 'JSON-LD assente')).' · '.($ogComplete ? $L('OG complet', 'Full OG', 'OG completo') : $L('OG partiel', 'Partial OG', 'OG parziale')), $L('Complétez les données structurées JSON-LD (Organization, WebSite, FAQPage) et og:image.', 'Complete JSON-LD entities (Organization, WebSite, FAQPage) and og:image.', 'Completa i dati strutturati JSON-LD (Organization, WebSite, FAQPage) e og:image.'), 'Moyen');
   } else {
-    $addCheck('seo', $tSeo5, 'fail', 0, 4, $isEn ? 'Missing' : 'Absents', $isEn ? 'Add Schema.org JSON-LD and Open Graph tags to enrich Google snippets and LinkedIn shares.' : 'Intégrez du JSON-LD Schema.org et les balises Open Graph pour enrichir vos résultats Google et partages LinkedIn.', 'Moyen');
+    $addCheck('seo', $tSeo5, 'fail', 0, 4, $L('Absents', 'Missing', 'Assenti'), $L('Intégrez du JSON-LD Schema.org et les balises Open Graph pour enrichir vos résultats Google et partages LinkedIn.', 'Add Schema.org JSON-LD and Open Graph tags to enrich Google snippets and LinkedIn shares.', 'Integra JSON-LD Schema.org e i tag Open Graph per arricchire i risultati Google e le condivisioni LinkedIn.'), 'Moyen');
   }
 
-  $tSeo6 = $isEn ? 'robots.txt & sitemap.xml files' : 'Fichiers robots.txt & sitemap.xml';
+  $tSeo6 = $L('Fichiers robots.txt & sitemap.xml', 'robots.txt & sitemap.xml files', 'File robots.txt & sitemap.xml');
   if ($hasRobots && $hasSitemap) {
-    $addCheck('seo', $tSeo6, 'pass', 3, 3, $isEn ? 'robots.txt + sitemap.xml active' : 'robots.txt + sitemap.xml actifs', $isEn ? 'Search engines have full access to your page map.' : 'Les moteurs de recherche disposent du plan complet de vos pages.', 'Moyen');
+    $addCheck('seo', $tSeo6, 'pass', 3, 3, $L('robots.txt + sitemap.xml actifs', 'robots.txt + sitemap.xml active', 'robots.txt + sitemap.xml attivi'), $L('Les moteurs de recherche disposent du plan complet de vos pages.', 'Search engines have full access to your page map.', 'I motori di ricerca dispongono della mappa completa delle pagine.'), 'Moyen');
   } elseif ($hasRobots || $hasSitemap) {
-    $addCheck('seo', $tSeo6, 'warn', 2, 3, ($hasRobots ? 'robots.txt OK' : ($isEn ? 'robots.txt missing' : 'robots.txt absent')).' / '.($hasSitemap ? 'sitemap.xml OK' : ($isEn ? 'sitemap.xml missing' : 'sitemap.xml absent')), $isEn ? 'Publish both files at your domain root to guide Googlebot.' : 'Publiez les deux fichiers à la racine du domaine pour guider Googlebot.', 'Moyen');
+    $addCheck('seo', $tSeo6, 'warn', 2, 3, ($hasRobots ? 'robots.txt OK' : $L('robots.txt absent', 'robots.txt missing', 'robots.txt assente')).' / '.($hasSitemap ? 'sitemap.xml OK' : $L('sitemap.xml absent', 'sitemap.xml missing', 'sitemap.xml assente')), $L('Publiez les deux fichiers à la racine du domaine pour guider Googlebot.', 'Publish both files at your domain root to guide Googlebot.', 'Pubblica entrambi i file nella radice del dominio per guidare Googlebot.'), 'Moyen');
   } else {
-    $addCheck('seo', $tSeo6, 'fail', 0, 3, $isEn ? 'Not detected' : 'Non détectés', $isEn ? 'Generate a dynamic sitemap.xml and a clean robots.txt file at the root of your site.' : 'Générez un sitemap.xml dynamique et un fichier robots.txt propre à la racine du site.', 'Élevé');
+    $addCheck('seo', $tSeo6, 'fail', 0, 3, $L('Non détectés', 'Not detected', 'Non rilevati'), $L('Générez un sitemap.xml dynamique et un fichier robots.txt propre à la racine du site.', 'Generate a dynamic sitemap.xml and a clean robots.txt file at the root of your site.', 'Genera una sitemap.xml dinamica e un file robots.txt pulito nella radice del sito.'), 'Élevé');
   }
 
   // =========================================================================
   // PILIER 3 : SÉCURITÉ & CONFIANCE RGPD (20 pts)
   // =========================================================================
-  $tSec1 = $isEn ? 'HTTPS encryption & forced redirect' : 'Chiffrement HTTPS & redirection forcée';
+  $tSec1 = $L('Chiffrement HTTPS & redirection forcée', 'HTTPS encryption & forced redirect', 'Cifratura HTTPS & reindirizzamento forzato');
   if ($isHttps && $httpRedir) {
-    $addCheck('sec', $tSec1, 'pass', 6, 6, $isEn ? 'HTTPS active + 301 redirect' : 'HTTPS actif + redirection 301', $isEn ? 'TLS-encrypted connection with automatic HTTP-to-HTTPS redirect.' : 'Connexion chiffrée TLS et redirection automatique du trafic HTTP vers HTTPS.', 'Critique');
+    $addCheck('sec', $tSec1, 'pass', 6, 6, $L('HTTPS actif + redirection 301', 'HTTPS active + 301 redirect', 'HTTPS attivo + redirect 301'), $L('Connexion chiffrée TLS et redirection automatique du trafic HTTP vers HTTPS.', 'TLS-encrypted connection with automatic HTTP-to-HTTPS redirect.', 'Connessione cifrata TLS con reindirizzamento automatico del traffico HTTP verso HTTPS.'), 'Critique');
   } elseif ($isHttps) {
-    $addCheck('sec', $tSec1, 'warn', 4, 6, $isEn ? 'HTTPS active' : 'HTTPS actif', $isEn ? 'Verify that all http:// requests permanently 301-redirect to https://.' : 'Vérifiez que toutes les requêtes http:// redirigent en 301 permanent vers https://.', 'Élevé');
+    $addCheck('sec', $tSec1, 'warn', 4, 6, $L('HTTPS actif', 'HTTPS active', 'HTTPS attivo'), $L('Vérifiez que toutes les requêtes http:// redirigent en 301 permanent vers https://.', 'Verify that all http:// requests permanently 301-redirect to https://.', 'Verifica che tutte le richieste http:// reindirizzino con 301 permanente verso https://.'), 'Élevé');
   } else {
-    $addCheck('sec', $tSec1, 'fail', 0, 6, $isEn ? 'Unsecured HTTP' : 'HTTP non sécurisé', $isEn ? 'Critical: browsers flag the site as "Not Secure" and Google penalizes non-HTTPS domains.' : 'Critique : les navigateurs affichent « Non sécurisé » et Google pénalise les sites sans HTTPS.', 'Critique');
+    $addCheck('sec', $tSec1, 'fail', 0, 6, $L('HTTP non sécurisé', 'Unsecured HTTP', 'HTTP non sicuro'), $L('Critique : les navigateurs affichent « Non sécurisé » et Google pénalise les sites sans HTTPS.', 'Critical: browsers flag the site as "Not Secure" and Google penalizes non-HTTPS domains.', 'Critico: i browser segnalano il sito come «Non sicuro» e Google penalizza i domini senza HTTPS.'), 'Critique');
   }
 
   $secHeadersFound = [];
@@ -842,121 +880,123 @@ function pvs_audit_evaluate(
     if (!empty($headers[$hk])) $secHeadersFound[] = $hl;
   }
   $secCount = count($secHeadersFound);
-  $tSec2 = $isEn ? 'HTTP security headers (HSTS, CSP…)' : 'En-têtes HTTP de sécurité (HSTS, CSP…)';
+  $tSec2 = $L('En-têtes HTTP de sécurité (HSTS, CSP…)', 'HTTP security headers (HSTS, CSP…)', 'Header HTTP di sicurezza (HSTS, CSP…)');
   if ($secCount >= 4) {
-    $addCheck('sec', $tSec2, 'pass', 6, 6, implode(', ', $secHeadersFound), $isEn ? 'Strong protection against clickjacking, MIME sniffing and XSS injection.' : 'Excellente couverture contre le détournement de clics, le reniflage MIME et les injections XSS.', 'Élevé');
+    $addCheck('sec', $tSec2, 'pass', 6, 6, implode(', ', $secHeadersFound), $L('Excellente couverture contre le détournement de clics, le reniflage MIME et les injections XSS.', 'Strong protection against clickjacking, MIME sniffing and XSS injection.', 'Ottima protezione contro clickjacking, MIME sniffing e iniezioni XSS.'), 'Élevé');
   } elseif ($secCount >= 2) {
-    $addCheck('sec', $tSec2, 'warn', 3, 6, implode(', ', $secHeadersFound).' ('.$secCount.'/5)', $isEn ? 'Harden server config with HSTS, Content-Security-Policy and Referrer-Policy.' : 'Renforcez la configuration serveur avec HSTS, Content-Security-Policy et Referrer-Policy.', 'Moyen');
+    $addCheck('sec', $tSec2, 'warn', 3, 6, implode(', ', $secHeadersFound).' ('.$secCount.'/5)', $L('Renforcez la configuration serveur avec HSTS, Content-Security-Policy et Referrer-Policy.', 'Harden server config with HSTS, Content-Security-Policy and Referrer-Policy.', 'Rafforza la configurazione server con HSTS, Content-Security-Policy e Referrer-Policy.'), 'Moyen');
   } else {
-    $addCheck('sec', $tSec2, 'fail', 0, 6, $secCount === 1 ? $secHeadersFound[0].($isEn ? ' only' : ' seul') : ($isEn ? 'No headers detected' : 'Aucun en-tête détecté'), $isEn ? 'Configure HSTS, X-Content-Type-Options, X-Frame-Options and CSP on your web server.' : 'Ajoutez les en-têtes HSTS, X-Content-Type-Options, X-Frame-Options et CSP sur votre serveur.', 'Élevé');
+    $addCheck('sec', $tSec2, 'fail', 0, 6, $secCount === 1 ? $secHeadersFound[0].$L(' seul', ' only', ' solo') : $L('Aucun en-tête détecté', 'No headers detected', 'Nessun header rilevato'), $L('Ajoutez les en-têtes HSTS, X-Content-Type-Options, X-Frame-Options et CSP sur votre serveur.', 'Configure HSTS, X-Content-Type-Options, X-Frame-Options and CSP on your web server.', 'Configura gli header HSTS, X-Content-Type-Options, X-Frame-Options e CSP sul server web.'), 'Élevé');
   }
 
   $xPowered = (string)($headers['x-powered-by'] ?? '');
   $srvVer   = (string)($headers['server'] ?? '');
   $leaksVersion = ($xPowered !== '' || (bool)preg_match('~/\d+\.\d+~', $srvVer));
-  $tSec3 = $isEn ? 'Server version banner hygiene' : 'Discrétion de l’empreinte serveur';
+  $tSec3 = $L('Discrétion de l’empreinte serveur', 'Server version banner hygiene', 'Riservatezza dell’impronta server');
   if (!$leaksVersion) {
-    $addCheck('sec', $tSec3, 'pass', 3, 3, $isEn ? 'Versions hidden' : 'Versions masquées', $isEn ? 'No exact PHP or web server version numbers are exposed publicly.' : 'Aucune version précise de PHP ou du serveur web n’est exposée publiquement.', 'Faible');
+    $addCheck('sec', $tSec3, 'pass', 3, 3, $L('Versions masquées', 'Versions hidden', 'Versioni nascoste'), $L('Aucune version précise de PHP ou du serveur web n’est exposée publiquement.', 'No exact PHP or web server version numbers are exposed publicly.', 'Nessuna versione esatta di PHP o del server web è esposta pubblicamente.'), 'Faible');
   } else {
-    $addCheck('sec', $tSec3, 'warn', 1, 3, trim($xPowered.' '.$srvVer), $isEn ? 'Hide X-Powered-By (expose_php = Off) and set ServerTokens Prod.' : 'Masquez l’en-tête X-Powered-By (expose_php = Off) et ServerTokens Prod.', 'Faible');
+    $addCheck('sec', $tSec3, 'warn', 1, 3, trim($xPowered.' '.$srvVer), $L('Masquez l’en-tête X-Powered-By (expose_php = Off) et ServerTokens Prod.', 'Hide X-Powered-By (expose_php = Off) and set ServerTokens Prod.', 'Nascondi l’header X-Powered-By (expose_php = Off) e imposta ServerTokens Prod.'), 'Faible');
   }
 
   $rgpdSignals = ($hasLegalLink ? 1 : 0) + ($hasPrivacyLink ? 1 : 0) + ($hasCookieBanner ? 1 : 0);
-  $tSec4 = $isEn ? 'Legal compliance & GDPR signals' : 'Conformité légale & signaux RGPD';
+  $tSec4 = $L('Conformité légale & signaux RGPD', 'Legal compliance & GDPR signals', 'Conformità legale & segnali GDPR');
   if ($rgpdSignals >= 2 && $hasLegalLink) {
-    $addCheck('sec', $tSec4, 'pass', 5, 5, $isEn ? 'Legal + Privacy links detected' : 'Mentions + Confidentialité détectées', $isEn ? 'Mandatory legal notice and GDPR privacy pages are accessible from the page.' : 'Les pages légales obligatoires en France (LCEN / RGPD) sont accessibles depuis la page.', 'Élevé');
+    $addCheck('sec', $tSec4, 'pass', 5, 5, $L('Mentions + Confidentialité détectées', 'Legal + Privacy links detected', 'Note legali + Privacy rilevate'), $L('Les pages légales obligatoires en France (LCEN / RGPD) sont accessibles depuis la page.', 'Mandatory legal notice and GDPR privacy pages are accessible from the page.', 'Le pagine legali obbligatorie UE / GDPR sono accessibili dalla pagina.'), 'Élevé');
   } elseif ($rgpdSignals >= 1) {
-    $addCheck('sec', $tSec4, 'warn', 3, 5, $isEn ? 'Partial' : 'Partielle', $isEn ? 'Ensure explicit footer links to your Legal Notice, Privacy Policy and cookie consent controls.' : 'Vérifiez la présence explicite en pied de page des Mentions légales, de la Politique de confidentialité et du choix cookies.', 'Élevé');
+    $addCheck('sec', $tSec4, 'warn', 3, 5, $L('Partielle', 'Partial', 'Parziale'), $L('Vérifiez la présence explicite en pied de page des Mentions légales, de la Politique de confidentialité et du choix cookies.', 'Ensure explicit footer links to your Legal Notice, Privacy Policy and cookie consent controls.', 'Verifica la presenza esplicita nel footer di Note legali, Privacy Policy e gestione del consenso cookie.'), 'Élevé');
   } else {
-    $addCheck('sec', $tSec4, 'fail', 0, 5, $isEn ? 'Legal links not detected' : 'Liens légaux non détectés', $isEn ? 'Mandatory EU/French requirement: clearly link your Legal Notice and GDPR Privacy Policy.' : 'Obligation légale en France : affichez clairement vos Mentions légales et votre Politique RGPD.', 'Critique');
+    $addCheck('sec', $tSec4, 'fail', 0, 5, $L('Liens légaux non détectés', 'Legal links not detected', 'Link legali non rilevati'), $L('Obligation légale en France : affichez clairement vos Mentions légales et votre Politique RGPD.', 'Mandatory EU/French requirement: clearly link your Legal Notice and GDPR Privacy Policy.', 'Obbligo normativo europeo: rendi chiaramente accessibili Note legali e Informativa Privacy GDPR.'), 'Critique');
   }
 
   // =========================================================================
   // PILIER 4 : MOBILE, UX & ACCESSIBILITÉ (20 pts)
   // =========================================================================
-  $tUx1 = $isEn ? 'Mobile responsiveness (Meta Viewport)' : 'Adaptation mobile (Meta Viewport)';
+  $tUx1 = $L('Adaptation mobile (Meta Viewport)', 'Mobile responsiveness (Meta Viewport)', 'Adattamento mobile (Meta Viewport)');
   if ($metaViewport !== '' && str_contains(strtolower($metaViewport), 'width=device-width')) {
-    $addCheck('ux', $tUx1, 'pass', 5, 5, $isEn ? 'Responsive active' : 'Responsive actif', $isEn ? 'Page scales natively across smartphone and tablet screens.' : 'Le site s’adapte nativement aux écrans smartphones et tablettes.', 'Critique');
+    $addCheck('ux', $tUx1, 'pass', 5, 5, $L('Responsive actif', 'Responsive active', 'Responsive attivo'), $L('Le site s’adapte nativement aux écrans smartphones et tablettes.', 'Page scales natively across smartphone and tablet screens.', 'La pagina si adatta nativamente agli schermi di smartphone e tablet.'), 'Critique');
   } else {
-    $addCheck('ux', $tUx1, 'fail', 0, 5, $isEn ? 'Missing or incomplete' : 'Absent ou incomplet', $isEn ? 'Over 65% of web traffic is mobile: add <meta name="viewport" content="width=device-width, initial-scale=1">.' : 'Plus de 65 % du trafic web est mobile : ajoutez <meta name="viewport" content="width=device-width, initial-scale=1">.', 'Critique');
+    $addCheck('ux', $tUx1, 'fail', 0, 5, $L('Absent ou incomplet', 'Missing or incomplete', 'Assente o incompleto'), $L('Plus de 65 % du trafic web est mobile : ajoutez <meta name="viewport" content="width=device-width, initial-scale=1">.', 'Over 65% of web traffic is mobile: add <meta name="viewport" content="width=device-width, initial-scale=1">.', 'Oltre il 65% del traffico web è mobile: aggiungi <meta name="viewport" content="width=device-width, initial-scale=1">.'), 'Critique');
   }
 
   $altRatio = $imgTotal > 0 ? (int)round(($imgWithAlt / $imgTotal) * 100) : 100;
-  $tUx2 = $isEn ? 'Image alternative text (alt)' : 'Textes alternatifs des images (alt)';
+  $tUx2 = $L('Textes alternatifs des images (alt)', 'Image alternative text (alt)', 'Testi alternativi delle immagini (alt)');
+  $imgWord = $L('images', 'images', 'immagini');
   if ($altRatio >= 90) {
-    $addCheck('ux', $tUx2, 'pass', 5, 5, $imgTotal > 0 ? "{$imgWithAlt}/{$imgTotal} images ({$altRatio}%)" : ($isEn ? 'No raster images' : 'Aucune image matricielle'), $isEn ? 'Images include descriptive alt text for screen readers and Google Images.' : 'Les images disposent d’attributs alt pour l’accessibilité et Google Images.', 'Moyen');
+    $addCheck('ux', $tUx2, 'pass', 5, 5, $imgTotal > 0 ? "{$imgWithAlt}/{$imgTotal} {$imgWord} ({$altRatio}%)" : $L('Aucune image matricielle', 'No raster images', 'Nessuna immagine bitmap'), $L('Les images disposent d’attributs alt pour l’accessibilité et Google Images.', 'Images include descriptive alt text for screen readers and Google Images.', 'Le immagini dispongono di attributi alt descrittivi per screen reader e Google Immagini.'), 'Moyen');
   } elseif ($altRatio >= 60) {
-    $addCheck('ux', $tUx2, 'warn', 3, 5, "{$imgWithAlt}/{$imgTotal} images ({$altRatio}%)", $isEn ? 'Add alt attributes to the remaining '.($imgTotal - $imgWithAlt).' image(s).' : 'Renseignez l’attribut alt sur les '.($imgTotal - $imgWithAlt).' image(s) restante(s).', 'Moyen');
+    $remImgs = $imgTotal - $imgWithAlt;
+    $addCheck('ux', $tUx2, 'warn', 3, 5, "{$imgWithAlt}/{$imgTotal} {$imgWord} ({$altRatio}%)", $L("Renseignez l’attribut alt sur les {$remImgs} image(s) restante(s).", "Add alt attributes to the remaining {$remImgs} image(s).", "Aggiungi l’attributo alt alle {$remImgs} immagini rimanenti."), 'Moyen');
   } else {
-    $addCheck('ux', $tUx2, 'fail', 1, 5, "{$imgWithAlt}/{$imgTotal} images ({$altRatio}%)", $isEn ? 'Many images lack alt text, hurting screen-reader accessibility and image SEO.' : 'De nombreuses images n’ont pas d’attribut alt : pénalisant pour les lecteurs d’écran et le SEO.', 'Élevé');
+    $addCheck('ux', $tUx2, 'fail', 1, 5, "{$imgWithAlt}/{$imgTotal} {$imgWord} ({$altRatio}%)", $L('De nombreuses images n’ont pas d’attribut alt : pénalisant pour les lecteurs d’écran et le SEO.', 'Many images lack alt text, hurting screen-reader accessibility and image SEO.', 'Molte immagini sono prive di testo alt: penalizzante per accessibilità e SEO immagini.'), 'Élevé');
   }
 
   $dimRatio = $imgTotal > 0 ? (int)round(($imgWithDims / $imgTotal) * 100) : 100;
-  $tUx3 = $isEn ? 'Visual layout stability (CLS)' : 'Stabilité visuelle anti-saut (CLS)';
+  $tUx3 = $L('Stabilité visuelle anti-saut (CLS)', 'Visual layout stability (CLS)', 'Stabilità visiva del layout (CLS)');
   if ($dimRatio >= 80) {
-    $addCheck('ux', $tUx3, 'pass', 4, 4, $imgTotal > 0 ? ($isEn ? "{$dimRatio}% sized" : "{$dimRatio} % dimensionnées") : 'Stable', $isEn ? 'Explicit width/height attributes reserve layout space and prevent Cumulative Layout Shift.' : 'Les dimensions width/height réservent l’espace avant chargement et évitent les sauts de mise en page.', 'Moyen');
+    $addCheck('ux', $tUx3, 'pass', 4, 4, $imgTotal > 0 ? $L("{$dimRatio} % dimensionnées", "{$dimRatio}% sized", "{$dimRatio}% dimensionate") : $L('Stable', 'Stable', 'Stabile'), $L('Les dimensions width/height réservent l’espace avant chargement et évitent les sauts de mise en page.', 'Explicit width/height attributes reserve layout space and prevent Cumulative Layout Shift.', 'Gli attributi width/height riservano lo spazio prima del caricamento evitando salti visivi (CLS).'), 'Moyen');
   } elseif ($dimRatio >= 40) {
-    $addCheck('ux', $tUx3, 'warn', 2, 4, $isEn ? "{$dimRatio}% sized" : "{$dimRatio} % dimensionnées", $isEn ? 'Add width and height attributes to all <img> tags to stabilize mobile rendering.' : 'Ajoutez les attributs width et height sur toutes vos balises <img> pour stabiliser le rendu mobile.', 'Moyen');
+    $addCheck('ux', $tUx3, 'warn', 2, 4, $L("{$dimRatio} % dimensionnées", "{$dimRatio}% sized", "{$dimRatio}% dimensionate"), $L('Ajoutez les attributs width et height sur toutes vos balises <img> pour stabiliser le rendu mobile.', 'Add width and height attributes to all <img> tags to stabilize mobile rendering.', 'Aggiungi gli attributi width e height a tutti i tag <img> per stabilizzare il rendering mobile.'), 'Moyen');
   } else {
-    $addCheck('ux', $tUx3, 'fail', 0, 4, $isEn ? "{$dimRatio}% sized" : "{$dimRatio} % dimensionnées", $isEn ? 'Unsized images cause visual layout shifts (CLS) penalized by Google Core Web Vitals.' : 'L’absence de dimensions sur les images provoque des décalages visuels (CLS) pénalisés par Google.', 'Moyen');
+    $addCheck('ux', $tUx3, 'fail', 0, 4, $L("{$dimRatio} % dimensionnées", "{$dimRatio}% sized", "{$dimRatio}% dimensionate"), $L('L’absence de dimensions sur les images provoque des décalages visuels (CLS) pénalisés par Google.', 'Unsized images cause visual layout shifts (CLS) penalized by Google Core Web Vitals.', 'Immagini senza dimensioni causano spostamenti di layout (CLS) penalizzati dai Core Web Vitals.'), 'Moyen');
   }
 
   $landmarks = ($hasMain ? 1 : 0) + ($hasNav ? 1 : 0) + ($hasHeader ? 1 : 0) + ($hasFooter ? 1 : 0);
-  $tUx4 = $isEn ? 'Semantic HTML5 landmarks (<main>, <nav>…)' : 'Architecture sémantique HTML5 (<main>, <nav>…)';
+  $tUx4 = $L('Architecture sémantique HTML5 (<main>, <nav>…)', 'Semantic HTML5 landmarks (<main>, <nav>…)', 'Architettura semantica HTML5 (<main>, <nav>…)');
   if ($landmarks >= 3 && $hasMain) {
-    $addCheck('ux', $tUx4, 'pass', 4, 4, $landmarks.($isEn ? '/4 accessible landmarks' : '/4 repères accessibles'), $isEn ? 'Clean HTML5 landmark structure supporting keyboard navigation and semantic parsing.' : 'Structure HTML5 propre facilitant la navigation clavier et l’analyse sémantique.', 'Moyen');
+    $addCheck('ux', $tUx4, 'pass', 4, 4, $landmarks.$L('/4 repères accessibles', '/4 accessible landmarks', '/4 punti di riferimento'), $L('Structure HTML5 propre facilitant la navigation clavier et l’analyse sémantique.', 'Clean HTML5 landmark structure supporting keyboard navigation and semantic parsing.', 'Struttura HTML5 pulita che agevola la navigazione da tastiera e l’analisi semantica.'), 'Moyen');
   } elseif ($landmarks >= 2) {
-    $addCheck('ux', $tUx4, 'warn', 2, 4, $landmarks.($isEn ? '/4 accessible landmarks' : '/4 repères accessibles'), $isEn ? 'Wrap primary page content inside a dedicated <main> landmark.' : 'Encadrez le contenu principal dans une balise <main> dédiée.', 'Faible');
+    $addCheck('ux', $tUx4, 'warn', 2, 4, $landmarks.$L('/4 repères accessibles', '/4 accessible landmarks', '/4 punti di riferimento'), $L('Encadrez le contenu principal dans une balise <main> dédiée.', 'Wrap primary page content inside a dedicated <main> landmark.', 'Racchiudi il contenuto principale della pagina in un tag <main> dedicato.'), 'Faible');
   } else {
-    $addCheck('ux', $tUx4, 'fail', 0, 4, $landmarks.($isEn ? '/4 landmarks' : '/4 repères'), $isEn ? 'Replace generic <div> wrappers with semantic <header>, <nav>, <main> and <footer> tags.' : 'Remplacez les <div> génériques par <header>, <nav>, <main> et <footer>.', 'Moyen');
+    $addCheck('ux', $tUx4, 'fail', 0, 4, $landmarks.$L('/4 repères', '/4 landmarks', '/4 repères'), $L('Remplacez les <div> génériques par <header>, <nav>, <main> et <footer>.', 'Replace generic <div> wrappers with semantic <header>, <nav>, <main> and <footer> tags.', 'Sostituisci i <div> generici con i tag semantici <header>, <nav>, <main> e <footer>.'), 'Moyen');
   }
 
-  $tUx5 = $isEn ? 'Brand icon (Favicon & Apple Touch)' : 'Icône de marque (Favicon & Apple Touch)';
+  $tUx5 = $L('Icône de marque (Favicon & Apple Touch)', 'Brand icon (Favicon & Apple Touch)', 'Icona del brand (Favicon & Apple Touch)');
   if ($hasFavicon) {
-    $addCheck('ux', $tUx5, 'pass', 2, 2, $isEn ? 'Declared' : 'Déclarée', $isEn ? 'Browser tab and mobile search result brand icon is properly declared.' : 'Icône d’onglet présente dans les navigateurs et les résultats de recherche mobiles.', 'Faible');
+    $addCheck('ux', $tUx5, 'pass', 2, 2, $L('Déclarée', 'Declared', 'Dichiarata'), $L('Icône d’onglet présente dans les navigateurs et les résultats de recherche mobiles.', 'Browser tab and mobile search result brand icon is properly declared.', 'Icona del brand dichiarata per le schede del browser e i risultati di ricerca mobile.'), 'Faible');
   } else {
-    $addCheck('ux', $tUx5, 'warn', 0, 2, $isEn ? 'Not declared' : 'Non déclarée', $isEn ? 'Add an SVG/PNG favicon and apple-touch-icon to strengthen brand recognition.' : 'Ajoutez un favicon SVG/PNG et une icône apple-touch-icon pour renforcer la mémorisation de marque.', 'Faible');
+    $addCheck('ux', $tUx5, 'warn', 0, 2, $L('Non déclarée', 'Not declared', 'Non dichiarata'), $L('Ajoutez un favicon SVG/PNG et une icône apple-touch-icon pour renforcer la mémorisation de marque.', 'Add an SVG/PNG favicon and apple-touch-icon to strengthen brand recognition.', 'Aggiungi una favicon SVG/PNG e un’icona apple-touch-icon per rafforzare il riconoscimento del brand.'), 'Faible');
   }
 
   // =========================================================================
   // PILIER 5 : CONVERSION COMMERCIALE & IA-READINESS (15 pts)
   // =========================================================================
-  $tConv1 = $isEn ? 'Conversion funnel & interactive form' : 'Parcours de conversion & formulaire';
-  $formUnit = $isEn ? ' form(s)' : ' formulaire(s)';
+  $tConv1 = $L('Parcours de conversion & formulaire', 'Conversion funnel & interactive form', 'Percorso di conversione & modulo interattivo');
+  $formUnit = $L(' formulaire(s)', ' form(s)', ' modulo/i');
   if ($ctaCount >= 2 && $formCount >= 1) {
-    $addCheck('conv', $tConv1, 'pass', 5, 5, $ctaCount.' CTA · '.$formCount.$formUnit, $isEn ? 'Clear calls to action and interactive inquiry form accessible right away.' : 'Appels à l’action visibles et formulaire interactif accessible dès l’arrivée.', 'Élevé');
+    $addCheck('conv', $tConv1, 'pass', 5, 5, $ctaCount.' CTA · '.$formCount.$formUnit, $L('Appels à l’action visibles et formulaire interactif accessible dès l’arrivée.', 'Clear calls to action and interactive inquiry form accessible right away.', 'Inviti all’azione chiari e modulo di richiesta interattivo subito accessibili.'), 'Élevé');
   } elseif ($ctaCount >= 1 || $formCount >= 1) {
-    $addCheck('conv', $tConv1, 'warn', 3, 5, $ctaCount.' CTA · '.$formCount.$formUnit, $isEn ? 'Add clearer entry points ("Request a quote", budget estimator or short lead form).' : 'Multipliez les points d’entrée clairs (« Demander un devis », simulateur ou formulaire court).', 'Élevé');
+    $addCheck('conv', $tConv1, 'warn', 3, 5, $ctaCount.' CTA · '.$formCount.$formUnit, $L('Multipliez les points d’entrée clairs (« Demander un devis », simulateur ou formulaire court).', 'Add clearer entry points ("Request a quote", budget estimator or short lead form).', 'Aggiungi punti di ingresso più chiari («Richiedi un preventivo», simulatore o modulo rapido).'), 'Élevé');
   } else {
-    $addCheck('conv', $tConv1, 'fail', 0, 5, $isEn ? 'No clear CTA/form' : 'Aucun CTA/formulaire net', $isEn ? 'Place a prominent primary CTA above the fold to turn visitors into qualified leads.' : 'Ajoutez un bouton d’action principal au-dessus de la ligne de flottaison pour transformer vos visiteurs en prospects.', 'Critique');
+    $addCheck('conv', $tConv1, 'fail', 0, 5, $L('Aucun CTA/formulaire net', 'No clear CTA/form', 'Nessuna CTA/modulo chiaro'), $L('Ajoutez un bouton d’action principal au-dessus de la ligne de flottaison pour transformer vos visiteurs en prospects.', 'Place a prominent primary CTA above the fold to turn visitors into qualified leads.', 'Inserisci una CTA principale visibile nella parte alta della pagina per convertire i visitatori in contatti.'), 'Critique');
   }
 
-  $tConv2 = $isEn ? 'One-tap direct mobile contact' : 'Contact direct en 1 clic sur mobile';
+  $tConv2 = $L('Contact direct en 1 clic sur mobile', 'One-tap direct mobile contact', 'Contatto diretto in 1 tocco su mobile');
   if ($hasTelLink || $hasMailLink) {
     $contactWays = array_values(array_filter([
-      $hasTelLink ? ($isEn ? 'Clickable phone' : 'Téléphone cliquable') : '',
-      $hasMailLink ? ($isEn ? 'Direct email' : 'E-mail direct') : '',
+      $hasTelLink ? $L('Téléphone cliquable', 'Clickable phone', 'Telefono cliccabile') : '',
+      $hasMailLink ? $L('E-mail direct', 'Direct email', 'E-mail diretta') : '',
     ]));
-    $addCheck('conv', $tConv2, 'pass', 3, 3, implode(' + ', $contactWays), $isEn ? 'Mobile visitors can reach you immediately without copy-pasting.' : 'Les visiteurs mobiles peuvent vous joindre immédiatement sans copier-coller.', 'Moyen');
+    $addCheck('conv', $tConv2, 'pass', 3, 3, implode(' + ', $contactWays), $L('Les visiteurs mobiles peuvent vous joindre immédiatement sans copier-coller.', 'Mobile visitors can reach you immediately without copy-pasting.', 'I visitatori da smartphone possono contattarti subito senza fare copia-incolla.'), 'Moyen');
   } else {
-    $addCheck('conv', $tConv2, 'warn', 1, 3, $isEn ? 'No tel:/mailto: links' : 'Liens tel:/mailto: absents', $isEn ? 'Make your phone number (tel:) or email address clickable in your header or footer.' : 'Rendez votre numéro de téléphone (tel:) ou votre e-mail cliquable en en-tête ou pied de page.', 'Moyen');
+    $addCheck('conv', $tConv2, 'warn', 1, 3, $L('Liens tel:/mailto: absents', 'No tel:/mailto: links', 'Link tel:/mailto: assenti'), $L('Rendez votre numéro de téléphone (tel:) ou votre e-mail cliquable en en-tête ou pied de page.', 'Make your phone number (tel:) or email address clickable in your header or footer.', 'Rendi cliccabili il numero di telefono (tel:) o l’indirizzo e-mail nell’header o nel footer.'), 'Moyen');
   }
 
-  $tConv3 = $isEn ? '24/7 instant engagement (Chatbot / Live)' : 'Accueil instantané 24h/24 (Chatbot / Live)';
+  $tConv3 = $L('Accueil instantané 24h/24 (Chatbot / Live)', '24/7 instant engagement (Chatbot / Live)', 'Accoglienza istantanea 24/7 (Chatbot / Live)');
   if ($hasChatbot) {
-    $addCheck('conv', $tConv3, 'pass', 3, 3, $isEn ? 'Assistant active' : 'Assistant actif', $isEn ? 'A conversational assistant captures and qualifies visitors outside business hours.' : 'Un assistant conversationnel capte et qualifie les visiteurs en dehors des heures ouvrées.', 'Moyen');
+    $addCheck('conv', $tConv3, 'pass', 3, 3, $L('Assistant actif', 'Assistant active', 'Assistente attivo'), $L('Un assistant conversationnel capte et qualifie les visiteurs en dehors des heures ouvrées.', 'A conversational assistant captures and qualifies visitors outside business hours.', 'Un assistente conversazionale accoglie e qualifica i visitatori anche fuori orario lavorativo.'), 'Moyen');
   } else {
-    $addCheck('conv', $tConv3, 'warn', 1, 3, $isEn ? 'Not detected' : 'Non détecté', $isEn ? 'High-ROI opportunity: a custom AI chatbot answers FAQs and captures quote leads nights and weekends.' : 'Opportunité forte : un chatbot IA sur mesure répond aux questions fréquentes et capte des devis nuit et week-end.', 'Moyen');
+    $addCheck('conv', $tConv3, 'warn', 1, 3, $L('Non détecté', 'Not detected', 'Non rilevato'), $L('Opportunité forte : un chatbot IA sur mesure répond aux questions fréquentes et capte des devis nuit et week-end.', 'High-ROI opportunity: a custom AI chatbot answers FAQs and captures quote leads nights and weekends.', 'Opportunità ad alto ROI: un chatbot IA su misura risponde alle FAQ e raccoglie richieste preventivo sera e weekend.'), 'Moyen');
   }
 
   $aiReadyScore = ($jsonLdCount > 0 ? 2 : 0) + ($h2Count >= 2 && $descLen >= 80 ? 2 : ($h1Count >= 1 ? 1 : 0));
-  $tConv4 = $isEn ? 'AI Search visibility (ChatGPT, Perplexity, Google AI)' : 'Visibilité moteurs IA (ChatGPT, Perplexity, Google AI)';
+  $tConv4 = $L('Visibilité moteurs IA (ChatGPT, Perplexity, Google AI)', 'AI Search visibility (ChatGPT, Perplexity, Google AI)', 'Visibilità sui motori IA (ChatGPT, Perplexity, Google AI)');
   if ($aiReadyScore >= 4) {
-    $addCheck('conv', $tConv4, 'pass', 4, 4, ($isEn ? 'GEO-ready (' : 'Prêt pour le GEO (') . (count($jsonLdTypes) ? implode(', ', array_slice(array_keys($jsonLdTypes), 0, 3)) : 'JSON-LD') . ')', $isEn ? 'Structured content and Schema.org entities are cleanly readable by generative AI answer engines.' : 'Contenu structuré et entités Schema.org lisibles par les moteurs de réponse IA.', 'Moyen');
+    $addCheck('conv', $tConv4, 'pass', 4, 4, $L('Prêt pour le GEO (', 'GEO-ready (', 'Pronto per GEO (') . (count($jsonLdTypes) ? implode(', ', array_slice(array_keys($jsonLdTypes), 0, 3)) : 'JSON-LD') . ')', $L('Contenu structuré et entités Schema.org lisibles par les moteurs de réponse IA.', 'Structured content and Schema.org entities are cleanly readable by generative AI answer engines.', 'Contenuti strutturati ed entità Schema.org ben leggibili dai motori di risposta IA.'), 'Moyen');
   } elseif ($aiReadyScore >= 2) {
-    $addCheck('conv', $tConv4, 'warn', 2, 4, $isEn ? 'Partially structured' : 'Partiellement structuré', $isEn ? 'Add structured FAQPage markup and Organization/Service JSON-LD entities to get cited by AI assistants.' : 'Ajoutez une FAQ balisée (FAQPage) et les entités Organization/Service en JSON-LD pour être cité par les IA.', 'Moyen');
+    $addCheck('conv', $tConv4, 'warn', 2, 4, $L('Partiellement structuré', 'Partially structured', 'Parzialmente strutturato'), $L('Ajoutez une FAQ balisée (FAQPage) et les entités Organization/Service en JSON-LD pour être cité par les IA.', 'Add structured FAQPage markup and Organization/Service JSON-LD entities to get cited by AI assistants.', 'Aggiungi una FAQ marcata (FAQPage) e le entità Organization/Service in JSON-LD per essere citato dalle IA.'), 'Moyen');
   } else {
-    $addCheck('conv', $tConv4, 'fail', 0, 4, $isEn ? 'Low AI readability' : 'Faible lisibilité IA', $isEn ? 'Structure your services, FAQs and Schema.org data so ChatGPT and Google AI can cite your business.' : 'Structurez vos offres, FAQ et données Schema.org pour apparaître dans les réponses de ChatGPT et Google AI.', 'Moyen');
+    $addCheck('conv', $tConv4, 'fail', 0, 4, $L('Faible lisibilité IA', 'Low AI readability', 'Bassa leggibilità IA'), $L('Structurez vos offres, FAQ et données Schema.org pour apparaître dans les réponses de ChatGPT et Google AI.', 'Structure your services, FAQs and Schema.org data so ChatGPT and Google AI can cite your business.', 'Struttura servizi, FAQ e dati Schema.org affinché ChatGPT e Google AI possano citare la tua azienda.'), 'Moyen');
   }
 
   // --- Synthèse des scores ---
@@ -970,34 +1010,44 @@ function pvs_audit_evaluate(
 
   if ($globalScore >= 90) {
     $grade = 'A+';
-    $verdict = $isEn ? 'Excellent digital foundation' : 'Excellent socle digital';
-    $summary = $isEn
-      ? 'Your website demonstrates strong technical and SEO foundations. Targeted conversion tweaks will help maximize inbound inquiries.'
-      : 'Votre site présente d’excellentes fondations techniques et SEO. Quelques optimisations ciblées permettront de maximiser vos conversions.';
+    $verdict = $L('Excellent socle digital', 'Excellent digital foundation', 'Eccellente base digitale');
+    $summary = $L(
+      'Votre site présente d’excellentes fondations techniques et SEO. Quelques optimisations ciblées permettront de maximiser vos conversions.',
+      'Your website demonstrates strong technical and SEO foundations. Targeted conversion tweaks will help maximize inbound inquiries.',
+      'Il tuo sito dimostra ottime basi tecniche e SEO. Alcune ottimizzazioni mirate permetteranno di massimizzare le conversioni.'
+    );
   } elseif ($globalScore >= 78) {
     $grade = 'A';
-    $verdict = $isEn ? 'Solid overall standing' : 'Bon niveau général';
-    $summary = $isEn
-      ? 'Your site rests on healthy fundamentals, though several speed, SEO or conversion levers can further grow inbound leads.'
-      : 'Le site repose sur des bases saines, mais plusieurs leviers de performance, de SEO ou de conversion peuvent encore accroître vos demandes entrantes.';
+    $verdict = $L('Bon niveau général', 'Solid overall standing', 'Buon livello generale');
+    $summary = $L(
+      'Le site repose sur des bases saines, mais plusieurs leviers de performance, de SEO ou de conversion peuvent encore accroître vos demandes entrantes.',
+      'Your site rests on healthy fundamentals, though several speed, SEO or conversion levers can further grow inbound leads.',
+      'Il sito poggia su basi solide, ma diverse leve di velocità, SEO o conversione possono far crescere ulteriormente i contatti in entrata.'
+    );
   } elseif ($globalScore >= 62) {
     $grade = 'B';
-    $verdict = $isEn ? 'Untapped growth potential' : 'Potentiel sous-exploité';
-    $summary = $isEn
-      ? 'Technical or editorial bottlenecks are currently limiting your Google visibility and visitor-to-lead conversion rate.'
-      : 'Des freins techniques ou éditoriaux limitent actuellement votre visibilité Google et la transformation de vos visiteurs en clients.';
+    $verdict = $L('Potentiel sous-exploité', 'Untapped growth potential', 'Potenziale di crescita inespresso');
+    $summary = $L(
+      'Des freins techniques ou éditoriaux limitent actuellement votre visibilité Google et la transformation de vos visiteurs en clients.',
+      'Technical or editorial bottlenecks are currently limiting your Google visibility and visitor-to-lead conversion rate.',
+      'Alcuni colli di bottiglia tecnici o editoriali limitano attualmente la visibilità su Google e la conversione dei visitatori in clienti.'
+    );
   } elseif ($globalScore >= 45) {
     $grade = 'C';
-    $verdict = $isEn ? 'Priority optimizations needed' : 'Optimisations prioritaires requises';
-    $summary = $isEn
-      ? 'Several high-impact issues are slowing down mobile experience, visitor trust or organic Google rankings.'
-      : 'Plusieurs points critiques ralentissent l’expérience mobile, la confiance ou le référencement naturel de votre site.';
+    $verdict = $L('Optimisations prioritaires requises', 'Priority optimizations needed', 'Ottimizzazioni prioritarie necessarie');
+    $summary = $L(
+      'Plusieurs points critiques ralentissent l’expérience mobile, la confiance ou le référencement naturel de votre site.',
+      'Several high-impact issues are slowing down mobile experience, visitor trust or organic Google rankings.',
+      'Diversi aspetti critici penalizzano l’esperienza mobile, la fiducia degli utenti o il posizionamento organico su Google.'
+    );
   } else {
     $grade = 'D';
-    $verdict = $isEn ? 'Urgent upgrade or redesign advised' : 'Refonte ou mise à niveau urgente';
-    $summary = $isEn
-      ? 'Your website accumulates major technical and SEO handicaps that cost you qualified prospects against competitors.'
-      : 'Votre site cumule d’importants handicaps techniques et SEO qui vous font perdre des prospects face à vos concurrents.';
+    $verdict = $L('Refonte ou mise à niveau urgente', 'Urgent upgrade or redesign advised', 'Restyling o aggiornamento urgente consigliato');
+    $summary = $L(
+      'Votre site cumule d’importants handicaps techniques et SEO qui vous font perdre des prospects face à vos concurrents.',
+      'Your website accumulates major technical and SEO handicaps that cost you qualified prospects against competitors.',
+      'Il tuo sito accumula importanti carenze tecniche e SEO che ti fanno perdere potenziali clienti rispetto ai concorrenti.'
+    );
   }
 
   $counts = ['pass' => 0, 'warn' => 0, 'fail' => 0];
@@ -1021,7 +1071,11 @@ function pvs_audit_evaluate(
   return [
     'lang'         => $curLang,
     'ref'          => $auditRef,
-    'generated_at' => $isEn ? date('Y-m-d \a\t H:i') : date('d/m/Y à H:i'),
+    'generated_at' => match ($curLang) {
+      'en'    => date('Y-m-d \a\t H:i'),
+      'it'    => date('d/m/Y \a\l\l\e H:i'),
+      default => date('d/m/Y à H:i'),
+    },
     'url'          => $finalUrl,
     'host'         => $host,
     'is_demo'      => !empty($probe['is_demo']),
@@ -1040,16 +1094,16 @@ function pvs_audit_evaluate(
       'status_code' => (int)($probe['status'] ?? 200),
     ],
     'serp' => [
-      'title'       => $titleText !== '' ? $titleText : ($isEn ? 'Missing <title> tag — '.$host : 'Titre <title> manquant — '.$host),
+      'title'       => $titleText !== '' ? $titleText : $L('Titre <title> manquant — '.$host, 'Missing <title> tag — '.$host, 'Tag <title> mancante — '.$host),
       'title_len'   => $titleLen,
-      'description' => $metaDesc !== '' ? $metaDesc : ($isEn ? 'No meta description provided: Google will automatically pull a random snippet from the page text.' : 'Aucune méta-description renseignée : Google générera automatiquement un extrait aléatoire depuis le texte de la page.'),
+      'description' => $metaDesc !== '' ? $metaDesc : $L('Aucune méta-description renseignée : Google générera automatiquement un extrait aléatoire depuis le texte de la page.', 'No meta description provided: Google will automatically pull a random snippet from the page text.', 'Nessuna meta description inserita: Google genererà automaticamente un estratto casuale dal testo della pagina.'),
       'desc_len'    => $descLen,
       'url_display' => $scheme.'://'.$host.(isset($parts['path']) && $parts['path'] !== '/' ? ' › '.trim((string)$parts['path'], '/') : ''),
-      'h1_sample'   => $h1List[0] ?? ($isEn ? 'No H1 heading detected on this page' : 'Aucun titre H1 détecté sur la page'),
+      'h1_sample'   => $h1List[0] ?? $L('Aucun titre H1 détecté sur la page', 'No H1 heading detected on this page', 'Nessun titolo H1 rilevato nella pagina'),
     ],
     'social_preview' => [
       'og_title' => $ogTitle !== '' ? $ogTitle : ($titleText !== '' ? $titleText : $host),
-      'og_desc'  => $ogDesc !== '' ? $ogDesc : ($metaDesc !== '' ? $metaDesc : ($isEn ? 'Preview not configured (missing og:description tag).' : 'Aperçu non configuré (balise og:description absente).')),
+      'og_desc'  => $ogDesc !== '' ? $ogDesc : ($metaDesc !== '' ? $metaDesc : $L('Aperçu non configuré (balise og:description absente).', 'Preview not configured (missing og:description tag).', 'Anteprima non configurata (tag og:description assente).')),
       'og_image' => $ogImage !== '',
       'og_site'  => $ogSite !== '' ? $ogSite : $host,
       'complete' => $ogComplete,
@@ -1273,8 +1327,8 @@ function pvs_audit_analyze(
   int $cacheTtl = 300,
   ?string $lang = null
 ): array {
-  $curLang  = ($lang ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr')) === 'en' ? 'en' : 'fr';
-  $isEn     = ($curLang === 'en');
+  $rawLang  = $lang ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr');
+  $curLang  = in_array($rawLang, ['en', 'it'], true) ? $rawLang : 'fr';
   $services = $services ?: (is_array($GLOBALS['services'] ?? null) ? $GLOBALS['services'] : []);
   $tarifs   = $tarifs   ?: (is_array($GLOBALS['tarifs']   ?? null) ? $GLOBALS['tarifs']   : []);
   $slugs    = $slugs    ?: (is_array($GLOBALS['slugs']    ?? null) ? $GLOBALS['slugs']    : []);
@@ -1328,9 +1382,11 @@ function pvs_audit_analyze(
   if (!$mainResp['ok'] || $mainResp['status'] <= 0) {
     return [
       'ok'    => false,
-      'error' => $isEn
-        ? 'Unable to audit "'.$host.'": '.($mainResp['error'] ?? 'the website is not responding or blocks automated scans.')
-        : 'Impossible d’analyser « '.$host.' » : '.($mainResp['error'] ?? 'le site ne répond pas ou bloque les analyses automatisées.'),
+      'error' => match ($curLang) {
+        'en'    => 'Unable to audit "'.$host.'": '.($mainResp['error'] ?? 'the website is not responding or blocks automated scans.'),
+        'it'    => 'Impossibile analizzare «'.$host.'»: '.($mainResp['error'] ?? 'il sito non risponde o blocca le scansioni automatiche.'),
+        default => 'Impossible d’analyser « '.$host.' » : '.($mainResp['error'] ?? 'le site ne répond pas ou bloque les analyses automatisées.'),
+      },
     ];
   }
 

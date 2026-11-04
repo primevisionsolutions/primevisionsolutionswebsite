@@ -4,7 +4,9 @@
   const root = document.getElementById('msim-app');
   if (!root) return;
 
-  const isEn      = (root.getAttribute('data-lang') || document.documentElement.lang || 'fr') === 'en';
+  const rawLang   = (root.getAttribute('data-lang') || document.documentElement.lang || 'fr').toLowerCase();
+  const lg        = rawLang.startsWith('en') ? 'en' : (rawLang.startsWith('it') ? 'it' : 'fr');
+  const L         = function (fr, en, it) { return lg === 'en' ? en : (lg === 'it' ? it : fr); };
   const csrfToken = root.getAttribute('data-csrf') || '';
   const endpoint  = root.getAttribute('data-endpoint') || '/atelier-lead';
   const appPrefix = endpoint.replace(/\/atelier-lead$/, '');
@@ -15,37 +17,49 @@
     ent: parseInt(root.getAttribute('data-base-ent') || '15900', 10)
   };
 
-  const PLATFORMS = isEn ? {
+  const PLATFORMS = lg === 'en' ? {
     cross:   { label: 'iOS + Android (Flutter / React Native)', mult: 1.0,  weeks: 0,  osHint: 'iOS & Android' },
     ios:     { label: 'iOS Only (Apple App Store)',             mult: 0.88, weeks: -1, osHint: 'Apple iOS' },
     android: { label: 'Android Only (Play Store / Field APK)',  mult: 0.88, weeks: -1, osHint: 'Android OS' },
     native:  { label: '100% Dual Native (Swift + Kotlin)',      mult: 1.35, weeks: 3,  osHint: 'Swift + Kotlin' }
+  } : (lg === 'it' ? {
+    cross:   { label: 'iOS + Android (Flutter / React Native)', mult: 1.0,  weeks: 0,  osHint: 'iOS & Android' },
+    ios:     { label: 'Solo iOS (Apple App Store)',             mult: 0.88, weeks: -1, osHint: 'Apple iOS' },
+    android: { label: 'Solo Android (Play Store / APK Flotta)', mult: 0.88, weeks: -1, osHint: 'Android OS' },
+    native:  { label: 'Doppio Nativo puro (Swift + Kotlin)',    mult: 1.35, weeks: 3,  osHint: 'Swift + Kotlin' }
   } : {
     cross:   { label: 'iOS + Android (Flutter / React Native)', mult: 1.0,  weeks: 0,  osHint: 'iOS & Android' },
     ios:     { label: 'iOS uniquement (Apple App Store)',       mult: 0.88, weeks: -1, osHint: 'Apple iOS' },
     android: { label: 'Android uniquement (Play Store / Pro)',  mult: 0.88, weeks: -1, osHint: 'Android OS' },
     native:  { label: 'Double Natif pur (Swift + Kotlin)',      mult: 1.35, weeks: 3,  osHint: 'Swift + Kotlin' }
-  };
+  });
 
-  const SCOPES = isEn ? {
+  const SCOPES = lg === 'en' ? {
     mvp: { label: 'Focused MVP (5–8 screens)',         weeks: 5 },
     pro: { label: 'Full Business App (10–18 screens)', weeks: 8 },
     ent: { label: 'Enterprise Suite (20+ screens)',    weeks: 12 }
+  } : (lg === 'it' ? {
+    mvp: { label: 'MVP Essenziale (5–8 schermate)',        weeks: 5 },
+    pro: { label: 'App Business Completa (10–18 schermate)', weeks: 8 },
+    ent: { label: 'Piattaforma Enterprise (20+ schermate)', weeks: 12 }
   } : {
     mvp: { label: 'MVP Essentiel (5–8 écrans)',        weeks: 5 },
     pro: { label: 'Business Complet (10–18 écrans)',   weeks: 8 },
     ent: { label: 'Plateforme Avancée (20+ écrans)',   weeks: 12 }
-  };
+  });
 
-  const PUBLISH = isEn ? {
+  const PUBLISH = lg === 'en' ? {
     stores:   { label: 'Turnkey App Store & Google Play publishing', cost: 450 },
     internal: { label: 'Private Fleet / Enterprise MDM',             cost: 0 }
+  } : (lg === 'it' ? {
+    stores:   { label: 'Pubblicazione chiavi in mano App Store & Google Play', cost: 450 },
+    internal: { label: 'Distribuzione privata / Flotta aziendale MDM',         cost: 0 }
   } : {
     stores:   { label: 'Publication App Store & Google Play clé en main', cost: 450 },
     internal: { label: 'Déploiement privé / Flotte interne entreprise',   cost: 0 }
-  };
+  });
 
-  const MODULES = isEn ? {
+  const MODULES = lg === 'en' ? {
     auth:    { label: 'SSO & FaceID / Biometrics',  cost: 600,  w: 0.5 },
     push:    { label: 'Targeted Push Notifications', cost: 450,  w: 0.5 },
     offline: { label: 'Offline Mode & Auto-Sync',   cost: 1100, w: 1.0 },
@@ -54,6 +68,15 @@
     pay:     { label: 'Stripe / Apple Pay / Google Pay', cost: 1200, w: 1.0 },
     chat:    { label: 'Live Chat / Embedded AI',    cost: 1150, w: 1.0 },
     api:     { label: 'Web Admin & CRM/ERP API',    cost: 1400, w: 1.5 }
+  } : (lg === 'it' ? {
+    auth:    { label: 'Account SSO & Biometria FaceID',    cost: 600,  w: 0.5 },
+    push:    { label: 'Notifiche Push mirate',             cost: 450,  w: 0.5 },
+    offline: { label: 'Modalità Offline & Sync auto',      cost: 1100, w: 1.0 },
+    camera:  { label: 'Fotocamera, Scan QR & Firma',       cost: 750,  w: 0.5 },
+    geo:     { label: 'GPS, Mappa & Percorsi',             cost: 850,  w: 1.0 },
+    pay:     { label: 'Stripe / Apple Pay / Google Pay',   cost: 1200, w: 1.0 },
+    chat:    { label: 'Chat live / Assistente IA',         cost: 1150, w: 1.0 },
+    api:     { label: 'Back-office Web & API CRM/ERP',     cost: 1400, w: 1.5 }
   } : {
     auth:    { label: 'Comptes SSO & Biométrie FaceID', cost: 600,  w: 0.5 },
     push:    { label: 'Notifications Push ciblées',     cost: 450,  w: 0.5 },
@@ -63,7 +86,7 @@
     pay:     { label: 'Paiement Stripe / Apple Pay',    cost: 1200, w: 1.0 },
     chat:    { label: 'Messagerie / Assistant IA',      cost: 1150, w: 1.0 },
     api:     { label: 'Back-office Web & API CRM/ERP',  cost: 1400, w: 1.5 }
-  };
+  });
 
   const TYPES_FR = {
     client: {
@@ -199,7 +222,74 @@
     }
   };
 
-  const TYPES = isEn ? TYPES_EN : TYPES_FR;
+  const TYPES_IT = {
+    client: {
+      label: 'Area Clienti & Prenotazioni',
+      defaultName: 'Orizzonte Connect',
+      pushMsg: 'Il tuo appuntamento di domani alle 10:30 è confermato ✓',
+      tabs: ['Home', 'Appuntamenti', 'Profilo'],
+      heroKicker: 'Bentornata Chiara 👋',
+      heroTitle: 'Prossimo appuntamento: Mar 14:30',
+      heroCta: 'Prenota nuova fascia',
+      kpis: [['3', 'Documenti pronti'], ['120 pt', 'Fedeltà attiva']],
+      items: [
+        ['Preventivo & Contratto #2026-48', 'Firmato digitalmente · PDF scaricabile'],
+        ['Avanzamento pratica live', 'Fase 3/4 approvata dal tuo consulente']
+      ],
+      actionTitle: 'Prenota in 2 tocchi',
+      actionSlots: ['Mar 10:00', 'Mer 14:30', 'Ven 16:00']
+    },
+    terrain: {
+      label: 'App Operativa / Cantieri & PMI',
+      defaultName: 'CantierePro Mobile',
+      pushMsg: 'Nuovo intervento assegnato: Milano Brera (14:00)',
+      tabs: ['Giro', 'Rapporto', 'Squadra'],
+      heroKicker: 'Pianificazione di oggi',
+      heroTitle: '4 interventi programmati',
+      heroCta: '+ Nuovo rapporto foto',
+      kpis: [['3 / 4', 'Completati'], ['100%', 'Sync cantiere']],
+      items: [
+        ['Cantiere #108 · Gruppo Valmy', 'Foto marcate + Firma cliente OK'],
+        ['Manutenzione #112 · Via Manzoni', 'A 1,8 km · Navigazione pronta']
+      ],
+      actionTitle: 'Chiusura intervento sul campo',
+      actionSlots: ['Foto prima/dopo', 'Scan QR impianto', 'Firma cliente']
+    },
+    shop: {
+      label: 'M-Commerce & Click-and-Collect',
+      defaultName: 'Maison Lumière App',
+      pushMsg: 'Promo esclusiva app: -15% fino a mezzanotte ✨',
+      tabs: ['Shop', 'Carrello (2)', 'Premi'],
+      heroKicker: 'Collezione Signature',
+      heroTitle: 'Ritiro in 2h o consegna express',
+      heroCta: 'Paga con Apple / Google Pay',
+      kpis: [['249 €', 'Carrello attivo'], ['Oro ★', 'Livello VIP']],
+      items: [
+        ['Lampada Aura Ottone Ø48', 'Disponibile · Spedizione oggi · 189 €'],
+        ['Set Lampadine Ambrate', 'Nel carrello · Spedizione inclusa · 60 €']
+      ],
+      actionTitle: 'Checkout mobile in 1 tocco',
+      actionSlots: ['Apple Pay', 'Carta salvata', 'Ritiro negozio 2h']
+    },
+    saas: {
+      label: 'Prodotto SaaS / Marketplace',
+      defaultName: 'PulseFlow SaaS',
+      pushMsg: 'Nuovo lead qualificato al 94% dall’IA 🚀',
+      tabs: ['Dashboard', 'Feed live', 'Profilo'],
+      heroKicker: 'Performance mensile',
+      heroTitle: '+34% di attività questo mese',
+      heroCta: 'Analizza metriche chiave',
+      kpis: [['42,8 k€', 'MRR attivo'], ['99,9%', 'Uptime']],
+      items: [
+        ['Avviso smart attivato', '3 opportunità pronte da ricontattare'],
+        ['Workspace collaborativo', '12 membri connessi in tempo reale']
+      ],
+      actionTitle: 'Azioni rapide & automazioni',
+      actionSlots: ['Esporta PDF', 'Invita membro', 'Copilota IA']
+    }
+  };
+
+  const TYPES = lg === 'en' ? TYPES_EN : (lg === 'it' ? TYPES_IT : TYPES_FR);
 
   const state = {
     platform: 'cross',
@@ -233,8 +323,11 @@
   }
 
   function euro(n) {
-    if (isEn) {
+    if (lg === 'en') {
       return '€' + Math.round(n).toLocaleString('en-US') + ' ex-VAT';
+    }
+    if (lg === 'it') {
+      return Math.round(n).toLocaleString('it-IT') + ' € IVA escl.';
     }
     return Math.round(n).toLocaleString('fr-FR') + ' € HT';
   }
@@ -279,7 +372,7 @@
     document.getElementById('msim-push-title').textContent = appTitle;
     document.getElementById('msim-push-txt').textContent = t.pushMsg;
     document.getElementById('msim-sub-live').textContent =
-      PLATFORMS[state.platform].osHint + (state.mods.api ? (isEn ? ' · Cloud API synced' : ' · API synchronisée') : (isEn ? ' · Standalone' : ' · Autonome'));
+      PLATFORMS[state.platform].osHint + (state.mods.api ? L(' · API synchronisée', ' · Cloud API synced', ' · API sincronizzata') : L(' · Autonome', ' · Standalone', ' · Autonoma'));
 
     document.getElementById('msim-push-banner').hidden = !state.mods.push;
     document.getElementById('msim-offline-pill').hidden = !state.mods.offline;
@@ -289,10 +382,10 @@
     document.getElementById('msim-tab3-lbl').textContent = t.tabs[2];
 
     const featureChips = [];
-    if (state.mods.camera) featureChips.push(isEn ? '📷 Scan / Photo' : '📷 Scan / Photo');
-    if (state.mods.geo)    featureChips.push(isEn ? '📍 Live GPS' : '📍 GPS actif');
+    if (state.mods.camera) featureChips.push('📷 Scan / Photo');
+    if (state.mods.geo)    featureChips.push(L('📍 GPS actif', '📍 Live GPS', '📍 GPS attivo'));
     if (state.mods.pay)    featureChips.push('💳 Apple/Google Pay');
-    if (state.mods.chat)   featureChips.push(isEn ? '💬 Live Chat / AI' : '💬 Chat / IA');
+    if (state.mods.chat)   featureChips.push(L('💬 Chat / IA', '💬 Live Chat / AI', '💬 Chat / IA'));
     if (state.mods.auth)   featureChips.push('🔐 FaceID');
 
     const chipsHtml = featureChips.length
@@ -325,19 +418,19 @@
               return '<span class="' + (idx === 0 ? 'is-on' : '') + '">' + esc(s) + '</span>';
             }).join('') +
           '</div>' +
-          (state.mods.geo ? '<div class="msim-mini-map">📍 ' + (isEn ? 'Interactive map & live GPS tracking enabled' : 'Carte interactive & géolocalisation activées') + '</div>' : '') +
-          (state.mods.camera ? '<div class="msim-mini-map">📷 ' + (isEn ? 'Camera, QR scanner & touch signature ready' : 'Module appareil photo, QR & signature tactile prêt') + '</div>' : '') +
-          (state.mods.pay ? '<div class="msim-mini-map">💳 ' + (isEn ? 'Encrypted Stripe + Apple Pay / Google Pay module' : 'Terminal Stripe + Apple Pay / Google Pay sécurisé') + '</div>' : '') +
-          '<span class="msim-app-btn full">' + (isEn ? 'Confirm on mobile ✓' : 'Valider dans l’application ✓') + '</span>' +
+          (state.mods.geo ? '<div class="msim-mini-map">📍 ' + L('Carte interactive & géolocalisation activées', 'Interactive map & live GPS tracking enabled', 'Mappa interattiva & geolocalizzazione attive') + '</div>' : '') +
+          (state.mods.camera ? '<div class="msim-mini-map">📷 ' + L('Module appareil photo, QR & signature tactile prêt', 'Camera, QR scanner & touch signature ready', 'Modulo fotocamera, QR & firma su schermo pronto') + '</div>' : '') +
+          (state.mods.pay ? '<div class="msim-mini-map">💳 ' + L('Terminal Stripe + Apple Pay / Google Pay sécurisé', 'Encrypted Stripe + Apple Pay / Google Pay module', 'Modulo sicuro Stripe + Apple Pay / Google Pay') + '</div>' : '') +
+          '<span class="msim-app-btn full">' + L('Valider dans l’application ✓', 'Confirm on mobile ✓', 'Conferma nell’app ✓') + '</span>' +
         '</div>';
     } else {
       screenBody.innerHTML =
         '<div class="msim-pane-card">' +
-          '<div class="msim-prof-head"><span class="msim-prof-av">' + esc(initial) + '</span><div><strong>' + (isEn ? 'Verified User' : 'Utilisateur vérifié') + '</strong><small>' + (state.mods.auth ? (isEn ? '🔐 FaceID / SSO enabled' : '🔐 FaceID / SSO activé') : (isEn ? 'Standard account' : 'Compte standard')) + '</small></div></div>' +
+          '<div class="msim-prof-head"><span class="msim-prof-av">' + esc(initial) + '</span><div><strong>' + L('Utilisateur vérifié', 'Verified User', 'Utente verificato') + '</strong><small>' + (state.mods.auth ? L('🔐 FaceID / SSO activé', '🔐 FaceID / SSO enabled', '🔐 FaceID / SSO attivo') : L('Compte standard', 'Standard account', 'Account standard')) + '</small></div></div>' +
           '<div class="msim-list-cards">' +
-            '<div class="msim-item-row"><div><strong>' + (isEn ? 'Push Notifications' : 'Notifications Push') + '</strong><small>' + (state.mods.push ? (isEn ? 'Enabled in real time' : 'Activées en temps réel') : (isEn ? 'Not included' : 'Non incluses')) + '</small></div><span>✓</span></div>' +
-            '<div class="msim-item-row"><div><strong>' + (isEn ? 'Offline Mode' : 'Mode Hors-ligne') + '</strong><small>' + (state.mods.offline ? (isEn ? 'Encrypted local SQLite cache' : 'Cache local SQLite actif') : (isEn ? 'Online connection required' : 'Connexion requise')) + '</small></div><span>✓</span></div>' +
-            (state.mods.chat ? '<div class="msim-item-row"><div><strong>' + (isEn ? '24/7 Support & AI' : 'Support & Assistant IA') + '</strong><small>' + (isEn ? 'Direct messaging active' : 'Messagerie directe active') + '</small></div><span>💬</span></div>' : '') +
+            '<div class="msim-item-row"><div><strong>' + L('Notifications Push', 'Push Notifications', 'Notifiche Push') + '</strong><small>' + (state.mods.push ? L('Activées en temps réel', 'Enabled in real time', 'Attive in tempo reale') : L('Non incluses', 'Not included', 'Non incluse')) + '</small></div><span>✓</span></div>' +
+            '<div class="msim-item-row"><div><strong>' + L('Mode Hors-ligne', 'Offline Mode', 'Modalità Offline') + '</strong><small>' + (state.mods.offline ? L('Cache local SQLite actif', 'Encrypted local SQLite cache', 'Cache SQLite locale crittografata') : L('Connexion requise', 'Online connection required', 'Connessione richiesta')) + '</small></div><span>✓</span></div>' +
+            (state.mods.chat ? '<div class="msim-item-row"><div><strong>' + L('Support & Assistant IA', '24/7 Support & AI', 'Supporto 24/7 & IA') + '</strong><small>' + L('Messagerie directe active', 'Direct messaging active', 'Messaggistica diretta attiva') + '</small></div><span>💬</span></div>' : '') +
           '</div>' +
         '</div>';
     }
@@ -372,18 +465,24 @@
     const darkBtn = document.getElementById('msim-dark-toggle');
     if (darkBtn) {
       darkBtn.setAttribute('aria-pressed', String(state.dark));
-      darkBtn.querySelector('span').textContent = isEn
-        ? (state.dark ? 'Light' : 'Dark')
-        : (state.dark ? 'Clair' : 'Sombre');
+      darkBtn.querySelector('span').textContent = state.dark
+        ? L('Clair', 'Light', 'Chiaro')
+        : L('Sombre', 'Dark', 'Scuro');
     }
 
     const q = computeQuote();
-    if (isEn) {
+    if (lg === 'en') {
       document.getElementById('msim-price-range').textContent =
         '€' + q.low.toLocaleString('en-US') + ' – €' + q.high.toLocaleString('en-US') + ' ex-VAT';
       document.getElementById('msim-price-ttc').textContent =
         'Approx. €' + q.ttc.toLocaleString('en-US') + ' incl. 20% VAT (central est. ' + euro(q.exact) + ')';
       document.getElementById('msim-delay').textContent = q.wMin + '–' + q.wMax + ' wks';
+    } else if (lg === 'it') {
+      document.getElementById('msim-price-range').textContent =
+        q.low.toLocaleString('it-IT') + ' € – ' + q.high.toLocaleString('it-IT') + ' € IVA escl.';
+      document.getElementById('msim-price-ttc').textContent =
+        'Stima centrale: ' + euro(q.exact) + ' (~' + q.ttc.toLocaleString('it-IT') + ' € IVA incl.)';
+      document.getElementById('msim-delay').textContent = q.wMin + '–' + q.wMax + ' sett.';
     } else {
       document.getElementById('msim-price-range').textContent =
         q.low.toLocaleString('fr-FR') + ' € – ' + q.high.toLocaleString('fr-FR') + ' € HT';
@@ -394,9 +493,11 @@
 
     const activeMods = Object.keys(MODULES).filter(function (k) { return state.mods[k]; });
     const pillsEl = document.getElementById('msim-summary-pills');
-    const modCountWord = isEn
+    const modCountWord = lg === 'en'
       ? activeMods.length + ' native module' + (activeMods.length > 1 ? 's' : '')
-      : activeMods.length + ' module' + (activeMods.length > 1 ? 's natifs' : ' natif');
+      : (lg === 'it'
+        ? activeMods.length + (activeMods.length === 1 ? ' modulo nativo' : ' moduli nativi')
+        : activeMods.length + ' module' + (activeMods.length > 1 ? 's natifs' : ' natif'));
     pillsEl.innerHTML = [
       PLATFORMS[state.platform].osHint,
       TYPES[state.apptype].label,
@@ -409,13 +510,13 @@
       const strong = document.createElement('strong');
       strong.textContent = PLATFORMS[state.platform].osHint + ' · ' +
         SCOPES[state.scope].label.split(' (')[0] + ' · ' + euro(q.exact);
-      recapEl.replaceChildren(document.createTextNode(isEn ? 'Attached configuration: ' : 'Configuration jointe : '), strong);
+      recapEl.replaceChildren(document.createTextNode(L('Configuration jointe : ', 'Attached configuration: ', 'Configurazione allegata: ')), strong);
     }
 
     const prefill = document.getElementById('msim-prefill-link');
     if (prefill) {
       const modLabels = activeMods.map(function (k) { return MODULES[k].label; });
-      const msg = isEn
+      const msg = lg === 'en'
         ? 'Configuration from the Mobile App Simulator:\n' +
           '- Platform: ' + PLATFORMS[state.platform].label + '\n' +
           '- Category: ' + TYPES[state.apptype].label + '\n' +
@@ -423,15 +524,24 @@
           '- Modules: ' + (modLabels.join(', ') || 'Standard') + '\n' +
           '- Distribution: ' + PUBLISH[state.publish].label + '\n' +
           '- Indicative estimate: €' + q.low.toLocaleString('en-US') + ' – €' + q.high.toLocaleString('en-US') + ' ex-VAT (' + q.wMin + '–' + q.wMax + ' weeks)'
-        : 'Configuration issue du Simulateur d’App Mobile :\n' +
-          '- Plateforme : ' + PLATFORMS[state.platform].label + '\n' +
-          '- Typologie : ' + TYPES[state.apptype].label + '\n' +
-          '- Envergure : ' + SCOPES[state.scope].label + '\n' +
-          '- Modules : ' + (modLabels.join(', ') || 'Standard') + '\n' +
-          '- Diffusion : ' + PUBLISH[state.publish].label + '\n' +
-          '- Estimation indicative : ' + q.low.toLocaleString('fr-FR') + ' € – ' + q.high.toLocaleString('fr-FR') + ' € HT (' + q.wMin + ' à ' + q.wMax + ' semaines)';
-      prefill.href = appPrefix + '/contact?service=mobile&subject=' +
-        encodeURIComponent((isEn ? 'Mobile App Project — ' : 'Projet Application Mobile — ') + TYPES[state.apptype].label) +
+        : (lg === 'it'
+          ? 'Configurazione dal Simulatore di App Mobile:\n' +
+            '- Piattaforma: ' + PLATFORMS[state.platform].label + '\n' +
+            '- Categoria: ' + TYPES[state.apptype].label + '\n' +
+            '- Ampiezza: ' + SCOPES[state.scope].label + '\n' +
+            '- Moduli: ' + (modLabels.join(', ') || 'Standard') + '\n' +
+            '- Distribuzione: ' + PUBLISH[state.publish].label + '\n' +
+            '- Stima indicativa: ' + q.low.toLocaleString('it-IT') + ' € – ' + q.high.toLocaleString('it-IT') + ' € IVA escl. (' + q.wMin + '–' + q.wMax + ' settimane)'
+          : 'Configuration issue du Simulateur d’App Mobile :\n' +
+            '- Plateforme : ' + PLATFORMS[state.platform].label + '\n' +
+            '- Typologie : ' + TYPES[state.apptype].label + '\n' +
+            '- Envergure : ' + SCOPES[state.scope].label + '\n' +
+            '- Modules : ' + (modLabels.join(', ') || 'Standard') + '\n' +
+            '- Diffusion : ' + PUBLISH[state.publish].label + '\n' +
+            '- Estimation indicative : ' + q.low.toLocaleString('fr-FR') + ' € – ' + q.high.toLocaleString('fr-FR') + ' € HT (' + q.wMin + ' à ' + q.wMax + ' semaines)');
+      prefill.href = appPrefix + '/contact?' + (lg !== 'fr' ? 'lang=' + encodeURIComponent(lg) + '&' : '') +
+        'service=mobile&subject=' +
+        encodeURIComponent(L('Projet Application Mobile — ', 'Mobile App Project — ', 'Progetto App Mobile — ') + TYPES[state.apptype].label) +
         '&message=' + encodeURIComponent(msg);
     }
 
@@ -524,7 +634,7 @@
 
     const payload = {
       csrf: csrfToken,
-      lang: isEn ? 'en' : 'fr',
+      lang: lg,
       source: 'mobile_sim',
       website: document.getElementById('msim-hp-web')?.value || '',
       name: document.getElementById('msim-name')?.value.trim() || '',
@@ -539,18 +649,20 @@
         apptype_label: TYPES[state.apptype].label,
         scope_label: SCOPES[state.scope].label,
         publish_label: PUBLISH[state.publish].label,
-        theme_label: (state.dark ? (isEn ? 'Dark Mode' : 'Mode Sombre') : (isEn ? 'Light Mode' : 'Mode Clair')) + ' (' + state.accent + ')',
-        estimate_ht: isEn
+        theme_label: (state.dark ? L('Mode Sombre', 'Dark Mode', 'Modalità Scura') : L('Mode Clair', 'Light Mode', 'Modalità Chiara')) + ' (' + state.accent + ')',
+        estimate_ht: lg === 'en'
           ? '€' + q.low.toLocaleString('en-US') + ' – €' + q.high.toLocaleString('en-US') + ' ex-VAT (central ' + euro(q.exact) + ')'
-          : q.low.toLocaleString('fr-FR') + ' € – ' + q.high.toLocaleString('fr-FR') + ' € HT (central ' + euro(q.exact) + ')',
-        delay_weeks: isEn ? (q.wMin + ' to ' + q.wMax + ' weeks') : (q.wMin + ' à ' + q.wMax + ' semaines'),
+          : (lg === 'it'
+            ? q.low.toLocaleString('it-IT') + ' € – ' + q.high.toLocaleString('it-IT') + ' € IVA escl. (centrale ' + euro(q.exact) + ')'
+            : q.low.toLocaleString('fr-FR') + ' € – ' + q.high.toLocaleString('fr-FR') + ' € HT (central ' + euro(q.exact) + ')'),
+        delay_weeks: lg === 'en' ? (q.wMin + ' to ' + q.wMax + ' weeks') : (lg === 'it' ? (q.wMin + '–' + q.wMax + ' settimane') : (q.wMin + ' à ' + q.wMax + ' semaines')),
         modules: activeMods
       }
     };
 
     const origTxt = submitBtn.textContent;
     submitBtn.disabled = true;
-    submitBtn.textContent = isEn ? 'Sending your mobile brief…' : 'Envoi de votre cahier des charges…';
+    submitBtn.textContent = L('Envoi de votre cahier des charges…', 'Sending your mobile brief…', 'Invio della specifica mobile…');
 
     try {
       const res = await fetch(endpoint, {
@@ -560,7 +672,7 @@
       });
       const data = await res.json().catch(function () { return null; });
       if (!res.ok || !data || !data.ok) {
-        feedback.textContent = (data && data.message) || (isEn ? 'Please check the required fields.' : 'Veuillez vérifier les champs obligatoires.');
+        feedback.textContent = (data && data.message) || L('Veuillez vérifier les champs obligatoires.', 'Please check the required fields.', 'Verifica i campi obbligatori.');
         feedback.classList.add('is-err');
         feedback.hidden = false;
       } else {
@@ -571,7 +683,7 @@
         updateUI();
       }
     } catch (_err) {
-      feedback.textContent = isEn ? 'Network error while sending. Please try again in a few seconds.' : 'Erreur réseau lors de l’envoi. Réessayez dans quelques secondes.';
+      feedback.textContent = L('Erreur réseau lors de l’envoi. Réessayez dans quelques secondes.', 'Network error while sending. Please try again in a few seconds.', 'Errore di rete durante l’invio. Riprova tra qualche secondo.');
       feedback.classList.add('is-err');
       feedback.hidden = false;
     } finally {

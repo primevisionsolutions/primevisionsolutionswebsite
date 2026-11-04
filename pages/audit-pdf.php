@@ -5,11 +5,18 @@ pvs_session_start();
 require_once SRC_PATH.'/Cms/site-audit.php';
 require_once SRC_PATH.'/Cms/pdf-audit.php';
 
-$isEnAudPdf = pvs_current_lang() === 'en';
+$audPdfLang = pvs_current_lang();
+if (!in_array($audPdfLang, ['en', 'it'], true)) $audPdfLang = 'fr';
+$audPdfL = static fn(string $fr, string $en, string $it): string => match ($audPdfLang) {
+  'en'    => $en,
+  'it'    => $it,
+  default => $fr,
+};
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
   http_response_code(405);
   header('Content-Type: text/plain; charset=utf-8');
-  echo $isEnAudPdf ? 'Method not allowed.' : 'Méthode non autorisée.';
+  echo $audPdfL('Méthode non autorisée.', 'Method not allowed.', 'Metodo non consentito.');
   exit;
 }
 
@@ -34,21 +41,21 @@ if (isset($_POST['payload']) && is_string($_POST['payload']) && strlen($_POST['p
   }
 }
 
-if (is_array($input['report'] ?? null) && (($input['report']['lang'] ?? '') === 'en')) {
-  $isEnAudPdf = true;
+if (is_array($input['report'] ?? null) && in_array($input['report']['lang'] ?? '', ['fr', 'en', 'it'], true)) {
+  $audPdfLang = (string)$input['report']['lang'];
 }
 
 if (!Security::rateLimit('audit-pdf', 25, 600)) {
   http_response_code(429);
   header('Content-Type: text/plain; charset=utf-8');
-  echo $isEnAudPdf ? 'Too many rapid downloads. Please wait a moment.' : 'Trop de téléchargements rapprochés. Patientez un instant.';
+  echo $audPdfL('Trop de téléchargements rapprochés. Patientez un instant.', 'Too many rapid downloads. Please wait a moment.', 'Troppi download ravvicinati. Attendi un istante.');
   exit;
 }
 
 if (!is_array($input)) {
   http_response_code(400);
   header('Content-Type: text/plain; charset=utf-8');
-  echo $isEnAudPdf ? 'Invalid PDF request.' : 'Requête PDF invalide.';
+  echo $audPdfL('Requête PDF invalide.', 'Invalid PDF request.', 'Richiesta PDF non valida.');
   exit;
 }
 
@@ -56,7 +63,7 @@ $token = (string)($input['csrf'] ?? ($_POST['csrf'] ?? ''));
 if (empty($_SESSION['pvs_audit_csrf']) || !hash_equals((string)$_SESSION['pvs_audit_csrf'], $token)) {
   http_response_code(403);
   header('Content-Type: text/plain; charset=utf-8');
-  echo $isEnAudPdf ? 'Session expired. Please reload the audit page.' : 'Session expirée. Veuillez recharger la page d’audit.';
+  echo $audPdfL('Session expirée. Veuillez recharger la page d’audit.', 'Session expired. Please reload the audit page.', 'Sessione scaduta. Ricarica la pagina di audit.');
   exit;
 }
 
@@ -66,7 +73,7 @@ $sig    = (string)($input['sig'] ?? '');
 if ($report === null || !pvs_audit_verify($report, $sig)) {
   http_response_code(403);
   header('Content-Type: text/plain; charset=utf-8');
-  echo $isEnAudPdf ? 'Invalid or expired report signature. Please run the audit again.' : 'Signature du rapport invalide ou expirée. Veuillez relancer l’audit.';
+  echo $audPdfL('Signature du rapport invalide ou expirée. Veuillez relancer l’audit.', 'Invalid or expired report signature. Please run the audit again.', 'Firma del report non valida o scaduta. Riavvia l’audit.');
   exit;
 }
 
@@ -80,7 +87,11 @@ $client = [
 $pdfBinary = pvs_pdf_build_audit($report, $client);
 $hostSlug  = preg_replace('/[^a-z0-9\-]+/i', '-', (string)($report['host'] ?? 'site')) ?: 'site';
 $refSlug   = preg_replace('/[^A-Z0-9\-]+/', '', (string)($report['ref'] ?? 'AUD')) ?: 'AUD';
-$filename  = ($isEnAudPdf ? 'Web-Audit-Prime-Vision-Solutions-' : 'Audit-Web-Prime-Vision-Solutions-').$hostSlug.'-'.$refSlug.'.pdf';
+$filename  = match ($audPdfLang) {
+  'en'    => 'Web-Audit-Prime-Vision-Solutions-'.$hostSlug.'-'.$refSlug.'.pdf',
+  'it'    => 'Report-Audit-Web-Prime-Vision-Solutions-'.$hostSlug.'-'.$refSlug.'.pdf',
+  default => 'Audit-Web-Prime-Vision-Solutions-'.$hostSlug.'-'.$refSlug.'.pdf',
+};
 
 header('Content-Type: application/pdf');
 header('Content-Disposition: attachment; filename="'.$filename.'"');
