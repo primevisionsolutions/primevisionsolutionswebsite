@@ -19,7 +19,7 @@ $ftLang = pvs_current_lang();
       <a class="ft-logo" href="/" aria-label="<?= e(SITE) ?>"><picture class="pic-c"><source srcset="/assets/img/logo-full.webp" type="image/webp"><img src="/assets/img/logo-full.png" alt="<?= e(SITE) ?>" width="900" height="495" loading="lazy" decoding="async"></picture></a>
       <p><?= e(t('ft.brand_desc', 'Création de sites internet, applications sur mesure, boutiques en ligne, chatbots IA et maintenance pour les TPE et PME.')) ?></p>
       <?php if (array_filter($social, fn($s) => $s[1] !== '')): ?>
-      <ul class="ft-social" aria-label="<?= $ftLang === 'en' ? 'Social media' : 'Réseaux sociaux' ?>">
+      <ul class="ft-social" aria-label="<?= match ($ftLang) { 'en' => 'Social media', 'it' => 'Social network', default => 'Réseaux sociaux' } ?>">
         <?php foreach ($social as $k => [$label, $url]): if ($url === '') continue; ?>
         <li><a class="ft-s ft-s-<?= e($k) ?>" href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($label) ?>" title="<?= e($label) ?>"><?= social_icon($k) ?></a></li>
         <?php endforeach; ?>
@@ -80,8 +80,8 @@ $ftLang = pvs_current_lang();
   <div class="ft-bar">
     <div class="wrap ft-bar-in">
       <p>© <?= date('Y') ?> <?= e(SITE) ?>. <?= e(t('ft.rights', 'Tous droits réservés.')) ?></p>
-      <nav class="ft-legal" aria-label="<?= $ftLang === 'en' ? 'Legal information' : 'Informations légales' ?>"><a href="/mentions-legales"><?= e(t('ft.legal', 'Mentions légales')) ?></a><a href="/confidentialite"><?= e(t('ft.privacy', 'Politique de confidentialité')) ?></a><button type="button" class="ft-link" data-cookie-settings><?= e(t('ft.cookies', 'Informations cookies')) ?></button></nav>
-      <a class="ft-top" href="#main" aria-label="<?= $ftLang === 'en' ? 'Back to top' : 'Haut de page' ?>"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+      <nav class="ft-legal" aria-label="<?= match ($ftLang) { 'en' => 'Legal information', 'it' => 'Informazioni legali', default => 'Informations légales' } ?>"><a href="/mentions-legales"><?= e(t('ft.legal', 'Mentions légales')) ?></a><a href="/confidentialite"><?= e(t('ft.privacy', 'Politique de confidentialité')) ?></a><button type="button" class="ft-link" data-cookie-settings><?= e(t('ft.cookies', 'Informations cookies')) ?></button></nav>
+      <a class="ft-top" href="#main" aria-label="<?= match ($ftLang) { 'en' => 'Back to top', 'it' => 'Torna su', default => 'Haut de page' } ?>"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
     </div>
   </div>
 </footer>
@@ -91,7 +91,7 @@ $showAuditFab = ($curPage !== 'audit-gratuit');
 $showSimFab   = ($curPage !== 'simulateur');
 if ($showAuditFab || $showSimFab):
 ?>
-<div class="pvs-fab-dock<?= $curPage === 'simulateur' ? ' is-above-simbar' : '' ?>" data-sim-fab role="region" aria-label="<?= $ftLang === 'en' ? 'Free interactive tools' : 'Outils interactifs gratuits' ?>">
+<div class="pvs-fab-dock<?= $curPage === 'simulateur' ? ' is-above-simbar' : '' ?>" data-sim-fab role="region" aria-label="<?= match ($ftLang) { 'en' => 'Free interactive tools', 'it' => 'Strumenti interattivi gratuiti', default => 'Outils interactifs gratuits' } ?>">
   <?php if ($showAuditFab): ?>
   <a class="pvs-sim-fab pvs-sim-fab--audit" href="/audit-gratuit" aria-label="<?= e(t('fab.audit_title', 'Audit gratuit de site')) ?>">
     <span class="pvs-sim-fab-rim" aria-hidden="true"></span>

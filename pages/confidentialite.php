@@ -2,7 +2,7 @@
 $page  = 'privacy';
 $title = t('prv.seo.title', 'Politique de confidentialité (RGPD) | Prime Vision Solutions');
 $desc  = t('prv.seo.desc', 'Découvrez comment Prime Vision Solutions traite et protège vos données personnelles (devis, newsletter, cookies nécessaires) et comment exercer vos droits RGPD.');
-$isEnPrv = pvs_current_lang() === 'en';
+$prvLang = pvs_current_lang();
 include TEMPLATES_PATH.'/header.php';
 ?>
 <section class="band dark center" style="padding-bottom:3.5rem"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
@@ -16,8 +16,8 @@ include TEMPLATES_PATH.'/header.php';
 
 <section class="band" style="padding-top:clamp(2.5rem,5vw,4rem)">
   <div class="wrap prose" style="max-width:820px">
-    <nav class="crumbs" aria-label="<?= $isEnPrv ? 'Breadcrumb' : 'Fil d’Ariane' ?>" style="max-width:none"><a href="/"><?= e(t('nav.home', 'Accueil')) ?></a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e(t('prv.h1', 'Politique de confidentialité')) ?></span></nav>
-    <?php if ($isEnPrv): ?>
+    <nav class="crumbs" aria-label="<?= match ($prvLang) { 'en' => 'Breadcrumb', 'it' => 'Percorso di navigazione', default => 'Fil d’Ariane' } ?>" style="max-width:none"><a href="/"><?= e(t('nav.home', 'Accueil')) ?></a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e(t('prv.h1', 'Politique de confidentialité')) ?></span></nav>
+    <?php if ($prvLang === 'en'): ?>
     <article>
       <section>
         <h2>1. Data Controller</h2>
@@ -83,6 +83,74 @@ include TEMPLATES_PATH.'/header.php';
       <section>
         <h2>12. Contact</h2>
         <p>For any question regarding your personal data: <a href="mailto:<?= e(MAIL) ?>"><?= e(MAIL) ?></a>.</p>
+      </section>
+    </article>
+    <?php elseif ($prvLang === 'it'): ?>
+    <article>
+      <section>
+        <h2>1. Titolare del trattamento</h2>
+        <p>Il titolare del trattamento dei dati personali descritto nella presente informativa è <strong>PRIME VISION SOLUTIONS</strong>, la cui sede legale è indicata nelle <a href="/mentions-legales">Note legali</a>. Contatto: <a href="mailto:<?= e(MAIL) ?>"><?= e(MAIL) ?></a>.</p>
+      </section>
+      <section>
+        <h2>2. Dati personali raccolti</h2>
+        <p>Quando ci contatti, richiedi un preventivo, utilizzi i nostri simulatori o strumenti di audit interattivi oppure chiedi di essere ricontattato tramite l’assistente del sito, trattiamo esclusivamente le informazioni trasmesse volontariamente: nome e cognome, indirizzo e-mail, numero di telefono, azienda, servizio selezionato, configurazione del progetto e contenuto del messaggio. L’assistente del sito funziona localmente sul nostro server sulla base dei contenuti verificati di Prime Vision Solutions, senza inviare la conversazione a servizi esterni di intelligenza artificiale generativa a pagamento. Se richiedi di essere ricontattato, i tuoi recapiti e il contesto del progetto vengono registrati nel nostro database contatti affinché il team possa ricontattarti, con notifica e-mail a <?= e(MAIL) ?>. Metadati tecnici (come indirizzo IP, data/ora e log di sicurezza) possono inoltre essere trattati esclusivamente per la sicurezza dell’hosting e la prevenzione degli abusi.</p>
+        <p>I campi obbligatori sono indicati al momento della raccolta; in loro assenza potremmo non essere in grado di evadere la richiesta.</p>
+      </section>
+      <section id="newsletter">
+        <h2>3. Finalità, newsletter e basi giuridiche</h2>
+        <ul>
+          <li><strong>Risposta alle tue richieste:</strong> legittimo interesse per domande generali; misure precontrattuali quando richiedi una proposta o un preventivo.</li>
+          <li><strong>Analisi ed esecuzione dei progetti clienti:</strong> misure precontrattuali o esecuzione di un contratto.</li>
+          <li><strong>Invio della newsletter:</strong> consenso esplicito double opt-in (confermato via e-mail). Il tuo indirizzo e-mail viene utilizzato unicamente per inviare le nostre guide pratiche periodiche e ogni messaggio include un link di disiscrizione con un clic.</li>
+          <li><strong>Sicurezza del sito e prevenzione degli abusi:</strong> legittimo interesse alla protezione della nostra infrastruttura e dei moduli.</li>
+          <li><strong>Adempimenti normativi:</strong> obbligo legale per la conservazione contabile e amministrativa.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>4. Destinatari dei dati</h2>
+        <p>I tuoi dati personali sono accessibili esclusivamente ai collaboratori autorizzati di PRIME VISION SOLUTIONS e, nei limiti strettamente necessari alle loro mansioni tecniche, al nostro fornitore di infrastruttura hosting ed e-mail (IONOS SARL in Francia). Le richieste di ricontatto e preventivo sono archiviate nel nostro database ospitato presso IONOS e inoltrate a <?= e(MAIL) ?>. Non vendiamo né cediamo mai i tuoi dati personali.</p>
+      </section>
+      <section>
+        <h2>5. Periodi di conservazione</h2>
+        <p>Le richieste commerciali dei potenziali clienti sono conservate fino a tre (3) anni dall’ultimo contatto. Le iscrizioni alla newsletter sono conservate fino alla disiscrizione. I dati relativi ai clienti sono conservati per la durata del rapporto contrattuale e successivamente secondo i termini legali di archiviazione applicabili. I log tecnici di sicurezza sono conservati per una durata proporzionata.</p>
+      </section>
+      <section id="cookies">
+        <h2>6. Cookie e servizi di terze parti</h2>
+        <p>Questo sito utilizza esclusivamente cookie tecnici strettamente necessari, esenti da consenso preventivo secondo le linee guida CNIL ed ePrivacy:</p>
+        <ul>
+          <li><strong>Cookie di sessione (<code>PHPSESSID</code>):</strong> protegge i moduli e gli strumenti interattivi dagli abusi CSRF; viene eliminato alla chiusura del browser.</li>
+          <li><strong>Cookie di lingua (<code>pv_lang</code>):</strong> memorizza per 12 mesi la lingua dell’interfaccia scelta quando cambi lingua.</li>
+          <li><strong>Cookie informativo (<code>pv_consent</code>):</strong> memorizza per 6 mesi la chiusura del banner informativo sui cookie.</li>
+        </ul>
+        <p>Nessun cookie di misurazione dell’audience, profilazione o pubblicità viene installato durante la visita. Tutti i font web sono ospitati direttamente sui nostri server, evitando qualsiasi condivisione del tuo indirizzo IP con CDN esterni. Puoi riaprire l’informativa in qualsiasi momento tramite il pulsante «Info cookie» nel piè di pagina.</p>
+        <?php if (TURNSTILE_SITE !== ''): ?>
+        <p><strong>Protezione anti-spam:</strong> il modulo di contatto utilizza Cloudflare Turnstile per distinguere i visitatori umani dai bot automatici sulla base del nostro legittimo interesse alla prevenzione degli abusi.</p>
+        <?php endif; ?>
+      </section>
+      <section>
+        <h2>7. Trasferimenti internazionali di dati</h2>
+        <p>Qualora un sub-responsabile tecnico dovesse trattare dati al di fuori dello Spazio Economico Europeo, tali trasferimenti sono disciplinati dalle garanzie previste dal GDPR, quali una decisione di adeguatezza della Commissione Europea o Clausole Contrattuali Tipo.</p>
+      </section>
+      <section>
+        <h2>8. Sicurezza dei dati</h2>
+        <p>Adottiamo misure tecniche e organizzative adeguate (cifratura TLS, query SQL preparate, protezione CSRF, limitazione delle richieste e controllo degli accessi) per prevenire accessi non autorizzati, perdite, divulgazioni o alterazioni dei dati personali.</p>
+      </section>
+      <section>
+        <h2>9. I tuoi diritti GDPR</h2>
+        <p>Ai sensi del Regolamento Generale sulla Protezione dei Dati (GDPR), disponi dei diritti di accesso, rettifica, cancellazione, limitazione e opposizione al trattamento dei tuoi dati personali, nonché del diritto alla portabilità. Quando il trattamento si basa sul tuo consenso, puoi revocarlo in qualsiasi momento.</p>
+        <p>Per esercitare i tuoi diritti, scrivi a <a href="mailto:<?= e(MAIL) ?>"><?= e(MAIL) ?></a>. Rispondiamo entro un mese in conformità alla normativa vigente.</p>
+      </section>
+      <section>
+        <h2>10. Autorità di controllo</h2>
+        <p>Se ritieni che i tuoi diritti in materia di protezione dei dati non siano stati rispettati, puoi proporre reclamo all’autorità francese di controllo (<strong>CNIL</strong>: <a href="https://www.cnil.fr/en" target="_blank" rel="noopener noreferrer">www.cnil.fr/en</a>) o all’autorità garante del tuo Paese di residenza.</p>
+      </section>
+      <section>
+        <h2>11. Aggiornamento dell’informativa</h2>
+        <p>La presente Informativa sulla privacy può essere aggiornata in funzione dell’evoluzione dei nostri servizi o degli obblighi normativi. La data dell’ultimo aggiornamento è indicata in alto nella pagina.</p>
+      </section>
+      <section>
+        <h2>12. Contatto</h2>
+        <p>Per qualsiasi domanda riguardante i tuoi dati personali: <a href="mailto:<?= e(MAIL) ?>"><?= e(MAIL) ?></a>.</p>
       </section>
     </article>
     <?php else: ?>

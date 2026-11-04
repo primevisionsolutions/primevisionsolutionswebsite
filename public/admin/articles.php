@@ -224,10 +224,10 @@ elseif ($slug !== '' && isset($all[$slug])) $cur = $all[$slug];
 if ($cur && empty($cur['_new']) && $multiOn && $editLang !== 'fr'):
   $doneLangs = pvs_entity_translated_langs('article', $cur['slug']);
   $savedTr   = pvs_entity_translation('article', $cur['slug'], $editLang);
-  $builtinTr = (!$savedTr && $editLang === 'en') ? pvs_builtin_article_translation($cur['slug'], 'en') : null;
+  $builtinTr = !$savedTr ? pvs_builtin_article_translation($cur['slug'], $editLang) : null;
   if ($builtinTr && ($builtinTr['body'] ?? null) instanceof Closure) {
-    $enCat = pvs_localized_catalog($GLOBALS['__pvs_raw_catalog'] ?? require CONFIG_PATH.'/catalog.php', 'en');
-    $builtinTr['body'] = clean_html(($builtinTr['body'])($enCat['tarifs'], $enCat['slugs']));
+    $locCat = pvs_localized_catalog($GLOBALS['__pvs_raw_catalog'] ?? require CONFIG_PATH.'/catalog.php', $editLang);
+    $builtinTr['body'] = clean_html(($builtinTr['body'])($locCat['tarifs'], $locCat['slugs']));
   }
   $tr        = $trForm ?? $savedTr ?? $builtinTr ?? ['h1'=>'', 'title'=>'', 'desc'=>'', 'cat'=>'', 'keywords'=>[], 'imgAlt'=>'', 'body'=>''];
   $langLabel = $activeLangs[$editLang]['label'] ?? strtoupper($editLang);

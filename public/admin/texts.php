@@ -32,7 +32,7 @@ $rawCat = $GLOBALS['__pvs_raw_catalog'] ?? require CONFIG_PATH.'/catalog.php';
 $svcRaw = [];
 require CONTENT_PATH.'/services-content.php'; // remplit $svc
 $svcRaw = $svc;
-$svcEnRaw = $editLang === 'en' ? pvs_builtin_services_detail_en() : [];
+$svcEnRaw = $editLang !== 'fr' ? pvs_builtin_services_detail($editLang) : [];
 
 $frDb   = pvs_db_texts_for_lang('fr');
 $langDb = $editLang === 'fr' ? $frDb : pvs_db_texts_for_lang($editLang);

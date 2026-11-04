@@ -6,28 +6,41 @@ $webType = 'CollectionPage';
 $title   = t('trf.seo.title');
 $desc    = t('trf.seo.desc');
 $extraCss = ['/assets/css/tarifs.css'];
-$isEnTrf  = pvs_current_lang() === 'en';
+$trfLang = pvs_current_lang();
 
 $ico = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'mobile'=>'smartphone', 'ai'=>'spark', 'data'=>'database', 'ux'=>'user', 'maint'=>'shield'];
-$eyebrows = $isEnTrf ? [
-  'web'    => 'Visibility & Lead Generation',
-  'app'    => 'Business Software',
-  'mobile' => 'iOS & Android Apps',
-  'shop'   => 'Online Commerce',
-  'ai'     => 'Time Savings & AI',
-  'data'   => 'Analytics, ETL & BI',
-  'ux'     => 'User Experience',
-  'maint'  => 'Monitoring & Security',
-] : [
-  'web'    => 'Présence & acquisition',
-  'app'    => 'Outils métiers',
-  'mobile' => 'Apps iOS & Android',
-  'shop'   => 'Vente en ligne',
-  'ai'     => 'Gain de temps & IA',
-  'data'   => 'Analyse, ETL & BI',
-  'ux'     => 'Expérience utilisateur',
-  'maint'  => 'Suivi & sécurité',
-];
+$eyebrows = match ($trfLang) {
+  'en' => [
+    'web'    => 'Visibility & Lead Generation',
+    'app'    => 'Business Software',
+    'mobile' => 'iOS & Android Apps',
+    'shop'   => 'Online Commerce',
+    'ai'     => 'Time Savings & AI',
+    'data'   => 'Analytics, ETL & BI',
+    'ux'     => 'User Experience',
+    'maint'  => 'Monitoring & Security',
+  ],
+  'it' => [
+    'web'    => 'Visibilità & Acquisizione',
+    'app'    => 'Software Aziendali',
+    'mobile' => 'App iOS & Android',
+    'shop'   => 'Commercio Online',
+    'ai'     => 'Risparmio di Tempo & IA',
+    'data'   => 'Analisi, ETL & BI',
+    'ux'     => 'Esperienza Utente',
+    'maint'  => 'Monitoraggio & Sicurezza',
+  ],
+  default => [
+    'web'    => 'Présence & acquisition',
+    'app'    => 'Outils métiers',
+    'mobile' => 'Apps iOS & Android',
+    'shop'   => 'Vente en ligne',
+    'ai'     => 'Gain de temps & IA',
+    'data'   => 'Analyse, ETL & BI',
+    'ux'     => 'Expérience utilisateur',
+    'maint'  => 'Suivi & sécurité',
+  ],
+};
 $factors = [
   ['layers',  t('trf.fac.1.t'), t('trf.fac.1.d')],
   ['bolt',    t('trf.fac.2.t'), t('trf.fac.2.d')],
@@ -68,7 +81,7 @@ include TEMPLATES_PATH.'/header.php'; ?>
     <p class="trf-kicker" data-r><?= e(t('trf.kicker')) ?></p>
     <h1 class="post-h1" data-r style="--i:1"><?= e(t('trf.h1_1')) ?> <span class="trf-grad"><?= e(t('trf.h1_2')) ?></span></h1>
     <p class="lead" data-r style="--i:2"><?= e(t('trf.lead')) ?></p>
-    <ul class="trf-badges" data-r style="--i:3" aria-label="<?= $isEnTrf ? 'Key guarantees' : 'Garanties' ?>">
+    <ul class="trf-badges" data-r style="--i:3" aria-label="<?= match ($trfLang) { 'en' => 'Key guarantees', 'it' => 'Garanzie', default => 'Garanties' } ?>">
       <li><?= icon('tag') ?><span><?= e(t('trf.bdg.1')) ?></span></li>
       <li><?= icon('check') ?><span><?= e(t('trf.bdg.2')) ?></span></li>
       <li><?= icon('layers') ?><span><?= e(t('trf.bdg.3')) ?></span></li>
@@ -81,7 +94,7 @@ include TEMPLATES_PATH.'/header.php'; ?>
   <div class="trf-bg" aria-hidden="true"><span class="trf-aura a1"></span><span class="trf-aura a2"></span></div>
   <div class="wrap trf-layout">
 
-    <aside class="trf-side" aria-label="<?= $isEnTrf ? 'Filter packages and pricing' : 'Filtrer les offres et tarifs' ?>">
+    <aside class="trf-side" aria-label="<?= match ($trfLang) { 'en' => 'Filter packages and pricing', 'it' => 'Filtra pacchetti e prezzi', default => 'Filtrer les offres et tarifs' } ?>">
       <div class="trf-panel">
         <label class="trf-search">
           <span class="sr"><?= e(t('trf.search_ph')) ?></span>
@@ -152,20 +165,20 @@ include TEMPLATES_PATH.'/header.php'; ?>
             <div class="trf-gtitle">
               <span class="trf-gic"><?= icon($ico[$k] ?? 'spark') ?></span>
               <div>
-                <p class="trf-geyebrow"><?= e($eyebrows[$k] ?? ($isEnTrf ? 'Specialty' : 'Expertise')) ?></p>
+                <p class="trf-geyebrow"><?= e($eyebrows[$k] ?? match ($trfLang) { 'en' => 'Specialty', 'it' => 'Competenza', default => 'Expertise' }) ?></p>
                 <h2><?= e($s[0]) ?></h2>
               </div>
             </div>
             <?php if (isset($slugs[$k])): ?>
             <a class="trf-glink" href="/<?= e($slugs[$k]) ?>">
               <span><?= e(t('trf.discover_btn', 'Découvrir le service')) ?></span>
-              <span class="sr"> : <?= e($isEnTrf ? $s[0] : (mb_strtolower(mb_substr($s[0], 0, 1)).mb_substr($s[0], 1))) ?></span>
+              <span class="sr"> : <?= e($trfLang !== 'fr' ? $s[0] : (mb_strtolower(mb_substr($s[0], 0, 1)).mb_substr($s[0], 1))) ?></span>
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
             <?php endif; ?>
             <p class="trf-glead"><?= e($s[1]) ?></p>
             <?php if (!empty($s[2]) && is_array($s[2])): ?>
-            <ul class="trf-gpillars" aria-label="<?= $isEnTrf ? 'Included in '.e($s[0]) : 'Inclus dans notre approche '.e(mb_strtolower($s[0])) ?>">
+            <ul class="trf-gpillars" aria-label="<?= match ($trfLang) { 'en' => 'Included in '.e($s[0]), 'it' => 'Incluso in '.e($s[0]), default => 'Inclus dans notre approche '.e(mb_strtolower($s[0])) } ?>">
               <?php foreach ($s[2] as $pt): ?>
               <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l4 4 10-10"/></svg><span><?= e($pt) ?></span></li>
               <?php endforeach; ?>

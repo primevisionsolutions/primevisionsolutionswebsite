@@ -4,7 +4,9 @@
   const root = document.getElementById('sc-app');
   if (!root) return;
 
-  const isEn      = (root.getAttribute('data-lang') || document.documentElement.lang || 'fr') === 'en';
+  const rawLang   = (root.getAttribute('data-lang') || document.documentElement.lang || 'fr').toLowerCase();
+  const lg        = rawLang.startsWith('en') ? 'en' : (rawLang.startsWith('it') ? 'it' : 'fr');
+  const L         = function (fr, en, it) { return lg === 'en' ? en : (lg === 'it' ? it : fr); };
   const csrfToken = root.getAttribute('data-csrf') || '';
   const endpoint  = root.getAttribute('data-endpoint') || '/atelier-lead';
   const appPrefix = endpoint.replace(/\/atelier-lead$/, '');
@@ -268,21 +270,149 @@
     }
   };
 
-  const SECTORS = isEn ? SECTORS_EN : SECTORS_FR;
+  const SECTORS_IT = {
+    b2b: {
+      label: 'Consulenza & Servizi B2B',
+      brand: 'Studio Orizzonte',
+      sub: 'Consulenza & Ingegneria',
+      domain: 'studio-orizzonte.it',
+      projType: 'web',
+      eyebrow: 'Affiancamento su misura',
+      title: 'Accelera la crescita della tua azienda con un partner affidabile',
+      desc: 'Affianchiamo imprenditori esigenti dall’analisi iniziale fino alla consegna chiavi in mano, con impegni chiari e misurabili.',
+      ctaPri: 'Prenota una call gratuita →',
+      ctaSec: 'Scopri i casi studio',
+      headCta: 'Richiedi preventivo',
+      nav1: 'Competenze',
+      heroPhoto: 'svc-web.webp',
+      floatTitle: '+42% di richieste qualificate',
+      floatSub: 'Media rilevata su 12 mesi',
+      stats: [['+240', 'Progetti consegnati'], ['98%', 'Clienti soddisfatti'], ['< 24h', 'Tempo di risposta'], ['12 anni', 'Di esperienza']],
+      svcHeading: 'Servizi progettati per risultati concreti',
+      cards: [
+        ['Audit & Consulenza strategica', 'Analisi completa dei tuoi obiettivi, roadmap quotata e priorità immediate.'],
+        ['Realizzazione chiavi in mano', 'Sviluppo su misura nel pieno rispetto di scadenze, standard qualitativi e budget.'],
+        ['Assistenza & Continuità', 'Affiancamento nel tempo, manutenzione preventiva e supporto dedicato reattivo.']
+      ],
+      galHeading: 'Ultimi progetti realizzati per i clienti',
+      gal: [
+        ['about.webp', 'Consulenza B2B', 'Trasformazione Gruppo Valmy'],
+        ['parallax-1.webp', 'Ingegneria', 'Piattaforma rete NexaPro'],
+        ['svc-ux.webp', 'Su misura', 'Portale clienti Studio Nord']
+      ]
+    },
+    btp: {
+      label: 'Edilizia & Ristrutturazioni',
+      brand: 'Orizzonte Ristrutturazioni',
+      sub: 'Impresa Edile Certificata & General Contractor',
+      domain: 'orizzonte-ristrutturazioni.it',
+      projType: 'web',
+      eyebrow: 'Impresa Certificata · Garanzia Decennale',
+      title: 'Ristrutturazioni chiavi in mano, ampliamenti e interni garantiti 10 anni',
+      desc: 'Un unico direttore lavori per preventivare, coordinare e consegnare il cantiere nei tempi concordati, con sopralluogo gratuito entro 48h.',
+      ctaPri: 'Calcola i lavori gratuitamente →',
+      ctaSec: 'Cantieri consegnati',
+      headCta: 'Preventivo 48h',
+      nav1: 'Interventi',
+      heroPhoto: 'about.webp',
+      floatTitle: 'Polizza Decennale & Certificazioni',
+      floatSub: 'Sopralluogo gratuito entro 48h',
+      stats: [['+310', 'Cantieri consegnati'], ['4,9/5', 'Recensioni verificate'], ['10 anni', 'Garanzia strutturale'], ['48h', 'Preventivo analitico']],
+      svcHeading: 'Tutte le maestranze coordinate per il tuo progetto',
+      cards: [
+        ['Ristrutturazione interna completa', 'Cucine, bagni, pavimenti, impianti e ridistribuzione chiavi in mano degli spazi.'],
+        ['Isolamento termico & Energia', 'Cappotto termico, infissi ad alta efficienza e riqualificazione energetica.'],
+        ['Facciate, Tetti & Ampliamenti', 'Ampliamenti abitativi, restauro facciate e sistemazioni esterne con referente unico.']
+      ],
+      galHeading: 'Cantieri prima / dopo consegnati di recente',
+      gal: [
+        ['parallax-1.webp', 'Ristrutturazione 110 m²', 'Appartamento storico Milano Brera'],
+        ['svc-web.webp', 'Ampliamento bioedilizia', 'Villa contemporanea Verona'],
+        ['tarifs.webp', 'Chiavi in mano', 'Uffici & showroom Bologna']
+      ]
+    },
+    shop: {
+      label: 'Negozio Online & Brand Retail',
+      brand: 'Maison Lumière',
+      sub: 'Design Artigianale & Boutique Online',
+      domain: 'maison-lumiere.it',
+      projType: 'shop',
+      eyebrow: 'Nuova collezione · Manifattura Europea',
+      title: 'Pezzi senza tempo realizzati in laboratorio e consegnati in 48 ore',
+      desc: 'Scopri le nostre collezioni realizzate con materiali pregiati, pagamento sicuro anche in 3 rate senza interessi e reso gratuito entro 30 giorni.',
+      ctaPri: 'Scopri la collezione →',
+      ctaSec: 'I valori del laboratorio',
+      headCta: 'Visita lo shop',
+      nav1: 'Collezioni',
+      heroPhoto: 'svc-shop.webp',
+      floatTitle: 'Spedizione 24/48h gratuita da 80 €',
+      floatSub: 'Carte, Apple Pay & 3 rate senza interessi',
+      stats: [['18.000+', 'Ordini spediti'], ['4,9/5', 'Voti acquirenti'], ['48h', 'Consegna tracciata'], ['30 gg', 'Reso gratuito']],
+      svcHeading: 'Un’esperienza d’acquisto curata in ogni dettaglio',
+      cards: [
+        ['Maestria artigianale', 'Selezione rigorosa delle materie prime e controllo qualità su ogni singolo pezzo.'],
+        ['Pagamento 100% sicuro', 'Paga in un’unica soluzione o in 3 rate senza interessi con carta, Apple Pay o bonifico istantaneo.'],
+        ['Servizio clienti dedicato', 'Consulenza personalizzata, tracciamento pacco in tempo reale e cambio gratuito.']
+      ],
+      galHeading: 'Bestseller & edizioni limitate del momento',
+      gal: [
+        ['svc-shop.webp', 'Bestseller', 'Collezione Signature Autunno'],
+        ['svc-ux.webp', 'Cofanetto regalo', 'Edizione Limitata Atelier'],
+        ['about.webp', 'Su ordinazione', 'Pezzi personalizzati con incisione']
+      ]
+    },
+    cabinet: {
+      label: 'Studi Professionali, Legale & Sanità',
+      brand: 'Studio Valmont & Associati',
+      sub: 'Consulenza Societaria, Legale & Patrimoniale',
+      domain: 'valmont-associati.it',
+      projType: 'web',
+      eyebrow: 'Massima Riservatezza · Iscritto all’Ordine',
+      title: 'Tutelare i tuoi interessi e mettere in sicurezza ogni decisione chiave',
+      desc: 'I nostri professionisti affiancano imprenditori, liberi professionisti e famiglie con rigore, chiarezza e preventivi trasparenti.',
+      ctaPri: 'Prenota un colloquio in studio →',
+      ctaSec: 'Aree di attività',
+      headCta: 'Prenota appuntamento',
+      nav1: 'Aree',
+      heroPhoto: 'tarifs.webp',
+      floatTitle: '1° colloquio orientativo entro 48h',
+      floatSub: 'In studio o in videocall riservata',
+      stats: [['15 anni', 'Di attività'], ['96%', 'Pratiche risolte'], ['48h', 'Primo incontro'], ['100%', 'Compensi chiari']],
+      svcHeading: 'Le nostre aree di competenza dedicate',
+      cards: [
+        ['Consulenza & Societario', 'Redazione atti, contratti commerciali, costituzioni e operazioni straordinarie.'],
+        ['Assistenza & Contenzioso', 'Strategia rigorosa, mediazione stragiudiziale e rappresentanza dedicata.'],
+        ['Audit & Compliance', 'Adeguamento normativo, tutela patrimoniale e aggiornamento costante.']
+      ],
+      galHeading: 'Pubblicazioni, casi studio & sedi',
+      gal: [
+        ['tarifs.webp', 'Lo Studio', 'Sale riunioni Milano Centro'],
+        ['about.webp', 'Professionisti', 'Partner & consulenti dedicati'],
+        ['svc-app.webp', 'Area clienti', 'Monitoraggio crittografato della pratica']
+      ]
+    }
+  };
 
-  const MOODS = isEn ? {
+  const SECTORS = lg === 'en' ? SECTORS_EN : (lg === 'it' ? SECTORS_IT : SECTORS_FR);
+
+  const MOODS = lg === 'en' ? {
     minimal:   'Light & Clean',
     dark:      'Dark Tech',
     editorial: 'Editorial Cream',
     bold:      'Glass & Gradients'
+  } : (lg === 'it' ? {
+    minimal:   'Chiaro & Pulito',
+    dark:      'Dark Tech',
+    editorial: 'Editoriale Crema',
+    bold:      'Vetro & Sfumature'
   } : {
     minimal:   'Clair & Épuré',
     dark:      'Sombre Tech',
     editorial: 'Éditorial Crème',
     bold:      'Verre & Dégradés'
-  };
+  });
 
-  const PALETTES = isEn ? {
+  const PALETTES = lg === 'en' ? {
     sapphire:   { label: 'Prime Blue',         hex: '#0B5CFF / #00A6FF' },
     emerald:    { label: 'Emerald & Gold',     hex: '#059669 / #D97706' },
     violet:     { label: 'Creative Indigo',    hex: '#6D28D9 / #EC4899' },
@@ -291,6 +421,15 @@
     sage:       { label: 'Natural Sage',       hex: '#3F6212 / #84CC16' },
     burgundy:   { label: 'Prestige Burgundy',  hex: '#9F1239 / #FB7185' },
     ocean:      { label: 'Ocean Cyan',         hex: '#0284C7 / #06B6D4' }
+  } : (lg === 'it' ? {
+    sapphire:   { label: 'Blu Prime',            hex: '#0B5CFF / #00A6FF' },
+    emerald:    { label: 'Smeraldo & Oro',       hex: '#059669 / #D97706' },
+    violet:     { label: 'Indaco Creativo',      hex: '#6D28D9 / #EC4899' },
+    terracotta: { label: 'Terracotta Artigiana', hex: '#C2410C / #F59E0B' },
+    copper:     { label: 'Ardesia & Rame',       hex: '#1E293B / #B45309' },
+    sage:       { label: 'Salvia Naturale',      hex: '#3F6212 / #84CC16' },
+    burgundy:   { label: 'Bordeaux Prestigio',   hex: '#9F1239 / #FB7185' },
+    ocean:      { label: 'Ciano Oceano',         hex: '#0284C7 / #06B6D4' }
   } : {
     sapphire:   { label: 'Bleu Prime',         hex: '#0B5CFF / #00A6FF' },
     emerald:    { label: 'Émeraude & Or',      hex: '#059669 / #D97706' },
@@ -300,51 +439,68 @@
     sage:       { label: 'Sauge Nature',       hex: '#3F6212 / #84CC16' },
     burgundy:   { label: 'Bordeaux Prestige',  hex: '#9F1239 / #FB7185' },
     ocean:      { label: 'Océan Cyan',         hex: '#0284C7 / #06B6D4' }
-  };
+  });
 
-  const FONTS = isEn ? {
+  const FONTS = lg === 'en' ? {
     modern: 'Modern Geometric',
     serif:  'Prestige Serif',
     tech:   'Tech & Sharp',
     warm:   'Warm & Human'
+  } : (lg === 'it' ? {
+    modern: 'Moderna Geometrica',
+    serif:  'Prestige Serif',
+    tech:   'Tech & Precisa',
+    warm:   'Calda & Umana'
   } : {
     modern: 'Moderne Géométrique',
     serif:  'Prestige Serif',
     tech:   'Tech & Précis',
     warm:   'Humain & Doux'
-  };
+  });
 
-  const HEADERS = isEn ? {
+  const HEADERS = lg === 'en' ? {
     glass:    'Floating Glass Bar',
     topbar:   'Classic + Top Phone Info Bar',
     centered: 'Centered Minimal'
+  } : (lg === 'it' ? {
+    glass:    'Barra flottante Glass',
+    topbar:   'Classica + Barra info telefono',
+    centered: 'Minimale centrata'
   } : {
     glass:    'Barre flottante Glass',
     topbar:   'Classique + Barre d’infos téléphone',
     centered: 'Minimal centré'
-  };
+  });
 
-  const LAYOUTS = isEn ? {
+  const LAYOUTS = lg === 'en' ? {
     split:     'Split Text + HD Photo',
     centered:  'Centered Immersive',
     editorial: 'Asymmetric Magazine'
+  } : (lg === 'it' ? {
+    split:     'Split Testo + Foto HD',
+    centered:  'Immersivo centrato',
+    editorial: 'Magazine asimmetrico'
   } : {
     split:     'Split Texte + Photo HD',
     centered:  'Immersif centré',
     editorial: 'Magazine asymétrique'
-  };
+  });
 
-  const RADII = isEn ? {
+  const RADII = lg === 'en' ? {
     rounded: 'Soft Rounded',
     pill:    'Modern Pill',
     sharp:   'Architectural Sharp'
+  } : (lg === 'it' ? {
+    rounded: 'Arrotondato morbido',
+    pill:    'Pillola moderna',
+    sharp:   'Squadrato architettonico'
   } : {
     rounded: 'Arrondi doux',
     pill:    'Pilule moderne',
     sharp:   'Carré architecte'
-  };
+  });
 
-  const FEATURES_META = isEn ? {
+  const FEATURES_META = lg === 'en' ? {
     reviews:   'Verified Google Reviews (★ 4.9/5)',
     stats:     'Key Figures & Guarantees',
     gallery:   'Photo Gallery / Case Studies',
@@ -353,6 +509,15 @@
     pricing:   'Pricing Plans / Packages',
     faq:       'Interactive FAQ Accordion',
     multilang: 'Multilingual Switcher (FR / EN)'
+  } : (lg === 'it' ? {
+    reviews:   'Recensioni Google verificate (★ 4,9/5)',
+    stats:     'Numeri chiave & Garanzie',
+    gallery:   'Galleria foto / Realizzazioni',
+    booking:   'Prenotazione online / Preventivo rapido',
+    chatbot:   'Fumetto Chatbot IA 24/7',
+    pricing:   'Listino prezzi / Pacchetti',
+    faq:       'FAQ a fisarmonica interattiva',
+    multilang: 'Selettore multilingua (IT / EN / FR)'
   } : {
     reviews:   'Avis Google vérifiés (★ 4,9/5)',
     stats:     'Chiffres clés & Garanties',
@@ -362,7 +527,7 @@
     pricing:   'Grille de tarifs / Forfaits',
     faq:       'FAQ accordéon interactive',
     multilang: 'Sélecteur multilingue (FR / EN)'
-  };
+  });
 
   const DEFAULT_STATE = {
     sector: 'b2b',
@@ -392,8 +557,8 @@
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '');
-    const tld = isEn ? '.com' : '.fr';
-    return clean ? clean + tld : (isEn ? 'your-company.com' : 'votre-entreprise.fr');
+    const tld = L('.fr', '.com', '.it');
+    return clean ? clean + tld : L('votre-entreprise.fr', 'your-company.com', 'tua-azienda.it');
   }
 
   function setText(id, val) {
@@ -501,7 +666,9 @@
     setVisible('pv-lang',        !!state.features.multilang);
 
     const activeFeats = getActiveFeatureLabels();
-    const featCountTxt = activeFeats.length + (activeFeats.length > 1 ? ' options' : ' option');
+    const featCountTxt = lg === 'it'
+      ? activeFeats.length + (activeFeats.length === 1 ? ' opzione' : ' opzioni')
+      : activeFeats.length + (activeFeats.length > 1 ? ' options' : ' option');
 
     setText('sc-sum-mood', MOODS[state.mood]);
     setText('sc-sum-palette', PALETTES[state.palette].label);
@@ -512,17 +679,19 @@
     if (formBadge) {
       const strong = document.createElement('strong');
       strong.textContent = MOODS[state.mood] + ' · ' + PALETTES[state.palette].label + ' · ' + featCountTxt;
-      formBadge.replaceChildren(document.createTextNode(isEn ? 'Attached brief: ' : 'Configuration jointe : '), strong);
+      formBadge.replaceChildren(document.createTextNode(L('Configuration jointe : ', 'Attached brief: ', 'Brief allegato: ')), strong);
     }
 
     const prefillLink = document.getElementById('sc-contact-prefill');
     if (prefillLink) {
       const projSel = document.getElementById('sc-proj-type');
       const svc = projSel ? projSel.value : sec.projType;
-      const subject = isEn
-        ? 'Website project — Style ' + MOODS[state.mood] + ' (' + PALETTES[state.palette].label + ')'
-        : 'Projet site web — Style ' + MOODS[state.mood] + ' (' + PALETTES[state.palette].label + ')';
-      const msg = isEn
+      const subject = L(
+        'Projet site web — Style ' + MOODS[state.mood] + ' (' + PALETTES[state.palette].label + ')',
+        'Website project — Style ' + MOODS[state.mood] + ' (' + PALETTES[state.palette].label + ')',
+        'Progetto sito web — Stile ' + MOODS[state.mood] + ' (' + PALETTES[state.palette].label + ')'
+      );
+      const msg = lg === 'en'
         ? 'Configuration created in the Web Style Configurator:\n' +
           '- Industry: ' + sec.label + (customName ? ' (' + customName + ')' : '') + '\n' +
           '- Mood: ' + MOODS[state.mood] + '\n' +
@@ -531,15 +700,25 @@
           '- Navigation: ' + HEADERS[state.header] + '\n' +
           '- Hero: ' + LAYOUTS[state.layout] + ' | Corners: ' + RADII[state.radius] + '\n' +
           '- Desired features: ' + (activeFeats.join(', ') || 'Standard')
-        : 'Configuration créée dans le Configurateur de Style :\n' +
-          '- Profil : ' + sec.label + (customName ? ' (' + customName + ')' : '') + '\n' +
-          '- Ambiance : ' + MOODS[state.mood] + '\n' +
-          '- Palette : ' + PALETTES[state.palette].label + ' (' + PALETTES[state.palette].hex + ')\n' +
-          '- Typographie : ' + FONTS[state.font] + '\n' +
-          '- Navigation : ' + HEADERS[state.header] + '\n' +
-          '- Hero : ' + LAYOUTS[state.layout] + ' | Boutons : ' + RADII[state.radius] + '\n' +
-          '- Fonctionnalités souhaitées : ' + (activeFeats.join(', ') || 'Standard');
-      prefillLink.href = appPrefix + '/contact?service=' + encodeURIComponent(svc) +
+        : (lg === 'it'
+          ? 'Configurazione creata nel Configuratore di Stile Web:\n' +
+            '- Settore: ' + sec.label + (customName ? ' (' + customName + ')' : '') + '\n' +
+            '- Atmosfera: ' + MOODS[state.mood] + '\n' +
+            '- Palette: ' + PALETTES[state.palette].label + ' (' + PALETTES[state.palette].hex + ')\n' +
+            '- Tipografia: ' + FONTS[state.font] + '\n' +
+            '- Navigazione: ' + HEADERS[state.header] + '\n' +
+            '- Hero: ' + LAYOUTS[state.layout] + ' | Angoli: ' + RADII[state.radius] + '\n' +
+            '- Funzionalità desiderate: ' + (activeFeats.join(', ') || 'Standard')
+          : 'Configuration créée dans le Configurateur de Style :\n' +
+            '- Profil : ' + sec.label + (customName ? ' (' + customName + ')' : '') + '\n' +
+            '- Ambiance : ' + MOODS[state.mood] + '\n' +
+            '- Palette : ' + PALETTES[state.palette].label + ' (' + PALETTES[state.palette].hex + ')\n' +
+            '- Typographie : ' + FONTS[state.font] + '\n' +
+            '- Navigation : ' + HEADERS[state.header] + '\n' +
+            '- Hero : ' + LAYOUTS[state.layout] + ' | Boutons : ' + RADII[state.radius] + '\n' +
+            '- Fonctionnalités souhaitées : ' + (activeFeats.join(', ') || 'Standard'));
+      prefillLink.href = appPrefix + '/contact?' + (lg !== 'fr' ? 'lang=' + encodeURIComponent(lg) + '&' : '') +
+        'service=' + encodeURIComponent(svc) +
         '&subject=' + encodeURIComponent(subject) +
         '&message=' + encodeURIComponent(msg);
     }
@@ -586,7 +765,7 @@
 
     syncControlsUI();
     applyConfig();
-    showToast((isEn ? '🎲 Generated style: ' : '🎲 Style généré : ') + MOODS[state.mood] + ' · ' + PALETTES[state.palette].label + ' · ' + FONTS[state.font]);
+    showToast(L('🎲 Style généré : ', '🎲 Generated style: ', '🎲 Stile generato: ') + MOODS[state.mood] + ' · ' + PALETTES[state.palette].label + ' · ' + FONTS[state.font]);
   }
 
   function resetStyle() {
@@ -594,7 +773,7 @@
     if (brandInput) brandInput.value = '';
     syncControlsUI();
     applyConfig();
-    showToast(isEn ? '↺ Default configuration restored' : '↺ Configuration par défaut restaurée');
+    showToast(L('↺ Configuration par défaut restaurée', '↺ Default configuration restored', '↺ Configurazione predefinita ripristinata'));
   }
 
   ['sector', 'mood', 'palette', 'font', 'header', 'layout', 'radius'].forEach(function (attr) {
@@ -667,7 +846,7 @@
 
     const payload = {
       csrf: csrfToken,
-      lang: isEn ? 'en' : 'fr',
+      lang: lg,
       source: 'style_config',
       website: document.getElementById('sc-website').value,
       name: document.getElementById('sc-name').value.trim(),
@@ -693,7 +872,7 @@
 
     const origLabel = submitBtn.textContent;
     submitBtn.disabled = true;
-    submitBtn.textContent = isEn ? 'Sending your visual brief…' : 'Envoi de votre brief visuel…';
+    submitBtn.textContent = L('Envoi de votre brief visuel…', 'Sending your visual brief…', 'Invio del tuo brief visivo…');
 
     try {
       const res = await fetch(endpoint, {
@@ -703,7 +882,7 @@
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        feedback.textContent = (data && data.message) || (isEn ? 'Please check the required fields.' : 'Veuillez vérifier les champs obligatoires.');
+        feedback.textContent = (data && data.message) || L('Veuillez vérifier les champs obligatoires.', 'Please check the required fields.', 'Verifica i campi obbligatori.');
         feedback.classList.add('is-err');
         feedback.hidden = false;
       } else {
@@ -714,7 +893,7 @@
         applyConfig();
       }
     } catch (_err) {
-      feedback.textContent = isEn ? 'Temporary network error. Please try again in a few seconds.' : 'Erreur réseau momentanée. Veuillez réessayer dans quelques secondes.';
+      feedback.textContent = L('Erreur réseau momentanée. Veuillez réessayer dans quelques secondes.', 'Temporary network error. Please try again in a few seconds.', 'Errore di rete temporaneo. Riprova tra qualche secondo.');
       feedback.classList.add('is-err');
       feedback.hidden = false;
     } finally {

@@ -7,7 +7,9 @@
   try { schema = JSON.parse(schemaEl ? schemaEl.textContent : '{}'); } catch (_) { schema = null; }
   if (!schema || !schema.services) return;
 
-  const isEn = schema.lang === 'en' || document.documentElement.lang === 'en';
+  const lg = schema.lang || document.documentElement.lang || 'fr';
+  const isEn = lg === 'en';
+  const isIt = lg === 'it';
   const T = schema.i18n || {};
 
   const leadEndpoint = root.getAttribute('data-endpoint') || '/simulateur-lead';
@@ -75,13 +77,18 @@
     if (a >= 9) {
       const mMin = Math.max(2, Math.floor(a / 4));
       const mMax = Math.max(mMin + 1, Math.ceil(b / 4));
-      return isEn ? `${mMin} to ${mMax} months` : `${mMin} à ${mMax} mois`;
+      if (isEn) return `${mMin} to ${mMax} months`;
+      if (isIt) return `da ${mMin} a ${mMax} mesi`;
+      return `${mMin} à ${mMax} mois`;
     }
     if (a === b) {
       if (isEn) return a === 1 ? '~1 week' : `~${a} weeks`;
+      if (isIt) return a === 1 ? '~1 settimana' : `~${a} settimane`;
       return a === 1 ? '1 semaine environ' : `${a} semaines environ`;
     }
-    return isEn ? `${a} to ${b} weeks` : `${a} à ${b} semaines`;
+    if (isEn) return `${a} to ${b} weeks`;
+    if (isIt) return `da ${a} a ${b} settimane`;
+    return `${a} à ${b} semaines`;
   };
 
   const getUnitWord = (code, count) => {

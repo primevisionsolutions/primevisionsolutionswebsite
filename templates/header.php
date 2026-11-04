@@ -50,9 +50,11 @@ $schemaLang = pvs_bcp47_lang($curLang);
 $seoDescription = $desc ?? '';
 $seoTitle = $title ?? SITE;
 $ogImg = $ogImage ?? 'https://primevisionsolutions.fr/assets/img/og-image.png';
-$ogAlt = $ogImageAlt ?? ($curLang === 'en'
-  ? 'Prime Vision Solutions: digital agency for SMBs — custom websites, web & mobile apps, Data & AI.'
-  : 'Prime Vision Solutions : agence digitale pour TPE et PME — sites web, applications sur mesure et chatbots IA.');
+$ogAlt = $ogImageAlt ?? match ($curLang) {
+  'en' => 'Prime Vision Solutions: digital agency for SMBs — custom websites, web & mobile apps, Data & AI.',
+  'it' => 'Prime Vision Solutions: agenzia digitale per PMI — siti web su misura, app web & mobile, Dati & IA.',
+  default => 'Prime Vision Solutions : agence digitale pour TPE et PME — sites web, applications sur mesure et chatbots IA.',
+};
 
 $graph = [];
 try {
@@ -87,34 +89,50 @@ try {
     'logo'            => ['@type' => 'ImageObject', '@id' => $siteUrl.'/#logo', 'url' => $siteUrl.'/assets/img/logo-full.png', 'width' => 900, 'height' => 495],
     'image'           => $siteUrl.'/assets/img/og-image.png',
     'email'           => MAIL,
-    'description'     => $curLang === 'en'
-      ? 'Paris-based digital agency supporting SMBs across France and Europe: custom business websites, online stores, web & mobile applications, Data Science & BI, AI chatbots, workflow automation and DevOps maintenance.'
-      : 'Agence digitale à Paris accompagnant les TPE, PME et indépendants partout en France : création de sites internet professionnels, boutiques en ligne, applications web sur mesure, chatbots IA, automatisation métier et maintenance DevOps.',
+    'description'     => match ($curLang) {
+      'en' => 'Paris-based digital agency supporting SMBs across France and Europe: custom business websites, online stores, web & mobile applications, Data Science & BI, AI chatbots, workflow automation and DevOps maintenance.',
+      'it' => 'Agenzia digitale con sede a Parigi al fianco delle PMI in Francia e in Europa: siti web aziendali su misura, negozi e-commerce, applicazioni web e mobile, Data Science & BI, chatbot IA, automazione processi e manutenzione DevOps.',
+      default => 'Agence digitale à Paris accompagnant les TPE, PME et indépendants partout en France : création de sites internet professionnels, boutiques en ligne, applications web sur mesure, chatbots IA, automatisation métier et maintenance DevOps.',
+    },
     'vatID'           => 'FR53130493273',
     'identifier'      => ['@type' => 'PropertyValue', 'propertyID' => 'SIRET', 'value' => '13049327300010'],
     'areaServed'      => ['@type' => 'Country', 'name' => 'France'],
     'knowsLanguage'   => $knowsLangs ?: ['fr-FR'],
-    'knowsAbout'      => $curLang === 'en' ? [
-      'Custom business website design',
-      'E-commerce online store development',
-      'Custom web application development',
-      'iOS and Android mobile app development',
-      'Enterprise AI chatbots',
-      'Data Science, Business Intelligence and ETL',
-      'Business workflow automation',
-      'UX/UI design',
-      'DevOps engineering and website maintenance',
-    ] : [
-      'Création de site internet professionnel',
-      'Création de boutique en ligne e-commerce',
-      'Développement d’application web sur mesure',
-      'Développement d’application mobile iOS et Android',
-      'Chatbot IA pour entreprise',
-      'Data Science, Business Intelligence et ETL',
-      'Automatisation des processus métiers',
-      'Design UX/UI',
-      'Services DevOps et maintenance de site web',
-    ],
+    'knowsAbout'      => match ($curLang) {
+      'en' => [
+        'Custom business website design',
+        'E-commerce online store development',
+        'Custom web application development',
+        'iOS and Android mobile app development',
+        'Enterprise AI chatbots',
+        'Data Science, Business Intelligence and ETL',
+        'Business workflow automation',
+        'UX/UI design',
+        'DevOps engineering and website maintenance',
+      ],
+      'it' => [
+        'Realizzazione di siti web aziendali su misura',
+        'Sviluppo di negozi e-commerce online',
+        'Sviluppo di applicazioni web su misura',
+        'Sviluppo di app mobile iOS e Android',
+        'Chatbot IA per aziende',
+        'Data Science, Business Intelligence ed ETL',
+        'Automazione dei processi aziendali',
+        'Design UX/UI',
+        'Ingegneria DevOps e manutenzione siti web',
+      ],
+      default => [
+        'Création de site internet professionnel',
+        'Création de boutique en ligne e-commerce',
+        'Développement d’application web sur mesure',
+        'Développement d’application mobile iOS et Android',
+        'Chatbot IA pour entreprise',
+        'Data Science, Business Intelligence et ETL',
+        'Automatisation des processus métiers',
+        'Design UX/UI',
+        'Services DevOps et maintenance de site web',
+      ],
+    },
     'contactPoint'    => ['@type' => 'ContactPoint', 'contactType' => 'sales', 'email' => MAIL, 'availableLanguage' => $availLangCodes ?: ['fr']],
     'sameAs'          => $sameAs,
     'hasOfferCatalog' => ['@type' => 'OfferCatalog', 'name' => t('nav.services', 'Services'), 'itemListElement' => $catalog],
@@ -279,15 +297,15 @@ $tbSocial = array_filter($social, fn($s) => $s[1] !== '');
     <?php endif; ?>
     <div class="tb-right">
       <?php if ($tbSocial): ?>
-      <ul class="tb-social" aria-label="<?= $curLang === 'en' ? 'Social media' : 'Réseaux sociaux' ?>">
+      <ul class="tb-social" aria-label="<?= match ($curLang) { 'en' => 'Social media', 'it' => 'Social network', default => 'Réseaux sociaux' } ?>">
         <?php foreach ($tbSocial as $tbk => [$tbl, $tbu]): ?>
-        <li><a class="tb-s tb-s-<?= e($tbk) ?>" href="<?= e($tbu) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($tbl) ?> (<?= $curLang === 'en' ? 'opens in a new tab' : 'nouvel onglet' ?>)" title="<?= e($tbl) ?>"><?= social_icon($tbk) ?></a></li>
+        <li><a class="tb-s tb-s-<?= e($tbk) ?>" href="<?= e($tbu) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($tbl) ?> (<?= match ($curLang) { 'en' => 'opens in a new tab', 'it' => 'nuova scheda', default => 'nouvel onglet' } ?>)" title="<?= e($tbl) ?>"><?= social_icon($tbk) ?></a></li>
         <?php endforeach; ?>
       </ul>
       <span class="tb-sep" aria-hidden="true"></span>
       <?php endif; ?>
       <?php if ($showLangFlags): ?>
-      <ul class="tb-langs" aria-label="<?= $curLang === 'en' ? 'Language selector' : 'Choix de la langue' ?>">
+      <ul class="tb-langs" aria-label="<?= match ($curLang) { 'en' => 'Language selector', 'it' => 'Scelta della lingua', default => 'Choix de la langue' } ?>">
         <?php foreach ($activeLangs as $lCode => $lMeta):
           $isCurL = ($lCode === $curLang);
         ?>

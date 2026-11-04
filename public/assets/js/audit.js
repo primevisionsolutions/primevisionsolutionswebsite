@@ -5,13 +5,20 @@
   const form = document.getElementById('aud-form');
   if (!root || !form) return;
 
-  const isEn         = (root.getAttribute('data-lang') || document.documentElement.lang || 'fr') === 'en';
+  const rawLang      = (root.getAttribute('data-lang') || document.documentElement.lang || 'fr').toLowerCase();
+  const lg           = rawLang.startsWith('en') ? 'en' : (rawLang.startsWith('it') ? 'it' : 'fr');
+  const L            = (fr, en, it) => (lg === 'en' ? en : (lg === 'it' ? it : fr));
   const csrf         = root.getAttribute('data-csrf') || '';
   const runEndpoint  = root.getAttribute('data-endpoint') || '/audit-run';
   const simBaseEl    = root.querySelector('[data-sim-base]');
   const simBaseHref  = simBaseEl ? simBaseEl.getAttribute('href') : '/simulateur';
-  const appPrefix    = simBaseHref.replace(/\/simulateur$/, '');
+  const appPrefix    = simBaseHref.replace(/\/simulateur(?:\?.*)?$/, '');
   const leadEndpoint = appPrefix + '/audit-lead';
+  const withLang     = (path) => {
+    const clean = String(path || '');
+    if (lg === 'fr' || !clean || clean.includes('lang=')) return clean;
+    return clean + (clean.includes('?') ? '&' : '?') + 'lang=' + encodeURIComponent(lg);
+  };
 
   const urlInput   = document.getElementById('aud-url');
   const submitBtn  = document.getElementById('aud-submit');
@@ -60,20 +67,26 @@
   }
 
   function startLoader(label) {
-    const steps = isEn ? [
+    const steps = lg === 'en' ? [
       'Establishing secure connection and measuring server response time (TTFB)…',
       'Inspecting SEO tags, Schema.org structured data and XML sitemap…',
       'Verifying HTTPS encryption, HSTS/CSP headers and GDPR compliance…',
       'Checking mobile responsiveness, WebP media and accessibility…',
       'Evaluating conversion funnels and AI search engine readability…',
+    ] : (lg === 'it' ? [
+      'Connessione sicura e misurazione del tempo di risposta del server (TTFB)…',
+      'Analisi dei tag SEO, dati strutturati Schema.org e sitemap XML…',
+      'Verifica della cifratura HTTPS, header HSTS/CSP e conformità GDPR…',
+      'Controllo dell’esperienza mobile, immagini WebP e accessibilità…',
+      'Valutazione dei percorsi di conversione e leggibilità per i motori IA…',
     ] : [
       'Connexion sécurisée et mesure du temps de réponse serveur (TTFB)…',
       'Analyse des balises SEO, données structurées Schema.org et sitemap XML…',
       'Vérification du chiffrement HTTPS, des en-têtes HSTS/CSP et conformité RGPD…',
       'Contrôle de l’expérience mobile, des images WebP et de l’accessibilité…',
       'Évaluation des parcours de conversion et de la lisibilité moteurs IA…',
-    ];
-    loaderHost.textContent = label.replace(/^demo:/, isEn ? 'sample ' : 'exemple ');
+    ]);
+    loaderHost.textContent = label.replace(/^demo:/, L('exemple ', 'sample ', 'esempio '));
     loaderStep.textContent = steps[0];
     loaderFill.style.width = '18%';
     loaderPills.forEach((li, idx) => {
@@ -135,17 +148,22 @@
     });
 
     if (!list.length) {
-      grid.innerHTML = isEn
-        ? '<div class="aud-chk st-pass"><strong>No items in this category</strong><p>Select another filter above to display all audited checks.</p></div>'
-        : '<div class="aud-chk st-pass"><strong>Aucun point dans cette catégorie</strong><p>Sélectionnez un autre filtre pour afficher l’ensemble des points vérifiés.</p></div>';
+      grid.innerHTML = L(
+        '<div class="aud-chk st-pass"><strong>Aucun point dans cette catégorie</strong><p>Sélectionnez un autre filtre pour afficher l’ensemble des points vérifiés.</p></div>',
+        '<div class="aud-chk st-pass"><strong>No items in this category</strong><p>Select another filter above to display all audited checks.</p></div>',
+        '<div class="aud-chk st-pass"><strong>Nessun elemento in questa categoria</strong><p>Seleziona un altro filtro qui sopra per visualizzare tutti i controlli eseguiti.</p></div>'
+      );
       return;
     }
 
-    const lblMap = isEn
+    const lblMap = lg === 'en'
       ? { fail: 'Priority', warn: 'To optimize', pass: 'Passed' }
-      : { fail: 'Priorité', warn: 'À optimiser', pass: 'Validé' };
-    const pilWord = isEn ? 'Pillar:' : 'Pilier :';
-    const scoreWord = isEn ? 'Score:' : 'Score :';
+      : (lg === 'it'
+        ? { fail: 'Priorità', warn: 'Da ottimizzare', pass: 'Superato' }
+        : { fail: 'Priorité', warn: 'À optimiser', pass: 'Validé' });
+    const pilWord = L('Pilier :', 'Pillar:', 'Pilastro:');
+    const scoreWord = L('Score :', 'Score:', 'Punteggio:');
+    const ptWord = L('pt', 'pt', 'pt');
     grid.innerHTML = list.map((c) => `
       <article class="aud-chk st-${esc(c.status)}">
         <div class="aud-chk-top">
@@ -155,7 +173,7 @@
         <div class="aud-chk-meta">
           <span class="aud-chk-val">${esc(c.value)}</span>
           <span>${pilWord} ${esc(c.pillar_lbl)}</span>
-          <span>${scoreWord} ${Number(c.points)}/${Number(c.max_points)} pt</span>
+          <span>${scoreWord} ${Number(c.points)}/${Number(c.max_points)} ${ptWord}</span>
         </div>
         <p>${esc(c.advice)}</p>
       </article>
@@ -173,11 +191,11 @@
     const demoEl = document.getElementById('aud-res-demo');
     demoEl.hidden = !report.is_demo;
     document.getElementById('aud-res-url').textContent = report.url || '';
-    document.getElementById('aud-res-date').textContent = report.generated_at ? ((isEn ? 'Audited on ' : 'Analysé le ') + report.generated_at) : '';
+    document.getElementById('aud-res-date').textContent = report.generated_at ? (L('Analysé le ', 'Audited on ', 'Analizzato il ') + report.generated_at) : '';
 
     const gradeEl = document.getElementById('aud-res-grade');
     const bStyle  = badgeForPct(Number(report.score || 0));
-    gradeEl.textContent = 'Grade ' + (report.grade || 'B');
+    gradeEl.textContent = L('Grade ', 'Grade ', 'Grado ') + (report.grade || 'B');
     gradeEl.style.background = bStyle.bg;
     gradeEl.style.color      = bStyle.fg;
 
@@ -196,7 +214,7 @@
         <button type="button" class="aud-pil-row" data-pillar-btn="${esc(p.key)}">
           <div class="aud-pil-top">
             <strong>${esc(p.label)}</strong>
-            <span class="aud-pil-score">${Number(p.score)}/${Number(p.max)} pts (${pct}%)</span>
+            <span class="aud-pil-score">${Number(p.score)}/${Number(p.max)} ${L('pts', 'pts', 'pt')} (${pct}%)</span>
           </div>
           <div class="aud-pil-track">
             <span class="aud-pil-fill" style="width:${pct}%;background:${col}"></span>
@@ -219,21 +237,26 @@
 
     // Bandeau métriques
     const m = report.metrics || {};
-    document.getElementById('aud-metrics-strip').innerHTML = isEn ? `
+    document.getElementById('aud-metrics-strip').innerHTML = lg === 'en' ? `
       <div class="aud-metric-box"><small>Server TTFB</small><strong>${Number(m.ttfb_ms || 0)} ms</strong></div>
       <div class="aud-metric-box"><small>Security</small><strong>${m.https ? 'HTTPS active' : 'Unencrypted HTTP'}</strong></div>
       <div class="aud-metric-box"><small>HTML Size</small><strong>${Number(m.html_kb || 0)} KB</strong></div>
       <div class="aud-metric-box"><small>Schema.org</small><strong>${Number(m.json_ld || 0)} block(s)</strong></div>
+    ` : (lg === 'it' ? `
+      <div class="aud-metric-box"><small>TTFB Server</small><strong>${Number(m.ttfb_ms || 0)} ms</strong></div>
+      <div class="aud-metric-box"><small>Sicurezza</small><strong>${m.https ? 'HTTPS attivo' : 'HTTP non cifrato'}</strong></div>
+      <div class="aud-metric-box"><small>Peso HTML</small><strong>${Number(m.html_kb || 0)} KB</strong></div>
+      <div class="aud-metric-box"><small>Schema.org</small><strong>${Number(m.json_ld || 0)} blocc.</strong></div>
     ` : `
       <div class="aud-metric-box"><small>TTFB Serveur</small><strong>${Number(m.ttfb_ms || 0)} ms</strong></div>
       <div class="aud-metric-box"><small>Sécurité</small><strong>${m.https ? 'HTTPS actif' : 'HTTP non chiffré'}</strong></div>
       <div class="aud-metric-box"><small>Poids HTML</small><strong>${Number(m.html_kb || 0)} Ko</strong></div>
       <div class="aud-metric-box"><small>Schema.org</small><strong>${Number(m.json_ld || 0)} bloc(s)</strong></div>
-    `;
+    `);
 
     // Aperçu Google SERP
     const serp = report.serp || {};
-    const charUnit = isEn ? 'chars' : 'car.';
+    const charUnit = L('car.', 'chars', 'car.');
     document.getElementById('aud-serp-host').textContent  = report.host || '';
     document.getElementById('aud-serp-url').textContent   = serp.url_display || report.url || '';
     document.getElementById('aud-serp-title').textContent = (serp.title || '').slice(0, 68) + ((serp.title || '').length > 68 ? '…' : '');
@@ -247,8 +270,8 @@
     const ogBanner = document.getElementById('aud-og-banner');
     ogBanner.classList.toggle('is-missing', !og.og_image);
     document.getElementById('aud-og-badge').textContent = og.og_image
-      ? (isEn ? 'og:image visual detected ✓' : 'Visuel og:image détecté ✓')
-      : (isEn ? 'og:image visual missing' : 'Visuel og:image absent');
+      ? L('Visuel og:image détecté ✓', 'og:image visual detected ✓', 'Immagine og:image rilevata ✓')
+      : L('Visuel og:image absent', 'og:image visual missing', 'Immagine og:image assente');
     document.getElementById('aud-og-site').textContent  = og.og_site || report.host || '';
     document.getElementById('aud-og-title').textContent = og.og_title || '';
     document.getElementById('aud-og-desc').textContent  = og.og_desc || '';
@@ -260,22 +283,26 @@
     const topPrios = (report.priorities || []).slice(0, 3);
     const prioEl = document.getElementById('aud-prio-list');
     if (topPrios.length) {
-      prioEl.innerHTML = topPrios.map((pr) => `<li><strong>${esc(pr.title)}${isEn ? ':' : ' :'}</strong> ${esc(pr.advice)}</li>`).join('');
+      prioEl.innerHTML = topPrios.map((pr) => `<li><strong>${esc(pr.title)}${L(' :', ':', ':')}</strong> ${esc(pr.advice)}</li>`).join('');
     } else {
-      prioEl.innerHTML = isEn
-        ? '<li><strong>Excellent standing:</strong> maintain your current speed and automate 24/7 lead capture with AI.</li>'
-        : '<li><strong>Excellent niveau :</strong> maintenez vos performances et automatisez l’accueil client par IA.</li>';
+      prioEl.innerHTML = L(
+        '<li><strong>Excellent niveau :</strong> maintenez vos performances et automatisez l’accueil client par IA.</li>',
+        '<li><strong>Excellent standing:</strong> maintain your current speed and automate 24/7 lead capture with AI.</li>',
+        '<li><strong>Livello eccellente:</strong> mantieni le prestazioni attuali e automatizza l’accoglienza clienti 24/7 con l’IA.</li>'
+      );
     }
 
     // Recommandations catalogue
     const recs = report.recommendations || [];
-    const fmtEur = (n) => new Intl.NumberFormat('fr-FR').format(Number(n || 0));
+    const fmtEur = (n) => new Intl.NumberFormat(lg === 'it' ? 'it-IT' : (lg === 'en' ? 'en-US' : 'fr-FR')).format(Number(n || 0));
     document.getElementById('aud-recs-list').innerHTML = recs.map((r) => {
-      const simHref = appPrefix + (r.sim_url || '/simulateur');
-      const svcHref = appPrefix + (r.service_url || '/services');
-      const priceLabel = isEn
-        ? `From ${fmtEur(r.from_eur)} €${esc(r.unit || '')} ex-VAT`
-        : `Dès ${fmtEur(r.from_eur)} €${esc(r.unit || '')} HT`;
+      const simHref = withLang(appPrefix + (r.sim_url || '/simulateur'));
+      const svcHref = withLang(appPrefix + (r.service_url || '/services'));
+      const priceLabel = lg === 'en'
+        ? `From €${fmtEur(r.from_eur)}${esc(r.unit || '')} ex-VAT`
+        : (lg === 'it'
+          ? `Da ${fmtEur(r.from_eur)} €${esc(r.unit || '')} IVA escl.`
+          : `Dès ${fmtEur(r.from_eur)} €${esc(r.unit || '')} HT`);
       return `
         <div class="aud-rec-item">
           <div class="aud-rec-top">
@@ -284,15 +311,15 @@
           </div>
           <p>${esc(r.reason)}</p>
           <div class="aud-rec-links">
-            <a href="${esc(simHref)}">${isEn ? 'Estimate this budget →' : 'Simuler ce budget →'}</a>
-            <a href="${esc(svcHref)}">${isEn ? 'Explore service' : 'Découvrir l’offre'}</a>
+            <a href="${esc(simHref)}">${L('Simuler ce budget →', 'Estimate this budget →', 'Simula questo budget →')}</a>
+            <a href="${esc(svcHref)}">${L('Découvrir l’offre', 'Explore service', 'Scopri il servizio')}</a>
           </div>
         </div>
       `;
     }).join('');
 
     if (recs[0]?.sim_url) {
-      document.getElementById('aud-sim-cta').setAttribute('href', appPrefix + recs[0].sim_url);
+      document.getElementById('aud-sim-cta').setAttribute('href', withLang(appPrefix + recs[0].sim_url));
     }
 
     renderChecks();
@@ -304,7 +331,7 @@
   async function runAudit(targetUrl) {
     const clean = String(targetUrl || '').trim();
     if (!clean) {
-      showError(isEn ? 'Please enter the website URL you want to audit.' : 'Veuillez saisir l’adresse du site internet à analyser.');
+      showError(L('Veuillez saisir l’adresse du site internet à analyser.', 'Please enter the website URL you want to audit.', 'Inserisci l’indirizzo URL del sito web da analizzare.'));
       urlInput.focus();
       return;
     }
@@ -317,14 +344,14 @@
       const resp = await fetch(runEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ csrf, url: clean, lang: isEn ? 'en' : 'fr' }),
+        body: JSON.stringify({ csrf, url: clean, lang: lg }),
       });
       const data = await resp.json().catch(() => null);
       stopLoader();
       submitBtn.disabled = false;
 
       if (!resp.ok || !data || !data.ok) {
-        showError(data?.message || (isEn ? 'Unable to audit this URL right now.' : 'Impossible d’analyser cette adresse pour le moment.'));
+        showError(data?.message || L('Impossible d’analyser cette adresse pour le moment.', 'Unable to audit this URL right now.', 'Impossibile analizzare questo URL al momento.'));
         return;
       }
 
@@ -334,7 +361,7 @@
     } catch {
       stopLoader();
       submitBtn.disabled = false;
-      showError(isEn ? 'Network error while running the scan. Check your connection and try again.' : 'Erreur réseau lors de l’analyse. Vérifiez votre connexion puis réessayez.');
+      showError(L('Erreur réseau lors de l’analyse. Vérifiez votre connexion puis réessayez.', 'Network error while running the scan. Check your connection and try again.', 'Errore di rete durante l’analisi. Verifica la connessione e riprova.'));
     }
   }
 
@@ -429,7 +456,7 @@
 
       if (!resp.ok || !data || !data.ok) {
         leadFb.className = 'aud-lead-feedback is-err';
-        leadFb.textContent = data?.message || (isEn ? 'Please check the required fields.' : 'Veuillez vérifier les champs obligatoires.');
+        leadFb.textContent = data?.message || L('Veuillez vérifier les champs obligatoires.', 'Please check the required fields.', 'Verifica i campi obbligatori.');
         leadFb.hidden = false;
         if (data?.field) {
           document.getElementById('aud-lead-' + data.field)?.focus();
@@ -438,13 +465,13 @@
       }
 
       leadFb.className = 'aud-lead-feedback is-ok';
-      leadFb.textContent = data.message || (isEn ? 'Your audit has been sent!' : 'Votre audit a bien été transmis !');
+      leadFb.textContent = data.message || L('Votre audit a bien été transmis !', 'Your audit has been sent!', 'Il tuo audit è stato inviato correttamente!');
       leadFb.hidden = false;
       leadForm.reset();
     } catch {
       leadBtn.disabled = false;
       leadFb.className = 'aud-lead-feedback is-err';
-      leadFb.textContent = isEn ? 'Network error. You can download your PDF report above.' : 'Erreur réseau. Vous pouvez télécharger votre PDF ci-dessus.';
+      leadFb.textContent = L('Erreur réseau. Vous pouvez télécharger votre PDF ci-dessus.', 'Network error. You can download your PDF report above.', 'Errore di rete. Puoi scaricare il tuo PDF qui sopra.');
       leadFb.hidden = false;
     }
   });

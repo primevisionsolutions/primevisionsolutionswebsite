@@ -6,7 +6,13 @@ if (empty($_SESSION['pvs_atelier_csrf']) || !is_string($_SESSION['pvs_atelier_cs
   $_SESSION['pvs_atelier_csrf'] = bin2hex(random_bytes(32));
 }
 $atelierCsrf = $_SESSION['pvs_atelier_csrf'];
-$isEnDia     = pvs_current_lang() === 'en';
+$diaLang     = pvs_current_lang();
+if (!in_array($diaLang, ['en', 'it'], true)) $diaLang = 'fr';
+$diaL = static fn(string $fr, string $en, string $it): string => match ($diaLang) {
+  'en'    => $en,
+  'it'    => $it,
+  default => $fr,
+};
 
 $page          = 'demo-ia';
 $canonicalPath = '/demo-ia';
@@ -17,27 +23,36 @@ $extraCss      = ['/assets/css/demo-ia.css'];
 
 $aiFrom = (int)($tarifs['ai'][1][0][1] ?? 990);
 
-$demoFaq = $isEnDia ? [
-  ['Does the chatbot ever hallucinate prices or answers?', 'No. Every assistant is grounded strictly on your verified business data (services, coverage area, approved price ranges, policies) with deterministic guardrails. Whenever a question falls outside scope, it cleanly hands over to your team.'],
-  ['How do we receive the leads qualified by the assistant?', 'Each qualified conversation generates a structured lead card (contact details, exact need, budget/area, ZIP code, preferred slot) emailed immediately and logged inside your admin dashboard.'],
-  ['Is there an expensive per-message subscription fee?', 'We build hybrid architectures (guided business workflows + intelligent document retrieval on your content) with zero surprise per-query fees—and 100% of the code belongs to you.'],
-  ['How long does it take to deploy this assistant on my existing website?', 'Expect 1 to 3 weeks on average depending on catalog depth and desired automations. Integration works cleanly on any existing site (WordPress, Shopify, custom PHP, Webflow…).'],
-] : [
-  ['Le chatbot invente-t-il des prix ou des réponses ?', 'Non. Nous configurons chaque assistant sur vos données vérifiées (services, zone d’intervention, fourchettes validées, conditions) avec des garde-fous stricts. Dès qu’une demande sort du cadre, il passe proprement le relais à votre équipe.'],
-  ['Comment recevons-nous les prospects qualifiés par l’assistant ?', 'Chaque échange qualifié génère une fiche structurée (coordonnées, besoin précis, budget/surface, code postal, créneau souhaité) envoyée instantanément par e-mail et enregistrée dans votre tableau de bord d’administration.'],
-  ['Y a-t-il un abonnement coûteux par message ?', 'Nous privilégions des architectures hybrides (scénarios métiers guidés + recherche documentaire intelligente sur vos contenus) sans facturation surprise à la requête, et le code vous appartient intégralement.'],
-  ['Combien de temps faut-il pour déployer cet assistant sur mon site existant ?', 'Comptez en moyenne 1 à 3 semaines selon la richesse de votre catalogue et les automatisations souhaitées. L’intégration fonctionne sur tout site existant (WordPress, Shopify, PHP sur mesure, Webflow…).'],
-];
+$demoFaq = match ($diaLang) {
+  'en' => [
+    ['Does the chatbot ever hallucinate prices or answers?', 'No. Every assistant is grounded strictly on your verified business data (services, coverage area, approved price ranges, policies) with deterministic guardrails. Whenever a question falls outside scope, it cleanly hands over to your team.'],
+    ['How do we receive the leads qualified by the assistant?', 'Each qualified conversation generates a structured lead card (contact details, exact need, budget/area, ZIP code, preferred slot) emailed immediately and logged inside your admin dashboard.'],
+    ['Is there an expensive per-message subscription fee?', 'We build hybrid architectures (guided business workflows + intelligent document retrieval on your content) with zero surprise per-query fees—and 100% of the code belongs to you.'],
+    ['How long does it take to deploy this assistant on my existing website?', 'Expect 1 to 3 weeks on average depending on catalog depth and desired automations. Integration works cleanly on any existing site (WordPress, Shopify, custom PHP, Webflow…).'],
+  ],
+  'it' => [
+    ['Il chatbot inventa mai prezzi o risposte?', 'No. Ogni assistente è ancorato rigorosamente ai tuoi dati aziendali verificati (servizi, area operativa, fasce di prezzo approvate, condizioni) con regole deterministiche. Quando una domanda esce dal perimetro, passa il testimone in modo pulito al tuo team.'],
+    ['Come riceviamo i contatti qualificati dall’assistente?', 'Ogni conversazione qualificata genera una scheda lead strutturata (recapiti, esigenza precisa, budget/superficie, CAP, fascia oraria preferita) inviata subito via e-mail e registrata nel pannello di amministrazione.'],
+    ['È previsto un abbonamento costoso a consumo per ogni messaggio?', 'Progettiamo architetture ibride (flussi guidati di settore + ricerca documentale intelligente sui tuoi contenuti) senza addebiti imprevisti per singola richiesta, e il 100% del codice resta di tua proprietà.'],
+    ['Quanto tempo serve per installare questo assistente sul mio sito attuale?', 'Calcola in media da 1 a 3 settimane a seconda dell’ampiezza del catalogo e delle automazioni desiderate. L’integrazione funziona su qualsiasi sito esistente (WordPress, Shopify, PHP su misura, Webflow…).'],
+  ],
+  default => [
+    ['Le chatbot invente-t-il des prix ou des réponses ?', 'Non. Nous configurons chaque assistant sur vos données vérifiées (services, zone d’intervention, fourchettes validées, conditions) avec des garde-fous stricts. Dès qu’une demande sort du cadre, il passe proprement le relais à votre équipe.'],
+    ['Comment recevons-nous les prospects qualifiés par l’assistant ?', 'Chaque échange qualifié génère une fiche structurée (coordonnées, besoin précis, budget/surface, code postal, créneau souhaité) envoyée instantanément par e-mail et enregistrée dans votre tableau de bord d’administration.'],
+    ['Y a-t-il un abonnement coûteux par message ?', 'Nous privilégions des architectures hybrides (scénarios métiers guidés + recherche documentaire intelligente sur vos contenus) sans facturation surprise à la requête, et le code vous appartient intégralement.'],
+    ['Combien de temps faut-il pour déployer cet assistant sur mon site existant ?', 'Comptez en moyenne 1 à 3 semaines selon la richesse de votre catalogue et les automatisations souhaitées. L’intégration fonctionne sur tout site existant (WordPress, Shopify, PHP sur mesure, Webflow…).'],
+  ],
+};
 
 $siteUrl = 'https://primevisionsolutions.fr';
 $extraSchema = [
   '@type'               => 'WebApplication',
   '@id'                 => pvs_canonical_for_lang($siteUrl.'/demo-ia').'#app',
-  'name'                => $isEnDia ? 'Industry AI Chatbot Sandbox — Prime Vision Solutions' : 'Bac à sable Démo Chatbot Métier — Prime Vision Solutions',
+  'name'                => $diaL('Bac à sable Démo Chatbot Métier — Prime Vision Solutions', 'Industry AI Chatbot Sandbox — Prime Vision Solutions', 'Demo Interattiva Chatbot IA di Settore — Prime Vision Solutions'),
   'url'                 => pvs_canonical_for_lang($siteUrl.'/demo-ia'),
   'applicationCategory' => 'BusinessApplication',
   'operatingSystem'     => 'All',
-  'inLanguage'          => $isEnDia ? 'en' : 'fr-FR',
+  'inLanguage'          => match ($diaLang) { 'en' => 'en', 'it' => 'it-IT', default => 'fr-FR' },
   'offers'              => [
     '@type'         => 'Offer',
     'price'         => '0',
@@ -53,18 +68,18 @@ include TEMPLATES_PATH.'/header.php';
   <span class="orb o2" data-par=".06"></span>
   <span class="orb o3" data-par="-.04"></span>
   <div class="wrap dia-hero-wrap">
-    <nav class="atelier-switch" aria-label="<?= $isEnDia ? 'Interactive demo tools' : 'Outils de démonstration interactive' ?>" data-r>
+    <nav class="atelier-switch" aria-label="<?= $diaL('Outils de démonstration interactive', 'Interactive demo tools', 'Strumenti dimostrativi interattivi') ?>" data-r>
       <a class="atelier-pill is-on" href="/demo-ia" aria-current="page">
         <?= icon('spark') ?>
-        <span><?= $isEnDia ? 'Industry Chatbot Demo' : 'Démo Chatbot Métier' ?></span>
+        <span><?= $diaL('Démo Chatbot Métier', 'Industry Chatbot Demo', 'Demo Chatbot di Settore') ?></span>
       </a>
       <a class="atelier-pill" href="/configurateur-style">
         <?= icon('layers') ?>
-        <span><?= $isEnDia ? 'Web Style Configurator' : 'Configurateur de Style Web' ?></span>
+        <span><?= $diaL('Configurateur de Style Web', 'Web Style Configurator', 'Configuratore di Stile Web') ?></span>
       </a>
       <a class="atelier-pill" href="/simulateur-mobile">
         <?= icon('smartphone') ?>
-        <span><?= $isEnDia ? 'Mobile App Simulator' : 'Simulateur d’App Mobile' ?></span>
+        <span><?= $diaL('Simulateur d’App Mobile', 'Mobile App Simulator', 'Simulatore di App Mobile') ?></span>
       </a>
     </nav>
 
@@ -82,36 +97,36 @@ include TEMPLATES_PATH.'/header.php';
   <div class="wrap dia-container">
 
     <!-- Barre compacte et raffinée des 4 secteurs -->
-    <div class="dia-sectors" role="tablist" aria-label="<?= $isEnDia ? 'Choose an industry' : 'Choisir un secteur d’activité' ?>">
+    <div class="dia-sectors" role="tablist" aria-label="<?= $diaL('Choisir un secteur d’activité', 'Choose an industry', 'Scegli un settore di attività') ?>">
       <button type="button" class="dia-sector is-active" role="tab" aria-selected="true" data-sector="btp">
         <span class="dia-sec-ic"><?= icon('bolt') ?></span>
         <span class="dia-sec-txt">
-          <strong><?= $isEnDia ? 'Contractor / Renovation' : 'Artisan / BTP' ?></strong>
-          <small><?= $isEnDia ? 'Site &amp; floor area' : 'Chantier &amp; surface' ?></small>
+          <strong><?= $diaL('Artisan / BTP', 'Contractor / Renovation', 'Edilizia / Ristrutturazioni') ?></strong>
+          <small><?= $diaL('Chantier &amp; surface', 'Site &amp; floor area', 'Cantiere &amp; metratura') ?></small>
         </span>
       </button>
 
       <button type="button" class="dia-sector" role="tab" aria-selected="false" data-sector="cabinet">
         <span class="dia-sec-ic"><?= icon('user') ?></span>
         <span class="dia-sec-txt">
-          <strong><?= $isEnDia ? 'Architect / Advisory' : 'Architecte / Conseil' ?></strong>
-          <small><?= $isEnDia ? 'Case &amp; booking' : 'Dossier &amp; RDV' ?></small>
+          <strong><?= $diaL('Architecte / Conseil', 'Architect / Advisory', 'Studio / Consulenza') ?></strong>
+          <small><?= $diaL('Dossier &amp; RDV', 'Case &amp; booking', 'Pratica &amp; appuntamento') ?></small>
         </span>
       </button>
 
       <button type="button" class="dia-sector" role="tab" aria-selected="false" data-sector="ecommerce">
         <span class="dia-sec-ic"><?= icon('cart') ?></span>
         <span class="dia-sec-txt">
-          <strong><?= $isEnDia ? 'E-Commerce' : 'E-commerce' ?></strong>
-          <small><?= $isEnDia ? 'Orders &amp; shopping' : 'Colis &amp; conseil' ?></small>
+          <strong><?= $diaL('E-commerce', 'E-Commerce', 'E-commerce') ?></strong>
+          <small><?= $diaL('Colis &amp; conseil', 'Orders &amp; shopping', 'Ordini &amp; acquisti') ?></small>
         </span>
       </button>
 
       <button type="button" class="dia-sector" role="tab" aria-selected="false" data-sector="immo">
         <span class="dia-sec-ic"><?= icon('globe') ?></span>
         <span class="dia-sec-txt">
-          <strong><?= $isEnDia ? 'Real Estate &amp; B2B' : 'Immobilier &amp; B2B' ?></strong>
-          <small><?= $isEnDia ? 'Offices &amp; team size' : 'Bureaux &amp; équipe' ?></small>
+          <strong><?= $diaL('Immobilier &amp; B2B', 'Real Estate &amp; B2B', 'Immobiliare &amp; B2B') ?></strong>
+          <small><?= $diaL('Bureaux &amp; équipe', 'Offices &amp; team size', 'Uffici &amp; team') ?></small>
         </span>
       </button>
     </div>
@@ -122,10 +137,10 @@ include TEMPLATES_PATH.'/header.php';
       <!-- Podium & Mockup Smartphone Réaliste -->
       <div class="dia-phone-pedestal">
         <div class="dia-phone-toolbar">
-          <span class="dia-phone-hint"><?= $isEnDia ? 'Live visitor-side preview' : 'Aperçu réel côté visiteur' ?></span>
+          <span class="dia-phone-hint"><?= $diaL('Aperçu réel côté visiteur', 'Live visitor-side preview', 'Anteprima reale lato visitatore') ?></span>
           <div class="dia-head-btns">
-            <button type="button" class="dia-mini-btn" id="dia-autoplay" title="<?= $isEnDia ? 'Play a full sample conversation automatically' : 'Dérouler un scénario complet automatiquement' ?>"><?= $isEnDia ? '▶ Auto scenario' : '▶ Scénario auto' ?></button>
-            <button type="button" class="dia-mini-btn" id="dia-reset" title="<?= $isEnDia ? 'Restart the conversation' : 'Recommencer la conversation' ?>"><?= $isEnDia ? '↺ Reset' : '↺ Réinitialiser' ?></button>
+            <button type="button" class="dia-mini-btn" id="dia-autoplay" title="<?= $diaL('Dérouler un scénario complet automatiquement', 'Play a full sample conversation automatically', 'Avvia automaticamente uno scenario completo') ?>"><?= $diaL('▶ Scénario auto', '▶ Auto scenario', '▶ Scenario auto') ?></button>
+            <button type="button" class="dia-mini-btn" id="dia-reset" title="<?= $diaL('Recommencer la conversation', 'Restart the conversation', 'Ricomincia la conversazione') ?>"><?= $diaL('↺ Réinitialiser', '↺ Reset', '↺ Ripristina') ?></button>
           </div>
         </div>
 
@@ -149,7 +164,7 @@ include TEMPLATES_PATH.'/header.php';
             <div class="dia-site-peek" aria-hidden="true">
               <span class="dia-peek-dot"></span>
               <span class="dia-peek-url" id="dia-peek-url">horizon-renovation.fr</span>
-              <span class="dia-peek-tag"><?= $isEnDia ? 'Client site' : 'Site client' ?></span>
+              <span class="dia-peek-tag"><?= $diaL('Site client', 'Client site', 'Sito cliente') ?></span>
             </div>
 
             <!-- Widget Chatbot ouvert sur le smartphone -->
@@ -158,8 +173,8 @@ include TEMPLATES_PATH.'/header.php';
                 <div class="dia-brand">
                   <span class="dia-avatar" id="dia-avatar">AH</span>
                   <div>
-                    <strong id="dia-company-name"><?= $isEnDia ? 'Horizon Renovation Studio' : 'Atelier Horizon Rénovation' ?></strong>
-                    <span class="dia-status"><i aria-hidden="true"></i> <?= $isEnDia ? 'Online · replies in 1s' : 'En ligne · répond en 1 s' ?></span>
+                    <strong id="dia-company-name"><?= $diaL('Atelier Horizon Rénovation', 'Horizon Renovation Studio', 'Studio Orizzonte Ristrutturazioni') ?></strong>
+                    <span class="dia-status"><i aria-hidden="true"></i> <?= $diaL('En ligne · répond en 1 s', 'Online · replies in 1s', 'Online · risponde in 1 s') ?></span>
                   </div>
                 </div>
               </header>
@@ -171,9 +186,9 @@ include TEMPLATES_PATH.'/header.php';
               </div>
 
               <form class="dia-input-bar" id="dia-chat-form" novalidate>
-                <label class="sr" for="dia-user-input"><?= $isEnDia ? 'Type a test message' : 'Écrire un message de test' ?></label>
-                <input type="text" id="dia-user-input" placeholder="<?= $isEnDia ? 'Type a message (e.g. 75015, 85 m²…)' : 'Écrire un message (ex. 69006, 85 m²…)' ?>" maxlength="220" autocomplete="off">
-                <button type="submit" aria-label="<?= $isEnDia ? 'Send message' : 'Envoyer le message' ?>">
+                <label class="sr" for="dia-user-input"><?= $diaL('Écrire un message de test', 'Type a test message', 'Scrivi un messaggio di prova') ?></label>
+                <input type="text" id="dia-user-input" placeholder="<?= $diaL('Écrire un message (ex. 69006, 85 m²…)', 'Type a message (e.g. 75015, 85 m²…)', 'Scrivi un messaggio (es. 20121, 85 m²…)') ?>" maxlength="220" autocomplete="off">
+                <button type="submit" aria-label="<?= $diaL('Envoyer le message', 'Send message', 'Invia messaggio') ?>">
                   <svg viewBox="0 0 24 24" focusable="false"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
                 </button>
               </form>
@@ -185,20 +200,22 @@ include TEMPLATES_PATH.'/header.php';
       </div>
 
       <!-- Panneau CRM Dirigeant affiné à droite -->
-      <aside class="dia-crm-card" aria-label="<?= $isEnDia ? 'Structured lead summary extracted for your team' : 'Synthèse extraite automatiquement pour votre équipe' ?>">
+      <aside class="dia-crm-card" aria-label="<?= $diaL('Synthèse extraite automatiquement pour votre équipe', 'Structured lead summary extracted for your team', 'Riepilogo lead strutturato estratto per il tuo team') ?>">
         <div class="dia-crm-top">
-          <span class="dia-crm-badge"><?= $isEnDia ? 'Business Side · Lead Card' : 'Côté Entreprise · Fiche reçue' ?></span>
-          <span class="dia-crm-live"><i aria-hidden="true"></i> <?= $isEnDia ? 'Live sync' : 'Synchro temps réel' ?></span>
+          <span class="dia-crm-badge"><?= $diaL('Côté Entreprise · Fiche reçue', 'Business Side · Lead Card', 'Lato Azienda · Scheda ricevuta') ?></span>
+          <span class="dia-crm-live"><i aria-hidden="true"></i> <?= $diaL('Synchro temps réel', 'Live sync', 'Sincronia live') ?></span>
         </div>
-        <h2><?= $isEnDia ? 'Auto-populated client lead card' : 'Dossier client pré-rempli automatiquement' ?></h2>
-        <p class="dia-crm-sub"><?= $isEnDia
-          ? 'As your visitor taps or types on the phone, here is the structured summary sent straight to your team:'
-          : 'Pendant que votre visiteur répond dans le téléphone, voici la synthèse structurée envoyée à votre équipe :' ?></p>
+        <h2><?= $diaL('Dossier client pré-rempli automatiquement', 'Auto-populated client lead card', 'Scheda cliente precompilata automaticamente') ?></h2>
+        <p class="dia-crm-sub"><?= $diaL(
+          'Pendant que votre visiteur répond dans le téléphone, voici la synthèse structurée envoyée à votre équipe :',
+          'As your visitor taps or types on the phone, here is the structured summary sent straight to your team:',
+          'Mentre il visitatore risponde dallo smartphone, ecco il riepilogo strutturato inviato direttamente al tuo team:'
+        ) ?></p>
 
         <div class="dia-score-box">
           <div class="dia-score-head">
-            <span><?= $isEnDia ? 'Lead readiness' : 'Maturité du dossier' ?></span>
-            <strong id="dia-qual-pct"><?= $isEnDia ? '20% · Initial greeting' : '20 % · Accueil initial' ?></strong>
+            <span><?= $diaL('Maturité du dossier', 'Lead readiness', 'Maturità del contatto') ?></span>
+            <strong id="dia-qual-pct"><?= $diaL('20 % · Accueil initial', '20% · Initial greeting', '20% · Accoglienza iniziale') ?></strong>
           </div>
           <div class="dia-score-bar"><span id="dia-qual-fill" style="width:20%"></span></div>
         </div>
@@ -207,22 +224,22 @@ include TEMPLATES_PATH.'/header.php';
 
         <div class="dia-roi-strip">
           <div>
-            <small><?= $isEnDia ? 'Reply speed' : 'Réponse' ?></small>
+            <small><?= $diaL('Réponse', 'Reply speed', 'Risposta') ?></small>
             <strong>&lt; 1.2 sec</strong>
           </div>
           <div>
-            <small><?= $isEnDia ? 'Saved / call' : 'Gain / appel' ?></small>
-            <strong id="dia-time-saved"><?= $isEnDia ? '~16 min saved' : '~16 min gagnées' ?></strong>
+            <small><?= $diaL('Gain / appel', 'Saved / call', 'Risparmio / call') ?></small>
+            <strong id="dia-time-saved"><?= $diaL('~16 min gagnées', '~16 min saved', '~16 min risparmiati') ?></strong>
           </div>
           <div>
-            <small><?= $isEnDia ? 'Uptime' : 'Actif' ?></small>
-            <strong><?= $isEnDia ? '24/7 · 365d' : '24h/24 · 7j/7' ?></strong>
+            <small><?= $diaL('Actif', 'Uptime', 'Attivo') ?></small>
+            <strong><?= $diaL('24h/24 · 7j/7', '24/7 · 365d', '24/7 · 365g') ?></strong>
           </div>
         </div>
 
         <div class="dia-crm-cta">
-          <a href="#dia-order-box" class="btn dia-want-btn" id="dia-want-btn"><?= $isEnDia ? 'Deploy this assistant on my site →' : 'Installer cet assistant sur mon site →' ?></a>
-          <a href="/simulateur?service=ai" class="btn alt"><?= $isEnDia ? 'Estimate my AI budget (from '.e(euro($aiFrom)).' ex-VAT)' : 'Estimer mon budget IA (dès '.e(euro($aiFrom)).' HT)' ?></a>
+          <a href="#dia-order-box" class="btn dia-want-btn" id="dia-want-btn"><?= $diaL('Installer cet assistant sur mon site →', 'Deploy this assistant on my site →', 'Installa questo assistente sul mio sito →') ?></a>
+          <a href="/simulateur?service=ai" class="btn alt"><?= $diaL('Estimer mon budget IA (dès '.e(euro($aiFrom)).' HT)', 'Estimate my AI budget (from '.e(euro($aiFrom)).' ex-VAT)', 'Stima il mio budget IA (da '.e(euro($aiFrom)).' IVA escl.)') ?></a>
         </div>
       </aside>
 
@@ -231,15 +248,17 @@ include TEMPLATES_PATH.'/header.php';
     <!-- Formulaire d'envoi en 1 clic vers Demandes de devis -->
     <div class="dia-order-card" id="dia-order-box">
       <div class="dia-order-copy">
-        <span class="dia-eyebrow"><?= $isEnDia ? 'Turnkey deployment from '.e(euro($aiFrom)).' ex-VAT' : 'Déploiement clé en main dès '.e(euro($aiFrom)).' HT' ?></span>
-        <h2><?= $isEnDia ? 'Want the same assistant built for your business?' : 'Vous souhaitez le même assistant pour votre activité ?' ?></h2>
-        <p><?= $isEnDia
-          ? 'We configure your chatbot around your services, pricing rules, coverage area and brand voice—with zero hidden per-query fees.'
-          : 'Nous paramétrons votre chatbot sur vos prestations, vos tarifs, votre zone d’intervention et votre ton de marque — sans abonnement caché par requête.' ?></p>
+        <span class="dia-eyebrow"><?= $diaL('Déploiement clé en main dès '.e(euro($aiFrom)).' HT', 'Turnkey deployment from '.e(euro($aiFrom)).' ex-VAT', 'Attivazione chiavi in mano da '.e(euro($aiFrom)).' IVA escl.') ?></span>
+        <h2><?= $diaL('Vous souhaitez le même assistant pour votre activité ?', 'Want the same assistant built for your business?', 'Desideri lo stesso assistente per la tua attività?') ?></h2>
+        <p><?= $diaL(
+          'Nous paramétrons votre chatbot sur vos prestations, vos tarifs, votre zone d’intervention et votre ton de marque — sans abonnement caché par requête.',
+          'We configure your chatbot around your services, pricing rules, coverage area and brand voice—with zero hidden per-query fees.',
+          'Configuriamo il chatbot sui tuoi servizi, listini, area operativa e tono di voce del brand — senza abbonamenti nascosti a consumo.'
+        ) ?></p>
         <ul class="checks">
-          <li><?= $isEnDia ? 'Clean integration on your current or upcoming website' : 'Intégration propre sur votre site actuel ou futur' ?></li>
-          <li><?= $isEnDia ? 'Qualified lead cards delivered by email and in your admin back-office' : 'Fiches prospects qualifiées reçues par e-mail et dans votre back-office' ?></li>
-          <li><?= $isEnDia ? 'Seamless human handover as soon as a lead is ready to close' : 'Passage de relais humain dès qu’un dossier est prêt à signer' ?></li>
+          <li><?= $diaL('Intégration propre sur votre site actuel ou futur', 'Clean integration on your current or upcoming website', 'Integrazione pulita sul tuo sito attuale o futuro') ?></li>
+          <li><?= $diaL('Fiches prospects qualifiées reçues par e-mail et dans votre back-office', 'Qualified lead cards delivered by email and in your admin back-office', 'Schede lead qualificate ricevute via e-mail e nel tuo back-office') ?></li>
+          <li><?= $diaL('Passage de relais humain dès qu’un dossier est prêt à signer', 'Seamless human handover as soon as a lead is ready to close', 'Passaggio immediato a un consulente umano appena il contatto è pronto') ?></li>
         </ul>
       </div>
 
@@ -250,45 +269,47 @@ include TEMPLATES_PATH.'/header.php';
         </div>
 
         <div class="dia-selected-pill">
-          <span><?= $isEnDia ? 'Tested industry:' : 'Secteur testé :' ?></span>
-          <strong id="dia-form-sector"><?= $isEnDia ? 'Contractor / Home Renovation' : 'Artisan / Rénovation BTP' ?></strong>
+          <span><?= $diaL('Secteur testé :', 'Tested industry:', 'Settore testato:') ?></span>
+          <strong id="dia-form-sector"><?= $diaL('Artisan / Rénovation BTP', 'Contractor / Home Renovation', 'Impresa Edile / Ristrutturazioni') ?></strong>
         </div>
 
         <div class="dia-frow">
           <div class="dia-field">
             <label for="dia-name"><?= e(t('cnt.f_name', 'Nom & prénom')) ?> *</label>
-            <input type="text" id="dia-name" required maxlength="190" placeholder="<?= $isEnDia ? 'e.g. Mark Reynolds' : 'Ex. Marc Lefèvre' ?>">
+            <input type="text" id="dia-name" required maxlength="190" placeholder="<?= $diaL('Ex. Marc Lefèvre', 'e.g. Mark Reynolds', 'Es. Marco Rossi') ?>">
           </div>
           <div class="dia-field">
             <label for="dia-company"><?= e(t('ct.f_comp', 'Entreprise')) ?></label>
-            <input type="text" id="dia-company" maxlength="190" placeholder="<?= $isEnDia ? 'e.g. Horizon Renovation' : 'Ex. Horizon Rénovation' ?>">
+            <input type="text" id="dia-company" maxlength="190" placeholder="<?= $diaL('Ex. Horizon Rénovation', 'e.g. Horizon Renovation', 'Es. Orizzonte Ristrutturazioni') ?>">
           </div>
         </div>
 
         <div class="dia-frow">
           <div class="dia-field">
-            <label for="dia-email"><?= $isEnDia ? 'Work email *' : 'E-mail professionnel *' ?></label>
-            <input type="email" id="dia-email" required maxlength="254" placeholder="<?= $isEnDia ? 'contact@company.com' : 'contact@entreprise.fr' ?>">
+            <label for="dia-email"><?= $diaL('E-mail professionnel *', 'Work email *', 'E-mail aziendale *') ?></label>
+            <input type="email" id="dia-email" required maxlength="254" placeholder="<?= $diaL('contact@entreprise.fr', 'contact@company.com', 'contatto@azienda.it') ?>">
           </div>
           <div class="dia-field">
             <label for="dia-phone"><?= e(t('cnt.f_phone', 'Téléphone')) ?></label>
-            <input type="tel" id="dia-phone" maxlength="30" placeholder="<?= $isEnDia ? '+33 6 12 34 56 78' : '06 12 34 56 78' ?>">
+            <input type="tel" id="dia-phone" maxlength="30" placeholder="<?= $diaL('06 12 34 56 78', '+33 6 12 34 56 78', '+39 333 123 4567') ?>">
           </div>
         </div>
 
         <div class="dia-field">
-          <label for="dia-note"><?= $isEnDia ? 'Questions or workflows you would like to automate' : 'Questions ou tâches que vous aimeriez automatiser' ?></label>
-          <textarea id="dia-note" rows="2" maxlength="1200" placeholder="<?= $isEnDia ? 'e.g. Qualify ZIP code and floor area, offer a discovery call slot…' : 'Ex. Qualifier le code postal et la surface, proposer un rendez-vous téléphonique…' ?>"></textarea>
+          <label for="dia-note"><?= $diaL('Questions ou tâches que vous aimeriez automatiser', 'Questions or workflows you would like to automate', 'Domande o attività che vorresti automatizzare') ?></label>
+          <textarea id="dia-note" rows="2" maxlength="1200" placeholder="<?= $diaL('Ex. Qualifier le code postal et la surface, proposer un rendez-vous téléphonique…', 'e.g. Qualify ZIP code and floor area, offer a discovery call slot…', 'Es. Qualificare CAP e metratura, proporre una fascia per chiamata conoscitiva…') ?>"></textarea>
         </div>
 
         <label class="dia-consent">
           <input type="checkbox" id="dia-consent" required>
-          <span><?= $isEnDia
-            ? 'I agree to be contacted by Prime Vision Solutions regarding my AI assistant project (<a href="/confidentialite" target="_blank" rel="noopener">privacy policy</a>).'
-            : 'J’accepte d’être recontacté par Prime Vision Solutions pour étudier mon projet d’assistant IA (<a href="/confidentialite" target="_blank" rel="noopener">confidentialité</a>).' ?></span>
+          <span><?= $diaL(
+            'J’accepte d’être recontacté par Prime Vision Solutions pour étudier mon projet d’assistant IA (<a href="/confidentialite" target="_blank" rel="noopener">confidentialité</a>).',
+            'I agree to be contacted by Prime Vision Solutions regarding my AI assistant project (<a href="/confidentialite" target="_blank" rel="noopener">privacy policy</a>).',
+            'Accetto di essere ricontattato da Prime Vision Solutions per valutare il mio progetto di assistente IA (<a href="/confidentialite" target="_blank" rel="noopener">privacy</a>).'
+          ) ?></span>
         </label>
 
-        <button type="submit" class="btn dia-submit-btn" id="dia-lead-submit"><?= $isEnDia ? 'Request my custom demo &amp; free quote' : 'Demander ma démo personnalisée &amp; mon devis gratuit' ?></button>
+        <button type="submit" class="btn dia-submit-btn" id="dia-lead-submit"><?= $diaL('Demander ma démo personnalisée &amp; mon devis gratuit', 'Request my custom demo &amp; free quote', 'Richiedi la mia demo personalizzata &amp; preventivo gratuito') ?></button>
         <p class="dia-feedback" id="dia-lead-feedback" role="status" hidden></p>
       </form>
     </div>
@@ -298,7 +319,7 @@ include TEMPLATES_PATH.'/header.php';
 
 <section class="band soft" id="faq">
   <div class="wrap" style="max-width:860px">
-    <h2 class="center" data-r><?= $isEnDia ? 'Frequently asked questions about our industry chatbots' : 'Questions fréquentes sur nos chatbots métiers' ?></h2>
+    <h2 class="center" data-r><?= $diaL('Questions fréquentes sur nos chatbots métiers', 'Frequently asked questions about our industry chatbots', 'Domande frequenti sui nostri chatbot di settore') ?></h2>
     <div class="faq" style="margin-top:2rem">
       <?php foreach ($demoFaq as [$q, $a]): ?>
       <details data-r>

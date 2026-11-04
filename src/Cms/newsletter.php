@@ -40,13 +40,20 @@ function nl_mail(string $to, string $subject, string $body): bool {
 
 function nl_mail_confirm(string $email, string $token): bool {
   $curL = function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr';
-  $link = NL_SITE.'/newsletter?a=confirm&t='.$token.($curL === 'en' ? '&lang=en' : '');
+  $link = NL_SITE.'/newsletter?a=confirm&t='.$token.($curL !== 'fr' ? '&lang='.urlencode($curL) : '');
   if ($curL === 'en') {
     $body = "Hello,\n\nYou requested to subscribe to the ".SITE." newsletter.\n\n"
           ."Please click the link below to confirm your subscription:\n$link\n\n"
           ."If you did not initiate this request, simply ignore this email — you will not be subscribed.\n\n"
           ."— ".SITE."\n".NL_SITE."\n";
     return nl_mail($email, 'Confirm your newsletter subscription', $body);
+  }
+  if ($curL === 'it') {
+    $body = "Buongiorno,\n\nHai richiesto l’iscrizione alla newsletter di ".SITE.".\n\n"
+          ."Per confermare la tua iscrizione, clicca su questo link:\n$link\n\n"
+          ."Se non hai effettuato tu questa richiesta, ignora semplicemente questo messaggio: non riceverai alcuna email.\n\n"
+          ."— ".SITE."\n".NL_SITE."\n";
+    return nl_mail($email, 'Conferma la tua iscrizione alla newsletter', $body);
   }
   $body = "Bonjour,\n\nVous avez demandé à recevoir la newsletter de ".SITE.".\n\n"
         ."Pour confirmer votre inscription, cliquez sur ce lien :\n$link\n\n"
@@ -116,14 +123,36 @@ function nl_form(string $id, string $source): string {
   $bt = function_exists('t') ? t('ft.news_btn', 'S’inscrire') : 'S’inscrire';
   $pr = function_exists('t') ? t('ft.privacy', 'Confidentialité') : 'Confidentialité';
   $emLbl = function_exists('t') ? t('cnt.f_email', 'E-mail') : 'E-mail';
-  $consentTxt = $curL === 'en'
-    ? 'I agree to receive the Prime Vision Solutions newsletter. Unsubscribe anytime.'
-    : 'J’accepte de recevoir la newsletter de Prime Vision Solutions. Je peux me désinscrire à tout moment.';
-  $errMail = $curL === 'en' ? 'Please enter a valid email address, e.g. name@company.com.' : 'Indiquez une adresse e-mail valide, par exemple nom@entreprise.fr.';
-  $errCons = $curL === 'en' ? 'Please check the box to confirm your consent.' : 'Cochez la case pour confirmer votre accord.';
-  $sending = $curL === 'en' ? 'Sending…' : 'Envoi en cours…';
-  $errGen  = $curL === 'en' ? 'An error occurred. Please try again.' : 'Une erreur est survenue. Réessayez.';
-  $errNet  = $curL === 'en' ? 'Unable to send your request. Please check your connection.' : 'Impossible d’envoyer la demande. Vérifiez votre connexion.';
+  $consentTxt = match ($curL) {
+    'en' => 'I agree to receive the Prime Vision Solutions newsletter. Unsubscribe anytime.',
+    'it' => 'Accetto di ricevere la newsletter di Prime Vision Solutions. Posso disiscrivermi in qualsiasi momento.',
+    default => 'J’accepte de recevoir la newsletter de Prime Vision Solutions. Je peux me désinscrire à tout moment.',
+  };
+  $errMail = match ($curL) {
+    'en' => 'Please enter a valid email address, e.g. name@company.com.',
+    'it' => 'Inserisci un indirizzo email valido, es. nome@azienda.it.',
+    default => 'Indiquez une adresse e-mail valide, par exemple nom@entreprise.fr.',
+  };
+  $errCons = match ($curL) {
+    'en' => 'Please check the box to confirm your consent.',
+    'it' => 'Spunta la casella per confermare il tuo consenso.',
+    default => 'Cochez la case pour confirmer votre accord.',
+  };
+  $sending = match ($curL) {
+    'en' => 'Sending…',
+    'it' => 'Invio in corso…',
+    default => 'Envoi en cours…',
+  };
+  $errGen = match ($curL) {
+    'en' => 'An error occurred. Please try again.',
+    'it' => 'Si è verificato un errore. Riprova.',
+    default => 'Une erreur est survenue. Réessayez.',
+  };
+  $errNet = match ($curL) {
+    'en' => 'Unable to send your request. Please check your connection.',
+    'it' => 'Impossibile inviare la richiesta. Verifica la tua connessione.',
+    default => 'Impossible d’envoyer la demande. Vérifiez votre connexion.',
+  };
   return '<form class="nl-form" method="post" action="/newsletter" data-nl novalidate'
     .' data-err-mail="'.e($errMail).'" data-err-consent="'.e($errCons).'" data-sending="'.e($sending).'" data-err-gen="'.e($errGen).'" data-err-net="'.e($errNet).'">'
     .'<input type="hidden" name="t" value="'.$t.'"><input type="hidden" name="src" value="'.e($source).'">'

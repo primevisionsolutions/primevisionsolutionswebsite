@@ -43,7 +43,9 @@ function pvs_pdf_wrap_utf8(string $text, int $maxChars, int $maxLines = 2): arra
  * @param array{name?:string,email?:string,company?:string} $client
  */
 function pvs_pdf_build_audit(array $report, array $client = []): string {
-  $isEn = (($report['lang'] ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr')) === 'en');
+  $lg = (string)($report['lang'] ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr'));
+  if (!in_array($lg, ['en', 'it'], true)) $lg = 'fr';
+  $L = static fn(string $fr, string $en, string $it): string => match ($lg) { 'en' => $en, 'it' => $it, default => $fr };
   $pw = 595.28;
   $ph = 841.89;
   $ml = 40.0;
@@ -135,7 +137,7 @@ function pvs_pdf_build_audit(array $report, array $client = []): string {
     $setFill(255, 255, 255);
     $text('F2', 17, $ml, $hdrY + 60, SITE);
     $setFill(138, 178, 255);
-    $text('F1', 9, $ml, $hdrY + 44, $isEn ? 'Digital Agency — Websites, E-Commerce, Custom Apps & AI' : 'Agence digitale — Sites web, E-commerce, Applications & IA');
+    $text('F1', 9, $ml, $hdrY + 44, $L('Agence digitale — Sites web, E-commerce, Applications & IA', 'Digital Agency — Websites, E-Commerce, Custom Apps & AI', 'Agenzia digitale — Siti web, E-Commerce, Applicazioni & IA'));
   }
 
   // Badge supérieur droit
@@ -148,14 +150,14 @@ function pvs_pdf_build_audit(array $report, array $client = []): string {
   $ops[] = '0.8 w';
   $roundRect($badgeX, $badgeY, $badgeW, $badgeH, 11.0, 'B');
   $setFill(165, 206, 255);
-  $textRight('F2', 8.0, $badgeX + $badgeW - 14, $badgeY + 7.5, $isEn ? 'WEB & SEO AUDIT REPORT' : 'RAPPORT D’AUDIT WEB & SEO');
+  $textRight('F2', 8.0, $badgeX + $badgeW - 14, $badgeY + 7.5, $L('RAPPORT D’AUDIT WEB & SEO', 'WEB & SEO AUDIT REPORT', 'REPORT AUDIT WEB & SEO'));
 
   $ref   = (string)($report['ref'] ?? ('AUD-'.date('Ymd')));
-  $dateS = (string)($report['generated_at'] ?? ($isEn ? date('Y-m-d') : date('d/m/Y')));
+  $dateS = (string)($report['generated_at'] ?? ($lg === 'en' ? date('Y-m-d') : date('d/m/Y')));
   $setFill(255, 255, 255);
-  $textRight('F2', 12.2, $pw - $mr, $hdrY + 46, ($isEn ? 'Ref. ' : 'Réf. ').$ref);
+  $textRight('F2', 12.2, $pw - $mr, $hdrY + 46, $L('Réf. ', 'Ref. ', 'Rif. ').$ref);
   $setFill(184, 202, 232);
-  $textRight('F1', 8.5, $pw - $mr, $hdrY + 31, ($isEn ? 'Audited on ' : 'Analysé le ').$dateS);
+  $textRight('F1', 8.5, $pw - $mr, $hdrY + 31, $L('Analysé le ', 'Audited on ', 'Analizzato il ').$dateS);
   $setFill(125, 211, 252);
   $textRight('F2', 8.5, $pw - $mr, $hdrY + 17, pvs_pdf_truncate((string)($report['host'] ?? ''), 42));
 
@@ -175,17 +177,17 @@ function pvs_pdf_build_audit(array $report, array $client = []): string {
   $roundRect($ml, $cardY, $colW, $cardH, 8.0, 'B');
 
   $setFill(11, 92, 255);
-  $text('F2', 7.3, $ml + 13, $cardY + $cardH - 15, $isEn ? 'AUDIT PERFORMED BY' : 'AUDIT RÉALISÉ PAR');
+  $text('F2', 7.3, $ml + 13, $cardY + $cardH - 15, $L('AUDIT RÉALISÉ PAR', 'AUDIT PERFORMED BY', 'AUDIT ESEGUITO DA'));
   $setFill(10, 22, 48);
   $text('F2', 10.5, $ml + 13, $cardY + $cardH - 29, SITE);
 
   $phoneLine = (defined('PHONE') && trim((string)PHONE) !== '')
-    ? ($isEn ? 'Tel.: ' : 'Tél. : ').trim((string)PHONE)
-    : ($isEn ? 'Tel.: By appointment (reply within 24h)' : 'Tél. : Sur rendez-vous (réponse sous 24 h)');
+    ? $L('Tél. : ', 'Tel.: ', 'Tel.: ').trim((string)PHONE)
+    : $L('Tél. : Sur rendez-vous (réponse sous 24 h)', 'Tel.: By appointment (reply within 24h)', 'Tel.: Su appuntamento (risposta entro 24h)');
 
   $setFill(64, 80, 110);
   $text('F1', 8.1, $ml + 13, $cardY + $cardH - 43, pvs_pdf_truncate(ADDR_STREET.', '.ADDR_CITY, 46));
-  $text('F1', 8.1, $ml + 13, $cardY + $cardH - 55, ($isEn ? 'Email: ' : 'E-mail : ').MAIL);
+  $text('F1', 8.1, $ml + 13, $cardY + $cardH - 55, $L('E-mail : ', 'Email: ', 'E-mail: ').MAIL);
   $text('F1', 8.1, $ml + 13, $cardY + $cardH - 67, $phoneLine);
   $setFill(100, 116, 145);
   $text('F1', 7.4, $ml + 13, $cardY + $cardH - 79, 'Web : primevisionsolutions.fr  •  SIRET : 130 493 273 00010');
@@ -198,11 +200,11 @@ function pvs_pdf_build_audit(array $report, array $client = []): string {
 
   $globalScore = (int)($report['score'] ?? 0);
   $grade       = (string)($report['grade'] ?? 'B');
-  $verdict     = (string)($report['verdict'] ?? ($isEn ? 'Full diagnosis' : 'Diagnostic complet'));
+  $verdict     = (string)($report['verdict'] ?? $L('Diagnostic complet', 'Full diagnosis', 'Diagnosi completa'));
   [$sr, $sg, $sb] = $scoreColor($globalScore);
 
   $setFill(11, 92, 255);
-  $text('F2', 7.3, $rx + 13, $cardY + $cardH - 15, $isEn ? 'AUDITED WEBSITE & OVERALL SCORE' : 'SITE AUDITÉ & SCORE GLOBAL');
+  $text('F2', 7.3, $rx + 13, $cardY + $cardH - 15, $L('SITE AUDITÉ & SCORE GLOBAL', 'AUDITED WEBSITE & OVERALL SCORE', 'SITO ANALIZZATO & PUNTEGGIO GLOBALE'));
 
   // Pastille score à droite dans la carte
   $sbW = 68.0;
@@ -213,7 +215,7 @@ function pvs_pdf_build_audit(array $report, array $client = []): string {
   $roundRect($sbX, $sbY, $sbW, $sbH, 7.0, 'f');
   $setFill(255, 255, 255);
   $textRight('F2', 15.5, $sbX + $sbW - 9, $sbY + 23, $globalScore.'/100');
-  $textRight('F2', 7.8, $sbX + $sbW - 9, $sbY + 9, 'GRADE '.$grade);
+  $textRight('F2', 7.8, $sbX + $sbW - 9, $sbY + 9, $L('GRADE ', 'GRADE ', 'GRADO ').$grade);
 
   $setFill(10, 22, 48);
   $text('F2', 9.4, $rx + 13, $cardY + $cardH - 29, pvs_pdf_truncate((string)($report['url'] ?? ''), 34));
@@ -222,13 +224,13 @@ function pvs_pdf_build_audit(array $report, array $client = []): string {
 
   $techStr = implode(', ', array_slice((array)($report['tech_stack'] ?? []), 0, 3));
   $setFill(64, 80, 110);
-  $text('F1', 7.8, $rx + 13, $cardY + $cardH - 57, pvs_pdf_truncate('Stack: '.($techStr !== '' ? $techStr : ($isEn ? 'Standard web' : 'Web standard')), 40));
+  $text('F1', 7.8, $rx + 13, $cardY + $cardH - 57, pvs_pdf_truncate('Stack: '.($techStr !== '' ? $techStr : $L('Web standard', 'Standard web', 'Web standard')), 40));
 
   $cName = trim((string)($client['name'] ?? ''));
   $cMail = trim((string)($client['email'] ?? ''));
   $destLine = $cName !== ''
-    ? ($isEn ? 'Prepared for: ' : 'Destinataire : ').$cName.($cMail !== '' ? ' ('.$cMail.')' : '')
-    : ($isEn ? 'Generated online on primevisionsolutions.fr' : 'Rapport généré en ligne sur primevisionsolutions.fr');
+    ? $L('Destinataire : ', 'Prepared for: ', 'Preparato per: ').$cName.($cMail !== '' ? ' ('.$cMail.')' : '')
+    : $L('Rapport généré en ligne sur primevisionsolutions.fr', 'Generated online on primevisionsolutions.fr', 'Report generato online su primevisionsolutions.fr');
   $setFill(100, 116, 145);
   $text('F1', 7.5, $rx + 13, $cardY + $cardH - 72, pvs_pdf_truncate($destLine, 54));
 
@@ -246,17 +248,26 @@ function pvs_pdf_build_audit(array $report, array $client = []): string {
   $ttfbMs      = (int)($report['metrics']['ttfb_ms'] ?? 0);
   $htmlKb      = (int)($report['metrics']['html_kb'] ?? 0);
 
-  $pills = $isEn ? [
-    ['SERVER SPEED (TTFB)',  $ttfbMs.' ms'],
-    ['HTTPS SECURITY',       $isHttps ? 'Active & encrypted' : 'Not secure'],
-    ['CHECKS PASSED',        $passChecks.' / '.max(1, $totalChecks).' items'],
-    ['INITIAL HTML WEIGHT',  $htmlKb.' KB'],
-  ] : [
-    ['TEMPS SERVEUR (TTFB)', $ttfbMs.' ms'],
-    ['SÉCURITÉ HTTPS',       $isHttps ? 'Actif & chiffré' : 'Non sécurisé'],
-    ['CONTRÔLES VALIDÉS',    $passChecks.' / '.max(1, $totalChecks).' points'],
-    ['POIDS HTML INITIAL',   $htmlKb.' Ko'],
-  ];
+  $pills = match ($lg) {
+    'en' => [
+      ['SERVER SPEED (TTFB)',  $ttfbMs.' ms'],
+      ['HTTPS SECURITY',       $isHttps ? 'Active & encrypted' : 'Not secure'],
+      ['CHECKS PASSED',        $passChecks.' / '.max(1, $totalChecks).' items'],
+      ['INITIAL HTML WEIGHT',  $htmlKb.' KB'],
+    ],
+    'it' => [
+      ['TEMPO SERVER (TTFB)',  $ttfbMs.' ms'],
+      ['SICUREZZA HTTPS',      $isHttps ? 'Attivo & cifrato' : 'Non sicuro'],
+      ['CONTROLLI SUPERATI',   $passChecks.' / '.max(1, $totalChecks).' punti'],
+      ['PESO HTML INIZIALE',   $htmlKb.' KB'],
+    ],
+    default => [
+      ['TEMPS SERVEUR (TTFB)', $ttfbMs.' ms'],
+      ['SÉCURITÉ HTTPS',       $isHttps ? 'Actif & chiffré' : 'Non sécurisé'],
+      ['CONTRÔLES VALIDÉS',    $passChecks.' / '.max(1, $totalChecks).' points'],
+      ['POIDS HTML INITIAL',   $htmlKb.' Ko'],
+    ],
+  };
 
   foreach ($pills as $idx => [$plbl, $pval]) {
     $px = $ml + $idx * ($pw4 + $pGap);
@@ -283,7 +294,7 @@ function pvs_pdf_build_audit(array $report, array $client = []): string {
   $roundRect($ml, $pilY, $cw, $pilH, 8.0, 'B');
 
   $setFill(11, 92, 255);
-  $text('F2', 7.8, $ml + 14, $pilTop - 16, $isEn ? 'PERFORMANCE BY STRATEGIC PILLAR (OUT OF 100 CUMULATIVE POINTS)' : 'PERFORMANCE PAR PILIER STRATÉGIQUE (SUR 100 POINTS CUMULÉS)');
+  $text('F2', 7.8, $ml + 14, $pilTop - 16, $L('PERFORMANCE PAR PILIER STRATÉGIQUE (SUR 100 POINTS CUMULÉS)', 'PERFORMANCE BY STRATEGIC PILLAR (OUT OF 100 CUMULATIVE POINTS)', 'PERFORMANCE PER PILASTRO STRATEGICO (SU 100 PUNTI COMPLESSIVI)'));
 
   $pillars = (array)($report['pillars'] ?? []);
   $rowY = $pilTop - 35.0;
@@ -307,7 +318,7 @@ function pvs_pdf_build_audit(array $report, array $client = []): string {
       $roundRect($barX, $rowY - 1.5, $fillW, 7.5, 3.7, 'f');
     }
 
-    $scoreTxt = sprintf('%d / %d pts (%d %%)', (int)($p['score'] ?? 0), (int)($p['max'] ?? 20), $pct);
+    $scoreTxt = sprintf('%d / %d %s (%d %%)', (int)($p['score'] ?? 0), (int)($p['max'] ?? 20), $L('pts', 'pts', 'pt'), $pct);
     $setFill(35, 52, 84);
     $textRight('F2', 8.1, $ml + $cw - 14, $rowY, $scoreTxt);
 
@@ -332,9 +343,9 @@ function pvs_pdf_build_audit(array $report, array $client = []): string {
   $rect($ml, $actTop - 24.0, $cw, 24.0, 'f');
   $ops[] = 'Q';
   $setFill(255, 255, 255);
-  $text('F2', 7.8, $ml + 14, $actTop - 15.5, $isEn ? 'PRIORITY ACTION PLAN & IDENTIFIED OPTIMIZATION LEVERS' : 'PLAN D’ACTION PRIORITAIRE & AXES D’OPTIMISATION IDENTIFIÉS');
+  $text('F2', 7.8, $ml + 14, $actTop - 15.5, $L('PLAN D’ACTION PRIORITAIRE & AXES D’OPTIMISATION IDENTIFIÉS', 'PRIORITY ACTION PLAN & IDENTIFIED OPTIMIZATION LEVERS', 'PIANO D’AZIONE PRIORITARIO & LEVE DI OTTIMIZZAZIONE IDENTIFICATE'));
   $setFill(165, 206, 255);
-  $textRight('F2', 7.4, $ml + $cw - 14, $actTop - 15.5, $isEn ? 'RANKED BY BUSINESS IMPACT' : 'CLASSÉS PAR IMPACT COMMERCIAL');
+  $textRight('F2', 7.4, $ml + $cw - 14, $actTop - 15.5, $L('CLASSÉS PAR IMPACT COMMERCIAL', 'RANKED BY BUSINESS IMPACT', 'ORDINATI PER IMPATTO COMMERCIALE'));
 
   $items = (array)($report['priorities'] ?? []);
   if (count($items) < 5) {
@@ -351,11 +362,11 @@ function pvs_pdf_build_audit(array $report, array $client = []): string {
   foreach ($items as $idx => $it) {
     $st = (string)($it['status'] ?? 'warn');
     if ($st === 'fail') {
-      $bBg = [254, 226, 226]; $bFg = [185, 28, 28]; $bTxt = $isEn ? 'PRIORITY' : 'PRIORITÉ';
+      $bBg = [254, 226, 226]; $bFg = [185, 28, 28]; $bTxt = $L('PRIORITÉ', 'PRIORITY', 'PRIORITÀ');
     } elseif ($st === 'warn') {
-      $bBg = [254, 243, 199]; $bFg = [180, 83, 9];  $bTxt = $isEn ? 'OPTIMIZE' : 'À OPTIMISER';
+      $bBg = [254, 243, 199]; $bFg = [180, 83, 9];  $bTxt = $L('À OPTIMISER', 'OPTIMIZE', 'DA OTTIMIZZARE');
     } else {
-      $bBg = [209, 250, 229]; $bFg = [6, 95, 70];   $bTxt = $isEn ? 'PASSED' : 'VALIDÉ';
+      $bBg = [209, 250, 229]; $bFg = [6, 95, 70];   $bTxt = $L('VALIDÉ', 'PASSED', 'SUPERATO');
     }
 
     $setFill($bBg[0], $bBg[1], $bBg[2]);
@@ -401,16 +412,16 @@ function pvs_pdf_build_audit(array $report, array $client = []): string {
   $ops[] = 'Q';
 
   $setFill(125, 211, 252);
-  $text('F2', 7.5, $ml + 14, $ctaTop - 16, $isEn ? 'CUSTOM ENGINEERING BY PRIME VISION SOLUTIONS' : 'ACCOMPAGNEMENT SUR MESURE PRIME VISION SOLUTIONS');
+  $text('F2', 7.5, $ml + 14, $ctaTop - 16, $L('ACCOMPAGNEMENT SUR MESURE PRIME VISION SOLUTIONS', 'CUSTOM ENGINEERING BY PRIME VISION SOLUTIONS', 'AFFIANCAMENTO SU MISURA PRIME VISION SOLUTIONS'));
   $setFill(255, 255, 255);
-  $text('F2', 10.2, $ml + 14, $ctaTop - 30, $isEn ? 'Turn these optimization levers into new customers' : 'Transformez ces axes d’amélioration en nouveaux clients');
+  $text('F2', 10.2, $ml + 14, $ctaTop - 30, $L('Transformez ces axes d’amélioration en nouveaux clients', 'Turn these optimization levers into new customers', 'Trasforma queste leve di ottimizzazione in nuovi clienti'));
 
   $recs = array_slice((array)($report['recommendations'] ?? []), 0, 2);
   $ry = $ctaTop - 46.0;
   foreach ($recs as $rec) {
-    $priceStr = number_format((int)($rec['from_eur'] ?? 890), 0, ',', ' ').' €'.((string)($rec['unit'] ?? '')).($isEn ? ' ex-VAT' : ' HT');
+    $priceStr = number_format((int)($rec['from_eur'] ?? 890), 0, ',', ' ').' €'.((string)($rec['unit'] ?? '')).$L(' HT', ' ex-VAT', ' IVA escl.');
     $setFill(56, 189, 248);
-    $text('F2', 8.1, $ml + 14, $ry, '• '.pvs_pdf_truncate((string)($rec['title'] ?? ''), 44).' ('.($isEn ? 'from ' : 'dès ').$priceStr.')');
+    $text('F2', 8.1, $ml + 14, $ry, '• '.pvs_pdf_truncate((string)($rec['title'] ?? ''), 44).' ('.$L('dès ', 'from ', 'da ').$priceStr.')');
     $setFill(203, 218, 244);
     $text('F1', 7.5, $ml + 22, $ry - 10.5, pvs_pdf_truncate((string)($rec['reason'] ?? ''), 110));
     $ry -= 24.5;
@@ -419,9 +430,9 @@ function pvs_pdf_build_audit(array $report, array $client = []): string {
   $setStroke(28, 52, 98);
   $line($ml + 14, $ctaY + 22, $ml + $cw - 14, $ctaY + 22, 0.5);
   $setFill(165, 206, 255);
-  $text('F2', 7.6, $ml + 14, $ctaY + 9, ($isEn ? 'Free quote within 24h: ' : 'Devis gratuit sous 24 h : ').'primevisionsolutions.fr/simulateur  •  '.MAIL);
+  $text('F2', 7.6, $ml + 14, $ctaY + 9, $L('Devis gratuit sous 24 h : ', 'Free quote within 24h: ', 'Preventivo gratuito entro 24h: ').'primevisionsolutions.fr/simulateur  •  '.MAIL);
   $setFill(255, 255, 255);
-  $textRight('F2', 7.6, $ml + $cw - 14, $ctaY + 9, $isEn ? 'Free 20-min advisory call' : 'Appel conseil 20 min offert');
+  $textRight('F2', 7.6, $ml + $cw - 14, $ctaY + 9, $L('Appel conseil 20 min offert', 'Free 20-min advisory call', 'Call consultiva di 20 min gratuita'));
 
   // =========================================================================
   // 7. PIED DE PAGE INSTITUTIONNEL
@@ -430,7 +441,7 @@ function pvs_pdf_build_audit(array $report, array $client = []): string {
   $setStroke(215, 225, 242);
   $line($ml, $footY + 18, $pw - $mr, $footY + 18, 0.5);
 
-  $legal = SITE.' — '.ADDR_STREET.', '.ADDR_CITY.' — '.MAIL.' — SIRET 130 493 273 00010 — '.($isEn ? 'VAT' : 'TVA').' FR53130493273';
+  $legal = SITE.' — '.ADDR_STREET.', '.ADDR_CITY.' — '.MAIL.' — SIRET 130 493 273 00010 — '.$L('TVA', 'VAT', 'P.IVA UE').' FR53130493273';
   $setFill(115, 128, 154);
   $text('F1', 6.9, $ml, $footY + 6, pvs_pdf_truncate($legal, 148));
   $textRight('F2', 7.0, $pw - $mr, $footY + 6, 'Page 1 / 1');
@@ -467,7 +478,7 @@ function pvs_pdf_build_audit(array $report, array $client = []): string {
   }
 
   $infoId = $logo !== null ? 9 : 7;
-  $pdfTitle = pvs_pdf_winansi(($isEn ? 'Web Audit Report ' : 'Rapport Audit Web ').$ref.' - '.SITE);
+  $pdfTitle = pvs_pdf_winansi($L('Rapport Audit Web ', 'Web Audit Report ', 'Report Audit Web ').$ref.' - '.SITE);
   $objects[$infoId] = '<< /Title ('.$pdfTitle.') /Author ('.pvs_pdf_winansi(SITE).') /Creator (Prime Vision Solutions Audit Engine) /CreationDate (D:'.date('YmdHis').') >>';
 
   $pdf = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";

@@ -70,7 +70,7 @@ $maskedHtml = (string)preg_replace_callback('~<h([23])\b([^>]*)>(.*?)</h\1>~siu'
     $attrs = ' id="'.e($id).'"'.$attrs;
   }
   $used[$id] = 1;
-  if (!in_array($plain, ['Parlons de votre projet', 'Let’s discuss your project', "Let's discuss your project"], true)) {
+  if (!in_array($plain, ['Parlons de votre projet', 'Let’s discuss your project', "Let's discuss your project", 'Parliamo del tuo progetto'], true)) {
     $toc[] = ['level' => $lvl, 'id' => $id, 'text' => $plain];
   }
   return '<h'.$lvl.$attrs.'>'.$inner.'</h'.$lvl.'>';

@@ -6,11 +6,13 @@ pvs_session_start();
 header('X-Robots-Tag: noindex, follow');
 header('Cache-Control: no-store');
 
-$isEn = pvs_current_lang() === 'en';
+$nlLang = pvs_current_lang();
 $json = stripos((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json') !== false;
-$okMsg = $isEn
-  ? 'Thank you! If this address is valid, we just sent you a confirmation email. Remember to check your spam folder.'
-  : 'Merci ! Si cette adresse est valide, vous allez recevoir un e-mail pour confirmer votre inscription. Pensez à vérifier vos courriers indésirables.';
+$okMsg = match ($nlLang) {
+  'en' => 'Thank you! If this address is valid, we just sent you a confirmation email. Remember to check your spam folder.',
+  'it' => 'Grazie! Se l’indirizzo è valido, ti abbiamo appena inviato un’email di conferma. Ricorda di controllare anche la cartella spam.',
+  default => 'Merci ! Si cette adresse est valide, vous allez recevoir un e-mail pour confirmer votre inscription. Pensez à vérifier vos courriers indésirables.',
+};
 $respond = function (bool $ok, string $msg, int $code = 200) use ($json): never {
   if ($json) {
     http_response_code($code); header('Content-Type: application/json; charset=utf-8');
@@ -23,33 +25,61 @@ $respond = function (bool $ok, string $msg, int $code = 200) use ($json): never 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
   $post = fn(string $k): string => isset($_POST[$k]) && is_scalar($_POST[$k]) ? trim((string)$_POST[$k]) : '';
   if (empty($_SESSION['nl_t']) || !hash_equals((string)$_SESSION['nl_t'], $post('t'))) {
-    $respond(false, $isEn ? 'Your session has expired. Please reload the page and try again.' : 'Votre session a expiré. Rechargez la page puis réessayez.', 403);
+    $respond(false, match ($nlLang) {
+      'en' => 'Your session has expired. Please reload the page and try again.',
+      'it' => 'La sessione è scaduta. Ricarica la pagina e riprova.',
+      default => 'Votre session a expiré. Rechargez la page puis réessayez.',
+    }, 403);
   }
   if ($post('website') !== '') $respond(true, $okMsg);
   $now = time();
   $hits = array_values(array_filter((array)($_SESSION['nl_hits'] ?? []), fn($x) => is_int($x) && $x > $now - 3600));
   if (count($hits) >= 5 || !Security::rateLimit('newsletter-sub', 8, 3600)) {
-    $respond(false, $isEn ? 'Too many attempts. Please try again in a moment.' : 'Trop de tentatives. Réessayez dans un moment.', 429);
+    $respond(false, match ($nlLang) {
+      'en' => 'Too many attempts. Please try again in a moment.',
+      'it' => 'Troppi tentativi. Riprova tra qualche istante.',
+      default => 'Trop de tentatives. Réessayez dans un moment.',
+    }, 429);
   }
   $email = mb_strtolower($post('email'));
   if ($email === '' || mb_strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    $respond(false, $isEn ? 'Please enter a valid email address, e.g. name@company.com.' : 'Indiquez une adresse e-mail valide, par exemple nom@entreprise.fr.', 422);
+    $respond(false, match ($nlLang) {
+      'en' => 'Please enter a valid email address, e.g. name@company.com.',
+      'it' => 'Inserisci un indirizzo email valido, es. nome@azienda.it.',
+      default => 'Indiquez une adresse e-mail valide, par exemple nom@entreprise.fr.',
+    }, 422);
   }
   if ($post('consent') !== '1') {
-    $respond(false, $isEn ? 'Please check the box to confirm your consent.' : 'Cochez la case pour confirmer votre accord.', 422);
+    $respond(false, match ($nlLang) {
+      'en' => 'Please check the box to confirm your consent.',
+      'it' => 'Spunta la casella per confermare il tuo consenso.',
+      default => 'Cochez la case pour confirmer votre accord.',
+    }, 422);
   }
   if (!nl_ready()) {
-    $respond(false, $isEn ? 'Newsletter signup is temporarily unavailable. Feel free to email us at '.MAIL.'.' : 'L’inscription n’est pas disponible pour le moment. Écrivez-nous à '.MAIL.'.', 503);
+    $respond(false, match ($nlLang) {
+      'en' => 'Newsletter signup is temporarily unavailable. Feel free to email us at '.MAIL.'.',
+      'it' => 'L’iscrizione alla newsletter è temporaneamente non disponibile. Scrivici pure a '.MAIL.'.',
+      default => 'L’inscription n’est pas disponible pour le moment. Écrivez-nous à '.MAIL.'.',
+    }, 503);
   }
   $_SESSION['nl_hits'] = array_merge($hits, [$now]);
   $src = in_array($post('src'), ['footer', 'page'], true) ? $post('src') : 'site';
   try { $r = nl_subscribe($email, $src); }
   catch (Throwable $e) {
     error_log('Newsletter : '.$e->getMessage());
-    $respond(false, $isEn ? 'An error occurred. Please try again shortly.' : 'Une erreur est survenue. Réessayez dans quelques instants.', 500);
+    $respond(false, match ($nlLang) {
+      'en' => 'An error occurred. Please try again shortly.',
+      'it' => 'Si è verificato un errore. Riprova tra pochi istanti.',
+      default => 'Une erreur est survenue. Réessayez dans quelques instants.',
+    }, 500);
   }
   if ($r === 'mailfail') {
-    $respond(false, $isEn ? 'Confirmation email could not be sent. Please try again later or write to '.MAIL.'.' : 'L’e-mail de confirmation n’a pas pu être envoyé. Réessayez plus tard ou écrivez-nous à '.MAIL.'.', 500);
+    $respond(false, match ($nlLang) {
+      'en' => 'Confirmation email could not be sent. Please try again later or write to '.MAIL.'.',
+      'it' => 'Impossibile inviare l’email di conferma. Riprova più tardi oppure scrivici a '.MAIL.'.',
+      default => 'L’e-mail de confirmation n’a pas pu être envoyé. Réessayez plus tard ou écrivez-nous à '.MAIL.'.',
+    }, 500);
   }
   $respond(true, $okMsg);
 }
@@ -66,18 +96,34 @@ if ($a === 'confirm' || $a === 'unsub') {
   catch (Throwable $e) { error_log('Newsletter : '.$e->getMessage()); $done = false; }
   if ($a === 'confirm') {
     $h1 = $done
-      ? ($isEn ? 'Subscription confirmed' : 'Inscription confirmée')
-      : ($isEn ? 'Invalid or expired link' : 'Lien invalide ou expiré');
+      ? match ($nlLang) { 'en' => 'Subscription confirmed', 'it' => 'Iscrizione confermata', default => 'Inscription confirmée' }
+      : match ($nlLang) { 'en' => 'Invalid or expired link', 'it' => 'Link non valido o scaduto', default => 'Lien invalide ou expiré' };
     $state = $done
-      ? [true, $isEn ? 'Thank you — your email address is confirmed! You will receive our upcoming practical guides by email.' : 'Merci, votre adresse est confirmée. Vous recevrez nos prochains conseils par e-mail.']
-      : [false, $isEn ? 'This confirmation link is no longer valid. You can subscribe again below.' : 'Ce lien n’est plus valable. Vous pouvez vous inscrire à nouveau ci-dessous.'];
+      ? [true, match ($nlLang) {
+          'en' => 'Thank you — your email address is confirmed! You will receive our upcoming practical guides by email.',
+          'it' => 'Grazie, il tuo indirizzo email è stato confermato! Riceverai le nostre prossime guide pratiche via email.',
+          default => 'Merci, votre adresse est confirmée. Vous recevrez nos prochains conseils par e-mail.',
+        }]
+      : [false, match ($nlLang) {
+          'en' => 'This confirmation link is no longer valid. You can subscribe again below.',
+          'it' => 'Questo link di conferma non è più valido. Puoi iscriverti nuovamente qui sotto.',
+          default => 'Ce lien n’est plus valable. Vous pouvez vous inscrire à nouveau ci-dessous.',
+        }];
   } else {
     $h1 = $done
-      ? ($isEn ? 'You have been unsubscribed' : 'Vous êtes désinscrit')
-      : ($isEn ? 'Invalid link' : 'Lien invalide');
+      ? match ($nlLang) { 'en' => 'You have been unsubscribed', 'it' => 'Disiscrizione completata', default => 'Vous êtes désinscrit' }
+      : match ($nlLang) { 'en' => 'Invalid link', 'it' => 'Link non valido', default => 'Lien invalide' };
     $state = $done
-      ? [true, $isEn ? 'Your email address has been removed from our newsletter. You will no longer receive emails from us.' : 'Votre adresse a bien été retirée de la newsletter. Vous ne recevrez plus nos e-mails.']
-      : [false, $isEn ? 'This unsubscribe link is invalid. Write to '.MAIL.' and we will remove your address promptly.' : 'Ce lien de désinscription n’est pas valable. Écrivez-nous à '.MAIL.' et nous nous en occupons.'];
+      ? [true, match ($nlLang) {
+          'en' => 'Your email address has been removed from our newsletter. You will no longer receive emails from us.',
+          'it' => 'Il tuo indirizzo email è stato rimosso dalla newsletter. Non riceverai più le nostre comunicazioni.',
+          default => 'Votre adresse a bien été retirée de la newsletter. Vous ne recevrez plus nos e-mails.',
+        }]
+      : [false, match ($nlLang) {
+          'en' => 'This unsubscribe link is invalid. Write to '.MAIL.' and we will remove your address promptly.',
+          'it' => 'Questo link di disiscrizione non è valido. Scrivici a '.MAIL.' e rimuoveremo subito il tuo indirizzo.',
+          default => 'Ce lien de désinscription n’est pas valable. Écrivez-nous à '.MAIL.' et nous nous en occupons.',
+        }];
   }
   $lead = '';
   if (!$done && $a === 'confirm') $showForm = true;
@@ -96,6 +142,6 @@ include TEMPLATES_PATH.'/header.php'; ?>
 <section class="band"><div class="wrap nl-page">
   <?php if ($state): ?><p class="notice<?= $state[0] ? '' : ' err' ?>" role="status"><?= e($state[1]) ?></p><?php endif; ?>
   <?php if ($showForm): ?><?= nl_form('page', 'page') ?><?php endif; ?>
-  <div class="actions"><a class="btn<?= $showForm ? ' alt' : '' ?>" href="/blog"><?= e($isEn ? 'Browse the blog' : 'Lire le blog') ?></a><a class="btn alt" href="/"><?= e(t('e404.home', 'Retour à l’accueil')) ?></a></div>
+  <div class="actions"><a class="btn<?= $showForm ? ' alt' : '' ?>" href="/blog"><?= e(match ($nlLang) { 'en' => 'Browse the blog', 'it' => 'Leggi il blog', default => 'Lire le blog' }) ?></a><a class="btn alt" href="/"><?= e(t('e404.home', 'Retour à l’accueil')) ?></a></div>
 </div></section>
 <?php include TEMPLATES_PATH.'/footer.php'; ?>
