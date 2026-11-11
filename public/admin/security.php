@@ -67,12 +67,19 @@ head('Double authentification', 'security', 'Protégez votre compte avec un code
   <h2>Activer la double authentification</h2>
   <ol style="margin:.8rem 0 1.2rem;padding-left:1.2rem;line-height:1.7">
     <li>Installez une application d’authentification : Google Authenticator, Microsoft Authenticator, 1Password, Bitwarden, Aegis…</li>
-    <li>Ajoutez un compte avec la clé ci-dessous (« saisir une clé de configuration », type « basé sur l’heure »),
-      ou, depuis votre téléphone, touchez <a href="<?= h(totp_uri($pending, $me['email'])) ?>">ce lien d’ajout direct</a>.</li>
+    <li>Dans l’application, choisissez « Ajouter un compte » puis <b>scannez le QR code</b> ci-dessous.
+      Si vous ne pouvez pas scanner, choisissez « Saisir une clé de configuration » et recopiez la clé (type « basé sur l’heure »).</li>
     <li>Saisissez le code à 6 chiffres affiché par l’application pour confirmer.</li>
   </ol>
-  <p><b>Clé :</b> <code style="font-size:1.05rem;letter-spacing:.05em;user-select:all"><?= h(totp_format_secret($pending)) ?></code></p>
-  <p class="mut">Compte : <?= h($me['email']) ?> · Émetteur : Prime Vision Solutions</p>
+  <?php $totpUri = totp_uri($pending, $me['email']); ?>
+  <figure style="margin:0 0 1rem;display:flex;flex-direction:column;align-items:flex-start;gap:.5rem">
+    <!-- QR code généré sur le serveur : la clé secrète n'est jamais envoyée à un service externe -->
+    <div style="background:#fff;padding:.5rem;border-radius:12px;border:1px solid var(--line);line-height:0"><?= QrCode::svg($totpUri, 220, 'QR code à scanner avec votre application d’authentification') ?></div>
+    <figcaption class="mut" style="font-size:.85rem">Scannez avec votre application d’authentification.</figcaption>
+  </figure>
+  <p style="margin:0 0 .3rem"><b>Ou saisissez la clé manuellement :</b></p>
+  <p><code style="font-size:1.05rem;letter-spacing:.05em;user-select:all;word-break:break-all"><?= h(totp_format_secret($pending)) ?></code></p>
+  <p class="mut">Compte : <?= h($me['email']) ?> · Émetteur : Prime Vision Solutions · Sur ce téléphone ? <a href="<?= h($totpUri) ?>">Ajout direct</a></p>
   <form method="post" novalidate>
     <input type="hidden" name="csrf" value="<?= csrf() ?>"><input type="hidden" name="action" value="enable">
     <label for="e-code">Code de confirmation</label>
