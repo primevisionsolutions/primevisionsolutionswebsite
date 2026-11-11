@@ -90,17 +90,17 @@ function pvs_optimize_image(string $path, int $maxSide): array {
 /**
  * Optimise toutes les images d'un dossier (hors .webp déjà générés à côté d'un JPEG/PNG).
  *
- * @return array{files:int,before:int,after:int}
+ * @return array{files:int,before:int,after:int,skipped:int}
  */
 function pvs_optimize_dir(string $dir, int $maxSide): array {
-  $tot = ['files' => 0, 'before' => 0, 'after' => 0];
+  $tot = ['files' => 0, 'before' => 0, 'after' => 0, 'skipped' => 0];
   foreach (glob(rtrim($dir, '/').'/*.{png,jpg,jpeg,PNG,JPG,JPEG,webp}', GLOB_BRACE) ?: [] as $f) {
     if (str_ends_with(strtolower($f), '.webp')) {
       $base = substr($f, 0, -5);
       if (is_file($base.'.png') || is_file($base.'.jpg') || is_file($base.'.jpeg')) continue;
     }
     $r = pvs_optimize_image($f, $maxSide);
-    if (!$r['ok']) continue;
+    if (!$r['ok']) { $tot['skipped']++; continue; } // illisible ou non modifiable (droits du fichier)
     $tot['files']++;
     $tot['before'] += $r['before'];
     // Poids réellement servi aux navigateurs modernes : le WebP s'il existe

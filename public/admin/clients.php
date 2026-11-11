@@ -20,7 +20,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $a = pvs_optimize_dir($dir, IMG_MAX_LOGO);
     $b = pvs_optimize_dir(ROOT.'/assets/img/realisations', IMG_MAX_REALISATION);
     $ko = static fn(int $n): string => number_format($n / 1024, 0, ',', ' ').' Ko';
-    flash(sprintf('%d images optimisées : %s → %s servis aux navigateurs.', $a['files'] + $b['files'], $ko($a['before'] + $b['before']), $ko($a['after'] + $b['after'])));
+    $skip = $a['skipped'] + $b['skipped'];
+    flash(sprintf('%d images optimisées : %s → %s servis aux navigateurs.', $a['files'] + $b['files'], $ko($a['before'] + $b['before']), $ko($a['after'] + $b['after']))
+      .($skip ? sprintf(' %d fichier(s) ignoré(s) : droits d’écriture insuffisants sur le serveur.', $skip) : ''), $skip ? 'err' : 'ok');
     go('/admin/clients.php');
   } elseif ($op === 'move' && $i >= 0) {
     $j = $i + ((int)p('dir') < 0 ? -1 : 1);

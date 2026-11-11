@@ -13,5 +13,5 @@ foreach ([
   ['Réalisations',  PUBLIC_PATH.'/assets/img/realisations', IMG_MAX_REALISATION],
 ] as [$label, $dir, $max]) {
   $r = pvs_optimize_dir($dir, $max);
-  printf("%-14s %3d fichier(s) : %s -> %s\n", $label, $r['files'], $ko($r['before']), $ko($r['after']));
+  printf("%-14s %3d fichier(s) : %s -> %s%s\n", $label, $r['files'], $ko($r['before']), $ko($r['after']), $r['skipped'] ? " ({$r['skipped']} ignoré(s) : droits d'écriture)" : '');
 }
