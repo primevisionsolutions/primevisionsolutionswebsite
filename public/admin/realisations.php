@@ -15,9 +15,16 @@ function rz_store(array $f, string $slug, string $dir): ?string {
   if (!$ext) return null;
   if (!is_dir($dir)) @mkdir($dir, 0755, true);
   $name = 'r-'.$slug.'-'.bin2hex(random_bytes(4)).'.'.$ext;
-  return move_uploaded_file($f['tmp'], "$dir/$name") ? $name : null;
+  if (!move_uploaded_file($f['tmp'], "$dir/$name")) return null;
+  pvs_optimize_image("$dir/$name", IMG_MAX_REALISATION); // redimensionnement + copie WebP
+  return $name;
 }
-function rz_rm(string $f, string $dir): void { if (real_img_ok($f)) @unlink("$dir/$f"); }
+function rz_rm(string $f, string $dir): void {
+  if (!real_img_ok($f)) return;
+  @unlink("$dir/$f");
+  $webp = (string)preg_replace('/\.(?:png|jpe?g)$/i', '.webp', $f);
+  if ($webp !== $f && real_img_ok($webp)) @unlink("$dir/$webp");
+}
 function rz_lines(string $s): array { return array_values(array_filter(array_map('trim', preg_split('/\R/u', $s) ?: []))); }
 // Fichier envoyé (un seul champ) : null si aucun fichier choisi.
 function rz_file(string $key): ?array {

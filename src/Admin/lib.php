@@ -3,6 +3,7 @@
 require_once dirname(__DIR__, 2).'/src/bootstrap.php';
 require_once __DIR__.'/users.php';
 require_once __DIR__.'/totp.php';
+require_once SRC_PATH.'/Support/images.php';
 
 define('ROOT', PUBLIC_PATH);
 header('X-Robots-Tag: noindex, nofollow'); header('Cache-Control: no-store'); header('X-Frame-Options: DENY');

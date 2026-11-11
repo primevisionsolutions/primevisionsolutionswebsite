@@ -14,6 +14,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($t === '' || mb_strlen($t) > 80 || preg_match('/[<>]/', $t)) $errs[] = 'Titre invalide (80 caractères maximum, sans < ni >).';
     elseif (cl_save($t, $items)) { flash('Titre enregistré.'); go('/admin/clients.php'); }
     else $errs[] = 'Écriture impossible dans le dossier data/ : vérifiez ses droits.';
+  } elseif ($op === 'optimize') {
+    // Images déjà en ligne : redimensionnement + copies WebP (logos clients et réalisations)
+    @set_time_limit(120);
+    $a = pvs_optimize_dir($dir, IMG_MAX_LOGO);
+    $b = pvs_optimize_dir(ROOT.'/assets/img/realisations', IMG_MAX_REALISATION);
+    $ko = static fn(int $n): string => number_format($n / 1024, 0, ',', ' ').' Ko';
+    flash(sprintf('%d images optimisées : %s → %s servis aux navigateurs.', $a['files'] + $b['files'], $ko($a['before'] + $b['before']), $ko($a['after'] + $b['after'])));
+    go('/admin/clients.php');
   } elseif ($op === 'move' && $i >= 0) {
     $j = $i + ((int)p('dir') < 0 ? -1 : 1);
     if (isset($items[$j])) { [$items[$i], $items[$j]] = [$items[$j], $items[$i]]; cl_save($title, $items); }
@@ -37,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$errs && $has) {
       if (!is_dir($dir)) @mkdir($dir, 0755, true);
       cl_rm($dir, $id);
-      if (move_uploaded_file($up['tmp_name'], "$dir/c-$id.$ext")) $c['logo'] = "c-$id.$ext"; else $errs[] = 'Impossible d’enregistrer le logo (droits du dossier assets/img/clients).';
+      if (move_uploaded_file($up['tmp_name'], "$dir/c-$id.$ext")) { $c['logo'] = "c-$id.$ext"; pvs_optimize_image("$dir/c-$id.$ext", IMG_MAX_LOGO); } else $errs[] = 'Impossible d’enregistrer le logo (droits du dossier assets/img/clients).';
     }
     if (!$errs) {
       if ($new) $items[] = $c; else $items[$i] = $c;
@@ -69,7 +77,8 @@ head('Logos clients', 'clients'); ?>
 <form method="post" class="card"><input type="hidden" name="csrf" value="<?= csrf() ?>"><input type="hidden" name="op" value="title"><label for="t">Titre du bloc sur la page d’accueil</label>
 <div class="bar" style="margin-top:.3rem"><input id="t" name="title" value="<?= h($title) ?>" maxlength="80" style="flex:1;min-width:240px"><button class="btn">Enregistrer</button></div>
 <p class="mut">Par exemple « Ils nous font confiance » ou « Nos clients ». Le bloc n’apparaît que s’il y a au moins un logo.</p></form>
-<div class="bar" style="margin:0 0 1rem"><a class="btn" href="/admin/clients.php?new=1">+ Ajouter un client</a></div>
+<div class="bar" style="margin:0 0 1rem"><a class="btn" href="/admin/clients.php?new=1">+ Ajouter un client</a>
+<form method="post" style="margin:0"><input type="hidden" name="csrf" value="<?= csrf() ?>"><input type="hidden" name="op" value="optimize"><button class="btn alt" title="Redimensionne les logos et visuels de réalisations déjà en ligne et crée leurs versions WebP">Optimiser les images existantes</button></form></div>
 <div class="card"><table><tr><th>Logo</th><th>Client</th><th>Ordre</th><th></th></tr>
 <?php foreach ($items as $n => $c): ?><tr><td><?php if (is_file($dir.'/'.($c['logo'] ?? ''))): ?><img class="lg" src="/assets/img/clients/<?= h($c['logo']) ?>" alt=""><?php else: ?><span class="tag">image absente</span><?php endif; ?></td>
 <td><a href="/admin/clients.php?c=<?= h($c['id']) ?>"><?= h($c['name']) ?></a><?= !empty($c['url']) ? '<br><small>'.h($c['url']).'</small>' : '' ?></td>
