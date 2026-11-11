@@ -16,6 +16,23 @@ final class Security
         return $xfp === 'https';
     }
 
+    private static ?string $nonce = null;
+
+    /**
+     * Jeton aléatoire unique par requête, autorisant uniquement les scripts inline marqués nonce="…"
+     * (remplace 'unsafe-inline' dans la CSP).
+     */
+    public static function nonce(): string
+    {
+        return self::$nonce ??= rtrim(strtr(base64_encode(random_bytes(18)), '+/', '-_'), '=');
+    }
+
+    /** Attribut HTML prêt à l'emploi : <script<?= Security::nonceAttr() ?>> */
+    public static function nonceAttr(): string
+    {
+        return ' nonce="'.self::nonce().'"';
+    }
+
     public static function boot(): void
     {
         if (PHP_SAPI === 'cli') return;
@@ -36,11 +53,14 @@ final class Security
         if (!empty($cfg['permissions'])) header('Permissions-Policy: '.$cfg['permissions']);
         if (!empty($cfg['csp']) && !$local) {
             $parts = [];
-            foreach ($cfg['csp'] as $directive => $sources) $parts[] = $directive.' '.implode(' ', $sources);
+            foreach ($cfg['csp'] as $directive => $sources) {
+                if ($directive === 'script-src') $sources[] = "'nonce-".self::nonce()."'";
+                $parts[] = trim($directive.' '.implode(' ', $sources));
+            }
             header('Content-Security-Policy: '.implode('; ', $parts));
         }
         if (!empty($cfg['hsts']) && !$local && self::isHttps()) {
-            header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+            header('Strict-Transport-Security: '.($cfg['hsts_value'] ?? 'max-age=31536000; includeSubDomains'));
         }
     }
 

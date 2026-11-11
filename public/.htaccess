@@ -1,16 +1,37 @@
 Options -MultiViews -Indexes
 DirectoryIndex index.php
+# Accès refusé : page d'erreur du site (réponse 404) au lieu de la page Apache par défaut,
+# sans révéler l'existence de la ressource protégée.
+ErrorDocument 403 /index.php
+# Pas de redirection automatique « dossier -> dossier/ » : quand le domaine pointe sur la racine
+# du dépôt, mod_dir l'enverrait vers l'adresse réécrite (/public/assets/) et exposerait /public.
+DirectorySlash Off
 RewriteEngine On
+# Avec DirectorySlash Off, laisse mod_rewrite traiter aussi les dossiers demandés sans slash final (/public, /admin)
+RewriteOptions AllowNoSlash
 
-# Chemin de base (vide en production, ex. /PrimeVisionSolutionsweb/public en local)
-RewriteCond %{REQUEST_URI}::$1 ^(.*?)/(.*)::\2$
-RewriteRule ^(.*)$ - [E=BASE:%1]
+# IMPORTANT : quand le domaine pointe sur la racine du dépôt, le .htaccess racine réécrit en interne
+# /x vers /public/x. %{REQUEST_URI} contient alors « /public/... ». Toutes les redirections ci-dessous
+# sont donc calculées à partir de %{THE_REQUEST} (la ligne de requête d'origine du navigateur),
+# qui reste « GET /x HTTP/1.1 » quel que soit le dossier racine (public/, racine du dépôt ou sous-dossier local).
+# La chaîne de requête (?lang=…) n'est jamais capturée : Apache la rajoute seul (un « ? » capturé est refusé
+# par les versions récentes d'Apache).
+
+# Adresses /public/... visibles de l'extérieur (domaine pointé sur la racine du dépôt) -> sans /public
+RewriteCond %{HTTP_HOST} ^(?:www\.)?primevisionsolutions\.fr$ [NC]
+RewriteCond %{THE_REQUEST} ^[A-Z]+\s/public(?:/([^\s?]*))?[\s?] [NC]
+RewriteRule ^ https://primevisionsolutions.fr/%1 [R=301,L,NE]
 
 # Redirections canoniques : production uniquement (HTTP et www -> https://primevisionsolutions.fr)
 RewriteCond %{HTTP_HOST} ^(?:www\.)?primevisionsolutions\.fr$ [NC]
 RewriteCond %{HTTPS} !=on [OR]
-RewriteCond %{HTTP_HOST} ^www\.primevisionsolutions\.fr$ [NC]
-RewriteRule ^ https://primevisionsolutions.fr%{REQUEST_URI} [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteCond %{THE_REQUEST} ^[A-Z]+\s([^\s?]*)
+RewriteRule ^ https://primevisionsolutions.fr%1 [R=301,L,NE]
+
+# /admin et /admin/ -> /admin/index.php (avant que l'adresse ne soit associée au dossier admin/)
+RewriteCond %{THE_REQUEST} ^[A-Z]+\s([^\s?]*?)/admin/?[\s?] [NC]
+RewriteRule ^admin/?$ %1/admin/index.php [R=302,L,NE]
 
 # Administration : fichiers réels, gérés par public/admin/.htaccess
 RewriteRule ^admin(/|$) - [L]
@@ -18,12 +39,16 @@ RewriteRule ^admin(/|$) - [L]
 # Fichiers cachés interdits (sauf .well-known)
 RewriteRule (^|/)\.(?!well-known/) - [F,L]
 
-# /index.php vers /
-RewriteCond %{THE_REQUEST} \s[^\s?]*/index\.php[\s?] [NC]
-RewriteRule ^index\.php$ %{ENV:BASE}/ [R=301,L]
+# /index.php vers / (la requête interne du contrôleur frontal n'est pas concernée)
+RewriteCond %{THE_REQUEST} ^[A-Z]+\s([^\s?]*?)/index\.php[\s?] [NC]
+RewriteRule ^ %1/ [R=301,L,NE]
 
-# Slash final supprimé
-RewriteRule ^(.+)/$ %{ENV:BASE}/$1 [R=301,L]
+# Slash final supprimé (sauf vrais dossiers). La condition sur %{REQUEST_URI} ignore la sous-requête
+# interne de DirectoryIndex (…/index.php), qui garde la ligne de requête d'origine terminée par « / ».
+RewriteCond %{REQUEST_URI} /$
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{THE_REQUEST} ^[A-Z]+\s([^\s?]*[^/\s?])/+[\s?]
+RewriteRule ^ %1 [R=301,L,NE]
 
 # Tout ce qui n'est pas un fichier réel passe par le contrôleur frontal
 RewriteCond %{REQUEST_FILENAME} !-f
@@ -31,6 +56,10 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [L,QSA]
 
 AddType application/manifest+json .webmanifest
+AddType text/plain .txt
+<Files "security.txt">
+    ForceType "text/plain; charset=utf-8"
+</Files>
 AddType image/webp .webp
 AddType font/woff2 .woff2
 

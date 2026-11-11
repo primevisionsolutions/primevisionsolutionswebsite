@@ -5,7 +5,7 @@
 $svc = [
 
 'web' => [
- 'title'  => 'Création de site internet professionnel | Prime Vision Solutions',
+ 'title'  => 'Création de site internet professionnel | Prime Vision',
  'desc'   => 'Agence de création de site internet professionnel pour TPE et PME : site vitrine sur mesure, mobile-first, rédaction et SEO technique. Devis gratuit.',
  'h1'     => 'Création de site internet professionnel pour TPE et PME',
  'h2'     => 'Un site vitrine sur mesure conçu pour générer des demandes de contact',
@@ -40,7 +40,7 @@ $svc = [
 ],
 
 'shop' => [
- 'title'  => 'Création de boutique en ligne e-commerce | Prime Vision Solutions',
+ 'title'  => 'Création de boutique en ligne e-commerce | Prime Vision',
  'desc'   => 'Création de boutique en ligne sur mesure pour TPE et PME : catalogue produits, paiement sécurisé, livraisons et gestion des commandes. Devis sans engagement.',
  'h1'     => 'Création de boutique en ligne pour TPE et PME',
  'h2'     => 'Un site e-commerce fluide pour vos clients et simple à gérer au quotidien',
@@ -180,7 +180,7 @@ $svc = [
 
 'maint' => [
  'title'  => 'Maintenance de site web, sécurité & DevOps | Prime Vision',
- 'desc'   => 'Maintenance de site web, sécurité et services DevOps pour PME : sauvegardes, surveillance 24/7, déploiement automatisé et évolutions mensuelles sans engagement.',
+ 'desc'   => 'Maintenance de site web, sécurité et DevOps pour PME : sauvegardes, surveillance 24/7, déploiement automatisé et évolutions mensuelles sans engagement.',
  'h1'     => 'Maintenance de site web, sécurité et accompagnement DevOps',
  'h2'     => 'Des outils rapides, sauvegardés, surveillés et déployés dans les règles de l’art',
  'imgAlt' => 'Maintenance technique, sécurité, sauvegardes et supervision DevOps de site web',
@@ -213,8 +213,8 @@ $svc = [
 ],
 
 'mobile' => [
- 'title'  => 'Développement application mobile iOS, Android & Cross-plateforme | Prime Vision',
- 'desc'   => 'Création d’applications mobiles iOS, Android et cross-plateforme (Flutter, React Native) pour TPE et PME : UX mobile, API, mode hors-ligne et publication stores.',
+ 'title'  => 'Application mobile iOS et Android sur mesure | Prime Vision',
+ 'desc'   => 'Applications mobiles iOS, Android et cross-plateforme (Flutter, React Native) pour TPE et PME : UX mobile, API, mode hors ligne, publication stores.',
  'h1'     => 'Développement d’applications mobiles iOS, Android et cross-plateforme',
  'h2'     => 'Une application mobile fluide dans la poche de vos clients ou de vos équipes terrain',
  'imgAlt' => 'Développement d’application mobile iOS et Android cross-plateforme pour entreprise',
@@ -248,8 +248,8 @@ $svc = [
 ],
 
 'data' => [
- 'title'  => 'Data Science, Ingénierie & Intégration de Données (BI, ETL, IA) | Prime Vision',
- 'desc'   => 'Analyse, intégration et ingénierie des données pour PME : pipelines ETL, entrepôt de données, tableaux de bord BI temps réel et modèles prédictifs Data Science.',
+ 'title'  => 'Data Science, BI et ingénierie des données | Prime Vision',
+ 'desc'   => 'Analyse et ingénierie des données pour PME : pipelines ETL, entrepôt de données, tableaux de bord BI en temps réel et modèles prédictifs.',
  'h1'     => 'Analyse, intégration et ingénierie des données (Data Science & BI)',
  'h2'     => 'Transformez vos données dispersées en indicateurs fiables et en décisions rentables',
  'imgAlt' => 'Plateforme d’ingénierie des données, pipeline ETL, Business Intelligence et Data Science',

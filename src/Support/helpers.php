@@ -78,6 +78,18 @@ function social_icon(string $k): string {
   ];
   return '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false">'.($p[$k] ?? '').'</svg>';
 }
+/** Coupe un texte au dernier mot entier pour tenir dans $max caractères (titres et méta-descriptions). */
+function seo_trim(string $s, int $max, string $ellipsis = '…'): string {
+  $s = trim((string)preg_replace('/\s+/u', ' ', $s));
+  if (mb_strlen($s) <= $max) return $s;
+  $cut = mb_substr($s, 0, $max - mb_strlen($ellipsis) + 1);
+  $sp = mb_strrpos($cut, ' ');
+  if ($sp !== false && $sp > $max * 0.6) $cut = mb_substr($cut, 0, $sp);
+  else $cut = mb_substr($cut, 0, $max - mb_strlen($ellipsis));
+  // Pas de titre qui se termine par « pour un », « de la »… : on retire les petits mots en fin de coupe.
+  $cut = (string)preg_replace('/(?:\s+(?:un|une|des?|du|la|le|les|pour|et|ou|à|au|aux|en|par|sur|avec|d’|l’|d\'|l\'))+$/iu', '', rtrim($cut, " ,;:–—-·|"));
+  return rtrim($cut, " ,;:–—-·|").$ellipsis;
+}
 function euro(int $n): string { return number_format($n, 0, ',', "\u{202F}").' €'; }
 
 function turnstile_verify(string $token): bool {

@@ -17,7 +17,7 @@ $scL = static fn(string $fr, string $en, string $it): string => match ($scLang) 
 $page          = 'configurateur-style';
 $canonicalPath = '/configurateur-style';
 $webType       = 'WebApplication';
-$title         = t('sc.seo.title', 'Configurateur de Style Web — Composez votre futur site en direct | '.SITE);
+$title         = t('sc.seo.title', 'Configurateur de style web en direct | Prime Vision');
 $desc          = t('sc.seo.desc', 'Personnalisez l’ambiance, la palette, la typographie, le menu et les fonctionnalités de votre futur site internet (avis Google, galerie, RDV, chatbot IA) avec régénération aléatoire et aperçu réaliste en temps réel.');
 $extraCss      = ['/assets/css/style-configurator.css'];
 $extraJs       = ['/assets/js/style-configurator.js'];

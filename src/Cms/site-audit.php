@@ -257,7 +257,9 @@ function pvs_audit_http_get(string $url, int $timeoutSec = 7, int $maxBytes = 15
 
       // Si échec lié au dépassement volontaire de maxBytes mais qu'on a déjà reçu un statut 200 et le HTML, c'est OK
       if ($errno !== 0 && !($errno === CURLE_WRITE_ERROR && $status > 0 && $body !== '')) {
-        return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => (int)round((microtime(true) - $totalStart) * 1000), 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => $errStr !== '' ? $errStr : $L('Connexion au serveur impossible.', 'Could not connect to the remote server.', 'Impossibile connettersi al server remoto.')];
+        // Détail technique (IP, port, erreur TLS…) journalisé côté serveur uniquement, jamais renvoyé au visiteur.
+        if ($errStr !== '') error_log('[audit] cURL '.$errno.' sur '.$host.' : '.$errStr);
+        return ['ok' => false, 'status' => 0, 'final_url' => $currentUrl, 'ttfb_ms' => 0, 'total_ms' => (int)round((microtime(true) - $totalStart) * 1000), 'headers' => [], 'body' => '', 'size_bytes' => 0, 'redirects' => $redirects, 'error' => $L('Connexion au serveur impossible.', 'Could not connect to the remote server.', 'Impossibile connettersi al server remoto.')];
       }
     } else {
       // Épinglage de l'IP résolue ($pubIp) pour éliminer tout risque de DNS Rebinding TOCTOU sans cURL

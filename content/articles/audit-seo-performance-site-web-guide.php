@@ -9,7 +9,7 @@ return [
   'img'      => 'svc-web',
   'imgAlt'   => 'Audit technique SEO, vitesse de chargement et Core Web Vitals d’un site internet d’entreprise',
   'short'    => 'Audit SEO & performance web',
-  'title'    => 'Audit SEO et performance web : les 12 points qui bloquent vos demandes de devis',
+  'title'    => 'Audit SEO et performance : 12 points qui freinent vos devis',
   'h1'       => 'Audit SEO, vitesse et sécurité : comment savoir pourquoi votre site web génère trop peu de contacts',
   'desc'     => 'Votre site internet attire peu de visiteurs ou convertit mal ? Méthode complète d’audit SEO technique, Core Web Vitals, sécurité HTTPS/RGPD et parcours de conversion.',
   'keywords' => ['audit seo site web', 'performance site internet', 'core web vitals pme', 'améliorer vitesse site google', 'audit gratuit site internet'],

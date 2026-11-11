@@ -1,6 +1,6 @@
 <?php
 $page  = 'privacy';
-$title = t('prv.seo.title', 'Politique de confidentialité (RGPD) | Prime Vision Solutions');
+$title = t('prv.seo.title', 'Politique de confidentialité (RGPD) | Prime Vision');
 $desc  = t('prv.seo.desc', 'Découvrez comment Prime Vision Solutions traite et protège vos données personnelles (devis, newsletter, cookies nécessaires) et comment exercer vos droits RGPD.');
 $prvLang = pvs_current_lang();
 include TEMPLATES_PATH.'/header.php';

@@ -1,6 +1,6 @@
 <?php
 $page  = 'legal';
-$title = t('leg.seo.title', 'Mentions légales | Prime Vision Solutions');
+$title = t('leg.seo.title', 'Mentions légales | Prime Vision');
 $desc  = t('leg.seo.desc', 'Consultez les mentions légales de Prime Vision Solutions : éditeur du site (SIRET, TVA, siège social à Paris), hébergement IONOS et conditions d’utilisation.');
 $legLang = pvs_current_lang();
 include TEMPLATES_PATH.'/header.php';
@@ -23,6 +23,10 @@ include TEMPLATES_PATH.'/header.php';
         <h2>1. Website Publisher</h2>
         <p>The website <strong>primevisionsolutions.fr</strong> is published and operated by <strong>PRIME VISION SOLUTIONS</strong>.</p>
         <dl>
+          <?php if (LEGAL_FORM !== ''): ?><dt>Legal form</dt><dd><?= e(LEGAL_FORM) ?></dd><?php endif; ?>
+          <?php if (LEGAL_CAPITAL !== ''): ?><dt>Share capital</dt><dd><?= e(LEGAL_CAPITAL) ?></dd><?php endif; ?>
+          <?php if (LEGAL_RCS !== ''): ?><dt>Trade register</dt><dd><?= e(LEGAL_RCS) ?></dd><?php endif; ?>
+          <?php if (LEGAL_PUBLISHER !== ''): ?><dt>Publication director</dt><dd><?= e(LEGAL_PUBLISHER) ?></dd><?php endif; ?>
           <dt>Registered office</dt><dd><?= e(ADDR_STREET.', '.ADDR_CITY) ?></dd>
           <dt>SIRET registration number</dt><dd>13049327300010</dd>
           <dt>EU VAT number</dt><dd>FR53130493273</dd>
@@ -65,6 +69,10 @@ include TEMPLATES_PATH.'/header.php';
         <h2>1. Editore del sito</h2>
         <p>Il sito <strong>primevisionsolutions.fr</strong> è edito e gestito da <strong>PRIME VISION SOLUTIONS</strong>.</p>
         <dl>
+          <?php if (LEGAL_FORM !== ''): ?><dt>Forma giuridica</dt><dd><?= e(LEGAL_FORM) ?></dd><?php endif; ?>
+          <?php if (LEGAL_CAPITAL !== ''): ?><dt>Capitale sociale</dt><dd><?= e(LEGAL_CAPITAL) ?></dd><?php endif; ?>
+          <?php if (LEGAL_RCS !== ''): ?><dt>Registro delle imprese</dt><dd><?= e(LEGAL_RCS) ?></dd><?php endif; ?>
+          <?php if (LEGAL_PUBLISHER !== ''): ?><dt>Direttore della pubblicazione</dt><dd><?= e(LEGAL_PUBLISHER) ?></dd><?php endif; ?>
           <dt>Sede legale</dt><dd><?= e(ADDR_STREET.', '.ADDR_CITY) ?></dd>
           <dt>Numero SIRET</dt><dd>13049327300010</dd>
           <dt>Partita IVA intracomunitaria</dt><dd>FR53130493273</dd>
@@ -107,6 +115,10 @@ include TEMPLATES_PATH.'/header.php';
         <h2>1. Éditeur du site</h2>
         <p>Le site <strong>primevisionsolutions.fr</strong> est exploité par <strong>PRIME VISION SOLUTIONS</strong>.</p>
         <dl>
+          <?php if (LEGAL_FORM !== ''): ?><dt>Forme juridique</dt><dd><?= e(LEGAL_FORM) ?></dd><?php endif; ?>
+          <?php if (LEGAL_CAPITAL !== ''): ?><dt>Capital social</dt><dd><?= e(LEGAL_CAPITAL) ?></dd><?php endif; ?>
+          <?php if (LEGAL_RCS !== ''): ?><dt>Immatriculation</dt><dd><?= e(LEGAL_RCS) ?></dd><?php endif; ?>
+          <?php if (LEGAL_PUBLISHER !== ''): ?><dt>Directeur de la publication</dt><dd><?= e(LEGAL_PUBLISHER) ?></dd><?php endif; ?>
           <dt>Siège social</dt><dd><?= e(ADDR_STREET.', '.ADDR_CITY) ?></dd>
           <dt>SIRET</dt><dd>13049327300010</dd>
           <dt>Numéro de TVA intracommunautaire</dt><dd>FR53130493273</dd>

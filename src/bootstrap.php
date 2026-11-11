@@ -39,6 +39,11 @@ define('ADDR_STREET', $siteCfg['street'] ?? $siteDefaults['street']);
 define('ADDR_CITY',   $siteCfg['city']   ?? $siteDefaults['city']);
 // Données structurées : adresse envoyée à Google uniquement si le siège est confirmé (réglage /admin).
 define('SCHEMA_WITH_ADDRESS', !empty($siteCfg['schema_address']));
+// Mentions légales obligatoires (LCEN art. 6) : renseignées dans /admin « Coordonnées et accès ».
+define('LEGAL_FORM',      (string)($siteCfg['legal_form'] ?? ($siteDefaults['legal_form'] ?? '')));
+define('LEGAL_CAPITAL',   (string)($siteCfg['legal_capital'] ?? ($siteDefaults['legal_capital'] ?? '')));
+define('LEGAL_RCS',       (string)($siteCfg['legal_rcs'] ?? ($siteDefaults['legal_rcs'] ?? '')));
+define('LEGAL_PUBLISHER', (string)($siteCfg['legal_publisher'] ?? ($siteDefaults['legal_publisher'] ?? '')));
 
 $social = [];
 foreach ($siteDefaults['social'] as $k => [$label, $url]) $social[$k] = [$label, $siteCfg[$k] ?? $url];

@@ -2,6 +2,8 @@
 // Tableau de bord : fonctions communes (session, protection CSRF, mise en page, nettoyage du HTML).
 require_once dirname(__DIR__, 2).'/src/bootstrap.php';
 require_once __DIR__.'/users.php';
+require_once __DIR__.'/totp.php';
+require_once SRC_PATH.'/Support/images.php';
 
 define('ROOT', PUBLIC_PATH);
 header('X-Robots-Tag: noindex, nofollow'); header('Cache-Control: no-store'); header('X-Frame-Options: DENY');
@@ -462,6 +464,7 @@ function head(string $t, string $on = '', string $sub = ''): void {
       'users'     => ['Comptes utilisateurs',  '/admin/users.php',     'user'],
       'catalog'   => ['Services et tarifs',    '/admin/catalog.php',   'tag'],
       'settings'  => ['Coordonnées et accès',  '/admin/settings.php',  'cog'],
+      'security'  => ['Double authentification', '/admin/security.php', 'shield'],
     ],
   ];
   $me = current_admin();
@@ -481,7 +484,7 @@ function head(string $t, string $on = '', string $sub = ''): void {
 <link rel="stylesheet" href="/assets/vendor/quill/quill.snow.css?v=<?= filemtime(PUBLIC_PATH.'/assets/vendor/quill/quill.snow.css') ?>">
 <link rel="stylesheet" href="/assets/css/admin-editor.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/admin-editor.css') ?>">
 <?php endif; ?>
-<script>try{var __t=localStorage.getItem('pvs-admin-theme');document.documentElement.dataset.theme=__t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<script<?= Security::nonceAttr() ?>>try{var __t=localStorage.getItem('pvs-admin-theme');document.documentElement.dataset.theme=__t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <style><?= ADMIN_CSS ?></style></head><body<?= $in ? '' : ' class="l"' ?>>
 <?php if ($f = flash()): ?><div class="toasts"><div class="toast<?= $f[1] === 'err' ? ' err' : '' ?>" role="status"><?= aico($f[1] === 'err' ? 'alert' : 'check') ?><p><?= h($f[0]) ?></p><button type="button" aria-label="Fermer">×</button></div></div><?php endif; ?>
 <?php if ($in): ?><div class="app">
@@ -524,7 +527,7 @@ function foot(): void {
   echo '</main>';
   if ($in) echo '<p class="pf">Prime Vision Solutions · Administration · '.date('Y').'</p></div></div>';
   ?>
-<script>
+<script<?= Security::nonceAttr() ?>>
 (()=>{
 const $=(s,r=document)=>[...r.querySelectorAll(s)],root=document.documentElement;
 // Thème clair / sombre
