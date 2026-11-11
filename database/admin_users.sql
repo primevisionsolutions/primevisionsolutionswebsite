@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS admin_users (
  name VARCHAR(190) NOT NULL DEFAULT '',
  email VARCHAR(190) NOT NULL UNIQUE,
  password_hash VARCHAR(255) NOT NULL,
+ totp_secret VARCHAR(64) NULL DEFAULT NULL,
+ totp_last_step BIGINT NULL DEFAULT NULL,
  role ENUM('super_admin','editor') NOT NULL DEFAULT 'super_admin',
  is_active TINYINT(1) NOT NULL DEFAULT 1,
  last_login_at DATETIME NULL,

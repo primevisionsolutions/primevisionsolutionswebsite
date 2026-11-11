@@ -321,6 +321,6 @@ include TEMPLATES_PATH.'/header.php'; ?>
 </div></section>
 <?php endif; ?>
 
-<script>window.PVS_CT_I18N=<?= json_encode($ctI18n, JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP) ?>;</script>
+<script<?= Security::nonceAttr() ?>>window.PVS_CT_I18N=<?= json_encode($ctI18n, JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP) ?>;</script>
 <script src="/assets/js/contact.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/contact.js') ?>" defer></script>
 <?php include TEMPLATES_PATH.'/footer.php'; ?>

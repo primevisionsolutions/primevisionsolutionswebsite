@@ -275,7 +275,7 @@ $cssFiles = array_values(array_unique($cssFiles));
 <?php foreach ($cssFiles as $cssRel): $cssDisk = PUBLIC_PATH.$cssRel; if (!is_file($cssDisk)) continue; ?>
 <link rel="stylesheet" href="<?= e($cssRel) ?>?v=<?= filemtime($cssDisk) ?>">
 <?php endforeach; ?>
-<script>document.documentElement.classList.add('js')</script>
+<script<?= Security::nonceAttr() ?>>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <a class="skip" href="#main"><?= e(t('nav.skip', 'Aller au contenu')) ?></a>

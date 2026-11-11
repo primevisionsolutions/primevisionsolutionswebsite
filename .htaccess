@@ -1,7 +1,8 @@
 Options -Indexes -MultiViews
+ErrorDocument 403 /index.php
 
 # Blocage explicite des fichiers et dossiers internes si le domaine pointe par erreur sur la racine du dépôt
-<FilesMatch "(?:^\.|^migrate\.php$|^MANIFEST\.md$|\.(?:sql|md|log|sh|bak|ini|env|example\.php)$)">
+<FilesMatch "(?:^\.(?!well-known$)|^migrate\.php$|^MANIFEST\.md$|\.(?:sql|md|log|sh|bak|ini|env|example\.php)$)">
     Require all denied
 </FilesMatch>
 

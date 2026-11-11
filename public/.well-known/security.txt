@@ -1,0 +1,6 @@
+# Signalement de vulnérabilités - Prime Vision Solutions (RFC 9116)
+Contact: mailto:contact@primevisionsolutions.fr
+Expires: 2027-11-01T00:00:00.000Z
+Preferred-Languages: fr, en, it
+Canonical: https://primevisionsolutions.fr/.well-known/security.txt
+Policy: https://primevisionsolutions.fr/mentions-legales

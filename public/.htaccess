@@ -1,5 +1,8 @@
 Options -MultiViews -Indexes
 DirectoryIndex index.php
+# Accès refusé : page d'erreur du site (réponse 404) au lieu de la page Apache par défaut,
+# sans révéler l'existence de la ressource protégée.
+ErrorDocument 403 /index.php
 # Pas de redirection automatique « dossier -> dossier/ » : quand le domaine pointe sur la racine
 # du dépôt, mod_dir l'enverrait vers l'adresse réécrite (/public/assets/) et exposerait /public.
 DirectorySlash Off
@@ -53,6 +56,10 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [L,QSA]
 
 AddType application/manifest+json .webmanifest
+AddType text/plain .txt
+<Files "security.txt">
+    ForceType "text/plain; charset=utf-8"
+</Files>
 AddType image/webp .webp
 AddType font/woff2 .woff2
 

@@ -550,7 +550,7 @@ admin_lang_tabs(
   </div>
 </form>
 
-<script>
+<script<?= Security::nonceAttr() ?>>
 (() => {
   const inp = document.getElementById('txtFilter');
   const form = document.getElementById('textsForm');

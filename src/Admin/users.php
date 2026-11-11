@@ -98,6 +98,13 @@ function admin_users_ready(): bool {
     if (!isset($cols['updated_at'])) {
       $db->exec("ALTER TABLE admin_users ADD COLUMN updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER created_at");
     }
+    // Double authentification (TOTP) : secret Base32 et dernier pas de temps utilisé (anti-rejeu)
+    if (!isset($cols['totp_secret'])) {
+      $db->exec("ALTER TABLE admin_users ADD COLUMN totp_secret VARCHAR(64) NULL DEFAULT NULL AFTER password_hash");
+    }
+    if (!isset($cols['totp_last_step'])) {
+      $db->exec("ALTER TABLE admin_users ADD COLUMN totp_last_step BIGINT NULL DEFAULT NULL AFTER totp_secret");
+    }
     if (!isset($cols['first_name']) || !isset($cols['last_name'])) {
       foreach ($db->query("SELECT id, name, first_name, last_name FROM admin_users") as $row) {
         if ($row['first_name'] === '' && $row['last_name'] === '' && trim((string)$row['name']) !== '') {
@@ -137,6 +144,9 @@ function admin_user_normalize(array $row): array {
     'initials'      => $initials,
     'email'         => mb_strtolower(trim((string)($row['email'] ?? ''))),
     'password_hash' => (string)($row['password_hash'] ?? ''),
+    'totp_secret'   => (string)($row['totp_secret'] ?? ''),
+    'totp_enabled'  => trim((string)($row['totp_secret'] ?? '')) !== '',
+    'totp_last_step'=> isset($row['totp_last_step']) ? (int)$row['totp_last_step'] : null,
     'role'          => (string)($row['role'] ?? 'super_admin'),
     'is_active'     => (int)($row['is_active'] ?? 1) === 1,
     'last_login_at' => $row['last_login_at'] ?? null,
@@ -287,6 +297,25 @@ function admin_user_delete(int $id, int $currentUserId): array {
   $st->execute(['id' => $id]);
   admin_audit('user.delete', (string)$id, ['email' => $target['email'], 'name' => $target['full_name']]);
   return ['ok' => true, 'msg' => 'Le compte de '.$target['full_name'].' a été supprimé.'];
+}
+
+/** Active (secret Base32) ou désactive (null) la double authentification d'un compte. */
+function admin_user_set_totp(int $id, ?string $secretB32): bool {
+  if ($id <= 0 || !admin_users_ready()) return false;
+  $st = cms_db()->prepare('UPDATE admin_users SET totp_secret = :s, totp_last_step = NULL WHERE id = :id');
+  return $st->execute(['s' => $secretB32, 'id' => $id]);
+}
+
+/** Mémorise le dernier pas TOTP accepté : un même code ne peut pas servir deux fois. */
+function admin_user_totp_used(int $id, int $step): void {
+  if ($id <= 0 || !admin_users_ready()) return;
+  cms_db()->prepare('UPDATE admin_users SET totp_last_step = :s WHERE id = :id')->execute(['s' => $step, 'id' => $id]);
+}
+
+/** Vérifie le mot de passe d'un compte déjà identifié (sans mettre à jour la date de connexion). */
+function admin_user_check_password(int $id, string $password): bool {
+  $user = admin_user_find($id);
+  return $user !== null && $password !== '' && password_verify($password, $user['password_hash']);
 }
 
 function admin_user_authenticate(string $email, string $password): ?array {
