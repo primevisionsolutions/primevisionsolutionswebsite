@@ -1,14 +1,15 @@
 <?php
 require dirname(__DIR__, 2).'/src/Admin/lib.php'; need_login();
-$errs = []; $v = ['email'=>MAIL, 'phone'=>PHONE, 'street'=>ADDR_STREET, 'city'=>ADDR_CITY, 'facebook'=>$social['facebook'][1], 'instagram'=>$social['instagram'][1], 'linkedin'=>$social['linkedin'][1], 'schema_address'=>SCHEMA_WITH_ADDRESS];
+$errs = []; $v = ['email'=>MAIL, 'phone'=>PHONE, 'street'=>ADDR_STREET, 'city'=>ADDR_CITY, 'facebook'=>$social['facebook'][1], 'instagram'=>$social['instagram'][1], 'linkedin'=>$social['linkedin'][1], 'schema_address'=>SCHEMA_WITH_ADDRESS, 'legal_form'=>LEGAL_FORM, 'legal_capital'=>LEGAL_CAPITAL, 'legal_rcs'=>LEGAL_RCS, 'legal_publisher'=>LEGAL_PUBLISHER];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (!csrf_ok()) { flash('Session expirée : réessayez.', 'err'); go('/admin/settings.php'); }
   if (p('op') === 'settings') {
-    foreach (['email','phone','street','city','facebook','instagram','linkedin'] as $k) $v[$k] = p($k);
+    foreach (['email','phone','street','city','facebook','instagram','linkedin','legal_form','legal_capital','legal_rcs','legal_publisher'] as $k) $v[$k] = p($k);
     $v['schema_address'] = !empty($_POST['schema_address']);
     if (!filter_var($v['email'], FILTER_VALIDATE_EMAIL) || preg_match('/[<>"\'\s]/', $v['email'])) $errs[] = 'Adresse e-mail invalide.';
     if (!preg_match('/^[0-9 +().-]{0,25}$/', $v['phone'])) $errs[] = 'Numéro de téléphone invalide (chiffres, espaces, + . - ( ) uniquement).';
     foreach (['street'=>'La rue', 'city'=>'Le code postal et la ville'] as $k => $l) if ($v[$k] === '' || mb_strlen($v[$k]) > 120 || preg_match('/[<>]/', $v[$k])) $errs[] = "$l : valeur obligatoire (120 caractères maximum, sans < ni >).";
+    foreach (['legal_form'=>'Forme juridique', 'legal_capital'=>'Capital social', 'legal_rcs'=>'Immatriculation RCS', 'legal_publisher'=>'Directeur de la publication'] as $k => $l) if (mb_strlen($v[$k]) > 120 || preg_match('/[<>]/', $v[$k])) $errs[] = "$l : 120 caractères maximum, sans < ni >.";
     foreach (['facebook','instagram','linkedin'] as $k) if ($v[$k] !== '' && !preg_match('#^https://[^\s<>"\']+$#', $v[$k])) $errs[] = ucfirst($k).' : indiquez une adresse complète commençant par https:// (ou laissez vide pour masquer l’icône).';
     if (!$errs) { if (cms_save('settings.json', $v)) { flash('Coordonnées enregistrées : elles sont mises à jour sur tout le site.'); go('/admin/settings.php'); } $errs[] = 'Écriture impossible dans le dossier data/ : vérifiez ses droits.'; }
   } elseif (p('op') === 'password') {
@@ -33,6 +34,10 @@ head('Coordonnées et accès', 'settings'); ?>
 <div><label>Téléphone <small>facultatif</small><input type="tel" name="phone" value="<?= h($v['phone']) ?>"></label></div></div>
 <div class="row"><div><label>Rue<input name="street" value="<?= h($v['street']) ?>" required></label></div><div><label>Code postal, ville, pays<input name="city" value="<?= h($v['city']) ?>" required></label></div></div>
 <label><input type="checkbox" name="schema_address" value="1"<?= $v['schema_address'] ? ' checked' : '' ?>>Cette adresse est un siège réel et vérifiable : l’envoyer à Google (données structurées)</label>
+<h2 style="margin-top:1.4rem">Mentions légales <small>(obligatoires pour une société : loi LCEN, art. 6)</small></h2>
+<p class="mut">Affichées sur la page Mentions légales dès qu’elles sont renseignées (figurent sur votre extrait Kbis).</p>
+<div class="row"><div><label>Forme juridique <small>ex. SAS, SARL</small><input name="legal_form" value="<?= h($v['legal_form']) ?>" maxlength="120"></label></div><div><label>Capital social <small>ex. 1 000 €</small><input name="legal_capital" value="<?= h($v['legal_capital']) ?>" maxlength="120"></label></div></div>
+<div class="row"><div><label>Immatriculation <small>ex. RCS Paris 130 493 273</small><input name="legal_rcs" value="<?= h($v['legal_rcs']) ?>" maxlength="120"></label></div><div><label>Directeur ou directrice de la publication<input name="legal_publisher" value="<?= h($v['legal_publisher']) ?>" maxlength="120"></label></div></div>
 <h2 style="margin-top:1.4rem">Réseaux sociaux <small>(vide = icône masquée)</small></h2>
 <label>Facebook<input name="facebook" value="<?= h($v['facebook']) ?>" placeholder="https://"></label><label>Instagram<input name="instagram" value="<?= h($v['instagram']) ?>" placeholder="https://"></label><label>LinkedIn<input name="linkedin" value="<?= h($v['linkedin']) ?>" placeholder="https://"></label>
 <div class="bar"><button class="btn">Enregistrer</button></div></form>

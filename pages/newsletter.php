@@ -132,7 +132,7 @@ if ($a === 'confirm' || $a === 'unsub') {
 }
 
 $page = 'newsletter';
-$title = t('nl.seo.title', 'Newsletter | Prime Vision Solutions');
+$title = t('nl.seo.title', 'Newsletter | Prime Vision');
 $desc = t('nl.seo.desc', 'Inscrivez-vous à la newsletter de Prime Vision Solutions : conseils web, e-commerce et IA pour TPE et PME.');
 $crumbTrail = [['Newsletter', 'https://primevisionsolutions.fr/newsletter']];
 include TEMPLATES_PATH.'/header.php'; ?>

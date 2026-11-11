@@ -17,7 +17,7 @@ $diaL = static fn(string $fr, string $en, string $it): string => match ($diaLang
 $page          = 'demo-ia';
 $canonicalPath = '/demo-ia';
 $webType       = 'WebApplication';
-$title         = t('dia.seo.title', 'Démo Chatbot IA Métier : testez 4 assistants par secteur | Prime Vision');
+$title         = t('dia.seo.title', 'Démo chatbot IA : testez 4 assistants métier | Prime Vision');
 $desc          = t('dia.seo.desc', 'Testez en direct dans un smartphone comment un chatbot IA sur mesure qualifie vos chantiers BTP, prend vos rendez-vous de cabinet, conseille vos clients e-commerce ou filtre vos demandes B2B 24h/24.');
 $extraCss      = ['/assets/css/demo-ia.css'];
 

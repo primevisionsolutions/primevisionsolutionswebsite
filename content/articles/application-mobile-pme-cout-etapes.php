@@ -9,7 +9,7 @@ return [
   'img'      => 'svc-mobile',
   'imgAlt'   => 'Application mobile professionnelle sur smartphone iOS et Android pour une PME',
   'short'    => 'Application mobile PME : coût et étapes',
-  'title'    => 'Application mobile pour PME : coût réel, technologies et étapes clés',
+  'title'    => 'Application mobile PME : coût, technologies et étapes',
   'h1'       => 'Créer une application mobile pour votre PME : quel budget et quelle technologie choisir ?',
   'desc'     => 'Combien coûte une application mobile iOS et Android pour une PME ? Comparatif PWA, Flutter / React Native et natif, délais, publication sur les stores et erreurs à éviter.',
   'keywords' => ['application mobile pme', 'prix application mobile ios android', 'créer une application mobile entreprise', 'flutter vs react native', 'développement application mobile sur mesure'],

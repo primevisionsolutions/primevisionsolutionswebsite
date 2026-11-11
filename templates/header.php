@@ -47,7 +47,7 @@ $noIndex = !empty($noindex) || $is404 || ($page === 'newsletter');
 $baseCanonical = 'https://primevisionsolutions.fr'.($canonicalPath ?? $seoPaths[$page] ?? '/');
 $canonical = pvs_canonical_for_lang($baseCanonical, $curLang);
 $schemaLang = pvs_bcp47_lang($curLang);
-$seoDescription = $desc ?? '';
+$seoDescription = seo_trim((string)($desc ?? ''), 158); // Google tronque au-delà de ~158 caractères
 $seoTitle = $title ?? SITE;
 $ogImg = $ogImage ?? 'https://primevisionsolutions.fr/assets/img/og-image.png';
 $ogAlt = $ogImageAlt ?? match ($curLang) {
@@ -146,6 +146,11 @@ try {
       'addressLocality' => trim(preg_replace(['/\d{5}/', '/,.*$/'], '', ADDR_CITY)),
       'addressCountry'  => 'FR',
     ];
+    // Lien Google Maps de l'adresse (SEO local : rattachement de l'entreprise à son adresse)
+    $schema['hasMap'] = 'https://www.google.com/maps/search/?api=1&query='.rawurlencode(ADDR_STREET.', '.ADDR_CITY);
+  }
+  if (LEGAL_RCS !== '') {
+    $schema['identifier'] = [$schema['identifier'], ['@type' => 'PropertyValue', 'propertyID' => 'RCS', 'value' => LEGAL_RCS]];
   }
   $pageTypes = ['about' => 'AboutPage', 'contact' => 'ContactPage'];
   $crumbLabels = [

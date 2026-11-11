@@ -9,7 +9,7 @@ return [
   'img'      => 'svc-data',
   'imgAlt'   => 'Tableau de bord décisionnel Business Intelligence affichant les KPI d’une PME en temps réel',
   'short'    => 'Tableaux de bord BI pour PME',
-  'title'    => 'Tableaux de bord BI pour PME : automatiser vos KPI et sortir d’Excel',
+  'title'    => 'Tableaux de bord BI pour PME : sortir d’Excel | Prime Vision',
   'h1'       => 'Tableaux de bord BI en PME : comment piloter votre marge et votre trésorerie sans ressaisie Excel',
   'desc'     => 'Pourquoi et comment remplacer vos fichiers Excel dispersés par un tableau de bord Business Intelligence connecté à votre CRM, facturation et e-commerce : étapes, KPI et budget.',
   'keywords' => ['tableau de bord bi pme', 'business intelligence entreprise', 'automatiser reporting excel', 'pipeline etl data warehouse pme', 'indicateurs kpi direction'],
