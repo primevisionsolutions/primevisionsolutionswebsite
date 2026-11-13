@@ -16,6 +16,8 @@ declare(strict_types=1);
  *   php scripts/migrate-seo-a4-titles.php --execute   (écriture)
  */
 
+if (PHP_SAPI !== 'cli' && PHP_SAPI !== 'phpdbg') { http_response_code(404); exit; }
+
 const MIGRATION_A4_VERSION = '2026_11_13_04_seo_a4_titles';
 
 $execute = in_array('--execute', $argv ?? [], true);
