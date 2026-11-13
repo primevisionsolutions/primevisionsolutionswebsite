@@ -173,6 +173,11 @@ return [
     'home.cta.btn1' => 'Richiedi un preventivo',
     'home.cta.btn2' => 'Vedi il listino completo',
     'home.clients.h2' => 'Ci hanno scelto',
+    'home.reassure.h2' => 'Ingegneria del software in Francia & stack tecnologico consolidato',
+    'home.reassure.tech_label' => 'Tecnologie padroneggiate',
+    'home.reassure.tech_list' => 'Symfony, Angular, Flutter, React Native, Power BI',
+    'home.reassure.company' => 'Società francese registrata, SIRET 130 493 273',
+    'home.reassure.office' => 'Uffici: 25 rue de Ponthieu, 75008 Paris',
 
     /* ================= ABOUT (48) ================= */
     'about.seo.title' => 'Chi Siamo — Prime Vision Solutions | Agenzia Web, Mobile, Data & IA a Parigi',

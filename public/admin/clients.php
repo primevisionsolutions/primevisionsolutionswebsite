@@ -1,15 +1,43 @@
 <?php
 require dirname(__DIR__, 2).'/src/Admin/lib.php'; need_login();
 $raw = cms_json('clients.json'); $items = $raw['items'] ?? []; $title = ($raw['title'] ?? '') ?: 'Ils nous font confiance';
+$trust = pvs_trust_settings();
 $dir = ROOT.'/assets/img/clients'; $errs = [];
-function cl_save(string $title, array $items): bool { return cms_save('clients.json', ['title'=>$title, 'items'=>array_values($items)]); }
+$rLang = strtolower(trim((string)($_GET['rlang'] ?? $_POST['rlang'] ?? 'fr')));
+if (!in_array($rLang, ['fr', 'en', 'it'], true)) $rLang = 'fr';
+
+function cl_save(string $title, array $items): bool {
+  $cur = cms_json('clients.json');
+  $enabled = array_key_exists('enabled', $cur) ? (bool)$cur['enabled'] : pvs_trust_settings()['show_clients'];
+  return cms_save('clients.json', ['enabled'=>$enabled, 'title'=>$title, 'items'=>array_values($items)]);
+}
 function cl_idx(array $items, string $id): int { foreach ($items as $i => $c) if (($c['id'] ?? '') === $id) return $i; return -1; }
 function cl_rm(string $dir, string $id): void { foreach (glob("$dir/c-$id.*") ?: [] as $f) @unlink($f); }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (!csrf_ok()) { flash('Session expirée : réessayez.', 'err'); go('/admin/clients.php'); }
   $op = p('op'); $id = p('id'); $i = preg_match('/^[a-f0-9]{8}$/', $id) ? cl_idx($items, $id) : -1;
-  if ($op === 'title') {
+  if ($op === 'toggles') {
+    $ok = pvs_save_trust_settings([
+      'show_clients'     => !empty($_POST['show_clients']),
+      'show_reassurance' => !empty($_POST['show_reassurance']),
+    ]);
+    if ($ok) { flash('Réglages d’affichage de la page d’accueil enregistrés.'); go('/admin/clients.php?rlang='.urlencode($rLang)); }
+    $errs[] = 'Écriture impossible dans la configuration : vérifiez la base ou les droits de storage/data/.';
+  } elseif ($op === 'reassurance_texts') {
+    $entries = [
+      'home.reassure.h2'         => pvs_clean_plain_text((string)($_POST['reassure_h2'] ?? ''), false, 110),
+      'home.reassure.tech_label' => pvs_clean_plain_text((string)($_POST['reassure_tech_label'] ?? ''), false, 70),
+      'home.reassure.tech_list'  => pvs_clean_plain_text((string)($_POST['reassure_tech_list'] ?? ''), false, 260),
+      'home.reassure.company'    => pvs_clean_plain_text((string)($_POST['reassure_company'] ?? ''), false, 140),
+      'home.reassure.office'     => pvs_clean_plain_text((string)($_POST['reassure_office'] ?? ''), false, 140),
+    ];
+    if (pvs_save_site_texts($rLang, $entries)) {
+      flash('Contenu du bandeau de réassurance ('.strtoupper($rLang).') enregistré.');
+      go('/admin/clients.php?rlang='.urlencode($rLang));
+    }
+    $errs[] = 'Impossible d’enregistrer les textes du bandeau de réassurance.';
+  } elseif ($op === 'title') {
     $t = p('title');
     if ($t === '' || mb_strlen($t) > 80 || preg_match('/[<>]/', $t)) $errs[] = 'Titre invalide (80 caractères maximum, sans < ni >).';
     elseif (cl_save($t, $items)) { flash('Titre enregistré.'); go('/admin/clients.php'); }
@@ -74,9 +102,59 @@ if ($cur): $isNew = !empty($cur['_new']); head($isNew ? 'Nouveau client' : 'Modi
 <div class="bar"><button class="btn">Enregistrer</button><a class="btn alt" href="/admin/clients.php">Annuler</a></div></form>
 <?php foot(); exit; endif;
 
-head('Logos clients', 'clients'); ?>
+head('Logos clients & Réassurance', 'clients');
+$flatDefs = pvs_texts_flat_defs();
+$rDbTexts = pvs_db_texts_for_lang($rLang);
+$rVal = static function (string $key) use ($rLang, $rDbTexts, $flatDefs): string {
+  if (isset($rDbTexts[$key]) && $rDbTexts[$key] !== '') return $rDbTexts[$key];
+  return (string)($flatDefs[$key][$rLang] ?? $flatDefs[$key]['fr'] ?? '');
+};
+?>
 <?php foreach ($errs as $e): ?><p class="fl err" role="alert"><?= h($e) ?></p><?php endforeach; ?>
-<form method="post" class="card"><input type="hidden" name="csrf" value="<?= csrf() ?>"><input type="hidden" name="op" value="title"><label for="t">Titre du bloc sur la page d’accueil</label>
+
+<form method="post" class="card">
+  <input type="hidden" name="csrf" value="<?= csrf() ?>">
+  <input type="hidden" name="op" value="toggles">
+  <input type="hidden" name="rlang" value="<?= h($rLang) ?>">
+  <div class="ch"><h2>Affichage sur la page d’accueil (Confiance &amp; EEAT)</h2></div>
+  <p class="mut">Lorsqu’un bloc est désactivé, aucun code HTML correspondant n’est généré sur la page d’accueil. Les logos et réglages restent intégralement conservés.</p>
+  <label style="display:flex;align-items:center;gap:.6rem;margin:.65rem 0">
+    <input type="checkbox" name="show_clients" value="1"<?= $trust['show_clients'] ? ' checked' : '' ?>>
+    <span><b>Afficher la section « Ils nous font confiance »</b> <span class="tag <?= $trust['show_clients'] ? 't-ok' : 't-warn' ?>"><?= $trust['show_clients'] ? 'Activée' : 'Désactivée' ?></span></span>
+  </label>
+  <label style="display:flex;align-items:center;gap:.6rem;margin:.65rem 0">
+    <input type="checkbox" name="show_reassurance" value="1"<?= $trust['show_reassurance'] ? ' checked' : '' ?>>
+    <span><b>Afficher le bandeau de réassurance</b> <span class="tag <?= $trust['show_reassurance'] ? 't-ok' : 't-warn' ?>"><?= $trust['show_reassurance'] ? 'Activé' : 'Désactivé' ?></span></span>
+  </label>
+  <div class="bar"><button class="btn" type="submit">Enregistrer l’affichage</button></div>
+</form>
+
+<form method="post" class="card">
+  <input type="hidden" name="csrf" value="<?= csrf() ?>">
+  <input type="hidden" name="op" value="reassurance_texts">
+  <input type="hidden" name="rlang" value="<?= h($rLang) ?>">
+  <div class="ch" style="flex-wrap:wrap;gap:.6rem">
+    <h2>Contenu du bandeau de réassurance (FR / EN / IT)</h2>
+    <div class="lang-tabs" role="tablist" aria-label="Langue du bandeau de réassurance" style="margin:0">
+      <?php foreach (['fr'=>'Français', 'en'=>'English', 'it'=>'Italiano'] as $lc => $ll): ?>
+      <a class="lang-tab<?= $rLang === $lc ? ' on' : '' ?>" role="tab" aria-selected="<?= $rLang === $lc ? 'true' : 'false' ?>" href="/admin/clients.php?rlang=<?= h($lc) ?>"><?= pvs_flag_svg($lc, 16) ?><span><?= h($ll) ?></span></a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+  <p class="mut">Renseignez uniquement des informations vraies et vérifiables (technologies réellement maîtrisées, immatriculation SIRET et adresse des bureaux).</p>
+  <div class="row">
+    <div><label>Titre du bandeau (<?= h(strtoupper($rLang)) ?>)<input name="reassure_h2" value="<?= h($rVal('home.reassure.h2')) ?>" maxlength="110"></label></div>
+    <div><label>Libellé des technologies (<?= h(strtoupper($rLang)) ?>)<input name="reassure_tech_label" value="<?= h($rVal('home.reassure.tech_label')) ?>" maxlength="70"></label></div>
+  </div>
+  <label>Technologies maîtrisées <small>séparées par des virgules</small><input name="reassure_tech_list" value="<?= h($rVal('home.reassure.tech_list')) ?>" maxlength="260"></label>
+  <div class="row">
+    <div><label>Mention société &amp; SIRET (<?= h(strtoupper($rLang)) ?>)<input name="reassure_company" value="<?= h($rVal('home.reassure.company')) ?>" maxlength="140"></label></div>
+    <div><label>Adresse des bureaux (<?= h(strtoupper($rLang)) ?>)<input name="reassure_office" value="<?= h($rVal('home.reassure.office')) ?>" maxlength="140"></label></div>
+  </div>
+  <div class="bar"><button class="btn" type="submit">Enregistrer le bandeau (<?= h(strtoupper($rLang)) ?>)</button></div>
+</form>
+
+<form method="post" class="card"><input type="hidden" name="csrf" value="<?= csrf() ?>"><input type="hidden" name="op" value="title"><label for="t">Titre du bloc « Ils nous font confiance » sur la page d’accueil</label>
 <div class="bar" style="margin-top:.3rem"><input id="t" name="title" value="<?= h($title) ?>" maxlength="80" style="flex:1;min-width:240px"><button class="btn">Enregistrer</button></div>
 <p class="mut">Par exemple « Ils nous font confiance » ou « Nos clients ». Le bloc n’apparaît que s’il y a au moins un logo.</p></form>
 <div class="bar" style="margin:0 0 1rem"><a class="btn" href="/admin/clients.php?new=1">+ Ajouter un client</a>
