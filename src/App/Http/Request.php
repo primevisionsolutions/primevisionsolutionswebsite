@@ -26,8 +26,7 @@ final class Request
         public readonly array $cookies = [],
         public readonly array $server = [],
         private readonly ?string $rawBody = null,
-    ) {
-    }
+    ) {}
 
     public static function fromGlobals(): self
     {

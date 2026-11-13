@@ -31,8 +31,7 @@ final class Kernel
         private readonly array $controllers,
         private readonly string $pagesPath,
         private readonly string $basePath = '',
-    ) {
-    }
+    ) {}
 
     public function container(): Container
     {

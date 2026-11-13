@@ -19,8 +19,8 @@ final class KernelTest extends TestCase
     private function kernel(): Kernel
     {
         $container = new Container();
-        $container->set(Router::class, static fn (): Router => new Router(['/' => 'index', '/api' => 'api'], []));
-        $container->set(FakeController::class, static fn (): FakeController => new FakeController());
+        $container->set(Router::class, static fn(): Router => new Router(['/' => 'index', '/api' => 'api'], []));
+        $container->set(FakeController::class, static fn(): FakeController => new FakeController());
 
         return new Kernel($container, ['api' => FakeController::class], '/pages');
     }

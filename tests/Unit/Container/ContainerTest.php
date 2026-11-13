@@ -28,8 +28,8 @@ final class ContainerTest extends TestCase
     public function testFactoryReceivesContainerForDependencies(): void
     {
         $container = new Container();
-        $container->set('dep', static fn (): string => 'valeur');
-        $container->set('svc', static fn (Container $c): string => 'avec '.$c->get('dep'));
+        $container->set('dep', static fn(): string => 'valeur');
+        $container->set('svc', static fn(Container $c): string => 'avec '.$c->get('dep'));
 
         self::assertSame('avec valeur', $container->get('svc'));
     }

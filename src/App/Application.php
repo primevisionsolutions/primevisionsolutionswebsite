@@ -17,7 +17,7 @@ final class Application
     public static function kernel(string $configPath, string $pagesPath, array $context, string $basePath = ''): Kernel
     {
         $container = new Container();
-        $container->set(Container::class, static fn (): Container => $container);
+        $container->set(Container::class, static fn(): Container => $container);
         (require $configPath.'/services.php')($container, $context);
 
         /** @var array<string, class-string<Http\Controller\Controller>> $controllers */

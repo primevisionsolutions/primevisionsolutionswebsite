@@ -16,8 +16,7 @@ final class RouteMatch
         public readonly string $page,
         public readonly array $params = [],
         public readonly ?string $redirect = null,
-    ) {
-    }
+    ) {}
 
     /** @param array<string, string> $params */
     public static function page(string $page, array $params = []): self

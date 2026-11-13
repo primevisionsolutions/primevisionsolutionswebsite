@@ -21,6 +21,5 @@ final class LegacyPage
         public readonly string $file,
         public readonly string $uriPath,
         public readonly array $params,
-    ) {
-    }
+    ) {}
 }

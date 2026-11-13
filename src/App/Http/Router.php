@@ -39,8 +39,7 @@ final class Router
         private readonly array $staticRoutes,
         private readonly array $serviceSlugs,
         private readonly string $basePath = '',
-    ) {
-    }
+    ) {}
 
     public function match(string $uri): RouteMatch
     {

@@ -6,6 +6,4 @@ namespace App\Container;
 
 use RuntimeException;
 
-final class NotFoundException extends RuntimeException
-{
-}
+final class NotFoundException extends RuntimeException {}
