@@ -9,10 +9,14 @@ final class Database
 
     public static function configured(): bool
     {
-        if (self::$checked) return self::$config !== null
-            && !empty(self::$config['db']['host'])
-            && !empty(self::$config['db']['name'])
-            && !empty(self::$config['db']['user']);
+        $hasDb = static fn(?array $cfg): bool => $cfg !== null && (
+            !empty($cfg['db']['dsn']) || (
+                !empty($cfg['db']['host'])
+                && !empty($cfg['db']['name'])
+                && !empty($cfg['db']['user'])
+            )
+        );
+        if (self::$checked) return $hasDb(self::$config);
         self::$checked = true;
         $path = dirname(__DIR__, 2) . '/config/app.php';
         // LOCAL : jamais la base de production. Mode JSON par défaut, ou config/app.local.php si présent.
@@ -23,7 +27,7 @@ final class Database
         $c = require $path;
         if (!is_array($c)) return false;
         self::$config = $c;
-        return !empty($c['db']['host']) && !empty($c['db']['name']) && !empty($c['db']['user']);
+        return $hasDb($c);
     }
 
     public static function config(?string $key = null, mixed $default = null): mixed
@@ -38,12 +42,17 @@ final class Database
         if (self::$connection instanceof PDO) return self::$connection;
         if (!self::configured()) throw new RuntimeException('Base de données non configurée. Complétez config/app.php.');
         $db = self::$config['db'];
-        $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $db['host'], (int)($db['port'] ?? 3306), $db['name']);
-        self::$connection = new PDO($dsn, $db['user'], $db['password'] ?? '', [
+        $opts = [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
-        ]);
+        ];
+        if (!empty($db['dsn'])) {
+            self::$connection = new PDO((string)$db['dsn'], $db['user'] ?? null, $db['password'] ?? null, $opts);
+            return self::$connection;
+        }
+        $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $db['host'], (int)($db['port'] ?? 3306), $db['name']);
+        self::$connection = new PDO($dsn, $db['user'], $db['password'] ?? '', $opts);
         return self::$connection;
     }
 }

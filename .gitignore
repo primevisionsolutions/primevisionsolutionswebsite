@@ -5,6 +5,8 @@ config/app.local.php
 storage/logs/*
 storage/cache/*
 storage/sessions/*
+storage/backups/*
+storage/*.sqlite*
 storage/data/install-key.txt
 storage/data/preview_secret.json
 storage/data/admin.json
@@ -13,4 +15,5 @@ storage/data/careers/
 !storage/logs/.gitkeep
 !storage/cache/.gitkeep
 !storage/sessions/.gitkeep
+!storage/backups/.gitkeep
 *.sql.gz

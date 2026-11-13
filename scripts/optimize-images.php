@@ -7,7 +7,7 @@
 //   php scripts/optimize-images.php --realisations-only
 // Équivalent sans SSH : bouton « Optimiser les images existantes » dans /admin/clients.php.
 declare(strict_types=1);
-if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
+if (PHP_SAPI !== 'cli' && PHP_SAPI !== 'phpdbg') { http_response_code(404); exit; }
 require dirname(__DIR__).'/src/bootstrap.php';
 require_once SRC_PATH.'/Support/images.php';
 
