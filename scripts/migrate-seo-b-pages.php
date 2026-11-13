@@ -12,6 +12,8 @@ declare(strict_types=1);
  *   php scripts/migrate-seo-b-pages.php --execute   (écriture)
  */
 
+if (PHP_SAPI !== 'cli' && PHP_SAPI !== 'phpdbg') { http_response_code(404); exit; }
+
 const MIGRATION_B_VERSION = '2026_11_13_05_seo_b_commercial_pages';
 
 $execute = in_array('--execute', $argv ?? [], true);

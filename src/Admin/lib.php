@@ -23,7 +23,13 @@ const ADMIN_IDLE_TIMEOUT = 7200; // 2 heures d'inactivité maximale
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function p(string $k): string { return trim((string)($_POST[$k] ?? '')); }
 function csrf(): string { return $_SESSION['csrf'] ??= bin2hex(random_bytes(16)); }
-function csrf_ok(): bool { return hash_equals((string)($_SESSION['csrf'] ?? ''), (string)($_POST['csrf'] ?? '')); }
+function csrf_ok(): bool {
+  // Jeton obligatoire : sans cette vérification, hash_equals('', '') accepterait un POST sans jeton
+  // lorsque la session n'en contient pas encore (par exemple juste après la connexion).
+  $expected = (string)($_SESSION['csrf'] ?? '');
+  $given    = (string)($_POST['csrf'] ?? '');
+  return $expected !== '' && $given !== '' && hash_equals($expected, $given);
+}
 function go(string $u): void { header('Location: '.(strpos($u, '/') === 0 ? PVS_BASE : '').$u); exit; }
 function flash(?string $m = null, string $t = 'ok') {
   if ($m !== null) { $_SESSION['fl'] = [$m, $t]; return null; }
