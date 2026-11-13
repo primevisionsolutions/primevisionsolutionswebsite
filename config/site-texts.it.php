@@ -151,6 +151,7 @@ return [
     'home.blog.next' => 'Articoli successivi',
     'home.blog.read' => 'Leggi l’articolo',
     'home.blog.all' => 'Vedi tutte le guide',
+    'home.reassure.text' => 'Tecnologie: Symfony · Angular · Flutter · React Native · Power BI — Società registrata in Francia, SIRET 130 493 273 — Uffici: 25 rue de Ponthieu, 75008 Paris',
     'home.rz.kicker' => 'Portfolio',
     'home.rz.h2_1' => 'Progetti concreti,',
     'home.rz.h2_2' => 'progettati per durare.',

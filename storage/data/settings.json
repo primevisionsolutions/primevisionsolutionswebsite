@@ -8,5 +8,6 @@
     "linkedin": "https://www.linkedin.com/company/prime-vision-solutions-france",
     "schema_address": true,
     "show_clients": false,
+    "show_reassurance": true,
     "show_prototype_notice": true
 }
