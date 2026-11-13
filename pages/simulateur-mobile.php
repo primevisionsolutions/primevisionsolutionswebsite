@@ -17,7 +17,7 @@ $msL = static fn(string $fr, string $en, string $it): string => match ($msimLang
 $page          = 'simulateur-mobile';
 $canonicalPath = '/simulateur-mobile';
 $webType       = 'WebApplication';
-$title         = t('msim.seo.title', 'Simulateur d’application mobile iOS et Android | Prime Vision');
+$title         = t('msim.seo.title', 'Simulateur d’application mobile sur mesure | Prime Vision');
 $desc          = t('msim.seo.desc', 'Configurez votre application mobile iOS, Android ou cross-plateforme (Flutter / React Native) en direct : aperçu interactif sur smartphone, choix des modules, délais et budget HT.');
 $extraCss      = ['/assets/css/mobile-simulator.css'];
 $extraJs       = ['/assets/js/mobile-simulator.js'];

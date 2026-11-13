@@ -2,7 +2,7 @@
 // Article de blog. Les prix « Prime Vision » sont lus dans config.php : ils restent donc identiques à ceux de /tarifs.
 return [
   'slug'     => 'application-sur-mesure-entreprise',
-  'title'    => 'Application sur mesure pour entreprise : le guide | Prime Vision',
+  'title'    => 'Application sur mesure en entreprise : guide | Prime Vision',
   'h1'       => 'Application sur mesure : quand remplacer vos tableurs par un outil métier ?',
   'short'    => 'Application sur mesure pour entreprise',
   'desc'     => 'Application sur mesure pour entreprise : signes que vos tableurs ne suffisent plus, exemples d’outils métiers, prototype d’abord, budget et propriété du code.',

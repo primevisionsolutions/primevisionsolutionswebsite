@@ -2,7 +2,7 @@
 // Article de blog. Les prix « Prime Vision » sont lus dans config.php : ils restent donc identiques à ceux de /tarifs.
 return [
   'slug'     => 'prix-site-internet-tpe-pme',
-  'title'    => 'Prix d’un site internet pour TPE et PME en 2026 | Prime Vision',
+  'title'    => 'Prix d’un site internet TPE et PME en 2026 | Prime Vision',
   'h1'       => 'Combien coûte un site internet pour une TPE ou une PME en 2026 ?',
   'short'    => 'Prix d’un site internet pour une TPE ou une PME',
   'desc'     => 'Site vitrine, e-commerce, sur mesure : fourchettes de prix, coûts cachés et conseils pour comparer vos devis et choisir un site adapté à votre budget.',

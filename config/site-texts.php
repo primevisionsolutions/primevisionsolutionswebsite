@@ -168,7 +168,7 @@ return [
       'groups' => [
         'Référencement Google (SEO) & Héros principal' => [
           'home.seo.title' => ['label' => 'Titre Google (<title>) · 60 caractères conseillés', 'type' => 'line', 'max' => 120,
-                               'fr' => 'Agence web TPE et PME : sites, applications et IA | Prime Vision',
+                               'fr' => 'Agence web à Paris pour TPE et PME | Prime Vision',
                                'en' => 'Digital Agency for SMBs: Websites, Custom Apps & AI | Prime Vision'],
           'home.seo.desc'  => ['label' => 'Méta-description Google · 150 à 158 caractères conseillés', 'type' => 'area', 'max' => 220,
                                'fr' => 'Agence digitale à Paris pour TPE et PME : création de site internet professionnel, application web sur mesure, boutique en ligne, chatbot IA et automatisation.',
@@ -763,7 +763,7 @@ return [
 
         'Audit gratuit de site (/audit-gratuit)' => [
           'aud.seo.title'  => ['label' => 'Titre Google (<title>) · 60 caractères conseillés', 'type' => 'line', 'max' => 120,
-                               'fr' => 'Audit gratuit de site web : SEO, vitesse, sécurité | Prime Vision',
+                               'fr' => 'Audit de site internet gratuit en ligne | Prime Vision',
                                'en' => 'Free Live Website Audit (SEO, Speed, Security & AI) | Prime Vision'],
           'aud.seo.desc'   => ['label' => 'Méta-description Google · 150 à 158 caractères conseillés', 'type' => 'area', 'max' => 220,
                                'fr' => 'Analysez gratuitement votre site en quelques secondes : score sur 100, vitesse, référencement SEO, sécurité HTTPS, mobile et rapport PDF.',
@@ -804,7 +804,7 @@ return [
                                'fr' => 'Couleurs, typographie, navigation, avis Google, galerie photos, prise de RDV ou bulle IA : façonnez une maquette réaliste de votre site ou laissez le générateur aléatoire vous inspirer.',
                                'en' => 'Colors, typography, header layout, Google reviews, gallery, booking widget or AI chat: craft a realistic live preview or let the randomizer inspire you.'],
           'msim.seo.title' => ['label' => 'Simulateur Mobile : Titre Google (<title>)', 'type' => 'line', 'max' => 120,
-                               'fr' => 'Simulateur d’application mobile iOS et Android | Prime Vision',
+                               'fr' => 'Simulateur d’application mobile sur mesure | Prime Vision',
                                'en' => 'Live iOS & Android Mobile App Simulator & Cost Estimator | Prime Vision'],
           'msim.seo.desc'  => ['label' => 'Simulateur Mobile : Méta-description Google', 'type' => 'area', 'max' => 220,
                                'fr' => 'Configurez votre application iOS, Android ou cross-plateforme (Flutter, React Native) : aperçu interactif, choix des modules, délais et budget HT.',

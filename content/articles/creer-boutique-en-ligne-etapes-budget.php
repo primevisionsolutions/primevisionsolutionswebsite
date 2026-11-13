@@ -2,7 +2,7 @@
 // Article de blog. Les prix « Prime Vision » sont lus dans config.php : ils restent donc identiques à ceux de /tarifs.
 return [
   'slug'     => 'creer-boutique-en-ligne-etapes-budget',
-  'title'    => 'Créer une boutique en ligne : étapes et budget | Prime Vision',
+  'title'    => 'Créer sa boutique en ligne : budget & étapes | Prime Vision',
   'h1'       => 'Créer une boutique en ligne en France : étapes, budget et pièges à éviter',
   'short'    => 'Créer une boutique en ligne : étapes et budget',
   'desc'     => 'Créer une boutique en ligne en France : étapes clés, obligations légales, frais à prévoir et budget réaliste pour une TPE ou une PME qui veut vendre en ligne.',

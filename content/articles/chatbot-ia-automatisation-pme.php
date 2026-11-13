@@ -2,7 +2,7 @@
 // Article de blog. Les prix « Prime Vision » sont lus dans config.php : ils restent donc identiques à ceux de /tarifs.
 return [
   'slug'     => 'chatbot-ia-automatisation-pme',
-  'title'    => 'Chatbot IA et automatisation pour PME : le guide | Prime Vision',
+  'title'    => 'Chatbot IA et automatisation PME : le guide | Prime Vision',
   'h1'       => 'Chatbot IA et automatisation : que peut faire l’IA pour votre PME ?',
   'short'    => 'Chatbot IA et automatisation pour PME',
   'desc'     => 'Chatbot IA pour votre site, automatisation des tâches répétitives : cas d’usage, limites, coût et façon de démarrer pour une TPE ou une PME en France.',

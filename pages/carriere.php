@@ -230,7 +230,7 @@ $siteUrl       = 'https://primevisionsolutions.fr';
 $page          = 'carrieres';
 $canonicalPath = '/carrieres/'.$offer['slug'];
 $noindex       = ($offerFr['status'] ?? 'published') !== 'published';
-$title         = $offer['title'].' — '.$offer['location'].' | '.SITE;
+$title         = careers_seo_title($offer, $curLang);
 $desc          = $offer['summary'] !== '' ? $offer['summary'] : ($offer['title'].' ('.$offer['contract_type'].' · '.$offer['location'].' · '.$offer['work_hours'].')');
 $extraCss      = ['/assets/css/careers.css'];
 $crumbTrail    = [
