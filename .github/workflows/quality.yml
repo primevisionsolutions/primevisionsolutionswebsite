@@ -1,0 +1,53 @@
+name: Qualité (tests, analyse, non-régression)
+
+on:
+  push:
+    branches-ignore:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP 8.3 (version de l'hébergement)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo, pdo_sqlite, pdo_mysql, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Dépendances de développement
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Syntaxe PHP (tous les fichiers)
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+      - name: Style de code (PER-CS)
+        run: composer cs
+
+      - name: Analyse statique (PHPStan)
+        run: composer stan
+
+      - name: Tests unitaires (PHPUnit)
+        run: composer test
+
+      - name: Non-régression (163 routes de la version 1)
+        run: tests/Snapshot/run.sh verify
+
+  compat-php81:
+    name: Compatibilité PHP 8.1 (syntaxe)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+      - run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null

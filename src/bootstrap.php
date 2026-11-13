@@ -13,10 +13,21 @@ define('CONTENT_PATH',   ROOT_PATH.'/content');
 define('STORAGE_PATH',   ROOT_PATH.'/storage');
 define('DATA_DIR',       STORAGE_PATH.'/data');
 
-// Chargement automatique des classes du noyau (src/Core/<Classe>.php)
+// Chargement automatique des classes du noyau historique (src/Core/<Classe>.php)
 spl_autoload_register(static function (string $c): void {
   if (preg_match('/^[A-Za-z0-9_]+$/', $c) && is_file($f = SRC_PATH.'/Core/'.$c.'.php')) require_once $f;
 });
+// Version 2 : classes namespacées App\… (PSR-4, src/App/). L'autoloader de Composer est utilisé s'il est
+// installé ; sinon un chargeur PSR-4 équivalent prend le relais (l'hébergement n'a pas besoin de vendor/).
+if (is_file(ROOT_PATH.'/vendor/autoload.php')) {
+  require_once ROOT_PATH.'/vendor/autoload.php';
+} else {
+  spl_autoload_register(static function (string $c): void {
+    if (!str_starts_with($c, 'App\\')) return;
+    $rel = str_replace('\\', '/', substr($c, 4));
+    if (preg_match('#^[A-Za-z0-9_/]+$#', $rel) && is_file($f = SRC_PATH.'/App/'.$rel.'.php')) require_once $f;
+  });
+}
 
 require_once SRC_PATH.'/Core/base.php';       // PVS_BASE (sous-dossier local uniquement)
 require_once SRC_PATH.'/Core/session.php';    // sessions durcies

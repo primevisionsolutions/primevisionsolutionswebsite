@@ -17,3 +17,8 @@ storage/data/careers/
 !storage/sessions/.gitkeep
 !storage/backups/.gitkeep
 *.sql.gz
+
+# Dépendances Composer (installées par la CI / en local)
+/vendor/
+.phpunit.cache/
+.php-cs-fixer.cache

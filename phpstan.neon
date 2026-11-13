@@ -1,0 +1,9 @@
+# Analyse statique : le code de la version 2 (src/App) est analysé au niveau 8.
+# Le code historique (src/Core, src/Cms, pages…) sera ajouté au périmètre au fil de sa migration.
+parameters:
+    level: 8
+    paths:
+        - src/App
+        - tests/Unit
+    bootstrapFiles:
+        - tests/phpstan-bootstrap.php
