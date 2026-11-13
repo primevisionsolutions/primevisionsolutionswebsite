@@ -11,6 +11,7 @@ function cms_key(string $f): string {
   if ($f === 'admin.json') return 'admin';
   if ($f === 'attempts.json') return 'attempts';
   if ($f === 'hidden.json') return 'hidden';
+  if ($f === 'published_seeds.json') return 'published_seeds';
   if ($f === 'seo_links.json') return 'seo_links';
   if ($f === 'article_meta.json') return 'article_meta';
   if ($f === 'team_authors.json') return 'team_authors';
@@ -42,6 +43,7 @@ function cms_save(string $f, array $d): bool {
         : 'INSERT INTO cms_records (record_key, record_value, updated_at) VALUES (:k, :v, NOW()) ON DUPLICATE KEY UPDATE record_value = VALUES(record_value), updated_at = NOW()';
       $st = $db->prepare($sql);
       $ok = $st->execute(['k'=>$key, 'v'=>$json]);
+      unset($GLOBALS['__pvs_blog_cache'], $GLOBALS['__pvs_seo_links_cache']);
       if ($ok && class_exists('HttpCache')) HttpCache::purge();
       return $ok;
     } catch (Throwable $e) { error_log('CMS save failed: '.$e->getMessage()); return false; }
@@ -51,6 +53,7 @@ function cms_save(string $f, array $d): bool {
   $tmp = $p.'.'.bin2hex(random_bytes(4)).'.tmp';
   if (@file_put_contents($tmp, json_encode($d, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT), LOCK_EX) === false) return false;
   $ok = @rename($tmp, $p);
+  unset($GLOBALS['__pvs_blog_cache'], $GLOBALS['__pvs_seo_links_cache']);
   if ($ok && class_exists('HttpCache')) HttpCache::purge();
   return $ok;
 }
@@ -59,12 +62,14 @@ function cms_delete(string $f): bool {
     try {
       $st = cms_db()->prepare('DELETE FROM cms_records WHERE record_key = :k');
       $ok = $st->execute(['k'=>cms_key($f)]);
+      unset($GLOBALS['__pvs_blog_cache'], $GLOBALS['__pvs_seo_links_cache']);
       if ($ok && class_exists('HttpCache')) HttpCache::purge();
       return $ok;
     } catch (Throwable $e) { error_log('CMS delete failed: '.$e->getMessage()); return false; }
   }
   $p = DATA_DIR.'/'.$f;
   $ok = !is_file($p) || @unlink($p);
+  unset($GLOBALS['__pvs_blog_cache'], $GLOBALS['__pvs_seo_links_cache']);
   if ($ok && class_exists('HttpCache')) HttpCache::purge();
   return $ok;
 }
@@ -95,10 +100,36 @@ function cms_records(string $prefix): array {
   return $out;
 }
 function cms_pages(bool $all = false): array {
-  if (cms_db_enabled()) {
-    $out=[]; foreach (cms_records('page:') as $slug=>$p) { if (!isset($p['slug'],$p['title'],$p['body'])) continue; if (!$all && ($p['status']??'published')!=='published') continue; $out[$p['slug']]=$p; } ksort($out); return $out;
+  $out = [];
+  foreach (glob(CONTENT_PATH.'/pages/*.php') ?: [] as $seedFile) {
+    $sp = include $seedFile;
+    if (!is_array($sp) || !isset($sp['slug'], $sp['title'], $sp['body'])) continue;
+    $sp += ['status' => 'draft', 'menu' => false, '_src' => 'code'];
+    if (!$all && ($sp['status'] ?? 'published') !== 'published') continue;
+    $out[(string)$sp['slug']] = $sp;
   }
-  $out=[]; foreach (glob(DATA_DIR.'/pages/*.json') ?: [] as $f) { $p=cms_json('pages/'.basename($f)); if (!isset($p['slug'],$p['title'],$p['body'])) continue; if (!$all && ($p['status']??'published')!=='published') continue; $out[$p['slug']]=$p; } ksort($out); return $out;
+  $stored = cms_db_enabled() ? cms_records('page:') : [];
+  if (!cms_db_enabled()) {
+    foreach (glob(DATA_DIR.'/pages/*.json') ?: [] as $f) {
+      $jp = cms_json('pages/'.basename($f));
+      if (is_array($jp) && isset($jp['slug'])) $stored[(string)$jp['slug']] = $jp;
+    }
+  }
+  foreach ($stored as $slug => $p) {
+    if (!is_array($p) || !isset($p['slug'], $p['title'], $p['body'])) continue;
+    $pSlug = (string)$p['slug'];
+    if (isset($out[$pSlug])) {
+      $p = array_merge($out[$pSlug], $p);
+    }
+    $p['_src'] = 'admin';
+    if (($p['status'] ?? 'published') !== 'published' && !$all) {
+      unset($out[$pSlug]);
+      continue;
+    }
+    $out[$pSlug] = $p;
+  }
+  ksort($out);
+  return $out;
 }
 function pvs_reassurance_default_text(string $lang = 'fr'): string {
   return match (strtolower(trim($lang))) {

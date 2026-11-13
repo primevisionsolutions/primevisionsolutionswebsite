@@ -12,9 +12,17 @@ function art_status(array $a, string $today): string {
   return !empty($a['draft']) ? ($a['_src'] === 'code' ? 'Masqué' : 'Brouillon') : ($a['date'] > $today ? 'Programmé' : 'Publié');
 }
 function set_hidden(string $s, bool $hide): void {
-  $h = cms_json('hidden.json'); $h = array_values(array_diff($h, [$s]));
+  $h = cms_json('hidden.json');
+  if (!is_array($h)) $h = [];
+  $h = array_values(array_diff($h, [$s]));
   if ($hide) $h[] = $s;
   cms_save('hidden.json', $h);
+
+  $ps = cms_json('published_seeds.json');
+  if (!is_array($ps)) $ps = [];
+  $ps = array_values(array_diff($ps, [$s]));
+  if (!$hide) $ps[] = $s;
+  cms_save('published_seeds.json', $ps);
 }
 function art_cover_url(string $imgKey): string {
   if ($imgKey === '') return '';

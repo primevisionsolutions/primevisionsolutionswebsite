@@ -7,12 +7,19 @@ require_once __DIR__.'/cms.php';
 
 // Tous les articles (code + tableau de bord), y compris brouillons, masqués et programmés : utilisé par /admin.
 function blog_all(): array {
-  $list = []; $hidden = cms_json('hidden.json');
-  // Articles historiques PHP : conservés pour compatibilité, convertibles depuis l'administration.
+  $list = [];
+  $hidden = cms_json('hidden.json');
+  if (!is_array($hidden)) $hidden = [];
+  $pubSeeds = cms_json('published_seeds.json');
+  if (!is_array($pubSeeds)) $pubSeeds = [];
+  // Articles historiques et nouveaux brouillons PHP : conservés pour compatibilité, convertibles depuis l'administration.
   foreach (glob(CONTENT_PATH.'/articles/*.php') ?: [] as $f) {
     $a = include $f;
     if (!is_array($a) || !isset($a['slug'], $a['title'], $a['date'], $a['body'])) continue;
-    $a['_src'] = 'code'; $a['draft'] = in_array($a['slug'], $hidden, true); $list[$a['slug']] = $a;
+    $a['_src']  = 'code';
+    $defDraft   = !empty($a['default_draft']);
+    $a['draft'] = in_array($a['slug'], $hidden, true) || ($defDraft && !in_array($a['slug'], $pubSeeds, true));
+    $list[$a['slug']] = $a;
   }
   // Articles éditoriaux depuis MySQL ou JSON de transition.
   $stored = cms_db_enabled() ? cms_records('article:') : cms_records('articles/');
@@ -39,15 +46,15 @@ function blog_all(): array {
 
 // Articles visibles sur le site : ni brouillon ni masqué, date atteinte (une date future programme la publication).
 function blog_articles(?string $lang = null): array {
-  static $cache = [];
   $lang ??= function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr';
-  if (isset($cache[$lang])) return $cache[$lang];
+  if (isset($GLOBALS['__pvs_blog_cache'][$lang])) return $GLOBALS['__pvs_blog_cache'][$lang];
   $list = array_filter(blog_all(), fn($a) => empty($a['draft']) && $a['date'] <= date('Y-m-d'));
   uasort($list, fn($x, $y) => strcmp($y['date'], $x['date']));
   if ($lang !== 'fr' && function_exists('blog_localize_article')) {
     foreach ($list as $k => $a) $list[$k] = blog_localize_article($a, $lang);
   }
-  return $cache[$lang] = $list;
+  $GLOBALS['__pvs_blog_cache'][$lang] = $list;
+  return $list;
 }
 
 function blog_date(string $d, ?string $lang = null): string {
