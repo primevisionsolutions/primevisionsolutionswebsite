@@ -12,6 +12,7 @@ $nav = [
     'realisations' => [t('nav.portfolio', 'Réalisations'), '/realisations'],
     'tarifs'       => [t('nav.pricing', 'Tarifs'), '/tarifs'],
     'blog'         => [t('nav.blog', 'Blog'), '/blog'],
+    'carrieres'    => [t('nav.careers', 'Carrières'), '/carrieres'],
 ];
 foreach (cms_pages() as $cp) {
   if (!empty($cp['menu'])) {
@@ -36,6 +37,7 @@ $seoPaths = [
   'configurateur-style' => '/configurateur-style',
   'simulateur-mobile'   => '/simulateur-mobile',
   'blog'                => '/blog',
+  'carrieres'           => '/carrieres',
   'about'        => '/about',
   'contact'      => '/contact',
   'legal'        => '/mentions-legales',
@@ -163,6 +165,7 @@ try {
     'demo-ia'             => t('ft.link_demo', 'Démo Chatbot Métier'),
     'configurateur-style' => t('ft.link_style', 'Configurateur de Style'),
     'blog'                => t('nav.blog', 'Blog'),
+    'carrieres'           => t('nav.careers', 'Carrières'),
     'about'               => t('nav.about', 'À propos'),
     'contact'             => t('nav.cta', 'Contact'),
     'legal'               => t('leg.h1', 'Mentions légales'),

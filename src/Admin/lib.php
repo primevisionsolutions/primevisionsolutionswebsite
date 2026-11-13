@@ -83,7 +83,7 @@ function need_super_admin(): void {
 // Adresses que le site utilise déjà : une page du tableau de bord ne peut pas les prendre.
 function reserved(string $s): bool {
   global $slugs;
-  return in_array($s, array_merge(['admin','assets','includes','data','blog','sitemap','realisations','newsletter','robots','page','article','service','index','404','diagnostic'], array_values($slugs)), true)
+  return in_array($s, array_merge(['admin','assets','includes','data','blog','sitemap','realisations','carrieres','carriere','newsletter','robots','page','article','service','index','404','diagnostic'], array_values($slugs)), true)
     || route_reserved($s) || is_file(ROOT.'/'.$s.'.php') || file_exists(ROOT.'/'.$s);
 }
 
@@ -171,8 +171,9 @@ function aico(string $n): string {
     'user'   => '<path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     'edit'   => '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
     'trash'  => '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/>',
-    'shield' => '<path d="M12 3l8 3.5V12c0 5-3.4 8.2-8 9.8-4.6-1.6-8-4.8-8-9.8V6.5z"/>',
-    'globe'  => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18"/>',
+    'shield'    => '<path d="M12 3l8 3.5V12c0 5-3.4 8.2-8 9.8-4.6-1.6-8-4.8-8-9.8V6.5z"/>',
+    'globe'     => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18"/>',
+    'briefcase' => '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M3 13h18"/>',
   ];
   return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'.($p[$n] ?? '').'</svg>';
 }
@@ -185,6 +186,15 @@ function admin_new_requests(): int {
   if (function_exists('cms_db_enabled') && cms_db_enabled()) {
     try { $n = (int)cms_db()->query("SELECT COUNT(*) FROM contact_requests WHERE status = 'new'")->fetchColumn(); } catch (Throwable $e) { $n = 0; }
   }
+  return $n;
+}
+
+// Nombre de nouvelles candidatures RH non lues (pastille du menu Carrières & RH).
+function admin_new_applications(): int {
+  static $n = null;
+  if ($n !== null) return $n;
+  require_once dirname(__DIR__).'/Cms/careers.php';
+  $n = careers_new_applications_count();
   return $n;
 }
 
@@ -451,6 +461,7 @@ function head(string $t, string $on = '', string $sub = ''): void {
     'Pilotage' => [
       'index'      => ['Tableau de bord',     '/admin/index.php',            'home'],
       'requests'   => ['Demandes de devis',   '/admin/contact-requests.php', 'inbox'],
+      'careers'    => ['Carrières & RH',      '/admin/careers.php',          'briefcase'],
       'newsletter' => ['Newsletter',          '/admin/newsletter.php',       'mail'],
     ],
     'Contenu' => [
@@ -470,10 +481,11 @@ function head(string $t, string $on = '', string $sub = ''): void {
   ];
   $me = current_admin();
   $in = !empty($_SESSION['ok']) && $me !== null; $GLOBALS['__adm_in'] = $in;
-  $newReq = $in ? admin_new_requests() : 0;
+  $newReq  = $in ? admin_new_requests() : 0;
+  $newApps = $in ? admin_new_applications() : 0;
   $group = ''; $label = $t; $pal = [];
   foreach ($groups as $g => $items) foreach ($items as $k => [$l, $u, $ic]) { $pal[] = ['l'=>$l, 'u'=>PVS_BASE.$u, 'g'=>$g]; if ($k === $on) { $group = $g; $label = $l; } }
-  foreach ([['Modifier les textes et prix du site', '/admin/texts.php'], ['Gérer les langues (Multilingue)', '/admin/languages.php'], ['Ajouter un utilisateur', '/admin/users.php?new=1'], ['Nouvel article', '/admin/articles.php?new=1'], ['Nouvelle page', '/admin/pages.php?new=1'], ['Nouvelle réalisation', '/admin/realisations.php?new=1'], ['Ajouter un logo client', '/admin/clients.php?new=1']] as [$l, $u]) $pal[] = ['l'=>$l, 'u'=>PVS_BASE.$u, 'g'=>'Créer'];
+  foreach ([['Nouvelle offre d’emploi', '/admin/careers.php?tab=offers&new=1'], ['Consulter les candidatures RH', '/admin/careers.php?tab=applications'], ['Modifier les textes et prix du site', '/admin/texts.php'], ['Gérer les langues (Multilingue)', '/admin/languages.php'], ['Ajouter un utilisateur', '/admin/users.php?new=1'], ['Nouvel article', '/admin/articles.php?new=1'], ['Nouvelle page', '/admin/pages.php?new=1'], ['Nouvelle réalisation', '/admin/realisations.php?new=1'], ['Ajouter un logo client', '/admin/clients.php?new=1']] as [$l, $u]) $pal[] = ['l'=>$l, 'u'=>PVS_BASE.$u, 'g'=>'Créer'];
   $pal[] = ['l'=>'Voir le site', 'u'=>PVS_BASE.'/', 'g'=>'Site'];
   $pubLg = admin_public_lang();
   $admLang = (!$in && in_array($pubLg, ['en', 'it'], true)) ? $pubLg : 'fr';
@@ -493,7 +505,7 @@ function head(string $t, string $on = '', string $sub = ''): void {
   <a class="brand" href="/admin/index.php"><img src="/assets/img/logo-mark-dark.png" alt=""><span><b>Prime Vision</b><small>Administration</small></span></a>
   <nav>
   <?php foreach ($groups as $g => $items): ?><p class="gh"><?= h($g) ?></p>
-    <?php foreach ($items as $k => [$l, $u, $ic]): ?><a class="nl<?= $k === $on ? ' on' : '' ?>" href="<?= $u ?>"<?= $k === $on ? ' aria-current="page"' : '' ?>><?= aico($ic) ?><span><?= h($l) ?></span><?php if ($k === 'requests' && $newReq > 0): ?><span class="bd" title="Nouvelles demandes"><?= $newReq ?></span><?php endif; ?></a><?php endforeach; ?>
+    <?php foreach ($items as $k => [$l, $u, $ic]): ?><a class="nl<?= $k === $on ? ' on' : '' ?>" href="<?= $u ?>"<?= $k === $on ? ' aria-current="page"' : '' ?>><?= aico($ic) ?><span><?= h($l) ?></span><?php if ($k === 'requests' && $newReq > 0): ?><span class="bd" title="Nouvelles demandes"><?= $newReq ?></span><?php elseif ($k === 'careers' && $newApps > 0): ?><span class="bd" title="Nouvelles candidatures"><?= $newApps ?></span><?php endif; ?></a><?php endforeach; ?>
   <?php endforeach; ?>
   </nav>
   <div class="foot">

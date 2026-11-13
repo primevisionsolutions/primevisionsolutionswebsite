@@ -196,6 +196,38 @@ function pvs_rag_corpus(array $services, array $slugs, array $tarifs, array $faq
         : "Testez notre **Simulateur visuel d’application mobile** (`/simulateur-mobile`) :\n• Choisissez la cible (iOS + Android cross-plateforme Flutter/React Native, iOS seul, Android seul ou double natif Swift/Kotlin).\n• Activez vos écrans et modules (notifications push, mode hors-ligne, caméra/QR, GPS, paiement Apple/Google Pay, API & back-office, publication stores).\n• Visualisez l’aperçu en direct sur smartphone et obtenez instantanément le budget HT marché et le planning de livraison."),
   ];
 
+  // Carrières & offres d'emploi ouvertes
+  require_once __DIR__.'/careers.php';
+  $openJobs = careers_offers_published($lang);
+  if ($openJobs) {
+    $jobBullets = [];
+    $jobCards   = [];
+    foreach (array_slice($openJobs, 0, 7) as $jb) {
+      $jobBullets[] = '• **'.$jb['title'].'** — '.$jb['contract_type'].' · '.$jb['location'].' · '.$jb['work_hours'].' · '.$jb['remote_policy'];
+      $jobCards[]   = [
+        'title' => $jb['title'],
+        'meta'  => $jb['contract_type'].' · '.$jb['location'].' · '.$jb['remote_policy'],
+        'url'   => '/carrieres/'.$jb['slug'],
+      ];
+    }
+    $docs[] = [
+      'id'      => 'page:carrieres',
+      'type'    => 'catalogue',
+      'source'  => $isEn ? 'Careers & Recruitment' : ($isIt ? 'Carriere & Lavoro' : 'Carrières & Recrutement'),
+      'service' => null,
+      'title'   => $isEn ? 'Open Positions & Careers at Prime Vision Solutions (Paris)' : ($isIt ? 'Offerte di lavoro & Carriere in Prime Vision Solutions (Parigi)' : 'Offres d’emploi & Carrières chez Prime Vision Solutions (Paris)'),
+      'url'     => '/carrieres',
+      'url_lbl' => $isEn ? 'View open positions' : ($isIt ? 'Vedi le posizioni aperte' : 'Voir nos offres d’emploi'),
+      'keywords'=> 'carriere carrieres recrutement emploi offre offres poste postuler candidature cv cdi stage teletravail java angular php symfony designer commercial chef projet careers jobs hiring apply resume lavoro posizioni aperte candidarsi',
+      'cards'   => $jobCards,
+      'text'    => $isEn
+        ? "We are hiring in **Paris 8th** (35h/week, hybrid remote available, compensation based on experience). Current open roles on `/carrieres`:\n".implode("\n", $jobBullets)."\nClick any role on `/carrieres` to apply directly with your resume (PDF/DOC/DOCX)."
+        : ($isIt
+          ? "Assumiamo nella sede di **Parigi 8°** (35h/settimana, smart working possibile, retribuzione in base all’esperienza). Posizioni aperte su `/carrieres`:\n".implode("\n", $jobBullets)."\nVisita `/carrieres` per consultare i dettagli e inviare il tuo CV."
+          : "Nous recrutons à **Paris 8e** (rythme 35h/semaine, télétravail possible, rémunération selon l’expérience). Voici nos postes actuellement ouverts sur `/carrieres` :\n".implode("\n", $jobBullets)."\nRendez-vous sur `/carrieres` pour consulter le détail d’une offre et postuler en ligne avec votre CV."),
+    ];
+  }
+
   // 2. Fiches détaillées par service + grilles tarifaires + délais
   foreach ($services as $code => $s) {
     $url = '/'.($slugs[$code] ?? 'services');

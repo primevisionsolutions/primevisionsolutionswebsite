@@ -1,0 +1,1158 @@
+/* ==========================================================================
+   Prime Vision Solutions — Espace Carrières & Candidatures (/carrieres)
+   Fidèle à la charte graphique (Midnight Navy, Prime Blue #0B5CFF, Cyan #00B8FF)
+   ========================================================================== */
+
+.car-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(4rem, 8vw, 6.4rem) 0 clamp(3.4rem, 6vw, 5rem);
+  background:
+    radial-gradient(55% 95% at 15% 0%, rgba(11, 92, 255, .36), transparent 70%),
+    radial-gradient(45% 85% at 88% 18%, rgba(0, 184, 255, .24), transparent 72%),
+    #050B1E;
+  color: #F5F7FB;
+}
+.car-hero-in {
+  position: relative;
+  z-index: 2;
+  max-width: 840px;
+  margin-inline: auto;
+  text-align: center;
+}
+.car-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .42rem 1rem;
+  border-radius: 999px;
+  background: rgba(91, 155, 255, .14);
+  border: 1px solid rgba(91, 155, 255, .34);
+  color: #8EC0FF;
+  font-size: .86rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  margin-bottom: 1.25rem;
+}
+.car-kicker-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22C55E;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, .22);
+}
+.car-hero h1 {
+  font-size: clamp(2.25rem, 5.2vw, 3.85rem);
+  line-height: 1.07;
+  letter-spacing: -.03em;
+  margin: 0 auto .65rem;
+  max-width: 19ch;
+  color: #fff;
+}
+.car-hero .lead {
+  color: #BAC6E2;
+  font-size: clamp(1.06rem, 1.65vw, 1.26rem);
+  line-height: 1.62;
+  max-width: 60ch;
+  margin: 0 auto 1.9rem;
+}
+.car-hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .65rem;
+  list-style: none;
+  padding: 0;
+  margin: 2rem 0 0;
+}
+.car-hero-pills li {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .52rem 1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .15);
+  color: #E7EEFC;
+  font-size: .9rem;
+  font-weight: 500;
+}
+.car-hero-pills svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: #5B9BFF;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* --- Grille Pourquoi nous rejoindre --- */
+.car-sec-head {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 2.6rem;
+}
+.car-sec-head h2 {
+  font-size: clamp(1.75rem, 3.6vw, 2.6rem);
+  margin-bottom: .5rem;
+}
+.car-sec-head p {
+  color: var(--muted);
+  font-size: 1.08rem;
+  margin-inline: auto;
+}
+.car-why-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+@media (max-width: 980px) {
+  .car-why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .car-why-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.car-why-card {
+  padding: 1.75rem 1.55rem;
+  border-radius: 1.6rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: transform .3s cubic-bezier(.2,.7,.2,1), border-color .3s, box-shadow .3s;
+}
+.car-why-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  box-shadow: 0 18px 36px -22px rgba(11, 92, 255, .28);
+}
+.car-why-ic {
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 1rem;
+  background: var(--soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  margin-bottom: 1.1rem;
+}
+.car-why-ic svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.car-why-card h3 {
+  font-size: 1.2rem;
+  margin: 0 0 .5rem;
+}
+.car-why-card p {
+  margin: 0;
+  font-size: .96rem;
+  color: var(--muted);
+  line-height: 1.58;
+}
+
+/* --- Espace Offres : Filtres à gauche (sticky) + Liste à droite (aligné sur /realisations & /blog) --- */
+.car-jobs-band {
+  background: color-mix(in srgb, var(--soft) 28%, var(--bg));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.car-layout {
+  display: grid;
+  grid-template-columns: 295px minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+.car-side {
+  position: sticky;
+  top: 5.5rem;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.car-panel {
+  max-width: none;
+  padding: 1.4rem;
+  border-radius: 1.8rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  box-shadow: 0 24px 50px -36px rgba(6, 18, 48, .45);
+}
+.car-search {
+  position: relative;
+  display: block;
+  font-weight: 400;
+  margin: 0;
+}
+.car-search svg {
+  position: absolute;
+  left: .95rem;
+  top: 50%;
+  translate: 0 -50%;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+  transition: stroke .25s;
+}
+.car-search:focus-within svg {
+  stroke: var(--accent);
+}
+.car-search input {
+  padding-left: 2.65rem;
+  padding-right: 2.2rem;
+  border-radius: 980px;
+  min-height: 44px;
+  font-size: .92rem;
+  border-width: 1px;
+  background: var(--bg);
+}
+.car-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.car-clear {
+  position: absolute;
+  right: .45rem;
+  top: 50%;
+  translate: 0 -50%;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background .2s, color .2s;
+}
+.car-clear[hidden] {
+  display: none !important;
+}
+.car-clear:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.car-side-h {
+  margin: .2rem 0 -.35rem;
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.car-cats {
+  display: grid;
+  gap: .3rem;
+}
+.car-cat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  width: 100%;
+  min-height: 42px;
+  padding: .48rem .72rem;
+  border: 1px solid transparent;
+  border-radius: .95rem;
+  background: none;
+  color: var(--ink);
+  font: 500 .91rem inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .25s, color .25s, transform .25s, border-color .25s;
+}
+.car-cat::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 26%;
+  bottom: 26%;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--on-accent);
+  transform: scaleY(0);
+  transition: transform .3s cubic-bezier(.3, 1.6, .5, 1);
+}
+.car-cat:hover {
+  background: var(--soft);
+  color: var(--accent);
+  transform: translateX(3px);
+}
+.car-cat-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: .6rem;
+  background: var(--soft);
+  color: var(--accent);
+  transition: background .25s, color .25s, transform .3s;
+}
+.car-cat-ic .ico-s {
+  width: .98rem;
+  height: .98rem;
+}
+.car-cat:hover .car-cat-ic {
+  transform: scale(1.06);
+}
+.car-cat-lab {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+.car-cat-n {
+  display: grid;
+  place-items: center;
+  min-width: 1.55rem;
+  height: 1.45rem;
+  padding: 0 .4rem;
+  border-radius: 99px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background .25s, color .25s;
+}
+.car-cat.is-active,
+.car-cat[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 12px 26px -14px var(--accent);
+}
+.car-cat.is-active::before,
+.car-cat[aria-pressed="true"]::before {
+  transform: scaleY(1);
+}
+.car-cat.is-active .car-cat-ic,
+.car-cat[aria-pressed="true"] .car-cat-ic {
+  background: rgba(255, 255, 255, .18);
+  color: var(--on-accent);
+}
+.car-cat.is-active .car-cat-n,
+.car-cat[aria-pressed="true"] .car-cat-n {
+  background: rgba(255, 255, 255, .2);
+  color: var(--on-accent);
+}
+
+.car-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .38rem;
+}
+.car-skill {
+  padding: .32rem .72rem;
+  min-height: 31px;
+  border-radius: 980px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font: 600 .79rem inherit;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition: background .22s, color .22s, border-color .22s, transform .22s;
+}
+.car-skill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+.car-skill.is-active,
+.car-skill[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 8px 18px -10px var(--accent);
+}
+
+.car-reset {
+  width: 100%;
+  min-height: 42px;
+  font-size: .88rem;
+}
+.car-reset[hidden],
+.car-bar-reset[hidden] {
+  display: none !important;
+}
+
+.car-side-cta {
+  position: relative;
+  overflow: hidden;
+  padding: 1.5rem;
+  border-radius: 1.8rem;
+  background: linear-gradient(155deg, #0F1D45, #050B1E);
+  border: 1px solid #1E2D57;
+  color: #F5F7FB;
+}
+.car-side-cta::before {
+  content: "";
+  position: absolute;
+  right: -3rem;
+  top: -3rem;
+  width: 10rem;
+  height: 10rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(11, 92, 255, .5), transparent 70%);
+  pointer-events: none;
+}
+.car-side-cta h3 {
+  position: relative;
+  font-size: 1.2rem;
+  margin: 0 0 .45rem;
+  color: #fff;
+}
+.car-side-cta p {
+  position: relative;
+  font-size: .9rem;
+  color: #AEB8CF;
+  line-height: 1.55;
+  margin: 0 0 1.1rem;
+}
+.car-side-cta .btn {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  font-size: .92rem;
+}
+
+/* --- Colonne droite : barre de statut & cartes d'offres --- */
+.car-main {
+  min-width: 0;
+}
+.car-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .85rem;
+  margin-bottom: 1.2rem;
+  padding: .65rem 1.05rem;
+  border-radius: 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.car-count-bar {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  font-size: .94rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.car-count-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22C55E;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, .18);
+  flex: none;
+}
+.car-bar-reset {
+  font-size: .86rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+.car-bar-reset:hover {
+  text-decoration: underline;
+}
+
+.car-list {
+  display: grid;
+  gap: 1.15rem;
+}
+.car-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.35rem 1.75rem;
+  align-items: center;
+  padding: 1.65rem 1.85rem;
+  border-radius: 1.65rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: transform .3s cubic-bezier(.2,.7,.2,1), border-color .3s, box-shadow .3s;
+}
+.car-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+  box-shadow: 0 20px 42px -24px rgba(11, 92, 255, .3);
+}
+.car-card.is-featured {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--soft) 35%, var(--surface)) 0%, var(--surface) 65%);
+}
+.car-card[hidden] {
+  display: none !important;
+}
+.car-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .6rem;
+}
+.car-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .24rem .75rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 700;
+  background: var(--soft);
+  color: var(--accent);
+}
+.car-badge-feat {
+  background: linear-gradient(110deg, var(--accent), #0095FF);
+  color: #fff;
+}
+.car-ref {
+  font-size: .8rem;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: .03em;
+}
+.car-card h3 {
+  font-size: clamp(1.22rem, 2vw, 1.48rem);
+  margin: 0 0 .5rem;
+  line-height: 1.22;
+}
+.car-card h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.car-card h3 a:hover,
+.car-card h3 a:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.car-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .42rem 1.05rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 .8rem;
+  font-size: .9rem;
+  color: var(--muted);
+}
+.car-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: .36rem;
+  font-weight: 500;
+}
+.car-meta svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.car-summary {
+  margin: 0 0 .9rem;
+  color: var(--muted);
+  font-size: .96rem;
+  line-height: 1.58;
+  max-width: 68ch;
+}
+.car-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .38rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.car-tags li {
+  padding: .2rem .64rem;
+  border-radius: .55rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: .79rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.car-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+  min-width: 168px;
+}
+.car-card-actions .btn {
+  width: 100%;
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .car-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .car-side {
+    position: static;
+  }
+  .car-cats {
+    display: flex;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    gap: .4rem;
+    padding-bottom: .25rem;
+    scrollbar-width: none;
+  }
+  .car-cats::-webkit-scrollbar {
+    display: none;
+  }
+  .car-cat {
+    width: auto;
+    flex: none;
+    white-space: nowrap;
+    border: 1px solid var(--line);
+  }
+  .car-cat:hover {
+    transform: none;
+  }
+  .car-cat::before {
+    display: none;
+  }
+  .car-skills {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-bottom: .2rem;
+  }
+  .car-skills::-webkit-scrollbar {
+    display: none;
+  }
+  .car-skill {
+    flex: none;
+    white-space: nowrap;
+  }
+  .car-side-cta {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .car-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.4rem;
+  }
+  .car-card-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .car-card-actions .btn {
+    flex: 1 1 150px;
+  }
+}
+.car-empty {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  border-radius: 1.6rem;
+  background: var(--surface);
+  border: 1px dashed var(--line);
+  color: var(--muted);
+}
+.car-empty p {
+  margin: 0 auto 1.15rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* --- Processus RH en 4 étapes --- */
+.car-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+@media (max-width: 960px) {
+  .car-steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .car-steps-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.car-step {
+  position: relative;
+  padding: 1.7rem 1.5rem;
+  border-radius: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.car-step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 800 1rem "Bricolage Grotesque", sans-serif;
+  margin-bottom: .95rem;
+}
+.car-step h3 {
+  font-size: 1.15rem;
+  margin: 0 0 .45rem;
+}
+.car-step p {
+  margin: 0;
+  font-size: .95rem;
+  color: var(--muted);
+  line-height: 1.58;
+}
+
+/* ==========================================================================
+   FICHE D'OFFRE D'EMPLOI & FORMULAIRE DE CANDIDATURE (/carrieres/<slug>)
+   ========================================================================== */
+.car-job-hero {
+  padding: clamp(2.8rem, 6vw, 4.4rem) 0 clamp(2.4rem, 4.5vw, 3.4rem);
+  background:
+    radial-gradient(50% 90% at 12% 0%, rgba(11, 92, 255, .32), transparent 70%),
+    radial-gradient(40% 80% at 88% 20%, rgba(0, 184, 255, .2), transparent 72%),
+    #050B1E;
+  color: #F5F7FB;
+}
+.car-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+  font-size: .9rem;
+  color: #9FB0D4;
+  margin-bottom: 1.25rem;
+}
+.car-crumbs a {
+  color: #BFD1F5;
+  text-decoration: none;
+}
+.car-crumbs a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+.car-job-hero h1 {
+  font-size: clamp(1.95rem, 4.3vw, 3.15rem);
+  line-height: 1.1;
+  color: #fff;
+  margin: .6rem 0 1.15rem;
+  max-width: 24ch;
+}
+.car-job-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.6rem;
+}
+.car-job-specs li {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .48rem .95rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .16);
+  color: #EEF3FF;
+  font-size: .9rem;
+  font-weight: 500;
+}
+.car-job-specs svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: #6AA6FF;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.car-job-hero .car-back-btn {
+  border-color: rgba(255, 255, 255, .34);
+  background: rgba(255, 255, 255, .06);
+  color: #fff;
+  transition: background .25s ease, border-color .25s ease, color .25s ease, transform .25s ease, box-shadow .25s ease;
+}
+.car-job-hero .car-back-btn:hover,
+.car-job-hero .car-back-btn:focus-visible {
+  background: #fff;
+  border-color: #fff;
+  color: #0B5CFF;
+  filter: none;
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .45);
+}
+.car-success .btn.alt:hover,
+.car-success .btn.alt:focus-visible {
+  background: #fff;
+  border-color: #0B5CFF;
+  color: #0B5CFF;
+  filter: none;
+}
+.car-draft-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .45rem 1rem;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, .18);
+  border: 1px solid rgba(245, 158, 11, .5);
+  color: #FCD34D;
+  font-size: .85rem;
+  font-weight: 700;
+  margin-bottom: .85rem;
+}
+
+/* Grille 2 colonnes Fiche + Formulaire */
+.car-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(340px, .95fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+@media (max-width: 980px) {
+  .car-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.car-content-box {
+  padding: clamp(1.6rem, 3.5vw, 2.4rem);
+  border-radius: 1.8rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.car-content-sec + .car-content-sec {
+  margin-top: 2.2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+.car-content-sec h2 {
+  font-size: 1.42rem;
+  margin: 0 0 .9rem;
+}
+.car-prose p {
+  color: var(--ink);
+  line-height: 1.72;
+  max-width: none;
+}
+.car-prose p:last-child {
+  margin-bottom: 0;
+}
+.car-bullet-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: .75rem;
+}
+.car-bullet-list li {
+  position: relative;
+  padding-left: 1.9rem;
+  line-height: 1.62;
+  color: var(--ink);
+}
+.car-bullet-list li::before {
+  content: "";
+  position: absolute;
+  left: .15rem;
+  top: .48em;
+  width: .95rem;
+  height: .52rem;
+  border-left: 2.5px solid var(--accent);
+  border-bottom: 2.5px solid var(--accent);
+  transform: rotate(-45deg);
+}
+
+/* Panneau Formulaire sticky */
+.car-apply-panel {
+  position: sticky;
+  top: 5.4rem;
+  padding: clamp(1.5rem, 3vw, 2.15rem);
+  border-radius: 1.85rem;
+  background: var(--surface);
+  border: 2px solid color-mix(in srgb, var(--accent) 36%, var(--line));
+  box-shadow: 0 24px 52px -28px rgba(11, 92, 255, .28);
+}
+@media (max-width: 980px) {
+  .car-apply-panel { position: static; }
+}
+.car-apply-panel h2 {
+  font-size: 1.5rem;
+  margin: 0 0 .35rem;
+}
+.car-apply-sub {
+  font-size: .94rem;
+  color: var(--muted);
+  margin: 0 0 1.15rem;
+}
+
+/* Bandeau Poste détecté automatiquement */
+.car-detected {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: .9rem 1.05rem;
+  margin-bottom: 1.25rem;
+  border-radius: 1.1rem;
+  background: color-mix(in srgb, var(--soft) 72%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+}
+.car-detected-ic {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: .7rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-top: .1rem;
+}
+.car-detected-ic svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.car-detected-lbl {
+  font-size: .74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--accent);
+}
+.car-detected-title {
+  font-size: .96rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+  margin-top: .12rem;
+}
+.car-detected-meta {
+  font-size: .8rem;
+  color: var(--muted);
+  margin-top: .15rem;
+}
+
+/* Champs du formulaire de candidature */
+.car-form {
+  display: grid;
+  gap: .95rem;
+  max-width: none;
+}
+.car-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .85rem;
+}
+@media (max-width: 520px) {
+  .car-row-2 { grid-template-columns: minmax(0, 1fr); }
+}
+.car-civ-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+.car-civ-legend {
+  font-weight: 600;
+  font-size: .94rem;
+  margin-right: .35rem;
+}
+.car-civ-opt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .42rem .9rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  font-weight: 600;
+  font-size: .9rem;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, color .2s;
+}
+.car-civ-opt:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--soft);
+  color: var(--accent);
+}
+.car-form label {
+  font-size: .94rem;
+}
+.car-form textarea {
+  min-height: 5.4rem;
+  resize: vertical;
+}
+
+/* Zone de dépôt CV (Drag & Drop + Input File natif accessible) */
+.car-cv-drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: .45rem;
+  padding: 1.25rem 1rem;
+  border-radius: 1.15rem;
+  border: 2px dashed color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: color-mix(in srgb, var(--soft) 35%, var(--bg));
+  cursor: pointer;
+  transition: border-color .2s, background .2s, transform .2s;
+}
+.car-cv-drop:hover,
+.car-cv-drop.is-dragover {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+.car-cv-drop.is-invalid {
+  border-color: var(--err);
+}
+.car-cv-drop input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.car-cv-ic {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: .8rem;
+  background: var(--surface);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px -8px rgba(11, 92, 255, .35);
+}
+.car-cv-ic svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.car-cv-hint {
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.car-cv-sub {
+  font-size: .78rem;
+  color: var(--muted);
+}
+.car-cv-picked {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  margin-top: .25rem;
+  padding: .3rem .75rem;
+  border-radius: 999px;
+  background: rgba(6, 118, 71, .12);
+  color: var(--ok);
+  font-size: .82rem;
+  font-weight: 700;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.car-cv-picked[hidden] {
+  display: none;
+}
+
+.car-submit-btn {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.02rem;
+  gap: .55rem;
+}
+.car-submit-btn svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Écran de confirmation après envoi */
+.car-success {
+  text-align: center;
+  padding: .8rem .2rem;
+}
+.car-success-ic {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  margin: 0 auto 1rem;
+  background: rgba(6, 118, 71, .14);
+  color: var(--ok);
+  display: grid;
+  place-items: center;
+}
+.car-success-ic svg {
+  width: 2rem;
+  height: 2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.car-success-ref {
+  display: inline-block;
+  padding: .32rem .85rem;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--accent);
+  font-size: .84rem;
+  font-weight: 700;
+  margin-bottom: .85rem;
+}
+.car-success p {
+  color: var(--muted);
+  font-size: .96rem;
+  line-height: 1.62;
+  margin-inline: auto;
+}
