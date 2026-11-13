@@ -150,15 +150,17 @@ function real_img(string $f, string $alt = '', string $cls = '', bool $lazy = tr
   $u = real_img_url($f);
   $p = PUBLIC_PATH.$u;
   if (!real_img_ok($f) || !is_file($p)) return '';
-  $wh = function_exists('img_dims') ? img_dims($u) : '';
+  $webpRel = preg_replace('/\.(?:png|jpe?g)$/i', '.webp', $u);
+  $hasWebp = ($webpRel && $webpRel !== $u && is_file(PUBLIC_PATH.$webpRel));
+  $dimRef  = $hasWebp ? $webpRel : $u;
+  $wh = function_exists('img_dims') ? img_dims($dimRef) : '';
   if ($wh === '') {
-    $sz = @getimagesize($p);
+    $sz = @getimagesize(PUBLIC_PATH.$dimRef) ?: @getimagesize($p);
     $wh = $sz ? ' width="'.(int)$sz[0].'" height="'.(int)$sz[1].'"' : '';
   }
   $load = $lazy ? ' loading="lazy" decoding="async"' : ' fetchpriority="high" decoding="async"';
   $img = '<img'.($cls !== '' ? ' class="'.e($cls).'"' : '').' src="'.e($u).'" alt="'.e($alt).'"'.$wh.$load.'>';
-  $webpRel = preg_replace('/\.(?:png|jpe?g)$/i', '.webp', $u);
-  if ($webpRel && $webpRel !== $u && is_file(PUBLIC_PATH.$webpRel)) {
+  if ($hasWebp) {
     return '<picture class="pic-c"><source srcset="'.e($webpRel).'" type="image/webp">'.$img.'</picture>';
   }
   return $img;
