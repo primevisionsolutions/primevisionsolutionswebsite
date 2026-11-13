@@ -4,6 +4,9 @@ declare(strict_types=1);
 return [
   'slug'            => 'agence-web-paris',
   'status'          => 'draft',
+  // NE PAS PUBLIER sans validation SEO : la page d'accueil cible déjà « agence web Paris ».
+  // Publier cette page créerait une concurrence interne (cannibalisation) sur la même requête.
+  'seo_hold'        => 'Ne pas publier sans validation SEO : concurrence avec la page d’accueil sur « agence web Paris ».',
   'menu'            => false,
   'nav'             => 'Agence web Paris',
   'updated'         => '2026-11-13',

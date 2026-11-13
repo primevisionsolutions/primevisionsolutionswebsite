@@ -200,6 +200,7 @@ if ($cur):
           <option value="draft"<?= $cur['status'] === 'draft' ? ' selected' : '' ?>>Brouillon (invisible)</option>
         </select>
       </label>
+      <?php if (!empty($cur['seo_hold'])): ?><p class="mut" style="color:#b45309;margin:.35rem 0 0">⚠ <?= h((string)$cur['seo_hold']) ?></p><?php endif; ?>
     </div>
     <div>
       <label>Texte dans le menu <small>si la case ci-dessous est cochée</small>
@@ -269,7 +270,7 @@ head('Pages', 'pages'); ?>
   $isDraft = ($a['status'] ?? 'published') === 'draft';
   $pHref   = $isDraft ? '/'.$a['slug'].'?preview='.pvs_preview_token('page', $a['slug']) : '/'.$a['slug'];
 ?><tr><td><a href="/admin/pages.php?a=<?= h($a['slug']) ?>"><?= h($a['h1'] ?? $a['title']) ?></a></td><td class="mut">/<?= h($a['slug']) ?></td>
-<td><span class="tag"><?= $isDraft ? 'Brouillon' : 'Publiée' ?></span><?= !empty($a['menu']) ? ' <span class="tag">menu</span>' : '' ?></td>
+<td><span class="tag"><?= $isDraft ? 'Brouillon' : 'Publiée' ?></span><?= !empty($a['menu']) ? ' <span class="tag">menu</span>' : '' ?><?php if (!empty($a['seo_hold'])): ?><br><small class="mut" style="color:#b45309">⚠ <?= h((string)$a['seo_hold']) ?></small><?php endif; ?></td>
 <td class="bar"><a class="btn alt sm" href="<?= h($pHref) ?>" target="_blank" rel="noopener"><?= aico('ext') ?><?= $isDraft ? 'Aperçu' : 'Voir' ?></a><a class="btn sm" href="/admin/pages.php?a=<?= h($a['slug']) ?>">Ouvrir</a></td></tr><?php endforeach; ?>
 <?php if (!$all): ?><tr><td colspan="4" class="mut">Aucune page ajoutée pour l’instant.</td></tr><?php endif; ?></table></div>
 <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">

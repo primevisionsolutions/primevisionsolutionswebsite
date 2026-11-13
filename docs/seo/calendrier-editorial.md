@@ -1,4 +1,4 @@
-# Calendrier éditorial SEO sur 6 mois — Prime Vision Solutions
+# Calendrier éditorial SEO sur 6 mois — Prime Vision Solutions (14 sujets)
 
 > **Cadence recommandée :** **2 articles par mois pendant 6 mois (12 articles)**, en complément de la publication progressive des **4 articles de la Partie C** déjà rédigés en brouillon dans `/admin/articles.php`.
 >
@@ -32,6 +32,10 @@ Avant d’entamer les 12 sujets ci-dessous, publier à raison d’un article par
 | **Mois 5** | 10 | *PWA ou application mobile native : faut-il vraiment passer par les stores ?* | `PWA ou application mobile` | `/developpement-application-mobile-ios-android` | Comparative / Arbitrage budgétaire |
 | **Mois 6** | 11 | *Automatiser le traitement des demandes de devis entre site web et CRM* | `automatiser demandes de devis PME` | `/chatbot-ia-et-automatisation` | Problème → Solution / Productivité commerciale |
 | **Mois 6** | 12 | *Centraliser sa facturation, son CRM et sa trésorerie dans un tableau de bord dirigeant* | `tableau de bord dirigeant PME` | `/analyse-ingenierie-donnees-data-science` | Informationnelle / Pilotage d’entreprise |
+| **Mois 3** *(avant l’article 6)* | 13 | *Refonte de site internet : quand et comment la mener ?* | `refonte site internet` | `/creation-site-web` | Problème → Solution / Pré-achat |
+| **Mois 4** *(avant les articles 7 et 8)* | 14 | *Sécurité d’un site internet : HTTPS, RGPD et sauvegardes* | `sécurité site internet` | `/maintenance-site-web` | Informationnelle / Vérification |
+
+> **Note de cohérence du maillage :** les articles 6, 7 et 8 prévoient des liens vers les articles 13 et 14. Ces liens ne doivent être ajoutés qu’une fois les articles 13 et 14 **publiés** : d’où leur placement juste avant dans le calendrier. Le filtre `pvs_default_seo_links()` masque déjà automatiquement tout lien vers un contenu non publié.
 
 ---
 
@@ -154,6 +158,26 @@ Avant d’entamer les 12 sujets ci-dessous, publier à raison d’un article par
 - **Intention de recherche :** **Informationnelle / Pilotage d’entreprise** — dirigeant de PME souhaitant suivre chaque lundi matin son carnet de commandes, sa marge brute, son encours client et son coût d’acquisition sans consolider 5 exports CSV à la main.
 - **Angle éditorial :** présenter les 8 indicateurs réellement actionnables pour une PME de 5 à 100 salariés, la fréquence de rafraîchissement utile et la manière de fiabiliser les sources comptables et commerciales.
 - **Maillage interne prévu :** vers `/analyse-ingenierie-donnees-data-science`, `/tarifs#data`, `/simulateur?service=data` et `/contact?service=data`.
+
+---
+
+### Sujets complémentaires (13 et 14) — prérequis du maillage des articles 6, 7 et 8
+
+#### 13. Refonte de site internet : quand et comment la mener ?
+- **Slug cible :** `/blog/refonte-site-web-quand-comment`
+- **Mot-clé principal :** `refonte site internet`
+- **Service parent lié :** [Création de site internet professionnel (`/creation-site-web`)](/creation-site-web)
+- **Intention de recherche :** **Problème → Solution / Pré-achat** — dirigeant dont le site existant est lent, daté, mal affiché sur mobile ou ne génère plus de demandes, et qui se demande s’il faut corriger ou tout refaire.
+- **Angle éditorial :** les signaux objectifs qui justifient une refonte (données Search Console et Analytics, vitesse mobile, taux de contact, sécurité, technologie obsolète), les étapes d’une refonte sans perte de référencement (inventaire des URL, redirections 301, reprise des contenus qui fonctionnent, suivi après mise en ligne) et les erreurs classiques à éviter.
+- **Maillage interne prévu :** vers `/creation-site-web`, `/audit-gratuit`, `/tarifs#web` et `/blog/prix-site-internet-tpe-pme`.
+
+#### 14. Sécurité d’un site internet : HTTPS, RGPD et sauvegardes
+- **Slug cible :** `/blog/securite-site-web-https-rgpd-sauvegardes`
+- **Mot-clé principal :** `sécurité site internet`
+- **Service parent lié :** [Maintenance de site internet et sécurité (`/maintenance-site-web`)](/maintenance-site-web)
+- **Intention de recherche :** **Informationnelle / Vérification** — dirigeant qui veut savoir si son site est correctement protégé et ce que la loi impose (RGPD, mentions légales, cookies).
+- **Angle éditorial :** les protections indispensables expliquées simplement (HTTPS et en-têtes de sécurité, mises à jour, mots de passe et accès, sauvegardes externalisées et testées), les obligations RGPD d’un site vitrine ou e-commerce, et une liste de vérification que le lecteur peut appliquer lui-même, avec renvoi vers l’audit gratuit.
+- **Maillage interne prévu :** vers `/maintenance-site-web`, `/audit-gratuit`, `/tarifs#maint` et `/blog/audit-seo-performance-site-web-guide`.
 
 ---
 
