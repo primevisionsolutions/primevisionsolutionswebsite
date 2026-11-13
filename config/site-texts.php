@@ -277,6 +277,13 @@ return [
           'home.blog.next' => ['label' => 'Section Blog : Flèche suivante', 'type' => 'line', 'max' => 50, 'fr' => 'Articles suivants', 'en' => 'Next articles'],
           'home.blog.read' => ['label' => 'Section Blog : Bouton Lire l’article', 'type' => 'line', 'max' => 40, 'fr' => 'Lire l’article', 'en' => 'Read article'],
           'home.blog.all'  => ['label' => 'Section Blog : Bouton Voir tous nos guides', 'type' => 'line', 'max' => 50, 'fr' => 'Voir tous nos guides', 'en' => 'Browse all guides'],
+          'home.reassure.text' => [
+            'label' => 'Bandeau de réassurance : Technologies, SIRET & bureaux',
+            'type'  => 'area',
+            'max'   => 360,
+            'fr'    => 'Technologies : Symfony · Angular · Flutter · React Native · Power BI — Société française, SIRET 130 493 273 — Bureaux : 25 rue de Ponthieu, 75008 Paris',
+            'en'    => 'Technologies: Symfony · Angular · Flutter · React Native · Power BI — French-registered company, SIRET 130 493 273 — Offices: 25 rue de Ponthieu, 75008 Paris',
+          ],
           'home.rz.kicker' => ['label' => 'Section Réalisations : Sur-titre', 'type' => 'line', 'max' => 50, 'fr' => 'Réalisations', 'en' => 'Portfolio'],
           'home.rz.h2_1'   => ['label' => 'Section Réalisations : Début du titre', 'type' => 'line', 'max' => 70, 'fr' => 'Des projets concrets,', 'en' => 'Real-world projects,'],
           'home.rz.h2_2'   => ['label' => 'Section Réalisations : Fin du titre (dégradé)', 'type' => 'line', 'max' => 70, 'fr' => 'pensés pour durer.', 'en' => 'engineered to last.'],

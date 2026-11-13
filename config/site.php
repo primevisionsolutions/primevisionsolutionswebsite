@@ -13,6 +13,7 @@ return [
   'legal_publisher' => '', // directeur ou directrice de la publication (nom et prénom)
   // Réglages de transparence (modifiables depuis /admin).
   'show_clients'          => false,
+  'show_reassurance'      => true,
   'show_prototype_notice' => true,
   // Une valeur vide masque l'icône correspondante.
   'social' => [

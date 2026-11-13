@@ -87,13 +87,49 @@ addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(tick)}},{pass
 // Réalisations : halo qui suit le curseur
 if(!rm&&matchMedia('(hover:hover)').matches)$('.rz-card').forEach(c=>{
   c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');c.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%')})});
-// Réalisations : visionneuse de la galerie
+// Réalisations : visionneuse de la galerie (supporte <picture class="pic-c"><source type="image/webp"> + PNG de secours)
 const lb=$('.rz-lb')[0],lbs=$('[data-lb]');
-if(lb&&lbs.length&&lb.showModal){let k=0;const im=$('img',lb)[0],ct=$('.rz-lb-n',lb)[0];
-  const show=i=>{k=(i+lbs.length)%lbs.length;im.src=lbs[k].href;im.alt=lbs[k].dataset.alt||'';ct.textContent=(k+1)+' / '+lbs.length};
+if(lb&&lbs.length&&lb.showModal){let k=0;const im=$('img',lb)[0],srcW=$('source',lb)[0],ct=$('.rz-lb-n',lb)[0];
+  const show=i=>{k=(i+lbs.length)%lbs.length;const w=lbs[k].dataset.webp||'';if(srcW){if(w){srcW.srcset=w;srcW.type='image/webp'}else{srcW.removeAttribute('srcset')}}im.src=lbs[k].href;im.alt=lbs[k].dataset.alt||'';ct.textContent=(k+1)+' / '+lbs.length};
   lbs.forEach((a,i)=>a.addEventListener('click',e=>{e.preventDefault();show(i);lb.showModal()}));
   $('[data-lb-prev]',lb)[0].onclick=()=>show(k-1);$('[data-lb-next]',lb)[0].onclick=()=>show(k+1);$('[data-lb-close]',lb)[0].onclick=()=>lb.close();
   lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
   lb.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(k-1);if(e.key==='ArrowRight')show(k+1)})}
+
+// Sélecteur de langue : mémorise explicitement le choix (permet de revenir en FR sur l'URL propre sans ?lang=fr)
+const setLangCookie=lc=>{document.cookie='pv_lang='+encodeURIComponent(lc)+'; path=/; max-age=15552000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')};
+$('.tb-langs a.tb-lang[lang]').forEach(a=>a.addEventListener('click',()=>setLangCookie(a.getAttribute('lang')||'fr')));
+
+// Suggestion discrète et non bloquante de langue (côté client uniquement : n'affecte jamais Googlebot ni le HTML serveur)
+try{
+  if((document.documentElement.lang||'fr')==='fr'&&!/\bpv_lang=/.test(document.cookie)&&sessionStorage.getItem('pv_lang_suggest_hide')!=='1'){
+    const navLangs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];
+    let targetLink=null,targetCode='';
+    for(const raw of navLangs){
+      const lc=String(raw||'').toLowerCase().split(/[-_]/)[0];
+      if(!lc||lc==='fr')break;
+      const found=document.querySelector('.tb-langs a.tb-lang[lang="'+CSS.escape(lc)+'"]');
+      if(found){targetLink=found;targetCode=lc;break}
+    }
+    if(targetLink){
+      const msgs={
+        en:['Language suggestion','This page is also available in English →','Dismiss'],
+        it:['Suggerimento lingua','Questa pagina è disponibile anche in italiano →','Chiudi'],
+        es:['Suggerencia de idioma','Esta página también está disponible en español →','Cerrar'],
+        de:['Sprachvorschlag','Diese Seite ist auch auf Deutsch verfügbar →','Schließen']
+      };
+      const [ariaLbl,txt,closeLbl]=msgs[targetCode]||['Language suggestion','This page is also available in '+(targetLink.title||targetCode.toUpperCase())+' →','Close'];
+      const bar=document.createElement('aside');bar.className='lang-suggest';bar.setAttribute('aria-label',ariaLbl);
+      const wrap=document.createElement('div');wrap.className='wrap lang-suggest-in';
+      const a=document.createElement('a');a.className='lang-suggest-link';a.href=targetLink.href;a.lang=targetCode;a.textContent=txt;
+      a.addEventListener('click',()=>setLangCookie(targetCode));
+      const x=document.createElement('button');x.type='button';x.className='lang-suggest-close';x.setAttribute('aria-label',closeLbl);x.textContent='×';
+      x.addEventListener('click',()=>{try{sessionStorage.setItem('pv_lang_suggest_hide','1')}catch(_){}bar.remove()});
+      wrap.append(a,x);bar.appendChild(wrap);
+      const topEl=document.querySelector('.topbar');
+      if(topEl)topEl.after(bar);
+    }
+  }
+}catch(_){}
 
 })();

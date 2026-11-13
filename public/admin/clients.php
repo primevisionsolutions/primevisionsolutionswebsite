@@ -17,20 +17,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $op = p('op'); $id = p('id'); $i = preg_match('/^[a-f0-9]{8}$/', $id) ? cl_idx($items, $id) : -1;
   if ($op === 'toggles') {
     $ok = pvs_save_trust_settings([
-      'show_clients' => !empty($_POST['show_clients']),
+      'show_clients'     => !empty($_POST['show_clients']),
+      'show_reassurance' => !empty($_POST['show_reassurance']),
     ]);
     if ($ok) { flash('Réglages d’affichage de la page d’accueil enregistrés.'); go('/admin/clients.php'); }
     $errs[] = 'Écriture impossible dans la configuration : vérifiez la base ou les droits de storage/data/.';
+  } elseif ($op === 'reassurance_texts') {
+    $allOk = true;
+    foreach (['fr', 'en', 'it'] as $lc) {
+      $rawVal = (string)($_POST['reassure_'.$lc] ?? '');
+      $clean  = pvs_clean_plain_text($rawVal, false, 360);
+      if (!pvs_save_site_texts($lc, ['home.reassure.text' => $clean])) {
+        $allOk = false;
+      }
+    }
+    if ($allOk) { flash('Textes du Bandeau de réassurance enregistrés (FR, EN, IT).'); go('/admin/clients.php'); }
+    $errs[] = 'Impossible d’enregistrer les textes du bandeau de réassurance.';
   } elseif ($op === 'title') {
     $t = p('title');
     if ($t === '' || mb_strlen($t) > 80 || preg_match('/[<>]/', $t)) $errs[] = 'Titre invalide (80 caractères maximum, sans < ni >).';
     elseif (cl_save($t, $items)) { flash('Titre enregistré.'); go('/admin/clients.php'); }
     else $errs[] = 'Écriture impossible dans le dossier data/ : vérifiez ses droits.';
   } elseif ($op === 'optimize') {
-    // Images déjà en ligne : redimensionnement + copies WebP (logos clients et réalisations)
+    // Images déjà en ligne : copies WebP + miniatures OG JPEG 1200x630 (sans supprimer les PNG/JPG originaux)
     @set_time_limit(120);
-    $a = pvs_optimize_dir($dir, IMG_MAX_LOGO);
-    $b = pvs_optimize_dir(ROOT.'/assets/img/realisations', IMG_MAX_REALISATION);
+    $a = pvs_optimize_dir($dir, IMG_MAX_LOGO, true, false, false);
+    $b = pvs_optimize_dir(ROOT.'/assets/img/realisations', IMG_MAX_REALISATION, true, false, true);
     $ko = static fn(int $n): string => number_format($n / 1024, 0, ',', ' ').' Ko';
     $skip = $a['skipped'] + $b['skipped'];
     flash(sprintf('%d images optimisées : %s → %s servis aux navigateurs.', $a['files'] + $b['files'], $ko($a['before'] + $b['before']), $ko($a['after'] + $b['after']))
@@ -94,12 +106,27 @@ head('Logos clients', 'clients');
   <input type="hidden" name="csrf" value="<?= csrf() ?>">
   <input type="hidden" name="op" value="toggles">
   <div class="ch"><h2>Affichage sur la page d’accueil</h2></div>
-  <p class="mut">Lorsque la section est désactivée, aucun code HTML correspondant n’est généré sur la page d’accueil. Les logos clients restent intégralement conservés.</p>
+  <p class="mut">Lorsqu’une section est désactivée, aucun code HTML correspondant n’est généré sur la page d’accueil. Les logos et textes enregistrés restent intégralement conservés.</p>
+  <label style="display:flex;align-items:center;gap:.6rem;margin:.65rem 0">
+    <input type="checkbox" name="show_reassurance" value="1"<?= $trust['show_reassurance'] ? ' checked' : '' ?>>
+    <span><b>Afficher le « Bandeau de réassurance »</b> (technologies, SIRET &amp; bureaux) <span class="tag <?= $trust['show_reassurance'] ? 't-ok' : 't-warn' ?>"><?= $trust['show_reassurance'] ? 'Activé' : 'Désactivé' ?></span></span>
+  </label>
   <label style="display:flex;align-items:center;gap:.6rem;margin:.65rem 0">
     <input type="checkbox" name="show_clients" value="1"<?= $trust['show_clients'] ? ' checked' : '' ?>>
     <span><b>Afficher la section « Ils nous font confiance »</b> <span class="tag <?= $trust['show_clients'] ? 't-ok' : 't-warn' ?>"><?= $trust['show_clients'] ? 'Activée' : 'Désactivée' ?></span></span>
   </label>
   <div class="bar"><button class="btn" type="submit">Enregistrer l’affichage</button></div>
+</form>
+
+<form method="post" class="card">
+  <input type="hidden" name="csrf" value="<?= csrf() ?>">
+  <input type="hidden" name="op" value="reassurance_texts">
+  <div class="ch"><h2>Contenu du Bandeau de réassurance (FR / EN / IT)</h2></div>
+  <p class="mut">Séparez les blocs par <code>—</code> (tiret cadratin entouré d’espaces) pour un affichage structuré en colonnes. Videz un champ pour revenir au texte par défaut.</p>
+  <label>Français (FR)<input name="reassure_fr" maxlength="360" value="<?= h(pvs_reassurance_text('fr')) ?>"></label>
+  <label>Anglais (EN)<input name="reassure_en" maxlength="360" value="<?= h(pvs_reassurance_text('en')) ?>"></label>
+  <label>Italien (IT)<input name="reassure_it" maxlength="360" value="<?= h(pvs_reassurance_text('it')) ?>"></label>
+  <div class="bar"><button class="btn" type="submit">Enregistrer les textes</button></div>
 </form>
 
 <form method="post" class="card"><input type="hidden" name="csrf" value="<?= csrf() ?>"><input type="hidden" name="op" value="title"><label for="t">Titre du bloc « Ils nous font confiance » sur la page d’accueil</label>

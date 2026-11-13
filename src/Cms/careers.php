@@ -81,8 +81,8 @@ function careers_ensure_tables(): bool {
         is_featured INTEGER NOT NULL DEFAULT 0,
         status TEXT NOT NULL DEFAULT "published",
         published_at TEXT NOT NULL,
-        created_at TEXT NOT NULL DEFAULT (datetime("now")),
-        updated_at TEXT NOT NULL DEFAULT (datetime("now"))
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       )');
       $pdo->exec('CREATE TABLE IF NOT EXISTS career_applications (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -107,8 +107,8 @@ function careers_ensure_tables(): bool {
         admin_mail_sent INTEGER NOT NULL DEFAULT 0,
         candidate_mail_sent INTEGER NOT NULL DEFAULT 0,
         consent_at TEXT NULL,
-        created_at TEXT NOT NULL DEFAULT (datetime("now")),
-        updated_at TEXT NOT NULL DEFAULT (datetime("now"))
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       )');
     } else {
       $pdo->exec("CREATE TABLE IF NOT EXISTS `career_offers` (
@@ -219,6 +219,7 @@ function careers_seed_defaults(bool $overwrite = false): int {
     if ($found && !$overwrite) {
       continue;
     }
+    $offer['_seed'] = true;
     if (careers_offer_save($offer, $found ? $slug : '')) {
       $inserted++;
     }
@@ -511,18 +512,21 @@ function careers_offer_save(array $input, string $originalSlug = ''): bool {
           $norm['published_at'], $existingId,
         ]);
       } else {
+        $isSeed = !empty($raw['_seed']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$norm['published_at']);
+        $initTs = $isSeed ? ($norm['published_at'].' 09:00:00') : date('Y-m-d H:i:s');
         $st = $pdo->prepare('INSERT INTO career_offers (
           slug, reference, title, department, contract_type, location, remote_policy,
           work_hours, salary, experience, skills, summary, description,
           missions_json, profile_json, benefits_json, translations_json,
-          is_featured, status, published_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+          is_featured, status, published_at, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
         $st->execute([
           $norm['slug'], $norm['reference'], $norm['title'], $norm['department'], $norm['contract_type'],
           $norm['location'], $norm['remote_policy'], $norm['work_hours'], $norm['salary'], $norm['experience'],
           $norm['skills'], $norm['summary'], $norm['description'],
           $missionsJson, $profileJson, $benefitsJson, $translationsJson,
           $norm['is_featured'] ? 1 : 0, $norm['status'], $norm['published_at'],
+          $initTs, $initTs,
         ]);
       }
       return true;
@@ -539,7 +543,8 @@ function careers_offer_save(array $input, string $originalSlug = ''): bool {
   if ($norm['id'] <= 0) {
     $norm['id'] = (int)( hexdec(substr(md5($norm['slug']), 0, 7)) );
   }
-  $norm['updated_at'] = date('Y-m-d H:i:s');
+  $isSeedJson = !empty($raw['_seed']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$norm['published_at']);
+  $norm['updated_at'] = $isSeedJson ? ($norm['published_at'].' 09:00:00') : date('Y-m-d H:i:s');
   $json = json_encode($norm, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
   return $json !== false && file_put_contents($dir.'/'.$norm['slug'].'.json', $json, LOCK_EX) !== false;
 }

@@ -197,6 +197,46 @@ $why = [
 </div></section>
 <?php endif; ?>
 
+<?php
+$trustHome = pvs_trust_settings();
+if (!empty($trustHome['show_reassurance'])):
+  $reassureLang = $curLang ?? pvs_current_lang();
+  $reassureTxt  = pvs_reassurance_text($reassureLang);
+  $reassureAria = match ($reassureLang) {
+    'en'    => 'Verified company registration and mastered technologies',
+    'it'    => 'Informazioni aziendali verificabili e tecnologie padroneggiate',
+    default => 'Informations vérifiables sur l’entreprise et technologies maîtrisées',
+  };
+  $reassureParts = array_values(array_filter(array_map('trim', preg_split('/\s+—\s+/u', $reassureTxt) ?: [])));
+?>
+<section class="band reassure-band" aria-label="<?= e($reassureAria) ?>">
+  <div class="wrap">
+    <div class="reassure-bar" data-r>
+      <?php if (count($reassureParts) >= 2): ?>
+      <ul class="reassure-list">
+        <?php foreach ($reassureParts as $rpIdx => $rpItem): ?>
+        <li class="reassure-item">
+          <span class="reassure-ic" aria-hidden="true">
+            <?php if ($rpIdx === 0): ?>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <?php elseif ($rpIdx === 1): ?>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 2l7 3.2v6c0 5-3.4 9.3-7 10.8-3.6-1.5-7-5.8-7-10.8v-6L12 2z"/><path d="M9 12.2l2 2 4.2-4.4"/></svg>
+            <?php else: ?>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 21s7-6.1 7-11.5A7 7 0 005 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+            <?php endif; ?>
+          </span>
+          <span class="reassure-txt"><?= e($rpItem) ?></span>
+        </li>
+        <?php endforeach; ?>
+      </ul>
+      <?php else: ?>
+      <p class="reassure-single"><?= e($reassureTxt) ?></p>
+      <?php endif; ?>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
 <?php $cl = cms_clients(); if (!empty($cl['enabled']) && $cl['items']): $rep = max(1, (int)ceil(8 / count($cl['items']))); ?>
 <section class="band logos" aria-labelledby="logos-h"><div class="wrap"><h2 id="logos-h" class="center logos-h" data-r><?= e($cl['title']) ?></h2></div>
 <div class="logos-view" style="--dur:<?= count($cl['items']) * $rep * 5 ?>s"><ul class="logos-track">

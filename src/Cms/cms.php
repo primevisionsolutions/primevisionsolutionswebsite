@@ -56,13 +56,28 @@ function cms_delete(string $f): bool {
 }
 function cms_records(string $prefix): array {
   if (cms_db_enabled()) {
-    $st = cms_db()->prepare('SELECT record_key, record_value FROM cms_records WHERE record_key LIKE :p ORDER BY record_key');
+    $st = cms_db()->prepare('SELECT record_key, record_value, updated_at FROM cms_records WHERE record_key LIKE :p ORDER BY record_key');
     $st->execute(['p'=>$prefix.'%']); $out=[];
-    foreach ($st->fetchAll() as $r) { $v=json_decode($r['record_value'],true); if (is_array($v)) $out[substr($r['record_key'],strlen($prefix))]=$v; }
+    foreach ($st->fetchAll() as $r) {
+      $v = json_decode($r['record_value'], true);
+      if (is_array($v)) {
+        if (!empty($r['updated_at']) && preg_match('/^\d{4}-\d{2}-\d{2}/', (string)$r['updated_at'], $dm)) {
+          $v['_updated_at'] = $dm[0];
+        }
+        $out[substr($r['record_key'], strlen($prefix))] = $v;
+      }
+    }
     return $out;
   }
   $out=[]; $dir=DATA_DIR.'/'.rtrim(str_replace(':','/',$prefix),'/');
-  foreach (glob($dir.'/*.json') ?: [] as $f) { $v=json_decode((string)file_get_contents($f),true); if (is_array($v)) $out[basename($f,'.json')]=$v; }
+  foreach (glob($dir.'/*.json') ?: [] as $f) {
+    $v = json_decode((string)file_get_contents($f), true);
+    if (is_array($v)) {
+      $m = @filemtime($f);
+      if ($m) $v['_updated_at'] = date('Y-m-d', $m);
+      $out[basename($f, '.json')] = $v;
+    }
+  }
   return $out;
 }
 function cms_pages(bool $all = false): array {
@@ -71,17 +86,45 @@ function cms_pages(bool $all = false): array {
   }
   $out=[]; foreach (glob(DATA_DIR.'/pages/*.json') ?: [] as $f) { $p=cms_json('pages/'.basename($f)); if (!isset($p['slug'],$p['title'],$p['body'])) continue; if (!$all && ($p['status']??'published')!=='published') continue; $out[$p['slug']]=$p; } ksort($out); return $out;
 }
+function pvs_reassurance_default_text(string $lang = 'fr'): string {
+  return match (strtolower(trim($lang))) {
+    'en' => 'Technologies: Symfony · Angular · Flutter · React Native · Power BI — French-registered company, SIRET 130 493 273 — Offices: 25 rue de Ponthieu, 75008 Paris',
+    'it' => 'Tecnologie: Symfony · Angular · Flutter · React Native · Power BI — Società registrata in Francia, SIRET 130 493 273 — Uffici: 25 rue de Ponthieu, 75008 Paris',
+    default => 'Technologies : Symfony · Angular · Flutter · React Native · Power BI — Société française, SIRET 130 493 273 — Bureaux : 25 rue de Ponthieu, 75008 Paris',
+  };
+}
+function pvs_reassurance_text(?string $lang = null): string {
+  $l = strtolower(trim($lang ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr')));
+  if ($l === '') $l = 'fr';
+  $def = pvs_reassurance_default_text($l);
+  if (function_exists('pvs_db_texts_for_lang')) {
+    $dbTexts = pvs_db_texts_for_lang($l);
+    if (isset($dbTexts['home.reassure.text']) && trim($dbTexts['home.reassure.text']) !== '') {
+      return trim($dbTexts['home.reassure.text']);
+    }
+  }
+  if (function_exists('t') && (!function_exists('pvs_current_lang') || $l === pvs_current_lang())) {
+    $val = trim((string)t('home.reassure.text', $def));
+    if ($val !== '') return $val;
+  }
+  return $def;
+}
 function pvs_trust_settings(): array {
   $s = cms_json('settings.json');
   $c = cms_json('clients.json');
   $showClients = array_key_exists('show_clients', $s)
     ? !empty($s['show_clients'])
     : (array_key_exists('enabled', $c) ? !empty($c['enabled']) : false);
+  // Activé par défaut même lorsque le setting est encore absent de la base de données.
+  $showReassurance = array_key_exists('show_reassurance', $s)
+    ? !empty($s['show_reassurance'])
+    : true;
   $showProtoNotice = array_key_exists('show_prototype_notice', $s)
     ? !empty($s['show_prototype_notice'])
     : true;
   return [
     'show_clients'          => $showClients,
+    'show_reassurance'      => $showReassurance,
     'show_prototype_notice' => $showProtoNotice,
   ];
 }
@@ -89,17 +132,18 @@ function pvs_save_trust_settings(array $patch): bool {
   $s = cms_json('settings.json');
   $defaults = require CONFIG_PATH.'/site.php';
   $s += [
-    'email'          => $defaults['email'],
-    'phone'          => $defaults['phone'],
-    'street'         => $defaults['street'],
-    'city'           => $defaults['city'],
-    'facebook'       => $defaults['social']['facebook'][1] ?? '',
-    'instagram'      => $defaults['social']['instagram'][1] ?? '',
-    'linkedin'       => $defaults['social']['linkedin'][1] ?? '',
-    'schema_address' => true,
+    'email'                 => $defaults['email'],
+    'phone'                 => $defaults['phone'],
+    'street'                => $defaults['street'],
+    'city'                  => $defaults['city'],
+    'facebook'              => $defaults['social']['facebook'][1] ?? '',
+    'instagram'             => $defaults['social']['instagram'][1] ?? '',
+    'linkedin'              => $defaults['social']['linkedin'][1] ?? '',
+    'schema_address'        => true,
+    'show_reassurance'      => true,
+    'show_prototype_notice' => true,
   ];
-  unset($s['show_reassurance']);
-  foreach (['show_clients', 'show_prototype_notice'] as $k) {
+  foreach (['show_clients', 'show_reassurance', 'show_prototype_notice'] as $k) {
     if (array_key_exists($k, $patch)) $s[$k] = (bool)$patch[$k];
   }
   $ok = cms_save('settings.json', $s);
