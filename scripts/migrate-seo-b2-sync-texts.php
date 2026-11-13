@@ -11,7 +11,8 @@ declare(strict_types=1);
  * ne s'afficheraient pas en production.
  *
  * Règle de sûreté : une clé n'est mise à jour QUE si sa valeur en base est strictement égale à une
- * ancienne valeur par défaut connue (database/seo-legacy-fr-defaults.json). Toute valeur modifiée à la
+ * ancienne valeur par défaut connue (database/seo-legacy-fr-defaults.json, construit à partir de TOUTES
+ * les versions de config/site-texts.php et content/services-content.php de l'historique git). Toute valeur modifiée à la
  * main dans /admin/ est conservée telle quelle. Relançable sans risque.
  *
  * Usage :
@@ -65,7 +66,7 @@ if (!cms_db_enabled()) {
 
 $frDb = pvs_db_texts_for_lang('fr');
 $patch = [];
-$kept  = 0;
+$kept  = [];
 foreach ($legacy as $key => $oldValues) {
     if (!isset($current[$key]) || !isset($frDb[$key]) || !is_array($oldValues)) continue;
     $dbVal = (string)$frDb[$key];
@@ -73,13 +74,16 @@ foreach ($legacy as $key => $oldValues) {
     if (in_array($dbVal, $oldValues, true)) {
         $patch[$key] = $current[$key];
     } else {
-        $kept++;
+        $kept[$key] = $dbVal;
     }
 }
 
 echo sprintf("Clés à mettre à jour (encore à leur ancienne valeur par défaut) : %d\n", count($patch));
-echo sprintf("Clés conservées (modifiées à la main dans /admin/) : %d\n", $kept);
 foreach (array_keys($patch) as $k) echo "  - {$k}\n";
+echo sprintf("Clés conservées (valeur inconnue, donc considérée comme modifiée à la main dans /admin/) : %d\n", count($kept));
+foreach ($kept as $k => $v) {
+    echo "  = {$k} : « ".mb_substr(str_replace(["\r", "\n"], ' ', $v), 0, 90).(mb_strlen($v) > 90 ? '…' : '')." »\n";
+}
 
 if ($execute && $patch) {
     if (!pvs_save_site_texts('fr', $patch)) {
