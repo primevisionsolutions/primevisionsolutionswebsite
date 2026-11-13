@@ -1,4 +1,84 @@
 {
+ "about.cta.h2": [
+  "Parlons de votre projet"
+ ],
+ "about.cta.lead": [
+  "Décrivez votre besoin en quelques lignes : vous recevez une première analyse et un devis écrit, sans engagement."
+ ],
+ "about.cta2": [
+  "Découvrir nos services"
+ ],
+ "about.fact1": [
+  "expertises complémentaires, du design à la maintenance"
+ ],
+ "about.fact3": [
+  "HT, tarif de départ d’un site internet"
+ ],
+ "about.kicker": [
+  "À propos"
+ ],
+ "about.lead": [
+  "Basée à Paris, notre équipe conçoit des sites internet professionnels, des applications métiers, des chatbots IA et leur infrastructure de mise en ligne. Des outils fiables, rapides et évolutifs, avec un interlocuteur unique."
+ ],
+ "about.mis.eye": [
+  "Notre mission"
+ ],
+ "about.mis.h2": [
+  "Mettre la technique au service de vos résultats métiers"
+ ],
+ "about.mis.p1": [
+  "Prime Vision Solutions accompagne les dirigeants de TPE, PME et structures indépendantes dans la création de sites vitrines, de boutiques e-commerce, d’applications web sur mesure, d’assistants IA et dans l’automatisation de leurs processus métiers, jusqu’au déploiement et à la maintenance."
+ ],
+ "about.mis.p2": [
+  "Nous privilégions des architectures propres, rapides à charger et simples à faire grandir plutôt que des usines à gaz coûteuses à maintenir. Notre mission réussit lorsque votre site vous apporte des contacts qualifiés et que vos outils vous font réellement gagner des heures chaque semaine."
+ ],
+ "about.prom.1": [
+  "Tarifs de départ publiés clairement hors taxes"
+ ],
+ "about.prom.2": [
+  "Devis écrit détaillé avant tout démarrage, sans engagement"
+ ],
+ "about.prom.3": [
+  "Code source, contenus et accès remis à la livraison"
+ ],
+ "about.prom.4": [
+  "Accompagnement technique et maintenance disponibles dans la durée"
+ ],
+ "about.prom.h3": [
+  "Nos engagements contractuels"
+ ],
+ "about.seo.desc": [
+  "Découvrez Prime Vision Solutions, agence digitale à Paris dédiée aux TPE et PME : création de sites web, e-commerce, applications mobiles, Data Science, chatbots IA et DevOps.",
+  "Prime Vision Solutions, agence digitale à Paris dédiée aux TPE et PME : sites internet, applications sur mesure, chatbots IA, automatisation et suivi DevOps."
+ ],
+ "about.seo.title": [
+  "À propos de Prime Vision Solutions | Agence digitale Web, Mobile, Data & IA à Paris",
+  "À propos de Prime Vision Solutions | Agence digitale à Paris"
+ ],
+ "about.val.1.d": [
+  "Nous commençons par comprendre votre métier, vos clients et vos contraintes opérationnelles avant de recommander une solution."
+ ],
+ "about.val.2.d": [
+  "Maquette, prototype, mise en ligne : chaque étape est validée avec vous avant d’engager la suivante."
+ ],
+ "about.val.2.t": [
+  "Avancer par étapes validées"
+ ],
+ "about.val.3.d": [
+  "Des prix de départ hors taxes publiés, un périmètre écrit clairement et un devis gratuit sans engagement."
+ ],
+ "about.val.3.t": [
+  "Rester transparent"
+ ],
+ "about.val.4.d": [
+  "Le code source, les contenus et l’ensemble des accès vous sont intégralement remis à la livraison."
+ ],
+ "about.val.4.t": [
+  "Vous laisser la maîtrise"
+ ],
+ "about.val.h2": [
+  "Ce qui guide chacun de nos accompagnements"
+ ],
  "aud.h1_1": [
   "Auditez gratuitement votre site web et obtenez votre",
   "Lancez votre audit site internet gratuit et obtenez votre"
@@ -9,10 +89,27 @@
  ],
  "aud.seo.desc": [
   "Analysez gratuitement votre site en quelques secondes : score sur 100, vitesse, référencement SEO, sécurité HTTPS, mobile et rapport PDF.",
+  "Analysez gratuitement votre site internet en quelques secondes : score sur 100, vitesse serveur, référencement SEO, sécurité HTTPS/RGPD, mobile et rapport PDF complet.",
   "Lancez un audit site internet gratuit en ligne : score sur 100, SEO, vitesse, sécurité HTTPS, mobile et rapport PDF immédiat. Testez votre URL maintenant."
  ],
  "aud.seo.title": [
-  "Audit gratuit de site web : SEO, vitesse, sécurité | Prime Vision"
+  "Audit gratuit de site web : SEO, vitesse, sécurité | Prime Vision",
+  "Audit gratuit de site web en direct (SEO, Vitesse, Sécurité & IA) | Prime Vision"
+ ],
+ "cnt.f_name": [
+  "Nom et prénom"
+ ],
+ "ct.seo.title": [
+  "Demander un devis site web, application ou chatbot IA | Prime Vision"
+ ],
+ "dia.seo.desc": [
+  "Testez en direct dans un smartphone comment un chatbot IA sur mesure qualifie vos chantiers BTP, prend vos rendez-vous de cabinet, conseille vos clients e-commerce ou filtre vos demandes B2B 24h/24."
+ ],
+ "dia.seo.title": [
+  "Démo Chatbot IA Métier : testez 4 assistants par secteur | Prime Vision"
+ ],
+ "ft.brand_desc": [
+  "Création de sites internet, applications sur mesure, boutiques en ligne, chatbots IA et maintenance pour les TPE et PME."
  ],
  "home.exp.h2": [
   "Les expertises de notre agence web Paris pour TPE et PME",
@@ -31,12 +128,45 @@
   "Votre agence web Paris dédiée aux TPE et PME : sites internet, applications métiers et IA à tarifs clairs. Demandez votre devis gratuit sans engagement."
  ],
  "home.seo.title": [
+  "Agence digitale TPE & PME : sites web, applications et IA | Prime Vision",
   "Agence web TPE et PME : sites, applications et IA | Prime Vision"
  ],
+ "leg.seo.title": [
+  "Mentions légales | Prime Vision Solutions"
+ ],
+ "msim.seo.desc": [
+  "Configurez votre application mobile iOS, Android ou cross-plateforme (Flutter / React Native) en direct : aperçu interactif sur smartphone, choix des modules, délais et budget HT."
+ ],
  "msim.seo.title": [
+  "Simulateur d’Application Mobile iOS & Android en direct | Prime Vision",
   "Simulateur d’application mobile iOS et Android | Prime Vision"
  ],
+ "nl.seo.title": [
+  "Newsletter | Prime Vision Solutions"
+ ],
+ "prv.seo.title": [
+  "Politique de confidentialité | Prime Vision Solutions"
+ ],
+ "rzp.h1": [
+  "Nos réalisations : des projets concrets pour des entreprises comme la vôtre"
+ ],
+ "rzp.lead": [
+  "Sites, boutiques, applications et assistants IA. Filtrez par catégorie ou par technologie pour voir les objectifs et les résultats de chaque projet."
+ ],
+ "rzp.seo.title": [
+  "Réalisations : sites web, e-commerce, applications et IA | Prime Vision"
+ ],
+ "sc.seo.desc": [
+  "Personnalisez l’ambiance, la palette, la typographie, le menu et les fonctionnalités de votre futur site internet (avis Google, galerie, RDV, chatbot IA) avec régénération aléatoire et aperçu réaliste en temps réel."
+ ],
+ "sc.seo.title": [
+  "Configurateur de Style Web — Composez votre futur site en direct | Prime Vision Solutions"
+ ],
+ "sim.seo.title": [
+  "Simulateur de budget site web, e-commerce & IA en temps réel | Prime Vision"
+ ],
  "svc.h1": [
+  "Services digitaux pour entreprises : sites web, applications, IA et DevOps",
   "Services digitaux pour entreprises : sites web, apps mobiles, Data & IA",
   "Services web PME : sites internet, applications mobiles, data et IA"
  ],
@@ -49,211 +179,278 @@
   "Nos services web PME pour chaque enjeu numérique de votre entreprise"
  ],
  "svc.seo.desc": [
+  "Découvrez nos services digitaux pour TPE et PME : création de site internet, boutique en ligne, application métier sur mesure, chatbot IA, UX/UI et DevOps.",
+  "Découvrez nos services digitaux pour TPE et PME : sites internet, applications mobiles iOS/Android, Data Science & BI, applications sur mesure, chatbots IA et DevOps.",
   "Découvrez nos services web PME : création de sites, boutiques, applications mobiles, BI et chatbots IA sur mesure. Demandez un devis écrit gratuit.",
   "Nos services pour TPE et PME : sites internet, applications mobiles iOS/Android, applications sur mesure, data et BI, chatbots IA et maintenance."
  ],
  "svc.seo.title": [
+  "Services digitaux : sites web, applications, IA et DevOps | Prime Vision",
+  "Services digitaux : sites web, apps mobiles, Data Science & IA | Prime Vision",
   "Services digitaux : web, mobile, data et IA | Prime Vision"
  ],
  "svcd.ai.desc": [
+  "Chatbot IA pour votre site et automatisation des tâches répétitives : questions fréquentes, rendez-vous, relais vers un humain. Devis sans engagement.",
   "Création de chatbot IA sur mesure et automatisation des processus métiers pour TPE et PME : qualification de devis, prise de rendez-vous et workflows.",
   "Déployez un chatbot IA entreprise cadré sur vos documents et automatisez vos flux métiers 24h/24 dès 990 € HT. Testez la démo ou demandez un devis."
  ],
  "svcd.ai.faq.0.a": [
+  "Comme tout assistant automatique, oui. C’est pourquoi nous le limitons à vos informations et prévoyons un passage de relais vers un humain.",
   "Nous restreignons ses réponses à votre base de connaissances validée, interdisons toute invention hors périmètre (comme un engagement de prix ferme) et prévoyons un transfert direct vers votre équipe."
  ],
  "svcd.ai.faq.0.q": [
-  "Comment éviter qu’un chatbot IA donne une réponse inexacte ?"
+  "Comment éviter qu’un chatbot IA donne une réponse inexacte ?",
+  "Un chatbot peut-il se tromper ?"
  ],
  "svcd.ai.faq.1.a": [
+  "L’offre Chatbot comprend un historique des conversations. Les modalités de conservation et d’information des utilisateurs (RGPD) sont définies avec vous.",
   "Oui. Les informations collectées sont limitées au strict nécessaire, l’utilisateur est clairement informé et les durées de conservation sont définies avec vous conformément au RGPD."
  ],
  "svcd.ai.faq.1.q": [
+  "Les conversations sont-elles conservées ?",
   "L’intégration respecte-t-elle le RGPD et la confidentialité ?"
  ],
  "svcd.ai.faq.2.a": [
-  "Le Chatbot répond aux questions fréquentes sur votre site web. L’Assistant connecté interroge vos documents métiers, recueille un besoin qualifié et peut déclencher une prise de rendez-vous dans vos outils."
+  "Le Chatbot répond aux questions fréquentes sur votre site web. L’Assistant connecté interroge vos documents métiers, recueille un besoin qualifié et peut déclencher une prise de rendez-vous dans vos outils.",
+  "Le chatbot répond aux questions fréquentes sur votre site. L’assistant connecté va plus loin : il s’appuie sur vos documents et vos outils, prend des rendez-vous et des demandes de devis."
  ],
  "svcd.ai.faq.2.q": [
-  "Quelle différence entre l’offre Chatbot et l’offre Assistant connecté ?"
+  "Quelle différence entre l’offre Chatbot et l’offre Assistant connecté ?",
+  "Quelle différence entre un chatbot et un assistant connecté ?"
  ],
  "svcd.ai.faq.3.a": [
+  "Oui. L’offre Automatisation relie vos logiciels et déclenche les tâches répétitives, avec suivi et alertes.",
   "Tout à fait. L’offre Automatisation fonctionne en arrière-plan pour connecter vos logiciels existants, éliminer les ressaisies et fiabiliser vos flux administratifs."
  ],
  "svcd.ai.faq.3.q": [
-  "Peut-on automatiser nos processus métiers sans installer de chatbot ?"
+  "Peut-on automatiser nos processus métiers sans installer de chatbot ?",
+  "Peut-on automatiser sans chatbot ?"
  ],
  "svcd.ai.h1": [
-  "Chatbot IA entreprise et automatisation des processus métiers"
+  "Chatbot IA entreprise et automatisation des processus métiers",
+  "Chatbot IA et automatisation pour votre entreprise"
  ],
  "svcd.ai.h2": [
   "Comment un chatbot IA entreprise qualifie vos prospects sans inventer de réponses",
+  "Un assistant qui répond, des tâches qui se font toutes seules",
   "Un assistant virtuel IA qui qualifie vos demandes et automatise les tâches répétitives"
  ],
  "svcd.ai.how.0.d": [
-  "Nous identifions les questions récurrentes et les tâches administratives qui mobilisent inutilement votre équipe."
+  "Nous identifions les questions récurrentes et les tâches administratives qui mobilisent inutilement votre équipe.",
+  "Nous listons les questions et les tâches qui vous font perdre le plus de temps."
  ],
  "svcd.ai.how.0.t": [
-  "Audit des gains de temps"
+  "Audit des gains de temps",
+  "Choix des cas d’usage"
  ],
  "svcd.ai.how.1.d": [
+  "Nous alimentons l’assistant avec vos contenus et vérifions ses réponses sur vos cas réels.",
   "Nous paramétrons l’assistant sur vos seules sources métiers et testons ses réponses sur des scénarios réels."
  ],
  "svcd.ai.how.1.t": [
-  "Configuration et garde-fous"
+  "Configuration et garde-fous",
+  "Paramétrage et tests"
  ],
  "svcd.ai.how.2.d": [
-  "Mise en ligne progressive avec suivi des échanges pour affiner la pertinence au fil des semaines."
+  "Mise en ligne progressive avec suivi des échanges pour affiner la pertinence au fil des semaines.",
+  "Nous consultons l’historique des conversations avec vous pour améliorer l’assistant."
  ],
  "svcd.ai.how.2.t": [
-  "Déploiement et amélioration continue"
+  "Déploiement et amélioration continue",
+  "Mise en service et suivi"
  ],
  "svcd.ai.imgAlt": [
   "Architecture de chatbot IA entreprise et automatisation des flux métiers pour PME",
   "Intégration de chatbot IA et automatisation de processus métiers pour PME"
  ],
  "svcd.ai.inc.0.d": [
-  "Un assistant conversationnel aux couleurs de votre entreprise qui répond aux questions fréquentes à partir de vos contenus validés."
+  "Un assistant conversationnel aux couleurs de votre entreprise qui répond aux questions fréquentes à partir de vos contenus validés.",
+  "Un assistant intégré à votre site, qui répond aux questions fréquentes à partir de vos informations."
  ],
  "svcd.ai.inc.0.t": [
+  "Chatbot pour votre site",
   "Intégration de chatbot sur votre site web"
  ],
  "svcd.ai.inc.1.d": [
-  "Recherche fiable dans votre base documentaire métier, pré-qualification des demandes de devis et prise de rendez-vous."
+  "Recherche fiable dans votre base documentaire métier, pré-qualification des demandes de devis et prise de rendez-vous.",
+  "Un assistant qui s’appuie sur vos documents et vos outils, prend des rendez-vous et recueille des demandes de devis."
  ],
  "svcd.ai.inc.1.t": [
+  "Assistant connecté à vos documents",
   "Assistant virtuel connecté à vos documents"
  ],
  "svcd.ai.inc.2.d": [
-  "Enchaînements automatisés entre vos logiciels (e-mails, CRM, tableurs, facturation) avec journal de suivi et alertes."
+  "Enchaînements automatisés entre vos logiciels (e-mails, CRM, tableurs, facturation) avec journal de suivi et alertes.",
+  "Vos logiciels reliés entre eux, avec suivi et alertes en cas de problème."
  ],
  "svcd.ai.inc.2.t": [
+  "Automatisation de tâches répétitives",
   "Automatisation des processus métiers"
  ],
  "svcd.ai.inc.3.d": [
+  "Quand le sujet sort du cadre, la conversation vous est passée avec son historique.",
   "Transmission instantanée de la conversation et de son contexte à votre équipe dès qu’un échange humain s’impose."
  ],
  "svcd.ai.inc.3.t": [
-  "Relais humain maîtrisé et conformité RGPD"
+  "Relais humain maîtrisé et conformité RGPD",
+  "Transmission à un humain"
  ],
  "svcd.ai.intro.0": [
   "Déployer un chatbot IA entreprise utile ne consiste pas à brancher un robot bavard générique sur votre page d’accueil : l’enjeu est de répondre instantanément 24h/24 aux questions récurrentes de vos visiteurs à partir de vos seules informations vérifiées, de qualifier proprement chaque demande de devis ou de rendez-vous et de transmettre une fiche claire à votre équipe.",
+  "Un chatbot répond à vos clients à toute heure aux questions qui reviennent sans cesse (horaires, tarifs, délais, disponibilités), prend des rendez-vous et vous transmet les demandes qui méritent une vraie réponse humaine.",
   "Vos équipes répondent chaque jour aux mêmes sollicitations (tarifs indicatifs, délais, zone d’intervention, prise de rendez-vous) ou passent des heures à recopier des informations d’un formulaire vers vos outils internes. L’intégration d’un chatbot IA sur votre site web permet d’orienter vos visiteurs 24h/24 et de qualifier les demandes de devis avant qu’elles n’arrivent chez vous."
  ],
  "svcd.ai.intro.1": [
-  "En complément, nos solutions d’automatisation pour PME relient vos applications métiers afin d’exécuter automatiquement relances, notifications, création de dossiers et transferts de documents. Chaque assistant est strictement cadré sur vos données vérifiées, avec passage de relais immédiat vers un collaborateur humain dès que nécessaire."
+  "En complément, nos solutions d’automatisation pour PME relient vos applications métiers afin d’exécuter automatiquement relances, notifications, création de dossiers et transferts de documents. Chaque assistant est strictement cadré sur vos données vérifiées, avec passage de relais immédiat vers un collaborateur humain dès que nécessaire.",
+  "L’automatisation, elle, prend en charge les tâches répétitives entre vos logiciels : saisies, relances, notifications, transferts de données. Un chatbot ne sait pas tout : nous définissons avec vous ce qu’il peut dire, ce qu’il ne doit pas dire et à quel moment il passe la main."
  ],
  "svcd.ai.title": [
+  "Chatbot IA et automatisation pour PME | Prime Vision Solutions",
   "Chatbot IA pour entreprise & automatisation | Prime Vision"
  ],
  "svcd.ai.who.0": [
-  "Entreprises de services, agences de rénovation, cabinets et commerces recevant des demandes récurrentes par téléphone ou e-mail"
+  "Entreprises de services, agences de rénovation, cabinets et commerces recevant des demandes récurrentes par téléphone ou e-mail",
+  "Entreprises qui répondent toujours aux mêmes questions par e-mail ou par téléphone"
  ],
  "svcd.ai.who.1": [
+  "Commerces et services qui fonctionnent sur rendez-vous",
   "Structures fonctionnant sur rendez-vous ou sur devis qui souhaitent pré-qualifier les projets jour et nuit"
  ],
  "svcd.ai.who.2": [
-  "TPE et PME voulant automatiser leurs tâches administratives et synchroniser formulaires, CRM, agenda et facturation"
+  "TPE et PME voulant automatiser leurs tâches administratives et synchroniser formulaires, CRM, agenda et facturation",
+  "Équipes qui recopient des données d’un outil à l’autre"
  ],
  "svcd.app.desc": [
+  "Application sur mesure pour entreprise : outil métier, espace client, tableau de bord. Prototype cliquable d’abord, code source livré. Devis sans engagement.",
   "Développement d’application web sur mesure et logiciel métier pour PME : portail client, suivi de dossiers, tableaux de bord et API. Code source livré.",
   "Développement d’application web sur mesure pour PME : remplacez vos tableurs par un outil métier fiable, code livré dès 2 900 € HT. Devis gratuit écrit."
  ],
  "svcd.app.faq.0.a": [
-  "Nous recommandons de commencer par l’offre Prototype : elle permet de cadrer le périmètre, valider les écrans cliquables et livrer un premier module concret avant d’engager le budget complet."
+  "Nous recommandons de commencer par l’offre Prototype : elle permet de cadrer le périmètre, valider les écrans cliquables et livrer un premier module concret avant d’engager le budget complet.",
+  "Par un cadrage et un prototype cliquable (offre Prototype). Vous voyez et testez l’outil avant que le développement complet ne commence."
  ],
  "svcd.app.faq.0.q": [
+  "Par où commencer ?",
   "Par quelle étape démarrer un projet de logiciel métier ?"
  ],
  "svcd.app.faq.1.a": [
+  "Chaque offre indique un délai indicatif, de quelques semaines pour un prototype à plusieurs mois pour une plateforme. Le planning exact figure dans le devis.",
   "Comptez 3 à 5 semaines pour un prototype fonctionnel, 2 à 4 mois pour une application métier complète et 4 à 6 mois pour une plateforme multi-modules. Le calendrier précis est engagé dans le devis."
  ],
  "svcd.app.faq.1.q": [
+  "Combien de temps faut-il ?",
   "Quel est le délai de création d’une application web sur mesure ?"
  ],
  "svcd.app.faq.2.a": [
-  "Oui, intégralement. Le code source, la base de données et les accès d’hébergement vous sont remis dès l’offre Prototype, sans verrouillage propriétaire."
+  "Oui, intégralement. Le code source, la base de données et les accès d’hébergement vous sont remis dès l’offre Prototype, sans verrouillage propriétaire.",
+  "Oui. Le code, les contenus et les accès vous sont remis à la livraison. Le code source est livré dès l’offre Prototype."
  ],
  "svcd.app.faq.2.q": [
+  "Le code source m’appartient-il ?",
   "Sommes-nous propriétaires du code source livré ?"
  ],
  "svcd.app.faq.3.a": [
-  "Oui, dès lors que vos outils disposent d’une API ou d’imports/exports structurés. Nous vérifions cette faisabilité dès la phase de cadrage."
+  "Oui, dès lors que vos outils disposent d’une API ou d’imports/exports structurés. Nous vérifions cette faisabilité dès la phase de cadrage.",
+  "Souvent oui, selon les outils concernés. C’est étudié dès le cadrage."
  ],
  "svcd.app.faq.3.q": [
-  "Pouvez-vous connecter l’application à notre CRM ou logiciel comptable ?"
+  "Pouvez-vous connecter l’application à notre CRM ou logiciel comptable ?",
+  "Pouvez-vous relier l’application à nos outils actuels ?"
  ],
  "svcd.app.h1": [
+  "Développement d’application sur mesure pour entreprise",
   "Développement d’application web sur mesure pour entreprise"
  ],
  "svcd.app.h2": [
-  "Un logiciel métier conçu autour de vos processus, pas un outil rigide de plus"
+  "Un logiciel métier conçu autour de vos processus, pas un outil rigide de plus",
+  "Un outil à votre image, pas un logiciel de plus"
  ],
  "svcd.app.how.0.d": [
+  "Nous définissons le besoin et vous voyez l’application avant qu’elle soit développée.",
   "Nous formalisons vos règles de gestion et validons chaque écran sur maquette interactive avant de coder."
  ],
  "svcd.app.how.0.t": [
-  "Atelier métier et prototypage"
+  "Atelier métier et prototypage",
+  "Cadrage et maquettes"
  ],
  "svcd.app.how.1.d": [
-  "Construction module par module avec démonstrations régulières pour tester et ajuster en conditions réelles."
+  "Construction module par module avec démonstrations régulières pour tester et ajuster en conditions réelles.",
+  "Vous testez chaque module au fur et à mesure et vous ajustez."
  ],
  "svcd.app.how.1.t": [
-  "Développement itératif"
+  "Développement itératif",
+  "Développement par étapes"
  ],
  "svcd.app.how.2.d": [
-  "Mise en production sécurisée, remise du code source documenté et formation de vos équipes."
+  "Mise en production sécurisée, remise du code source documenté et formation de vos équipes.",
+  "Nous remettons le code et la documentation, et nous restons disponibles pour la suite."
  ],
  "svcd.app.how.2.t": [
-  "Déploiement, documentation et transfert"
+  "Déploiement, documentation et transfert",
+  "Livraison et évolutions"
  ],
  "svcd.app.imgAlt": [
   "Développement d’application web métier sur mesure avec tableau de bord"
  ],
  "svcd.app.inc.0.d": [
+  "Des écrans et des fonctions qui correspondent à vos tâches réelles.",
   "Interfaces web accessibles sur ordinateur, tablette et mobile, conçues pour vos parcours opérationnels réels."
  ],
  "svcd.app.inc.0.t": [
+  "Applications métiers et espaces clients",
   "Outils métiers et portails clients"
  ],
  "svcd.app.inc.1.d": [
-  "Visualisation en temps réel de votre activité, de vos dossiers en cours et de vos chiffres clés."
+  "Visualisation en temps réel de votre activité, de vos dossiers en cours et de vos chiffres clés.",
+  "Vos chiffres clés au même endroit, sans les recopier à la main."
  ],
  "svcd.app.inc.1.t": [
+  "Tableaux de bord",
   "Tableaux de bord et indicateurs"
  ],
  "svcd.app.inc.2.d": [
-  "Authentification sécurisée et permissions fines : collaborateurs, partenaires et clients n’accèdent qu’à leur périmètre."
+  "Authentification sécurisée et permissions fines : collaborateurs, partenaires et clients n’accèdent qu’à leur périmètre.",
+  "Chaque utilisateur voit uniquement ce qui le concerne."
  ],
  "svcd.app.inc.2.t": [
+  "Comptes et droits d’accès",
   "Comptes utilisateurs et gestion des rôles"
  ],
  "svcd.app.inc.3.d": [
+  "Nous relions l’application à vos logiciels pour éviter les doubles saisies.",
   "Passerelles avec votre CRM, outil de facturation, messagerie ou base documentaire pour supprimer la double saisie."
  ],
  "svcd.app.inc.3.t": [
+  "Connexion à vos outils existants",
   "Intégration API avec vos logiciels"
  ],
  "svcd.app.intro.0": [
-  "Lorsque vos devis, dossiers clients, plannings ou suivis de chantiers sont dispersés entre plusieurs tableurs et boîtes e-mail, les doubles saisies et les oublis freinent votre croissance. Le développement d’une application web sur mesure centralise vos opérations dans un outil fluide qui épouse exactement votre méthode de travail."
+  "Lorsque vos devis, dossiers clients, plannings ou suivis de chantiers sont dispersés entre plusieurs tableurs et boîtes e-mail, les doubles saisies et les oublis freinent votre croissance. Le développement d’une application web sur mesure centralise vos opérations dans un outil fluide qui épouse exactement votre méthode de travail.",
+  "Quand les tableurs, les e-mails et les appels ne suffisent plus, une application sur mesure remet de l’ordre. Elle suit votre façon de travailler, au lieu de vous obliger à vous adapter à un logiciel standard."
  ],
  "svcd.app.intro.1": [
+  "Nous commençons par un prototype cliquable pour valider l’idée avant d’investir dans la version complète. Vous gardez le code source et la maîtrise de votre outil.",
   "Pour sécuriser votre investissement, nous pouvons démarrer par un prototype cliquable et un premier module fonctionnel avant de déployer la plateforme complète. Vous restez propriétaire à 100 % du code source et de vos données."
  ],
  "svcd.app.title": [
+  "Application sur mesure pour entreprise | Prime Vision Solutions",
   "Développement d’application web sur mesure | Prime Vision"
  ],
  "svcd.app.who.0": [
+  "Entreprises qui gèrent dossiers, devis ou plannings dans des tableurs",
   "PME, bureaux d’études, cabinets d’architectes et entreprises de rénovation qui pilotent projets, chiffrages ou chantiers sur tableur"
  ],
  "svcd.app.who.1": [
-  "Entreprises de services souhaitant ouvrir un portail client sécurisé (dépôt de pièces, suivi d’avancement, historique, factures)"
+  "Entreprises de services souhaitant ouvrir un portail client sécurisé (dépôt de pièces, suivi d’avancement, historique, factures)",
+  "Sociétés qui veulent offrir un espace client à leurs clients"
  ],
  "svcd.app.who.2": [
+  "Équipes dont les outils actuels ne communiquent pas entre eux",
   "Équipes opérationnelles dont les logiciels actuels ne communiquent pas entre eux et imposent des ressaisies quotidiennes"
  ],
  "svcd.data.desc": [
   "Analyse et ingénierie des données pour PME : pipelines ETL, entrepôt de données, tableaux de bord BI en temps réel et modèles prédictifs.",
+  "Analyse, intégration et ingénierie des données pour PME : pipelines ETL, entrepôt de données, tableaux de bord BI temps réel et modèles prédictifs Data Science.",
   "Mettez en place un tableau de bord BI PME connecté à vos logiciels : pipelines ETL, entrepôt SQL et KPIs en temps réel. Demandez votre devis gratuit."
  ],
  "svcd.data.faq.0.a": [
@@ -342,7 +539,8 @@
   "De l’intégration multi-sources (pipelines ETL / API) et la création d’entrepôts de données (Data Warehouse SQL ou Cloud souverain) jusqu’aux tableaux de bord décisionnels en temps réel (Business Intelligence) et aux modèles prédictifs de Data Science (prévision des ventes et des stocks, détection d’attrition, scoring prospect), nous livrons des outils lisibles et directement actionnables par vos équipes."
  ],
  "svcd.data.title": [
-  "Data Science, BI et ingénierie des données | Prime Vision"
+  "Data Science, BI et ingénierie des données | Prime Vision",
+  "Data Science, Ingénierie & Intégration de Données (BI, ETL, IA) | Prime Vision"
  ],
  "svcd.data.who.0": [
   "Dirigeants de PME, DAF et responsables commerciaux souhaitant piloter leur marge, leur trésorerie et leur acquisition sur un tableau de bord unifié en temps réel"
@@ -355,100 +553,131 @@
  ],
  "svcd.maint.desc": [
   "Forfait maintenance site internet sans engagement dès 49 € HT/mois : correctifs de sécurité, sauvegardes et supervision 24/7. Demandez un audit gratuit.",
-  "Maintenance de site web, sécurité et DevOps pour PME : sauvegardes, surveillance 24/7, déploiement automatisé et évolutions mensuelles sans engagement."
+  "Maintenance de site web : mises à jour de sécurité, sauvegardes, surveillance de disponibilité et modifications. Forfaits mensuels sans durée minimale imposée.",
+  "Maintenance de site web, sécurité et DevOps pour PME : sauvegardes, surveillance 24/7, déploiement automatisé et évolutions mensuelles sans engagement.",
+  "Maintenance de site web, sécurité et services DevOps pour PME : sauvegardes, surveillance 24/7, déploiement automatisé et évolutions mensuelles sans engagement."
  ],
  "svcd.maint.faq.0.a": [
-  "Oui, dans la majorité des cas. Nous réalisons d’abord un état des lieux technique rapide pour vérifier la qualité du code et de l’hébergement avant de mettre le suivi en place."
+  "Oui, dans la majorité des cas. Nous réalisons d’abord un état des lieux technique rapide pour vérifier la qualité du code et de l’hébergement avant de mettre le suivi en place.",
+  "Souvent oui, après un audit rapide pour vérifier son état technique."
  ],
  "svcd.maint.faq.0.q": [
-  "Pouvez-vous assurer la maintenance d’un site créé par une autre agence ?"
+  "Pouvez-vous assurer la maintenance d’un site créé par une autre agence ?",
+  "Pouvez-vous maintenir un site que vous n’avez pas créé ?"
  ],
  "svcd.maint.faq.1.a": [
+  "La surveillance de disponibilité nous alerte. L’offre Premium prévoit une intervention prioritaire.",
   "Nos outils contrôlent la disponibilité du site en continu et alertent notre équipe en cas d’anomalie. Le forfait Premium inclut une prise en charge prioritaire."
  ],
  "svcd.maint.faq.1.q": [
-  "Comment fonctionne la surveillance en cas de panne ?"
+  "Comment fonctionne la surveillance en cas de panne ?",
+  "Que se passe-t-il si mon site tombe en panne ?"
  ],
  "svcd.maint.faq.2.a": [
+  "Les forfaits sont proposés sans durée minimale imposée. Les conditions exactes figurent dans le devis.",
   "Non. Nos forfaits mensuels sont proposés sans durée minimale imposée : vous restez libre d’ajuster ou d’arrêter votre formule selon vos besoins."
  ],
  "svcd.maint.faq.2.q": [
+  "Puis-je arrêter quand je veux ?",
   "Y a-t-il une durée minimale d’engagement sur les forfaits ?"
  ],
  "svcd.maint.h1": [
+  "Maintenance de site web : mises à jour, sauvegardes et sécurité",
   "Maintenance de site web, sécurité et accompagnement DevOps",
   "Maintenance site internet, sécurité applicative et supervision DevOps"
  ],
  "svcd.maint.h2": [
   "Des outils rapides, sauvegardés, surveillés et déployés dans les règles de l’art",
-  "Pourquoi un contrat de maintenance site internet protège votre activité"
+  "Pourquoi un contrat de maintenance site internet protège votre activité",
+  "Un site à jour, sauvegardé et surveillé"
  ],
  "svcd.maint.how.0.d": [
+  "Nous vérifions l’état technique du site, même s’il n’a pas été créé par nous.",
   "Vérification du code, de l’hébergement, des performances, du HTTPS et des sauvegardes existantes avant prise en charge."
  ],
  "svcd.maint.how.0.t": [
-  "Audit technique initial"
+  "Audit technique initial",
+  "État des lieux"
  ],
  "svcd.maint.how.1.d": [
-  "Configuration des sauvegardes automatiques, des alertes de disponibilité et de la chaîne de déploiement."
+  "Configuration des sauvegardes automatiques, des alertes de disponibilité et de la chaîne de déploiement.",
+  "Sauvegardes, surveillance et mises à jour sont configurées."
  ],
  "svcd.maint.how.1.t": [
+  "Mise en place du suivi",
   "Mise sous supervision et sécurisation"
  ],
  "svcd.maint.how.2.d": [
-  "Maintenance préventive continue, interventions sur demande et rapport mensuel selon votre formule."
+  "Maintenance préventive continue, interventions sur demande et rapport mensuel selon votre formule.",
+  "Selon le forfait, vous recevez un rapport mensuel et bénéficiez d’interventions rapides."
  ],
  "svcd.maint.how.2.t": [
-  "Suivi mensuel et évolutions"
+  "Suivi mensuel et évolutions",
+  "Suivi régulier"
  ],
  "svcd.maint.imgAlt": [
   "Maintenance technique, sécurité, sauvegardes et supervision DevOps de site web",
   "Supervision technique, sauvegardes externalisées et maintenance site internet PME"
  ],
  "svcd.maint.inc.0.d": [
-  "Application régulière des correctifs applicatifs et serveur pour réduire les risques d’intrusion ou d’indisponibilité."
+  "Application régulière des correctifs applicatifs et serveur pour réduire les risques d’intrusion ou d’indisponibilité.",
+  "Votre site reste à jour pour limiter les failles connues."
  ],
  "svcd.maint.inc.0.t": [
-  "Mises à jour de sécurité et environnement"
+  "Mises à jour de sécurité et environnement",
+  "Mises à jour et sécurité"
  ],
  "svcd.maint.inc.1.d": [
-  "Copies planifiées de vos fichiers et bases de données afin de rétablir rapidement votre activité en cas d’incident."
+  "Copies planifiées de vos fichiers et bases de données afin de rétablir rapidement votre activité en cas d’incident.",
+  "Des copies de votre site pour pouvoir le restaurer en cas de problème."
  ],
  "svcd.maint.inc.1.t": [
+  "Sauvegardes",
   "Sauvegardes automatisées et restauration"
  ],
  "svcd.maint.inc.2.d": [
+  "Nous sommes alertés si votre site ne répond plus.",
   "Surveillance de disponibilité, contrôle des performances et processus de mise en ligne propre sans coupure."
  ],
  "svcd.maint.inc.2.t": [
-  "Supervision et déploiement maîtrisé (DevOps)"
+  "Supervision et déploiement maîtrisé (DevOps)",
+  "Surveillance de disponibilité"
  ],
  "svcd.maint.inc.3.d": [
-  "Ajout de contenus, ajustements visuels ou petites fonctionnalités inclus chaque mois dans les offres Équilibre et Premium."
+  "Ajout de contenus, ajustements visuels ou petites fonctionnalités inclus chaque mois dans les offres Équilibre et Premium.",
+  "Textes, pages, petites fonctions : des heures de modification selon le forfait choisi."
  ],
  "svcd.maint.inc.3.t": [
-  "Heures de modifications et d’évolutions"
+  "Heures de modifications et d’évolutions",
+  "Modifications et évolutions"
  ],
  "svcd.maint.intro.0": [
-  "Sans suivi régulier, un site internet ou une application métier s’expose rapidement aux failles de sécurité, aux ralentissements, aux certificats expirés ou aux formulaires silencieux. Notre service de maintenance web et d’accompagnement DevOps assure la continuité, la rapidité et la protection de vos outils en production."
+  "Sans suivi régulier, un site internet ou une application métier s’expose rapidement aux failles de sécurité, aux ralentissements, aux certificats expirés ou aux formulaires silencieux. Notre service de maintenance web et d’accompagnement DevOps assure la continuité, la rapidité et la protection de vos outils en production.",
+  "Un site qui n’est pas entretenu vieillit vite : failles de sécurité, pages lentes, formulaire en panne sans que personne ne s’en aperçoive. Un forfait mensuel garde vos outils à jour, sauvegardés et surveillés."
  ],
  "svcd.maint.intro.1": [
-  "Nous mettons en place des déploiements fiables, des sauvegardes externalisées, une surveillance de disponibilité continue et, selon le forfait choisi, des heures d’évolution mensuelles pour faire grandir votre site sans ouvrir un nouveau chantier à chaque modification."
+  "Nous mettons en place des déploiements fiables, des sauvegardes externalisées, une surveillance de disponibilité continue et, selon le forfait choisi, des heures d’évolution mensuelles pour faire grandir votre site sans ouvrir un nouveau chantier à chaque modification.",
+  "Vous choisissez le niveau de suivi, de la simple veille technique à des heures de modification incluses chaque mois pour faire évoluer votre site sans devis à chaque fois."
  ],
  "svcd.maint.title": [
+  "Maintenance de site web et sécurité | Prime Vision Solutions",
   "Maintenance de site web, sécurité & DevOps | Prime Vision"
  ],
  "svcd.maint.who.0": [
+  "Entreprises dont le site a été créé par nous ou par un autre prestataire",
   "TPE et PME souhaitant déléguer la sécurité, les sauvegardes et la supervision technique de leur site ou application"
  ],
  "svcd.maint.who.1": [
-  "Entreprises disposant d’un site réalisé par un précédent prestataire et recherchant un partenaire réactif pour le reprendre en main"
+  "Entreprises disposant d’un site réalisé par un précédent prestataire et recherchant un partenaire réactif pour le reprendre en main",
+  "Structures sans compétence technique en interne"
  ],
  "svcd.maint.who.2": [
+  "Professionnels qui veulent des modifications régulières à coût maîtrisé",
   "Structures ayant besoin d’automatiser leurs mises en ligne (DevOps) et de faire évoluer régulièrement leurs pages ou fonctionnalités"
  ],
  "svcd.mobile.desc": [
   "Applications mobiles iOS, Android et cross-plateforme (Flutter, React Native) pour TPE et PME : UX mobile, API, mode hors ligne, publication stores.",
+  "Création d’applications mobiles iOS, Android et cross-plateforme (Flutter, React Native) pour TPE et PME : UX mobile, API, mode hors-ligne et publication stores.",
   "Projet de création application mobile iOS et Android (Flutter, React Native) : mode hors-ligne, API et publication stores. Simulez votre devis gratuit."
  ],
  "svcd.mobile.faq.0.a": [
@@ -534,7 +763,8 @@
   "Du prototype interactif validé avec vous jusqu’à la soumission officielle sur l’Apple App Store et le Google Play Store, un interlocuteur unique pilote l’interface mobile, l’API serveur sécurisée, le back-office d’administration et les fonctionnalités natives (notifications push, mode hors-ligne, caméra/QR code, géolocalisation, paiement Apple Pay & Google Pay). Le code source complet vous appartient."
  ],
  "svcd.mobile.title": [
-  "Application mobile iOS et Android sur mesure | Prime Vision"
+  "Application mobile iOS et Android sur mesure | Prime Vision",
+  "Développement application mobile iOS, Android & Cross-plateforme | Prime Vision"
  ],
  "svcd.mobile.who.0": [
   "Commerces, réseaux de services, cliniques et enseignes souhaitant offrir la réservation, le click & collect, le suivi de commande ou un programme de fidélité mobile"
@@ -546,31 +776,40 @@
   "Porteurs de projets et entreprises lançant un produit SaaS mobile (MVP cross-plateforme évolutif sur iOS et Android à budget maîtrisé)"
  ],
  "svcd.shop.desc": [
+  "Création de boutique en ligne pour TPE et PME : catalogue, paiement sécurisé, livraisons, codes promo et suivi des commandes. Devis sans engagement.",
   "Création de boutique en ligne sur mesure pour TPE et PME : catalogue produits, paiement sécurisé, livraisons et gestion des commandes. Devis sans engagement.",
   "Votre création site e-commerce sur mesure dès 1 900 € HT : catalogue SEO, paiement 3D Secure, livraisons et gestion simple. Demandez votre devis gratuit."
  ],
  "svcd.shop.faq.0.a": [
-  "L’offre Démarrage accueille jusqu’à 50 produits pour lancer votre activité rapidement. Dès l’offre Complète, le nombre de produits et de catégories est illimité."
+  "L’offre Démarrage accueille jusqu’à 50 produits pour lancer votre activité rapidement. Dès l’offre Complète, le nombre de produits et de catégories est illimité.",
+  "L’offre Démarrage couvre jusqu’à 50 produits. À partir de l’offre Complète, le catalogue est illimité."
  ],
  "svcd.shop.faq.0.q": [
+  "Combien de produits puis-je vendre ?",
   "Combien de produits puis-je vendre sur ma boutique ?"
  ],
  "svcd.shop.faq.1.a": [
-  "Nous intégrons une solution de paiement sécurisée conforme aux normes bancaires européennes (3D Secure), choisie avec vous selon votre banque et vos commissions."
+  "Nous intégrons une solution de paiement sécurisée conforme aux normes bancaires européennes (3D Secure), choisie avec vous selon votre banque et vos commissions.",
+  "Par un service de paiement en ligne sécurisé. Nous choisissons avec vous la solution la plus adaptée à votre activité et à ses frais."
  ],
  "svcd.shop.faq.1.q": [
+  "Comment mes clients paient-ils ?",
   "Quels moyens de paiement sont proposés aux clients ?"
  ],
  "svcd.shop.faq.2.a": [
+  "Oui, c’est prévu dans l’offre Avancée. Le devis précise les outils concernés.",
   "Oui, l’offre Avancée prévoit la synchronisation avec vos outils de gestion commerciale, stocks ou comptabilité après étude technique."
  ],
  "svcd.shop.faq.2.q": [
-  "Puis-je connecter ma boutique à mon outil de gestion ou ERP ?"
+  "Puis-je connecter ma boutique à mon outil de gestion ou ERP ?",
+  "Puis-je relier la boutique à mon logiciel de gestion ?"
  ],
  "svcd.shop.faq.3.a": [
-  "Oui. Vous gérez vos produits, prix, stocks et commandes en toute autonomie grâce à une prise en main incluse à la livraison."
+  "Oui. Vous gérez vos produits, prix, stocks et commandes en toute autonomie grâce à une prise en main incluse à la livraison.",
+  "Oui. Vous gérez votre catalogue et vos commandes, et nous vous montrons comment faire à la livraison."
  ],
  "svcd.shop.faq.3.q": [
+  "Puis-je ajouter des produits moi-même ?",
   "Serai-je autonome pour ajouter des produits et suivre les ventes ?"
  ],
  "svcd.shop.h1": [
@@ -578,260 +817,344 @@
   "Création site e-commerce sur mesure pour TPE et PME"
  ],
  "svcd.shop.h2": [
-  "Un site e-commerce fluide pour vos clients et simple à gérer au quotidien"
+  "Un site e-commerce fluide pour vos clients et simple à gérer au quotidien",
+  "Une boutique en ligne simple à gérer"
  ],
  "svcd.shop.how.0.d": [
-  "Nous analysons votre catalogue, vos règles logistiques, votre fiscalité et le parcours d’achat attendu."
+  "Nous analysons votre catalogue, vos règles logistiques, votre fiscalité et le parcours d’achat attendu.",
+  "Nous recensons vos produits, vos modes de livraison et votre manière de vendre."
  ],
  "svcd.shop.how.0.t": [
+  "Cadrage",
   "Cadrage e-commerce"
  ],
  "svcd.shop.how.1.d": [
+  "Vous validez le parcours d’achat et la présentation du catalogue avant la mise en place.",
   "Vous validez l’ergonomie mobile et ordinateur ainsi que les fiches produits avant l’ouverture."
  ],
  "svcd.shop.how.1.t": [
-  "Maquette et configuration"
+  "Maquette et configuration",
+  "Maquette et paramétrage"
  ],
  "svcd.shop.how.2.d": [
+  "Nous testons une commande complète, du panier au paiement, avant d’ouvrir la boutique.",
   "Nous vérifions panier, paiement, e-mails transactionnels et performances avant la mise en production."
  ],
  "svcd.shop.how.2.t": [
-  "Tests de bout en bout et lancement"
+  "Tests de bout en bout et lancement",
+  "Tests et lancement"
  ],
  "svcd.shop.imgAlt": [
   "Création de boutique en ligne avec catalogue produits et paiement sécurisé"
  ],
  "svcd.shop.inc.0.d": [
-  "Des fiches claires avec visuels optimisés, variantes, tarifs et balises pensées pour la recherche Google."
+  "Des fiches claires avec visuels optimisés, variantes, tarifs et balises pensées pour la recherche Google.",
+  "Des fiches claires, avec photos, descriptions et variantes, faciles à mettre à jour."
+ ],
+ "svcd.shop.inc.0.t": [
+  "Catalogue et fiches produits"
  ],
  "svcd.shop.inc.1.d": [
-  "Encaissement par carte bancaire et portefeuilles numériques via un prestataire reconnu, choisi selon vos volumes et frais."
+  "Encaissement par carte bancaire et portefeuilles numériques via un prestataire reconnu, choisi selon vos volumes et frais.",
+  "Un paiement fiable pour vos clients, avec une solution choisie avec vous selon votre activité."
  ],
  "svcd.shop.inc.1.t": [
   "Paiement en ligne sécurisé"
  ],
  "svcd.shop.inc.2.d": [
-  "Paramétrage des transporteurs, frais de port, retrait sur place et codes promotionnels."
+  "Paramétrage des transporteurs, frais de port, retrait sur place et codes promotionnels.",
+  "Vos modes de livraison, vos tarifs d’expédition et vos opérations commerciales."
  ],
  "svcd.shop.inc.2.t": [
+  "Livraisons et codes promo",
   "Livraisons, click & collect et promotions"
  ],
  "svcd.shop.inc.3.d": [
-  "Espace d’administration clair pour préparer vos expéditions et e-mails automatiques à chaque étape pour l’acheteur."
+  "Espace d’administration clair pour préparer vos expéditions et e-mails automatiques à chaque étape pour l’acheteur.",
+  "Vous suivez les commandes depuis un espace d’administration, et vos clients sont informés par e-mail."
  ],
  "svcd.shop.inc.3.t": [
+  "Gestion des commandes",
   "Suivi des commandes et notifications"
  ],
  "svcd.shop.intro.0": [
+  "Une boutique en ligne efficace repose sur trois choses : un catalogue facile à parcourir, un paiement sans friction et une gestion des commandes qui ne vous prend pas vos soirées. Nous construisons des parcours d’achat simples, du catalogue au paiement.",
   "Une boutique en ligne rentable repose sur trois fondamentaux : un catalogue rapide à parcourir sur mobile, un tunnel de paiement rassurant sans friction et une gestion des commandes qui ne vous fait pas perdre vos soirées. Nous concevons des sites e-commerce clairs, du référencement des fiches produits jusqu’à l’encaissement.",
   "Une création site e-commerce rentable ne se résume pas à mettre un catalogue en ligne : chaque seconde de chargement gagnée sur mobile, chaque filtre produit lisible et chaque étape simplifiée dans le panier agissent directement sur le passage de commande. Nous concevons des boutiques en ligne pensées pour convertir vos visiteurs tout en simplifiant votre préparation logistique quotidienne."
  ],
  "svcd.shop.intro.1": [
+  "Nous partons de votre façon de vendre (produits, livraison, volumes) pour dimensionner la boutique. Vous démarrez avec l’essentiel, puis vous ajoutez des fonctions quand le besoin se confirme.",
   "Nous partons de votre organisation réelle (références, variantes, modes d’expédition, retrait en magasin, facturation) pour dimensionner votre boutique en ligne. Vous démarrez avec un périmètre maîtrisé, évolutif au rythme de vos ventes."
  ],
  "svcd.shop.title": [
-  "Création de boutique en ligne e-commerce | Prime Vision"
+  "Création de boutique en ligne e-commerce | Prime Vision",
+  "Création de boutique en ligne e-commerce | Prime Vision Solutions",
+  "Création de boutique en ligne | Prime Vision Solutions"
  ],
  "svcd.shop.who.0": [
+  "Commerçants et créateurs qui vendent déjà en boutique ou sur les marchés",
   "Commerçants, artisans et producteurs qui vendent déjà en magasin et souhaitent ouvrir un canal de vente en ligne direct"
  ],
  "svcd.shop.who.1": [
-  "Marques et créateurs qui veulent s’affranchir des commissions des places de marché avec leur propre boutique e-commerce"
+  "Marques et créateurs qui veulent s’affranchir des commissions des places de marché avec leur propre boutique e-commerce",
+  "Marques qui dépendent d’une place de marché et veulent leur propre vitrine"
  ],
  "svcd.shop.who.2": [
+  "Entreprises qui souhaitent relier la boutique à leur logiciel de gestion",
   "PME souhaitant connecter leur catalogue en ligne à leur logiciel de gestion des stocks ou de facturation"
  ],
  "svcd.ux.desc": [
   "Conception UX/UI pour site web et application métier : audit ergonomique, maquettes mobile/desktop, prototype cliquable et design system. Devis gratuit.",
+  "Design UX/UI : audit, maquettes, prototype cliquable et charte graphique pour votre site ou application, validés avant développement. Devis sans engagement.",
   "Notre agence UX UI conçoit vos parcours, maquettes mobile/desktop et prototypes cliquables avant de coder dès 690 € HT. Demandez votre devis gratuit."
  ],
  "svcd.ux.faq.0.a": [
-  "Il permet de naviguer d’écran en écran comme sur le futur site ou logiciel afin de valider l’ergonomie, le vocabulaire et le périmètre fonctionnel avant d’investir dans le code."
+  "Il permet de naviguer d’écran en écran comme sur le futur site ou logiciel afin de valider l’ergonomie, le vocabulaire et le périmètre fonctionnel avant d’investir dans le code.",
+  "Une maquette interactive : vous cliquez comme sur le vrai site ou la vraie application, qui n’est pas encore développé."
  ],
  "svcd.ux.faq.0.q": [
+  "Qu’est-ce qu’un prototype cliquable ?",
   "À quoi sert concrètement un prototype cliquable ?"
  ],
  "svcd.ux.faq.1.a": [
-  "Un diagnostic illustré des freins rencontrés par vos visiteurs (navigation, lisibilité mobile, formulaires, réassurance) accompagné de recommandations priorisées."
+  "Un diagnostic illustré des freins rencontrés par vos visiteurs (navigation, lisibilité mobile, formulaires, réassurance) accompagné de recommandations priorisées.",
+  "À repérer ce qui gêne vos visiteurs ou vos utilisateurs et à classer les améliorations. Il se termine par une restitution commentée."
  ],
  "svcd.ux.faq.1.q": [
-  "Que contient la restitution d’un audit UX ?"
+  "Que contient la restitution d’un audit UX ?",
+  "À quoi sert l’audit ?"
  ],
  "svcd.ux.faq.2.a": [
+  "Non. Les maquettes et la documentation peuvent être remises à vos propres développeurs, notamment avec l’offre Design system.",
   "Oui. Nos livrables UX/UI et notre offre Design system sont structurés et documentés pour être repris directement par n’importe quelle équipe de développement."
  ],
  "svcd.ux.faq.2.q": [
+  "Dois-je aussi commander le développement ?",
   "Pouvons-nous confier l’intégration des maquettes à notre propre équipe ?"
  ],
  "svcd.ux.h1": [
   "Agence UX UI : audit ergonomique, maquettes et prototypes cliquables",
-  "Design UX/UI : conception de site web et d’application métier"
+  "Design UX/UI : conception de site web et d’application métier",
+  "Design UX/UI : maquettes de site et d’application"
  ],
  "svcd.ux.h2": [
   "Des interfaces claires, testées sur maquette cliquable avant de coder",
+  "Des écrans clairs, validés avant le développement",
   "Pourquoi solliciter notre agence UX UI avant de lancer votre développement"
  ],
  "svcd.ux.how.0.d": [
+  "Nous examinons l’existant, vos utilisateurs et leurs objectifs.",
   "Nous étudions vos utilisateurs cibles, leurs usages réels et les actions clés à simplifier."
  ],
  "svcd.ux.how.0.t": [
+  "Analyse",
   "Observation et objectifs"
  ],
  "svcd.ux.how.1.d": [
-  "Création des parcours (wireframes), déclinaison graphique mobile/desktop et assemblage du prototype interactif."
+  "Création des parcours (wireframes), déclinaison graphique mobile/desktop et assemblage du prototype interactif.",
+  "Parcours, maquettes mobile et ordinateur, puis prototype cliquable."
  ],
  "svcd.ux.how.1.t": [
-  "Architecture et maquettage"
+  "Architecture et maquettage",
+  "Conception"
  ],
  "svcd.ux.how.2.d": [
-  "Ajustements avec vos retours, puis livraison des sources organisées pour nos développeurs ou les vôtres."
+  "Ajustements avec vos retours, puis livraison des sources organisées pour nos développeurs ou les vôtres.",
+  "Nous ajustons avec vous et remettons les fichiers et la documentation."
  ],
  "svcd.ux.how.2.t": [
-  "Validation et livrables prêts à coder"
+  "Validation et livrables prêts à coder",
+  "Validation et remise"
  ],
  "svcd.ux.imgAlt": [
   "Maquettes UX/UI et prototype interactif pour site web et application",
   "Maquettes haute fidélité et prototype cliquable réalisés par notre agence UX UI"
  ],
  "svcd.ux.inc.0.d": [
-  "Analyse concrète des points de blocage dans vos parcours actuels et plan d’actions classé par impact."
+  "Analyse concrète des points de blocage dans vos parcours actuels et plan d’actions classé par impact.",
+  "Nous repérons ce qui freine vos visiteurs ou utilisateurs et classons les améliorations par priorité."
  ],
  "svcd.ux.inc.0.t": [
-  "Audit UX de l’existant"
+  "Audit UX de l’existant",
+  "Audit de votre existant"
  ],
  "svcd.ux.inc.1.d": [
+  "Vous testez le parcours comme sur le vrai produit, sans qu’il soit encore développé.",
   "Écrans mobile et ordinateur interactifs pour tester l’enchaînement réel avant toute ligne de code."
  ],
  "svcd.ux.inc.1.t": [
+  "Maquettes et prototypes cliquables",
   "Maquettes haute fidélité & prototype cliquable"
  ],
  "svcd.ux.inc.2.d": [
+  "Couleurs, typographies et règles d’usage adaptées aux écrans.",
   "Palette, contrastes lisibles, hiérarchie typographique et états d’interaction conformes aux bonnes pratiques d’accessibilité."
  ],
  "svcd.ux.inc.2.t": [
+  "Charte graphique digitale",
   "Identité digitale et accessibilité"
  ],
  "svcd.ux.inc.3.d": [
-  "Bibliothèque structurée (boutons, formulaires, cartes, tableaux) documentée pour accélérer le développement."
+  "Bibliothèque structurée (boutons, formulaires, cartes, tableaux) documentée pour accélérer le développement.",
+  "Boutons, formulaires, menus : des éléments réutilisables et documentés pour vos développeurs."
  ],
  "svcd.ux.inc.3.t": [
+  "Bibliothèque de composants",
   "Design system et composants réutilisables"
  ],
  "svcd.ux.intro.0": [
   "Faire intervenir une agence UX UI en amont d’une création ou d’une refonte est le moyen le plus sûr d’éviter les développements coûteux qu’il faut refaire après mise en ligne. En dessinant et en testant chaque parcours sur maquette interactive avant d’écrire une ligne de code, vous validez concrètement ce que verront et comprendront vos clients ou vos équipes.",
+  "Un bon écran se comprend sans mode d’emploi. Nous concevons les parcours et les interfaces, puis nous les faisons valider sur maquette avant d’écrire la moindre ligne de code. Vous évitez ainsi de payer en développement ce qu’un dessin aurait permis de corriger.",
   "Une interface efficace se comprend immédiatement, sans formation ni hésitation. Grâce au design UX/UI, nous structurons les parcours utilisateurs et dessinons chaque écran avant d’engager le développement : vous visualisez le résultat final et corrigez les frictions au moment où cela coûte le moins cher."
  ],
  "svcd.ux.intro.1": [
-  "Nous intervenons aussi bien en amont d’une création de site internet ou d’application sur mesure que sur l’audit ergonomique d’un outil existant dont le taux de conversion ou d’adoption stagne."
+  "Nous intervenons aussi bien en amont d’une création de site internet ou d’application sur mesure que sur l’audit ergonomique d’un outil existant dont le taux de conversion ou d’adoption stagne.",
+  "Vous pouvez nous confier la conception seule, ou l’ensemble, du design jusqu’au développement."
  ],
  "svcd.ux.title": [
-  "Design UX/UI : audit, maquettes et prototype | Prime Vision"
+  "Design UX/UI : audit, maquettes et prototype | Prime Vision",
+  "Design UX/UI de site et d’application | Prime Vision Solutions"
  ],
  "svcd.ux.who.0": [
-  "Dirigeants et porteurs de projet souhaitant valider un prototype cliquable auprès de leurs clients ou équipes avant de développer"
+  "Dirigeants et porteurs de projet souhaitant valider un prototype cliquable auprès de leurs clients ou équipes avant de développer",
+  "Porteurs de projet qui veulent visualiser leur site ou application avant de le développer"
  ],
  "svcd.ux.who.1": [
+  "Entreprises dont l’interface est confuse ou vieillissante",
   "PME dont le site web ou le logiciel interne souffre de parcours confus sur mobile ou ordinateur"
  ],
  "svcd.ux.who.2": [
+  "Équipes qui ont besoin d’un langage graphique cohérent entre leurs outils",
   "Équipes techniques ayant besoin d’une charte digitale cohérente et d’un design system prêt à intégrer"
  ],
  "svcd.web.desc": [
   "Agence de création de site internet professionnel pour TPE et PME : site vitrine sur mesure, mobile-first, rédaction et SEO technique. Devis gratuit.",
+  "Création de site web pour TPE et PME : design sur mesure adapté au mobile, textes rédigés avec vous, bases du SEO, formulaire de contact. Devis sans engagement.",
   "Spécialiste création site internet professionnel pour TPE et PME : design mobile-first, SEO et code 100 % à vous dès 790 € HT. Demandez un devis gratuit."
  ],
  "svcd.web.faq.0.a": [
+  "Cela dépend de votre activité. Une seule page suffit pour vous présenter et être contacté. Plusieurs pages permettent de détailler chaque service et de rassurer. Nous le décidons ensemble lors du cadrage.",
   "Tout dépend de votre activité : une page unique suffit pour lancer une présence claire et être contacté rapidement, tandis qu’un site de 5 à 6 pages permet de dédier une page par prestation (idéal pour le référencement naturel) et de présenter vos réalisations."
  ],
  "svcd.web.faq.0.q": [
+  "Combien de pages faut-il pour un site d’entreprise ?",
   "Combien de pages faut-il pour un site vitrine d’entreprise ?"
  ],
  "svcd.web.faq.1.a": [
+  "Oui, nous pouvons prévoir des contenus que vous modifiez vous-même. Vous pouvez aussi nous confier les modifications avec un forfait de maintenance.",
   "Oui, nous pouvons prévoir une administration simple pour mettre à jour vos textes, actualités et réalisations en autonomie, ou assurer ces mises à jour via un forfait de maintenance."
  ],
  "svcd.web.faq.1.q": [
-  "Puis-je modifier les contenus de mon site moi-même ?"
+  "Puis-je modifier les contenus de mon site moi-même ?",
+  "Puis-je modifier mon site moi-même ?"
  ],
  "svcd.web.faq.2.a": [
-  "Nous livrons un socle SEO complet : structure sémantique, balises, maillage interne, temps de chargement rapide et plan du site. La progression dépend ensuite de la concurrence de votre secteur et des contenus publiés dans la durée, sans promesse artificielle."
+  "Nous livrons un socle SEO complet : structure sémantique, balises, maillage interne, temps de chargement rapide et plan du site. La progression dépend ensuite de la concurrence de votre secteur et des contenus publiés dans la durée, sans promesse artificielle.",
+  "Nous soignons les bases du référencement : structure, balises, vitesse et plan du site. Le positionnement dépend ensuite de votre concurrence et des contenus publiés dans la durée, et personne ne peut le garantir."
  ],
  "svcd.web.faq.2.q": [
-  "Mon site sera-t-il bien référencé sur Google ?"
+  "Mon site sera-t-il bien référencé sur Google ?",
+  "Mon site sera-t-il visible sur Google ?"
  ],
  "svcd.web.faq.3.a": [
+  "L’offre Essentiel comprend la mise en ligne et le nom de domaine. Pour les autres offres, le devis précise ce qui est inclus.",
   "L’offre Essentiel inclut la mise en ligne et le nom de domaine. Pour les offres Professionnel et Sur mesure, le devis écrit détaille précisément l’hébergement et le domaine selon votre configuration existante."
  ],
  "svcd.web.faq.3.q": [
+  "Le nom de domaine est-il compris ?",
   "Le nom de domaine et la mise en ligne sont-ils inclus ?"
  ],
  "svcd.web.h1": [
   "Création de site internet professionnel pour TPE et PME",
+  "Création de site web pour TPE et PME",
   "Création site internet professionnel sur mesure pour TPE et PME"
  ],
  "svcd.web.h2": [
   "Pourquoi confier votre création site internet professionnel à un interlocuteur unique",
-  "Un site vitrine sur mesure conçu pour générer des demandes de contact"
+  "Un site vitrine sur mesure conçu pour générer des demandes de contact",
+  "Un site web qui apporte des demandes de contact"
  ],
  "svcd.web.how.0.d": [
-  "Nous définissons vos objectifs commerciaux, vos cibles, les pages stratégiques et les appels à l’action utiles."
+  "Nous définissons vos objectifs commerciaux, vos cibles, les pages stratégiques et les appels à l’action utiles.",
+  "Nous définissons vos objectifs, vos clients, les pages utiles et le message à faire passer."
  ],
  "svcd.web.how.0.t": [
+  "Cadrage",
   "Cadrage et arborescence"
  ],
  "svcd.web.how.1.d": [
+  "Vous validez le design et les textes avant le développement.",
   "Vous validez le design graphique et les textes de chaque page avant le démarrage de l’intégration."
  ],
  "svcd.web.how.1.t": [
-  "Maquette et rédaction"
+  "Maquette et rédaction",
+  "Maquette et textes"
  ],
  "svcd.web.how.2.d": [
-  "Nous publions le site en HTTPS, contrôlons la vitesse et l’indexation, puis restons disponibles pour la suite."
+  "Nous publions le site en HTTPS, contrôlons la vitesse et l’indexation, puis restons disponibles pour la suite.",
+  "Nous publions, vérifions les performances et les statistiques, puis nous restons disponibles."
  ],
  "svcd.web.how.2.t": [
-  "Mise en ligne et accompagnement"
+  "Mise en ligne et accompagnement",
+  "Mise en ligne et suivi"
  ],
  "svcd.web.imgAlt": [
   "Conception d’un site internet professionnel responsive pour TPE et PME",
   "Maquette et création site internet professionnel responsive pour TPE et PME"
  ],
  "svcd.web.inc.0.d": [
-  "Une maquette fidèle à votre identité, validée avant le développement et conçue d’abord pour une lecture fluide sur smartphone."
+  "Une maquette fidèle à votre identité, validée avant le développement et conçue d’abord pour une lecture fluide sur smartphone.",
+  "Une maquette à votre image, validée avant le développement et conçue d’abord pour l’écran du téléphone."
  ],
  "svcd.web.inc.0.t": [
   "Design sur mesure, pensé pour le mobile"
  ],
  "svcd.web.inc.1.d": [
-  "Nous recueillons vos arguments métiers et rédigeons des pages claires, orientées vers les besoins concrets de vos clients."
+  "Nous recueillons vos arguments métiers et rédigeons des pages claires, orientées vers les besoins concrets de vos clients.",
+  "Nous recueillons vos informations et rédigeons des pages claires, qui parlent de vos clients avant de parler de vous."
  ],
  "svcd.web.inc.1.t": [
   "Textes rédigés avec vous"
  ],
  "svcd.web.inc.2.d": [
+  "Titres et descriptions uniques, structure des pages, balises, plan du site et vitesse de chargement soignés.",
   "Titres et méta-descriptions uniques, hiérarchie Hn, balisage Schema.org, plan du site XML et performances de chargement optimisées."
  ],
  "svcd.web.inc.2.t": [
+  "Référencement de base (SEO)",
   "Socle SEO technique et éditorial"
  ],
  "svcd.web.inc.3.d": [
-  "Les demandes arrivent directement dans votre boîte e-mail, avec suivi de fréquentation respectueux du RGPD."
+  "Les demandes arrivent directement dans votre boîte e-mail, avec suivi de fréquentation respectueux du RGPD.",
+  "Les demandes arrivent directement par e-mail, et vous suivez les visites pour savoir ce qui fonctionne."
  ],
  "svcd.web.inc.3.t": [
+  "Formulaire de contact et statistiques",
   "Formulaire de contact qualifié et statistiques"
  ],
  "svcd.web.intro.0": [
+  "Votre site est souvent le premier contact avec un futur client. Nous créons des sites rapides, lisibles sur mobile et pensés pour une seule chose : vous apporter des demandes de contact. Un seul interlocuteur vous répond, du cadrage à la mise en ligne.",
   "Votre site internet est souvent le premier contact avec un futur client ou prescripteur. Nous concevons et développons des sites vitrines sur mesure, rapides et lisibles sur mobile, pensés pour présenter clairement vos savoir-faire et déclencher des demandes de devis qualifiées. Un seul interlocuteur vous accompagne, du cadrage à la mise en ligne."
  ],
  "svcd.web.intro.1": [
-  "Nous rédigeons les contenus avec vous, structurons l’arborescence pour le référencement naturel (balises SEO, maillage interne, données structurées, plan du site, Core Web Vitals) et configurons le suivi des visites. Que ce soit pour une création ou une refonte de site internet, le code source, les textes et les accès vous appartiennent intégralement à la livraison."
+  "Nous rédigeons les contenus avec vous, structurons l’arborescence pour le référencement naturel (balises SEO, maillage interne, données structurées, plan du site, Core Web Vitals) et configurons le suivi des visites. Que ce soit pour une création ou une refonte de site internet, le code source, les textes et les accès vous appartiennent intégralement à la livraison.",
+  "Nous rédigeons les textes avec vous, nous structurons les pages pour que les moteurs de recherche comprennent votre activité (titres, balises, plan du site, vitesse) et nous installons des statistiques de visites. Le code, les contenus et les accès vous sont remis à la livraison."
+ ],
+ "svcd.web.title": [
+  "Création de site internet professionnel | Prime Vision Solutions",
+  "Création de site web pour TPE et PME | Prime Vision Solutions"
  ],
  "svcd.web.who.0": [
+  "Artisans, commerçants, professions libérales et PME qui n’ont pas encore de site",
   "TPE, PME, artisans, commerçants et professions libérales souhaitant créer leur premier site vitrine professionnel"
  ],
  "svcd.web.who.1": [
-  "Cabinets d’architectes, bureaux d’études, agences de rénovation et entreprises de services voulant valoriser leurs réalisations et capter des prospects qualifiés"
+  "Cabinets d’architectes, bureaux d’études, agences de rénovation et entreprises de services voulant valoriser leurs réalisations et capter des prospects qualifiés",
+  "Entreprises dont le site est ancien, lent ou difficile à lire sur téléphone"
  ],
  "svcd.web.who.2": [
-  "Entreprises dont le site internet actuel est lent, daté sur mobile ou mal référencé sur Google et nécessite une refonte propre"
+  "Entreprises dont le site internet actuel est lent, daté sur mobile ou mal référencé sur Google et nécessite une refonte propre",
+  "Structures qui veulent un site qu’elles peuvent faire évoluer sans repartir de zéro"
  ],
  "trf.fac.h2": [
   "Ce qui fait varier le prix d’un projet",
@@ -847,9 +1170,11 @@
  ],
  "trf.seo.desc": [
   "Consultez chaque tarif création site internet, e-commerce, application sur mesure et IA : prix de départ HT publics. Simulez ou demandez un devis gratuit.",
+  "Consultez nos tarifs indicatifs HT : création de site internet professionnel, boutique en ligne, application sur mesure, chatbot IA et maintenance. Devis gratuit.",
   "Tarifs indicatifs HT : site internet professionnel, boutique en ligne, application sur mesure, chatbot IA et maintenance. Devis gratuit."
  ],
  "trf.seo.title": [
+  "Tarifs création site web, application et chatbot IA | Prime Vision",
   "Tarifs site web, application et chatbot IA | Prime Vision"
  ]
 }
