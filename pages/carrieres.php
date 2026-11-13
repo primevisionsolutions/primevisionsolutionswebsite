@@ -152,7 +152,7 @@ include TEMPLATES_PATH.'/header.php';
         <span><?= e(t('car.pill_hrs', 'Rythme équilibré 35h')) ?></span>
       </li>
       <li>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></svg>
         <span><?= e(t('car.pill_sal', 'Rémunération selon expérience')) ?></span>
       </li>
     </ul>
@@ -332,7 +332,7 @@ include TEMPLATES_PATH.'/header.php';
                   <span><?= e($job['remote_policy']) ?></span>
                 </li>
                 <li>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></svg>
                   <span><?= e($job['salary']) ?></span>
                 </li>
               </ul>

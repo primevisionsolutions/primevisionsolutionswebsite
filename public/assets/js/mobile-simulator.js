@@ -300,6 +300,8 @@
     dark: false,
     accent: '#0b5cff',
     tab: 'home',
+    taxMode: 'ht',
+    selectedSlot: 0,
     mods: {
       auth: true,
       push: true,
@@ -415,13 +417,13 @@
           '<strong>' + esc(t.actionTitle) + '</strong>' +
           '<div class="msim-slot-grid">' +
             t.actionSlots.map(function (s, idx) {
-              return '<span class="' + (idx === 0 ? 'is-on' : '') + '">' + esc(s) + '</span>';
+              return '<span data-slot-idx="' + idx + '" class="' + (idx === state.selectedSlot ? 'is-on' : '') + '">' + esc(s) + '</span>';
             }).join('') +
           '</div>' +
           (state.mods.geo ? '<div class="msim-mini-map">📍 ' + L('Carte interactive & géolocalisation activées', 'Interactive map & live GPS tracking enabled', 'Mappa interattiva & geolocalizzazione attive') + '</div>' : '') +
           (state.mods.camera ? '<div class="msim-mini-map">📷 ' + L('Module appareil photo, QR & signature tactile prêt', 'Camera, QR scanner & touch signature ready', 'Modulo fotocamera, QR & firma su schermo pronto') + '</div>' : '') +
           (state.mods.pay ? '<div class="msim-mini-map">💳 ' + L('Terminal Stripe + Apple Pay / Google Pay sécurisé', 'Encrypted Stripe + Apple Pay / Google Pay module', 'Modulo sicuro Stripe + Apple Pay / Google Pay') + '</div>' : '') +
-          '<span class="msim-app-btn full">' + L('Valider dans l’application ✓', 'Confirm on mobile ✓', 'Conferma nell’app ✓') + '</span>' +
+          '<span class="msim-app-btn full" data-app-confirm="1">' + L('Valider dans l’application ✓', 'Confirm on mobile ✓', 'Conferma nell’app ✓') + '</span>' +
         '</div>';
     } else {
       screenBody.innerHTML =
@@ -470,25 +472,51 @@
         : L('Sombre', 'Dark', 'Scuro');
     }
 
+    root.querySelectorAll('[data-msim-tax]').forEach(function (tb) {
+      tb.classList.toggle('is-on', tb.getAttribute('data-msim-tax') === state.taxMode);
+    });
+
     const q = computeQuote();
+    const isTtc = state.taxMode === 'ttc';
+    const dLow  = isTtc ? Math.round(q.low * 1.2) : q.low;
+    const dHigh = isTtc ? Math.round(q.high * 1.2) : q.high;
+    const qLblEl = document.getElementById('msim-q-lbl');
+
     if (lg === 'en') {
+      if (qLblEl) qLblEl.textContent = isTtc ? 'Indicative range (incl. 20% VAT)' : 'Indicative range (ex-VAT)';
       document.getElementById('msim-price-range').textContent =
-        '€' + q.low.toLocaleString('en-US') + ' – €' + q.high.toLocaleString('en-US') + ' ex-VAT';
-      document.getElementById('msim-price-ttc').textContent =
-        'Approx. €' + q.ttc.toLocaleString('en-US') + ' incl. 20% VAT (central est. ' + euro(q.exact) + ')';
+        '€' + dLow.toLocaleString('en-US') + ' – €' + dHigh.toLocaleString('en-US') + (isTtc ? ' incl. VAT' : ' ex-VAT');
+      document.getElementById('msim-price-ttc').textContent = isTtc
+        ? 'Central est. €' + q.ttc.toLocaleString('en-US') + ' incl. VAT (' + euro(q.exact) + ')'
+        : 'Central est. ' + euro(q.exact) + ' (~€' + q.ttc.toLocaleString('en-US') + ' incl. 20% VAT)';
       document.getElementById('msim-delay').textContent = q.wMin + '–' + q.wMax + ' wks';
     } else if (lg === 'it') {
+      if (qLblEl) qLblEl.textContent = isTtc ? 'Fascia indicativa IVA inclusa (20%)' : 'Fascia indicativa IVA esclusa';
       document.getElementById('msim-price-range').textContent =
-        q.low.toLocaleString('it-IT') + ' € – ' + q.high.toLocaleString('it-IT') + ' € IVA escl.';
-      document.getElementById('msim-price-ttc').textContent =
-        'Stima centrale: ' + euro(q.exact) + ' (~' + q.ttc.toLocaleString('it-IT') + ' € IVA incl.)';
+        dLow.toLocaleString('it-IT') + ' € – ' + dHigh.toLocaleString('it-IT') + ' € ' + (isTtc ? 'IVA incl.' : 'IVA escl.');
+      document.getElementById('msim-price-ttc').textContent = isTtc
+        ? 'Stima centrale: ' + q.ttc.toLocaleString('it-IT') + ' € IVA incl. (' + euro(q.exact) + ')'
+        : 'Stima centrale: ' + euro(q.exact) + ' (~' + q.ttc.toLocaleString('it-IT') + ' € IVA incl.)';
       document.getElementById('msim-delay').textContent = q.wMin + '–' + q.wMax + ' sett.';
     } else {
+      if (qLblEl) qLblEl.textContent = isTtc ? 'Fourchette indicative TTC (TVA 20 %)' : 'Fourchette indicative HT';
       document.getElementById('msim-price-range').textContent =
-        q.low.toLocaleString('fr-FR') + ' € – ' + q.high.toLocaleString('fr-FR') + ' € HT';
-      document.getElementById('msim-price-ttc').textContent =
-        'Estimation centrale : ' + euro(q.exact) + ' (~' + q.ttc.toLocaleString('fr-FR') + ' € TTC)';
+        dLow.toLocaleString('fr-FR') + ' € – ' + dHigh.toLocaleString('fr-FR') + ' € ' + (isTtc ? 'TTC' : 'HT');
+      document.getElementById('msim-price-ttc').textContent = isTtc
+        ? 'Estimation centrale : ' + q.ttc.toLocaleString('fr-FR') + ' € TTC (' + euro(q.exact) + ')'
+        : 'Estimation centrale : ' + euro(q.exact) + ' (~' + q.ttc.toLocaleString('fr-FR') + ' € TTC)';
       document.getElementById('msim-delay').textContent = q.wMin + ' à ' + q.wMax + ' sem.';
+    }
+
+    const archEl = document.getElementById('msim-arch-live');
+    if (archEl) {
+      const archMap = {
+        cross: 'Flutter / React Native',
+        ios: 'Swift / iOS Natif',
+        android: 'Kotlin / Android',
+        pwa: 'PWA Installable'
+      };
+      archEl.textContent = archMap[state.platform] || PLATFORMS[state.platform].osHint;
     }
 
     const activeMods = Object.keys(MODULES).filter(function (k) { return state.mods[k]; });
@@ -589,9 +617,54 @@
     });
   });
 
+  root.querySelectorAll('[data-msim-tax]').forEach(function (tb) {
+    tb.addEventListener('click', function () {
+      state.taxMode = tb.getAttribute('data-msim-tax') === 'ttc' ? 'ttc' : 'ht';
+      updateUI();
+    });
+  });
+
   document.getElementById('msim-dark-toggle')?.addEventListener('click', function () {
     state.dark = !state.dark;
     updateUI();
+  });
+
+  document.getElementById('msim-test-push')?.addEventListener('click', function () {
+    const pushBanner = document.getElementById('msim-push-banner');
+    if (!pushBanner) return;
+    if (!state.mods.push) {
+      state.mods.push = true;
+      updateUI();
+    } else {
+      pushBanner.hidden = false;
+    }
+    pushBanner.classList.remove('is-pop');
+    void pushBanner.offsetWidth;
+    pushBanner.classList.add('is-pop');
+    setTimeout(function () { pushBanner.classList.remove('is-pop'); }, 450);
+  });
+
+  screenBody?.addEventListener('click', function (ev) {
+    const slotEl = ev.target.closest('[data-slot-idx]');
+    if (slotEl) {
+      state.selectedSlot = parseInt(slotEl.getAttribute('data-slot-idx') || '0', 10) || 0;
+      renderPhoneScreen();
+      return;
+    }
+    const confirmBtn = ev.target.closest('[data-app-confirm]');
+    if (confirmBtn) {
+      confirmBtn.textContent = L('Action confirmée en direct ✓', 'Action confirmed live ✓', 'Azione confermata live ✓');
+      setTimeout(function () {
+        state.tab = 'home';
+        updateUI();
+      }, 650);
+      return;
+    }
+    const heroBtn = ev.target.closest('.msim-app-btn');
+    if (heroBtn) {
+      state.tab = 'action';
+      updateUI();
+    }
   });
 
   appNameIn?.addEventListener('input', renderPhoneScreen);
@@ -604,6 +677,10 @@
   ];
   let presetIdx = 0;
   document.getElementById('msim-rand-btn')?.addEventListener('click', function () {
+    const randBtn = this;
+    randBtn.classList.add('is-spinning');
+    setTimeout(function () { randBtn.classList.remove('is-spinning'); }, 450);
+
     const p = PRESETS[presetIdx % PRESETS.length];
     presetIdx++;
     state.platform = p.platform;
@@ -612,7 +689,33 @@
     state.publish  = p.publish;
     state.accent   = p.accent;
     state.dark     = p.dark;
+    state.selectedSlot = 0;
     Object.assign(state.mods, p.mods);
+    updateUI();
+  });
+
+  document.getElementById('msim-reset-btn')?.addEventListener('click', function () {
+    state.platform = 'cross';
+    state.apptype  = 'client';
+    state.scope    = 'mvp';
+    state.publish  = 'stores';
+    state.os       = 'ios';
+    state.dark     = false;
+    state.accent   = '#0b5cff';
+    state.tab      = 'home';
+    state.taxMode  = 'ht';
+    state.selectedSlot = 0;
+    Object.assign(state.mods, {
+      auth: true,
+      push: true,
+      offline: false,
+      camera: false,
+      geo: false,
+      pay: false,
+      chat: false,
+      api: true
+    });
+    if (appNameIn) appNameIn.value = '';
     updateUI();
   });
 

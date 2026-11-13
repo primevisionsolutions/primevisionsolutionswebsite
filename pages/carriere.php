@@ -354,7 +354,7 @@ include TEMPLATES_PATH.'/header.php';
         <span><?= e($offer['remote_policy']) ?></span>
       </li>
       <li>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></svg>
         <span><?= e($offer['salary']) ?></span>
       </li>
       <?php if ($offer['experience'] !== ''): ?>
@@ -367,7 +367,7 @@ include TEMPLATES_PATH.'/header.php';
 
     <div class="actions">
       <a class="btn" href="#postuler"><?= e(t('car.btn_apply', 'Postuler')) ?> ↓</a>
-      <a class="btn alt" style="border-color:rgba(255,255,255,.3);color:#fff" href="/carrieres">← <?= e(t('car.back_all', 'Toutes les offres d’emploi')) ?></a>
+      <a class="btn alt car-back-btn" href="/carrieres">← <?= e(t('car.back_all', 'Toutes les offres d’emploi')) ?></a>
     </div>
   </div>
 </section>

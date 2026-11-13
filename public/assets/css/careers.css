@@ -795,6 +795,27 @@
   stroke-linejoin: round;
   flex: none;
 }
+.car-job-hero .car-back-btn {
+  border-color: rgba(255, 255, 255, .34);
+  background: rgba(255, 255, 255, .06);
+  color: #fff;
+  transition: background .25s ease, border-color .25s ease, color .25s ease, transform .25s ease, box-shadow .25s ease;
+}
+.car-job-hero .car-back-btn:hover,
+.car-job-hero .car-back-btn:focus-visible {
+  background: #fff;
+  border-color: #fff;
+  color: #0B5CFF;
+  filter: none;
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .45);
+}
+.car-success .btn.alt:hover,
+.car-success .btn.alt:focus-visible {
+  background: #fff;
+  border-color: #0B5CFF;
+  color: #0B5CFF;
+  filter: none;
+}
 .car-draft-banner {
   display: inline-flex;
   align-items: center;
