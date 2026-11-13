@@ -145,34 +145,39 @@ function pvs_trust_settings(): array {
   $enablePublicCache = array_key_exists('enable_public_cache', $s)
     ? !empty($s['enable_public_cache'])
     : true;
+  $showSeoEditorial = array_key_exists('show_seo_editorial_blocks', $s)
+    ? !empty($s['show_seo_editorial_blocks'])
+    : true;
   return [
-    'show_clients'          => $showClients,
-    'show_reassurance'      => $showReassurance,
-    'show_prototype_notice' => $showProtoNotice,
-    'show_related_links'    => $showRelatedLinks,
-    'show_authors'          => $showAuthors,
-    'enable_public_cache'   => $enablePublicCache,
+    'show_clients'              => $showClients,
+    'show_reassurance'          => $showReassurance,
+    'show_prototype_notice'     => $showProtoNotice,
+    'show_related_links'        => $showRelatedLinks,
+    'show_authors'              => $showAuthors,
+    'enable_public_cache'       => $enablePublicCache,
+    'show_seo_editorial_blocks' => $showSeoEditorial,
   ];
 }
 function pvs_save_trust_settings(array $patch): bool {
   $s = cms_json('settings.json');
   $defaults = require CONFIG_PATH.'/site.php';
   $s += [
-    'email'                 => $defaults['email'],
-    'phone'                 => $defaults['phone'],
-    'street'                => $defaults['street'],
-    'city'                  => $defaults['city'],
-    'facebook'              => $defaults['social']['facebook'][1] ?? '',
-    'instagram'             => $defaults['social']['instagram'][1] ?? '',
-    'linkedin'              => $defaults['social']['linkedin'][1] ?? '',
-    'schema_address'        => true,
-    'show_reassurance'      => true,
-    'show_prototype_notice' => true,
-    'show_related_links'    => true,
-    'show_authors'          => false,
-    'enable_public_cache'   => true,
+    'email'                     => $defaults['email'],
+    'phone'                     => $defaults['phone'],
+    'street'                    => $defaults['street'],
+    'city'                      => $defaults['city'],
+    'facebook'                  => $defaults['social']['facebook'][1] ?? '',
+    'instagram'                 => $defaults['social']['instagram'][1] ?? '',
+    'linkedin'                  => $defaults['social']['linkedin'][1] ?? '',
+    'schema_address'            => true,
+    'show_reassurance'          => true,
+    'show_prototype_notice'     => true,
+    'show_related_links'        => true,
+    'show_authors'              => false,
+    'enable_public_cache'       => true,
+    'show_seo_editorial_blocks' => true,
   ];
-  foreach (['show_clients', 'show_reassurance', 'show_prototype_notice', 'show_related_links', 'show_authors', 'enable_public_cache'] as $k) {
+  foreach (['show_clients', 'show_reassurance', 'show_prototype_notice', 'show_related_links', 'show_authors', 'enable_public_cache', 'show_seo_editorial_blocks'] as $k) {
     if (array_key_exists($k, $patch)) $s[$k] = (bool)$patch[$k];
   }
   $ok = cms_save('settings.json', $s);

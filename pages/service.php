@@ -91,6 +91,48 @@ $k = $key;
   <ol class="steps"><?php foreach ($c['how'] as $i => [$tHow, $dHow]): ?><li data-n="<?= $i + 1 ?>" data-r><h3><?= e($tHow) ?></h3><p><?= e($dHow) ?></p></li><?php endforeach; ?></ol>
 </div></section>
 
+<?php
+$showSvcEditorial = $svcPLang === 'fr' && !empty(pvs_trust_settings()['show_seo_editorial_blocks']);
+if ($showSvcEditorial && !empty($c['tech_section']) && is_array($c['tech_section'])):
+  $ts = $c['tech_section'];
+?>
+<section class="band" id="technologies"><div class="wrap">
+  <h2 data-r><?= e((string)($ts['h2'] ?? '')) ?></h2>
+  <?php if (!empty($ts['lead'])): ?><p class="lead" data-r style="--i:1"><?= e((string)$ts['lead']) ?></p><?php endif; ?>
+  <?php if ($k === 'ai'): ?>
+  <div style="max-width:680px;margin:1.5rem auto 2rem" data-r><?= vis('ai', 'illus', $c['imgAlt'] ?? '') ?></div>
+  <?php endif; ?>
+  <?php if (!empty($ts['items']) && is_array($ts['items'])): ?>
+  <div class="feats f4"><?php foreach ($ts['items'] as $ti => [$tTech, $dTech]): ?><div class="feat" data-r style="--i:<?= $ti % 2 ?>"><div class="ic"><?= icon('layers') ?></div><h3><?= e((string)$tTech) ?></h3><p><?= e((string)$dTech) ?></p></div><?php endforeach; ?></div>
+  <?php endif; ?>
+</div></section>
+<?php endif; ?>
+
+<?php if ($showSvcEditorial && !empty($c['proto_section']) && is_array($c['proto_section'])):
+  $psSec = $c['proto_section'];
+?>
+<section class="band soft" id="livrables-prototypes"><div class="wrap">
+  <h2 data-r><?= e((string)($psSec['h2'] ?? '')) ?></h2>
+  <div data-r style="max-width:860px">
+    <?php foreach (($psSec['paragraphs'] ?? []) as $pHtml): ?>
+      <p><?= $pHtml ?></p>
+    <?php endforeach; ?>
+  </div>
+  <?php if (!empty($psSec['prototypes']) && is_array($psSec['prototypes'])): ?>
+  <div class="feats" style="margin-top:1.75rem">
+    <?php foreach ($psSec['prototypes'] as $pi => $pr): ?>
+    <article class="feat" data-r style="--i:<?= $pi % 2 ?>">
+      <p style="margin:0 0 .5rem;font-size:.82rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--brand, #0b5cff)">Prototype de démonstration</p>
+      <h3><a href="<?= e((string)$pr['url']) ?>"><?= e((string)$pr['title']) ?></a></h3>
+      <p><?= e((string)$pr['desc']) ?></p>
+      <p style="font-size:.85rem;opacity:.82;margin-top:.5rem"><em>Projet de démonstration conçu par notre équipe pour illustrer notre savoir-faire — il ne s’agit pas d’une réalisation livrée à un client réel.</em></p>
+    </article>
+    <?php endforeach; ?>
+  </div>
+  <?php endif; ?>
+</div></section>
+<?php endif; ?>
+
 <section class="psec" id="tarifs"><div class="wrap">
   <h2 data-r><?= e(t('svcp.price_pre')) ?> <?= e($svcPLang !== 'fr' ? $services[$k][0] : (mb_strtolower(mb_substr($services[$k][0], 0, 1)).mb_substr($services[$k][0], 1))) ?></h2>
   <p class="lead" data-r><?= e(t('svcp.price_lead')) ?></p>

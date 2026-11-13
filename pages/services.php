@@ -110,7 +110,7 @@ $det = match ($svcLang) {
     'web' => [
       'globe',
       'Un site internet professionnel qui vous apporte des demandes de contact',
-      'Création d’un site internet professionnel adapté aux mobiles pour TPE et PME',
+      'Création d’un site internet professionnel et services web PME adaptés aux mobiles',
       'Votre site actuel est daté, lent, peu lisible sur smartphone — ou vous n’en avez pas encore : vos futurs clients peinent à vous trouver sur Google et hésitent à vous contacter.',
       ['Design sur mesure pensé d’abord pour le mobile', 'Textes rédigés avec vous, orientés vers les attentes de vos clients', 'Socle SEO complet (structure sémantique, balises, vitesse, plan du site)', 'Formulaire de contact qualifié et statistiques de fréquentation'],
       ['Artisan, commerçant ou cabinet libéral souhaitant être trouvé et contacté facilement', 'Cabinet d’architecte, bureau d’études ou agence de rénovation valorisant ses réalisations', 'PME dont le site vitrine vieillissant nécessite une refonte rapide et propre'],
