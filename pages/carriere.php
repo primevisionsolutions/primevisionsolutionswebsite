@@ -305,6 +305,9 @@ $extraSchema = $jobSchema;
 
 // Nettoyage HTML léger de défense en profondeur pour la présentation riche
 $safeDescHtml = strip_tags($offer['description'], '<p><br><strong><b><em><i><ul><ol><li><h3><h4>');
+// strip_tags conserve les attributs des balises autorisées (ex. <p onmouseover=…>) : on les retire tous,
+// aucune de ces balises n'en a besoin pour la mise en forme.
+$safeDescHtml = (string)preg_replace('#<(p|br|strong|b|em|i|ul|ol|li|h3|h4)\b[^>]*?(/?)>#i', '<$1$2>', $safeDescHtml);
 
 include TEMPLATES_PATH.'/header.php';
 ?>
