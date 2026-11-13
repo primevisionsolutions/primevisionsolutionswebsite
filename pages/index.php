@@ -197,46 +197,6 @@ $why = [
 </div></section>
 <?php endif; ?>
 
-<?php
-$trustHome = pvs_trust_settings();
-if (!empty($trustHome['show_reassurance'])):
-  $reassureTechs = array_values(array_filter(array_map('trim', explode(',', t('home.reassure.tech_list', 'Symfony, Angular, Flutter, React Native, Power BI')))));
-  $reassureComp  = trim(t('home.reassure.company', 'Société française, SIRET 130 493 273'));
-  $reassureOff   = trim(t('home.reassure.office', 'Bureaux : 25 rue de Ponthieu, 75008 Paris'));
-?>
-<section class="band reassure-band" aria-labelledby="reassure-h">
-  <div class="wrap">
-    <div class="reassure-card" data-r>
-      <div class="reassure-top">
-        <h2 id="reassure-h" class="reassure-h"><?= e(t('home.reassure.h2', 'Ingénierie logicielle en France & stack maîtrisée')) ?></h2>
-        <ul class="reassure-facts">
-          <?php if ($reassureComp !== ''): ?>
-          <li>
-            <?= icon('shield') ?>
-            <span><?= e($reassureComp) ?></span>
-          </li>
-          <?php endif; ?>
-          <?php if ($reassureOff !== ''): ?>
-          <li>
-            <svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s7-6.1 7-11.5A7 7 0 005 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-            <span><?= e($reassureOff) ?></span>
-          </li>
-          <?php endif; ?>
-        </ul>
-      </div>
-      <?php if ($reassureTechs): ?>
-      <div class="reassure-tech">
-        <span class="reassure-tech-lbl"><?= e(t('home.reassure.tech_label', 'Technologies maîtrisées')) ?></span>
-        <ul class="reassure-chips">
-          <?php foreach ($reassureTechs as $rt): ?><li><?= e($rt) ?></li><?php endforeach; ?>
-        </ul>
-      </div>
-      <?php endif; ?>
-    </div>
-  </div>
-</section>
-<?php endif; ?>
-
 <?php $cl = cms_clients(); if (!empty($cl['enabled']) && $cl['items']): $rep = max(1, (int)ceil(8 / count($cl['items']))); ?>
 <section class="band logos" aria-labelledby="logos-h"><div class="wrap"><h2 id="logos-h" class="center logos-h" data-r><?= e($cl['title']) ?></h2></div>
 <div class="logos-view" style="--dur:<?= count($cl['items']) * $rep * 5 ?>s"><ul class="logos-track">

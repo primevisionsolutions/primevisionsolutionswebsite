@@ -8,7 +8,6 @@
  *  1. Mise à niveau du schéma SQL (schema_migrations + site_article_translations ENUM 'realisation')
  *  2. Réglages d'accueil & transparence :
  *     - show_clients = false (section « Ils nous font confiance » désactivée par défaut, logos conservés)
- *     - show_reassurance = true (bandeau de réassurance activé par défaut + textes FR/EN/IT vérifiables)
  *     - show_prototype_notice = true (encadré Prototype activé par défaut)
  *  3. Textes éditoriaux /realisations & encadré Prototype en FR, EN et IT
  *  4. Passage au statut « prototype », nettoyage des balises Markdown ```html / ``` (toutes langues),
@@ -497,16 +496,15 @@ if ($dbEnabled) {
 $curSettings = cms_json('settings.json');
 $curClients  = cms_json('clients.json');
 $logosCount  = count($curClients['items'] ?? []);
-echo "[2/5] Réglages de confiance : show_clients=false ({$logosCount} logos conservés intacts), show_reassurance=true, show_prototype_notice=true.\n";
+echo "[2/5] Réglages de confiance : show_clients=false ({$logosCount} logos conservés intacts), show_prototype_notice=true.\n";
 if ($execute) {
   pvs_save_trust_settings([
     'show_clients'          => false,
-    'show_reassurance'      => true,
     'show_prototype_notice' => true,
   ]);
 }
 
-// --- 3. Textes FR / EN / IT (Bandeau de réassurance + /realisations H1 & intro + Encadré Prototype) ---
+// --- 3. Textes FR / EN / IT (/realisations H1 & intro + Encadré Prototype) ---
 $legacyH1s = [
   'Nos réalisations : des projets concrets pour des entreprises comme la vôtre',
   'Our portfolio: real digital products built for growing companies',
@@ -519,33 +517,18 @@ $legacyLeads = [
 ];
 $targetSiteTexts = [
   'fr' => [
-    'home.reassure.h2'         => 'Ingénierie logicielle en France & stack maîtrisée',
-    'home.reassure.tech_label' => 'Technologies maîtrisées',
-    'home.reassure.tech_list'  => 'Symfony, Angular, Flutter, React Native, Power BI',
-    'home.reassure.company'    => 'Société française, SIRET 130 493 273',
-    'home.reassure.office'     => 'Bureaux : 25 rue de Ponthieu, 75008 Paris',
     'rzp.h1'                   => 'Nos prototypes : ce que nous pouvons construire pour vous',
     'rzp.lead'                 => 'Découvrez nos démonstrateurs et prototypes conçus par notre équipe : sites web, applications métiers et assistants IA illustrant notre savoir-faire.',
     'rzp.proto_badge'          => 'Prototype',
     'rzd.proto_notice'         => "Projet de démonstration conçu par notre équipe pour illustrer notre savoir-faire. Il ne s'agit pas d'une réalisation pour un client réel.",
   ],
   'en' => [
-    'home.reassure.h2'         => 'French-registered software engineering & proven tech stack',
-    'home.reassure.tech_label' => 'Mastered technologies',
-    'home.reassure.tech_list'  => 'Symfony, Angular, Flutter, React Native, Power BI',
-    'home.reassure.company'    => 'French registered company, SIRET 130 493 273',
-    'home.reassure.office'     => 'Offices: 25 rue de Ponthieu, 75008 Paris',
     'rzp.h1'                   => 'Our prototypes: what we can build for your business',
     'rzp.lead'                 => 'Explore prototypes and demonstrators built by our team: websites, business web apps and AI assistants showcasing our engineering craft.',
     'rzp.proto_badge'          => 'Prototype',
     'rzd.proto_notice'         => 'Demonstration project designed by our team to showcase our expertise. This is not work delivered for an actual client.',
   ],
   'it' => [
-    'home.reassure.h2'         => 'Ingegneria del software in Francia & stack tecnologico consolidato',
-    'home.reassure.tech_label' => 'Tecnologie padroneggiate',
-    'home.reassure.tech_list'  => 'Symfony, Angular, Flutter, React Native, Power BI',
-    'home.reassure.company'    => 'Società francese registrata, SIRET 130 493 273',
-    'home.reassure.office'     => 'Uffici: 25 rue de Ponthieu, 75008 Paris',
     'rzp.h1'                   => 'I nostri prototipi: ciò che possiamo realizzare per te',
     'rzp.lead'                 => 'Scopri i prototipi e dimostratori progettati dal nostro team: siti web, applicazioni aziendali e assistenti IA che illustrano il nostro metodo.',
     'rzp.proto_badge'          => 'Prototipo',

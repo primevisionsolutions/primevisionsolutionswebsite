@@ -77,15 +77,11 @@ function pvs_trust_settings(): array {
   $showClients = array_key_exists('show_clients', $s)
     ? !empty($s['show_clients'])
     : (array_key_exists('enabled', $c) ? !empty($c['enabled']) : false);
-  $showReassurance = array_key_exists('show_reassurance', $s)
-    ? !empty($s['show_reassurance'])
-    : true;
   $showProtoNotice = array_key_exists('show_prototype_notice', $s)
     ? !empty($s['show_prototype_notice'])
     : true;
   return [
     'show_clients'          => $showClients,
-    'show_reassurance'      => $showReassurance,
     'show_prototype_notice' => $showProtoNotice,
   ];
 }
@@ -102,7 +98,8 @@ function pvs_save_trust_settings(array $patch): bool {
     'linkedin'       => $defaults['social']['linkedin'][1] ?? '',
     'schema_address' => true,
   ];
-  foreach (['show_clients', 'show_reassurance', 'show_prototype_notice'] as $k) {
+  unset($s['show_reassurance']);
+  foreach (['show_clients', 'show_prototype_notice'] as $k) {
     if (array_key_exists($k, $patch)) $s[$k] = (bool)$patch[$k];
   }
   $ok = cms_save('settings.json', $s);

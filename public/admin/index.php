@@ -50,7 +50,7 @@ $checks[] = TURNSTILE_SITE !== '' ? ['ok', 'Anti-spam Cloudflare actif', 'Le for
 $checks[] = PHONE !== '' ? ['ok', 'Téléphone renseigné', PHONE] : ['wn', 'Téléphone non renseigné', 'Il n’apparaît ni dans la barre du haut ni dans le pied de page.'];
 $checks[] = SCHEMA_WITH_ADDRESS ? ['ok', 'Adresse envoyée à Google', ADDR_STREET.', '.ADDR_CITY] : ['wn', 'Adresse non transmise à Google', 'Activez-la dans Coordonnées si le siège est réel et vérifiable.'];
 $trustDash = pvs_trust_settings();
-$checks[] = ['ok', 'Confiance & EEAT (Accueil)', 'Section « Ils nous font confiance » : '.($trustDash['show_clients'] ? 'activée' : 'désactivée').' · Bandeau de réassurance : '.($trustDash['show_reassurance'] ? 'activé' : 'désactivé').'.'];
+$checks[] = ['ok', 'Confiance & EEAT (Accueil)', 'Section « Ils nous font confiance » : '.($trustDash['show_clients'] ? 'activée' : 'désactivée').'.'];
 $activeLangs = pvs_active_languages();
 $langNames = implode(', ', array_map(static fn(array $l): string => (string)$l['label'], $activeLangs));
 $checks[] = ['ok', count($activeLangs) > 1 ? 'Multilingue actif ('.count($activeLangs).' langues)' : 'Langue active : Français', count($activeLangs) > 1 ? 'Drapeaux visibles sur le site : '.$langNames.'.' : 'Aucun drapeau affiché tant qu’une seule langue est active (modifiable dans Langues).'];
