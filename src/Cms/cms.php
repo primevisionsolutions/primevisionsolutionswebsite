@@ -4,6 +4,18 @@
 
 function cms_db_enabled(): bool { return Database::configured(); }
 function cms_db(): PDO { return Database::connection(); }
+
+/**
+ * Garde de schéma partagée : les vérifications CREATE/ALTER ne sont rejouées qu'après un déploiement
+ * ou un changement de base (voir App\Infrastructure\Database\SchemaGuard).
+ */
+function pvs_schema_guard(): App\Infrastructure\Database\SchemaGuard {
+  static $guard = null;
+  return $guard ??= new App\Infrastructure\Database\SchemaGuard(
+    STORAGE_PATH.'/cache',
+    hash('sha256', json_encode(Database::config('db', [])) ?: '')
+  );
+}
 function cms_key(string $f): string {
   $f = str_replace('\\', '/', ltrim($f, '/'));
   if ($f === 'settings.json') return 'settings';
@@ -25,10 +37,16 @@ function cms_key(string $f): string {
 }
 function cms_json(string $f, array $default = []): array {
   if (cms_db_enabled()) {
-    $st = cms_db()->prepare('SELECT record_value FROM cms_records WHERE record_key = :k LIMIT 1');
-    $st->execute(['k'=>cms_key($f)]); $v = $st->fetchColumn();
-    if ($v !== false) { $d = json_decode((string)$v, true); return is_array($d) ? $d : $default; }
-    return $default;
+    // Mémorisation pour la durée de la requête : un même enregistrement (settings.json…) est lu par
+    // plusieurs modules. Le cache est invalidé par cms_save() et cms_delete_key().
+    $key = cms_key($f);
+    if (!array_key_exists($key, $GLOBALS['__pvs_cms_memo'] ??= [])) {
+      $st = cms_db()->prepare('SELECT record_value FROM cms_records WHERE record_key = :k LIMIT 1');
+      $st->execute(['k'=>$key]); $v = $st->fetchColumn();
+      $GLOBALS['__pvs_cms_memo'][$key] = $v === false ? null : (json_decode((string)$v, true) ?? null);
+    }
+    $d = $GLOBALS['__pvs_cms_memo'][$key];
+    return is_array($d) ? $d : $default;
   }
   $s = @file_get_contents(DATA_DIR.'/'.$f); $j = $s === false ? null : json_decode($s, true);
   return is_array($j) ? $j : $default;
@@ -43,7 +61,7 @@ function cms_save(string $f, array $d): bool {
         : 'INSERT INTO cms_records (record_key, record_value, updated_at) VALUES (:k, :v, NOW()) ON DUPLICATE KEY UPDATE record_value = VALUES(record_value), updated_at = NOW()';
       $st = $db->prepare($sql);
       $ok = $st->execute(['k'=>$key, 'v'=>$json]);
-      unset($GLOBALS['__pvs_blog_cache'], $GLOBALS['__pvs_seo_links_cache']);
+      unset($GLOBALS['__pvs_blog_cache'], $GLOBALS['__pvs_seo_links_cache'], $GLOBALS['__pvs_cms_memo']);
       if ($ok && class_exists('HttpCache')) HttpCache::purge();
       return $ok;
     } catch (Throwable $e) { error_log('CMS save failed: '.$e->getMessage()); return false; }
@@ -53,7 +71,7 @@ function cms_save(string $f, array $d): bool {
   $tmp = $p.'.'.bin2hex(random_bytes(4)).'.tmp';
   if (@file_put_contents($tmp, json_encode($d, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT), LOCK_EX) === false) return false;
   $ok = @rename($tmp, $p);
-  unset($GLOBALS['__pvs_blog_cache'], $GLOBALS['__pvs_seo_links_cache']);
+  unset($GLOBALS['__pvs_blog_cache'], $GLOBALS['__pvs_seo_links_cache'], $GLOBALS['__pvs_cms_memo']);
   if ($ok && class_exists('HttpCache')) HttpCache::purge();
   return $ok;
 }
@@ -62,14 +80,14 @@ function cms_delete(string $f): bool {
     try {
       $st = cms_db()->prepare('DELETE FROM cms_records WHERE record_key = :k');
       $ok = $st->execute(['k'=>cms_key($f)]);
-      unset($GLOBALS['__pvs_blog_cache'], $GLOBALS['__pvs_seo_links_cache']);
+      unset($GLOBALS['__pvs_blog_cache'], $GLOBALS['__pvs_seo_links_cache'], $GLOBALS['__pvs_cms_memo']);
       if ($ok && class_exists('HttpCache')) HttpCache::purge();
       return $ok;
     } catch (Throwable $e) { error_log('CMS delete failed: '.$e->getMessage()); return false; }
   }
   $p = DATA_DIR.'/'.$f;
   $ok = !is_file($p) || @unlink($p);
-  unset($GLOBALS['__pvs_blog_cache'], $GLOBALS['__pvs_seo_links_cache']);
+  unset($GLOBALS['__pvs_blog_cache'], $GLOBALS['__pvs_seo_links_cache'], $GLOBALS['__pvs_cms_memo']);
   if ($ok && class_exists('HttpCache')) HttpCache::purge();
   return $ok;
 }

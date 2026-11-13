@@ -14,10 +14,16 @@ mkdir -p "$WORK/storage/cache" "$WORK/storage/sessions" "$WORK/storage/logs"
 git -C "$SRC" checkout -q -- storage/data 2>/dev/null || true
 cp -r "$SRC/storage/data/." "$WORK/storage/data/" 2>/dev/null || true
 rm -f "$WORK/storage/data/preview_secret.json" "$WORK/storage/data/rate"* 2>/dev/null || true
+# Mode base de données (SNAP_DB=sqlite) : base SQLite vierge, comme une première mise en service.
+if [ "${SNAP_DB:-}" = "sqlite" ]; then
+  printf "<?php return ['db' => ['dsn' => 'sqlite:%s/storage/test.sqlite', 'user' => null, 'password' => null]];\n" "$WORK" > "$WORK/config/app.local.php"
+  php -r '$p = new PDO("sqlite:".$argv[1]); $p->exec("CREATE TABLE cms_records (record_key TEXT PRIMARY KEY, record_value TEXT NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)");' "$WORK/storage/test.sqlite"
+fi
 # Heure figée pour les dates affichées : non nécessaire tant que les pages n'affichent pas l'heure courante.
 DOCROOT="$WORK/public"
 ROUTER="$WORK/public/index.php"
 php -S "127.0.0.1:${PORT}" -t "$DOCROOT" "$ROUTER" >"$WORK/server.log" 2>&1 &
 PID=$!
 for _ in $(seq 1 50); do curl -s -o /dev/null "http://127.0.0.1:${PORT}/robots.txt" && break; sleep 0.1; done
-php "$HERE/snapshot.php" "$MODE" "http://127.0.0.1:${PORT}" "${SNAP_DIR:-$HERE/__snapshots__}"
+DEFAULT_DIR="$HERE/__snapshots__"; [ "${SNAP_DB:-}" = "sqlite" ] && DEFAULT_DIR="$HERE/__snapshots_sqlite__"
+php "$HERE/snapshot.php" "$MODE" "http://127.0.0.1:${PORT}" "${SNAP_DIR:-$DEFAULT_DIR}"

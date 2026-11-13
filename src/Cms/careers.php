@@ -55,6 +55,10 @@ function careers_ensure_tables(): bool {
     $ready = false;
     return false;
   }
+  if (pvs_schema_guard()->isVerified('careers', __FILE__)) {
+    $ready = true;
+    return true;
+  }
   try {
     $pdo    = cms_db();
     $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
@@ -189,6 +193,7 @@ function careers_ensure_tables(): bool {
         $pdo->exec("ALTER TABLE `career_offers` ADD COLUMN `meta_title` VARCHAR(180) NOT NULL DEFAULT '' AFTER `title`");
       }
     }
+    pvs_schema_guard()->markVerified('careers', __FILE__);
     $ready = true;
   } catch (Throwable $e) {
     error_log('[PVS Careers DB] '.$e->getMessage());

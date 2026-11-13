@@ -54,6 +54,7 @@ function pvs_i18n_ensure_tables(): bool {
   static $ready = null;
   if ($ready !== null) return $ready;
   if (!cms_db_enabled()) return $ready = false;
+  if (pvs_schema_guard()->isVerified('i18n', __FILE__)) return $ready = true;
   try {
     $db = cms_db();
     $driver = (string)$db->getAttribute(PDO::ATTR_DRIVER_NAME);
@@ -138,6 +139,7 @@ function pvs_i18n_ensure_tables(): bool {
         }
       } catch (Throwable $ignore) {}
     }
+    pvs_schema_guard()->markVerified('i18n', __FILE__);
     return $ready = true;
   } catch (Throwable $e) {
     error_log('i18n table init error: '.$e->getMessage());
