@@ -23,6 +23,7 @@ final class Router
         $k = array_search($slug, $slugs, true);
         if ($k !== false) return ['page' => 'service', 'get' => ['s' => (string)$k]];
         if (preg_match('#^/blog/([a-z0-9-]+)$#', $path, $m)) return ['page' => 'article', 'get' => ['a' => $m[1]]];
+        if (preg_match('#^/equipe/([a-z0-9-]+)$#', $path, $m)) return ['page' => 'equipe', 'get' => ['m' => $m[1]]];
         if (preg_match('#^/realisations/([a-z0-9-]+)$#', $path, $m)) return ['page' => 'realisation', 'get' => ['r' => $m[1]]];
         if (preg_match('#^/carrieres/([a-z0-9-]+)$#', $path, $m)) return ['page' => 'carriere', 'get' => ['j' => $m[1]]];
         if (preg_match('#^/([a-z0-9-]+)$#', $path, $m)) return ['page' => 'page', 'get' => ['p' => $m[1]]]; // pages créées dans /admin

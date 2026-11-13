@@ -83,7 +83,7 @@ function need_super_admin(): void {
 // Adresses que le site utilise déjà : une page du tableau de bord ne peut pas les prendre.
 function reserved(string $s): bool {
   global $slugs;
-  return in_array($s, array_merge(['admin','assets','includes','data','blog','sitemap','realisations','carrieres','carriere','newsletter','robots','page','article','service','index','404','diagnostic'], array_values($slugs)), true)
+  return in_array($s, array_merge(['admin','assets','includes','data','blog','equipe','sitemap','realisations','carrieres','carriere','newsletter','robots','page','article','service','index','404','diagnostic'], array_values($slugs)), true)
     || route_reserved($s) || is_file(ROOT.'/'.$s.'.php') || file_exists(ROOT.'/'.$s);
 }
 
@@ -469,6 +469,7 @@ function head(string $t, string $on = '', string $sub = ''): void {
     'Contenu' => [
       'texts'        => ['Textes & prix du site', '/admin/texts.php',        'edit'],
       'articles'     => ['Articles',              '/admin/articles.php',     'doc'],
+      'equipe'       => ['Équipe & auteurs',      '/admin/equipe.php',       'users'],
       'realisations' => ['Réalisations',          '/admin/realisations.php', 'image'],
       'pages'        => ['Pages',                 '/admin/pages.php',        'layers'],
       'maillage'     => ['Maillage interne',      '/admin/maillage.php',     'globe'],

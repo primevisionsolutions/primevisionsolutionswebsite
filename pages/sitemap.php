@@ -53,10 +53,11 @@ $maxDate = static function (string ...$dates) use ($normDate): string {
 };
 
 require_once SRC_PATH.'/Cms/careers.php';
-$blog  = blog_articles();
-$reals = real_public();
-$jobs  = careers_offers_published('fr');
-$pages = cms_pages();
+$blog    = blog_articles();
+$reals   = real_public();
+$jobs    = careers_offers_published('fr');
+$pages   = cms_pages();
+$authors = pvs_authors_published('fr');
 
 $latestBlogDate = '';
 foreach ($blog as $bp) {
@@ -145,6 +146,11 @@ foreach ($jobs as $job) {
 foreach ($pages as $p) {
   $lm = $normDate((string)($p['updated_at'] ?? ''), (string)($p['updated'] ?? ''), (string)($p['_updated_at'] ?? ''));
   $emitUrlGroup($base.'/'.$p['slug'], $lm);
+}
+
+foreach ($authors as $au) {
+  $lm = $normDate((string)($au['updated_at'] ?? ''), (string)($au['created_at'] ?? ''));
+  $emitUrlGroup($base.'/equipe/'.$au['slug'], $lm);
 }
 
 echo '</urlset>'."\n";

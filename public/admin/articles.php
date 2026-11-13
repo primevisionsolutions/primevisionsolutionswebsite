@@ -85,11 +85,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if ($op === 'save_links' && ok_slug($s) && isset($all[$s])) {
     $selSvcs = is_array($_POST['linked_services'] ?? null) ? array_map('strval', $_POST['linked_services']) : [];
     $selRels = is_array($_POST['related_articles'] ?? null) ? array_map('strval', $_POST['related_articles']) : [];
-    if (pvs_sync_article_links($s, $selSvcs, $selRels)) {
-      flash('Maillage interne de l’article enregistré.');
+    $okLinks = pvs_sync_article_links($s, $selSvcs, $selRels);
+    $okAuth  = pvs_save_article_author_meta($s, p('author'), p('reviewed_by'));
+    if ($okLinks && $okAuth) {
+      flash('Maillage interne et signature de l’article enregistrés.');
       go('/admin/articles.php?a='.urlencode($s));
     }
-    $errs[] = 'Impossible d’enregistrer le maillage interne.';
+    $errs[] = 'Impossible d’enregistrer le maillage interne ou la signature.';
   }
 
   if ($op === 'toggle' && ok_slug($s) && ($all[$s]['_src'] ?? '') === 'code') {
@@ -170,20 +172,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($new && $s === '') $s = blog_slug($h1);
     $body = clean_html((string)($_POST['body'] ?? ''));
 
+    $authorSlug     = pvs_author_clean_slug(p('author'));
+    $reviewedBySlug = pvs_author_clean_slug(p('reviewed_by'));
+    if ($reviewedBySlug !== '' && $reviewedBySlug === $authorSlug) $reviewedBySlug = '';
+
     $a = [
-      'slug'     => $s,
-      'title'    => p('title') ?: mb_substr($h1, 0, 60).' | Prime Vision',
-      'h1'       => $h1,
-      'short'    => p('short') ?: $h1,
-      'desc'     => p('desc'),
-      'cat'      => p('cat') ?: 'Blog',
-      'date'     => p('date'),
-      'keywords' => array_values(array_filter(array_map('trim', explode(',', p('keywords'))))),
-      'img'      => $old['img'] ?? '',
-      'imgAlt'   => p('imgAlt'),
-      'draft'    => p('status') === 'draft',
-      'body'     => $body,
-      '_new'     => $new,
+      'slug'        => $s,
+      'title'       => p('title') ?: mb_substr($h1, 0, 60).' | Prime Vision',
+      'h1'          => $h1,
+      'short'       => p('short') ?: $h1,
+      'desc'        => p('desc'),
+      'cat'         => p('cat') ?: 'Blog',
+      'date'        => p('date'),
+      'keywords'    => array_values(array_filter(array_map('trim', explode(',', p('keywords'))))),
+      'img'         => $old['img'] ?? '',
+      'imgAlt'      => p('imgAlt'),
+      'author'      => $authorSlug,
+      'reviewed_by' => $reviewedBySlug,
+      'draft'       => p('status') === 'draft',
+      'body'        => $body,
+      '_new'        => $new,
     ];
 
     if ($h1 === '') $errs[] = 'Le titre de l’article est obligatoire.';
@@ -219,6 +227,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           $selSvcs = is_array($_POST['linked_services'] ?? null) ? array_map('strval', $_POST['linked_services']) : [];
           $selRels = is_array($_POST['related_articles'] ?? null) ? array_map('strval', $_POST['related_articles']) : [];
           pvs_sync_article_links($s, $selSvcs, $selRels);
+          pvs_save_article_author_meta($s, $authorSlug, $reviewedBySlug);
         }
         blog_revision_push($s, $a, $new ? 'Création de l’article' : 'Modification', $meAdmin);
         flash('Article enregistré.');
@@ -380,16 +389,41 @@ if ($cur && ($cur['_src'] ?? 'admin') === 'code'):
   </div>
 </div>
 <?php
-  $codeLinksCfg = pvs_seo_links_live();
-  $codeLinkedSvcs = pvs_article_service_keys($cur['slug'], (string)($cur['service'] ?? ''));
+  $codeLinksCfg    = pvs_seo_links_live();
+  $codeLinkedSvcs  = pvs_article_service_keys($cur['slug'], (string)($cur['service'] ?? ''));
   $codeRelatedArts = $codeLinksCfg['article_related'][$cur['slug']] ?? [];
+  $allTeamAuthors  = pvs_authors_all();
+  $curAuthSlug     = (string)($cur['author'] ?? '');
+  $curRevSlug      = (string)($cur['reviewed_by'] ?? '');
 ?>
 <form method="post" class="card">
   <input type="hidden" name="csrf" value="<?= csrf() ?>">
   <input type="hidden" name="op" value="save_links">
   <input type="hidden" name="slug" value="<?= h($cur['slug']) ?>">
-  <h2>Maillage interne bidirectionnel (« Le service associé » &amp; « À lire aussi »)</h2>
-  <p class="mut">Toute modification met automatiquement à jour la page service correspondante.</p>
+  <h2>Signature (EEAT) &amp; Maillage interne bidirectionnel</h2>
+  <p class="mut">Associez un auteur réel (affiché uniquement si l’interrupteur global est activé dans <a href="/admin/equipe.php">Équipe &amp; auteurs</a>) et gérez les contenus liés.</p>
+  <div class="row" style="margin-bottom:.85rem">
+    <div>
+      <label>Auteur de l’article
+        <select name="author">
+          <option value="">— Organisation (Prime Vision Solutions) —</option>
+          <?php foreach ($allTeamAuthors as $tmSlug => $tm): ?>
+          <option value="<?= h($tmSlug) ?>"<?= $curAuthSlug === $tmSlug ? ' selected' : '' ?>><?= h($tm['name']) ?><?= $tm['role'] !== '' ? ' · '.h($tm['role']) : '' ?><?= empty($tm['is_published']) ? ' (brouillon)' : '' ?></option>
+          <?php endforeach; ?>
+        </select>
+      </label>
+    </div>
+    <div>
+      <label>Relu par <small>facultatif</small>
+        <select name="reviewed_by">
+          <option value="">— Aucun relecteur distinct —</option>
+          <?php foreach ($allTeamAuthors as $tmSlug => $tm): ?>
+          <option value="<?= h($tmSlug) ?>"<?= $curRevSlug === $tmSlug ? ' selected' : '' ?>><?= h($tm['name']) ?><?= $tm['role'] !== '' ? ' · '.h($tm['role']) : '' ?><?= empty($tm['is_published']) ? ' (brouillon)' : '' ?></option>
+          <?php endforeach; ?>
+        </select>
+      </label>
+    </div>
+  </div>
   <div class="row" style="align-items:start">
     <div>
       <label>Services associés</label>
@@ -517,8 +551,33 @@ if ($cur):
   $admLinksCfg    = pvs_seo_links_live();
   $admLinkedSvcs  = !$isNew && $cur['slug'] !== '' ? pvs_article_service_keys($cur['slug'], (string)($cur['service'] ?? '')) : [];
   $admRelatedArts = !$isNew && $cur['slug'] !== '' ? ($admLinksCfg['article_related'][$cur['slug']] ?? []) : [];
+  $admTeamAuthors = pvs_authors_all();
+  $admAuthSlug    = (string)($cur['author'] ?? '');
+  $admRevSlug     = (string)($cur['reviewed_by'] ?? '');
   ?>
   <input type="hidden" name="_has_links_ui" value="1">
+  <div class="row" style="margin-top:.85rem">
+    <div>
+      <label>Auteur de l’article <small>EEAT — actif si l’interrupteur global est coché dans <a href="/admin/equipe.php">Équipe &amp; auteurs</a></small>
+        <select name="author">
+          <option value="">— Organisation (Prime Vision Solutions) —</option>
+          <?php foreach ($admTeamAuthors as $tmSlug => $tm): ?>
+          <option value="<?= h($tmSlug) ?>"<?= $admAuthSlug === $tmSlug ? ' selected' : '' ?>><?= h($tm['name']) ?><?= $tm['role'] !== '' ? ' · '.h($tm['role']) : '' ?><?= empty($tm['is_published']) ? ' (brouillon)' : '' ?></option>
+          <?php endforeach; ?>
+        </select>
+      </label>
+    </div>
+    <div>
+      <label>Relu par <small>facultatif</small>
+        <select name="reviewed_by">
+          <option value="">— Aucun relecteur distinct —</option>
+          <?php foreach ($admTeamAuthors as $tmSlug => $tm): ?>
+          <option value="<?= h($tmSlug) ?>"<?= $admRevSlug === $tmSlug ? ' selected' : '' ?>><?= h($tm['name']) ?><?= $tm['role'] !== '' ? ' · '.h($tm['role']) : '' ?><?= empty($tm['is_published']) ? ' (brouillon)' : '' ?></option>
+          <?php endforeach; ?>
+        </select>
+      </label>
+    </div>
+  </div>
   <div class="row" style="align-items:start;margin:1rem 0">
     <div>
       <label>Services associés <small>relation bidirectionnelle avec les pages services</small></label>

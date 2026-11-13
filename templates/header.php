@@ -197,9 +197,12 @@ try {
     'description' => $seoDescription,
     'inLanguage'  => $schemaLang,
     'isPartOf'    => ['@id' => $webId],
-    'about'       => ['@id' => $orgId],
+    'about'       => $webMainEntity ?? ['@id' => $orgId],
     'publisher'   => ['@id' => $orgId],
   ];
+  if (isset($webMainEntity) && is_array($webMainEntity)) {
+    $webSchema['mainEntity'] = $webMainEntity;
+  }
   $graph = [
     $schema,
     ['@type' => 'WebSite', '@id' => $webId, 'url' => pvs_canonical_for_lang($siteUrl.'/', $curLang), 'name' => SITE, 'inLanguage' => $schemaLang, 'publisher' => ['@id' => $orgId]],

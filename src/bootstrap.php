@@ -25,6 +25,7 @@ require_once SRC_PATH.'/Cms/cms.php';         // couche CMS (MySQL ou JSON)
 require_once SRC_PATH.'/Cms/i18n.php';        // textes du site en base + multilingue
 require_once SRC_PATH.'/Cms/blog-data.php';      // articles
 require_once SRC_PATH.'/Cms/realisations.php';   // réalisations
+require_once SRC_PATH.'/Cms/authors.php';        // auteurs / équipe (A2 — EEAT)
 require_once SRC_PATH.'/Cms/internal-links.php'; // maillage interne bidirectionnel (A1)
 
 Security::boot();

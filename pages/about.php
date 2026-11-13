@@ -158,6 +158,54 @@ $promises = [
   </div>
 </section>
 
+<?php
+$aboutLg      = pvs_current_lang();
+$teamMembers  = pvs_authors_published($aboutLg);
+if ($teamMembers):
+  $teamEye = match ($aboutLg) { 'en' => 'People & expertise', 'it' => 'Persone e competenze', default => 'Savoir-faire humain' };
+  $teamH2  = match ($aboutLg) { 'en' => 'The team', 'it' => 'Il team', default => 'L’équipe' };
+  $teamSub = match ($aboutLg) {
+    'en' => 'Direct contact with the specialists who design, build and maintain your digital tools.',
+    'it' => 'Contatto diretto con gli specialisti che progettano, sviluppano e mantengono i tuoi strumenti digitali.',
+    default => 'Des interlocuteurs identifiés qui conçoivent, développent et maintiennent directement vos outils numériques.',
+  };
+  $teamCta = match ($aboutLg) { 'en' => 'View profile & articles', 'it' => 'Vedi profilo e articoli', default => 'Voir le profil et les articles' };
+?>
+<section class="band pvs-rel-alt" id="equipe" aria-labelledby="ab-team-h">
+  <div class="wrap">
+    <div class="ab-vals-head" data-r>
+      <p class="ab-eyebrow"><?= e($teamEye) ?></p>
+      <h2 id="ab-team-h"><?= e($teamH2) ?></h2>
+      <p class="lead" style="margin:.45rem 0 0"><?= e($teamSub) ?></p>
+    </div>
+    <div class="pvs-rel-grid" style="margin-top:1.75rem">
+      <?php foreach (array_values($teamMembers) as $tIdx => $tm):
+        $tmPhoto = pvs_author_photo_url((string)($tm['photo'] ?? ''));
+      ?>
+      <article class="pvs-rel-card" data-r style="--i:<?= $tIdx % 3 ?>">
+        <div style="display:flex;align-items:center;gap:.85rem">
+          <?php if ($tmPhoto !== ''): ?>
+            <img class="pvs-author-av" src="<?= e($tmPhoto) ?>" alt="<?= e($tm['name']) ?>" width="56" height="56" style="width:56px;height:56px" loading="lazy">
+          <?php else: ?>
+            <span class="pvs-author-av" style="width:56px;height:56px;font-size:1.05rem" aria-hidden="true"><?= e(pvs_author_initials($tm['name'])) ?></span>
+          <?php endif; ?>
+          <div style="min-width:0">
+            <h3 style="margin:0"><a href="/equipe/<?= e($tm['slug']) ?>"><?= e($tm['name']) ?></a></h3>
+            <?php if ($tm['role'] !== ''): ?><p style="margin:.15rem 0 0;font-size:.86rem;font-weight:600;color:var(--acc,#0b5cff)"><?= e($tm['role']) ?></p><?php endif; ?>
+          </div>
+        </div>
+        <?php if ($tm['bio'] !== ''): ?><p><?= e($tm['bio']) ?></p><?php endif; ?>
+        <?php if (!empty($tm['expertise'])): ?>
+          <ul class="pvs-exp-tags"><?php foreach (array_slice($tm['expertise'], 0, 4) as $exp): ?><li><?= e($exp) ?></li><?php endforeach; ?></ul>
+        <?php endif; ?>
+        <a class="pvs-rel-cta" href="/equipe/<?= e($tm['slug']) ?>"><?= e($teamCta) ?> <span aria-hidden="true">→</span></a>
+      </article>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
 <section class="band dark center cta-band">
   <?= parallax_img('cta', '', -0.18) ?>
   <div class="wrap" data-r>

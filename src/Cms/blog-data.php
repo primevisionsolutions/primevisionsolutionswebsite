@@ -21,6 +21,19 @@ function blog_all(): array {
     $a += ['h1'=>$a['title'], 'desc'=>'', 'cat'=>'Blog', 'keywords'=>[]];
     $a['_src'] = 'admin'; $a['draft'] = !empty($a['draft']); $list[$a['slug']] = $a;
   }
+  // Métadonnées d'attribution auteur / relecteur (A2) partagées entre articles du code et de l'admin.
+  if (function_exists('pvs_article_authors_map')) {
+    $metaMap = pvs_article_authors_map();
+    foreach ($metaMap as $slug => $meta) {
+      if (!isset($list[$slug]) || !is_array($meta)) continue;
+      if (array_key_exists('author', $meta) && !isset($list[$slug]['author'])) {
+        $list[$slug]['author'] = (string)$meta['author'];
+      }
+      if (array_key_exists('reviewed_by', $meta) && !isset($list[$slug]['reviewed_by'])) {
+        $list[$slug]['reviewed_by'] = (string)$meta['reviewed_by'];
+      }
+    }
+  }
   return $list;
 }
 
