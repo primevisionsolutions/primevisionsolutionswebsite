@@ -57,6 +57,9 @@ if ($dbEnabled) {
   $fixedOffers = 0;
   if (careers_ensure_tables()) {
     $offers = $db->query('SELECT id, slug, published_at, created_at, updated_at FROM career_offers')->fetchAll();
+    $stUpdOffer = !$dryRun
+      ? $db->prepare('UPDATE career_offers SET created_at = :created_at, updated_at = :updated_at WHERE id = :id')
+      : null;
     foreach ($offers as $of) {
       $pub = trim((string)($of['published_at'] ?? ''));
       $ca  = strtotime((string)($of['created_at'] ?? '')) ?: 0;
@@ -64,9 +67,13 @@ if ($dbEnabled) {
       $updDay = substr((string)($of['updated_at'] ?? ''), 0, 10);
       if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $pub) && $ca > 0 && $ua > 0 && abs($ua - $ca) <= 2 && strcmp($updDay, $pub) > 0) {
         $fixedOffers++;
-        if (!$dryRun) {
-          $st = $db->prepare('UPDATE career_offers SET created_at = :ts, updated_at = :ts WHERE id = :id');
-          $st->execute(['ts' => $pub.' 09:00:00', 'id' => (int)$of['id']]);
+        if ($stUpdOffer !== null) {
+          $ts = $pub.' 09:00:00';
+          $stUpdOffer->execute([
+            'created_at' => $ts,
+            'updated_at' => $ts,
+            'id'         => (int)$of['id'],
+          ]);
         }
       }
     }
