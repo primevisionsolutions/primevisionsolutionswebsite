@@ -166,6 +166,68 @@ function real_img(string $f, string $alt = '', string $cls = '', bool $lazy = tr
   return $img;
 }
 
+/**
+ * Métadonnées de l'image de partage social (og:image / twitter:image) d'une réalisation :
+ * utilise la variante JPEG 1200x630 (-og.jpg) si elle existe sur le disque, sinon conserve le PNG/JPG d'origine.
+ * Ne renvoie jamais de fichier WebP.
+ *
+ * @return array{url:string,mime:string,width:int,height:int}
+ */
+function real_og_image_meta(string $f): array {
+  $origRel = real_img_url($f);
+  $origAbs = PUBLIC_PATH.$origRel;
+  $ogRel   = (string)preg_replace('/\.(?:png|jpe?g|webp)$/i', '-og.jpg', $origRel);
+  if ($ogRel !== '' && $ogRel !== $origRel && is_file(PUBLIC_PATH.$ogRel) && (int)@filesize(PUBLIC_PATH.$ogRel) > 0) {
+    return [
+      'url'    => $ogRel,
+      'mime'   => 'image/jpeg',
+      'width'  => 1200,
+      'height' => 630,
+    ];
+  }
+  $sz = is_file($origAbs) ? @getimagesize($origAbs) : false;
+  $mime = is_array($sz) && !empty($sz['mime']) ? (string)$sz['mime'] : 'image/png';
+  // Sécurité : si l'image stockée était en WebP, repli sur l'image OG globale en PNG
+  if ($mime === 'image/webp' || str_ends_with(strtolower($origRel), '.webp')) {
+    return [
+      'url'    => '/assets/img/og-image.png',
+      'mime'   => 'image/png',
+      'width'  => 1200,
+      'height' => 630,
+    ];
+  }
+  return [
+    'url'    => $origRel,
+    'mime'   => $mime,
+    'width'  => is_array($sz) && !empty($sz[0]) ? (int)$sz[0] : 1200,
+    'height' => is_array($sz) && !empty($sz[1]) ? (int)$sz[1] : 630,
+  ];
+}
+
+/**
+ * Enveloppe dans <picture class="pic-c"> les éventuelles balises <img> de /assets/img/realisations/
+ * insérées dans le corps HTML d'une réalisation lorsqu'un fichier .webp existe sur le disque.
+ */
+function real_body_with_webp(string $html): string {
+  if ($html === '' || !str_contains($html, '/assets/img/realisations/')) return $html;
+  return (string)preg_replace_callback(
+    '~<picture\b[^>]*>.*?</picture>(*SKIP)(*F)|<img\b[^>]*\bsrc=(["\'])(/assets/img/realisations/r-[a-z0-9-]+-[a-f0-9]{8}\.(?:png|jpe?g))\1[^>]*>~isu',
+    static function (array $m): string {
+      $imgTag = $m[0];
+      $srcRel = $m[2];
+      $webpRel = (string)preg_replace('/\.(?:png|jpe?g)$/i', '.webp', $srcRel);
+      if ($webpRel === '' || $webpRel === $srcRel || !is_file(PUBLIC_PATH.$webpRel)) {
+        return $imgTag;
+      }
+      if (!preg_match('/\bloading=/i', $imgTag)) {
+        $imgTag = (string)preg_replace('/\s*\/?>$/', ' loading="lazy" decoding="async">', $imgTag);
+      }
+      return '<picture class="pic-c"><source srcset="'.e($webpRel).'" type="image/webp">'.$imgTag.'</picture>';
+    },
+    $html
+  );
+}
+
 // Carte cliquable (page /realisations, accueil, réalisations liées).
 function real_card(array $r, array $services, $i = 0): string {
   $i = is_int($i) ? $i : 0;

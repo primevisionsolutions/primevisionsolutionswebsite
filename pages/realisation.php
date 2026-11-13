@@ -16,21 +16,23 @@ $title = real_seo_title($r, $curLang);
 $desc  = real_seo_desc($r, $svcName);
 $crumbTrail = [[t('nav.portfolio'), $siteUrl.'/realisations'], [$r['title'], $siteUrl.$canonicalPath]];
 $imgs = array_values(array_filter(array_merge([$v('cover')], (array)$r['gallery']), fn($f) => $f !== '' && real_img_ok($f) && is_file(PUBLIC_PATH.real_img_url($f))));
-$firstLbUrl = '';
 if ($imgs) {
-  $ogImage = $siteUrl.real_img_url($imgs[0]);
-  $ogImageAlt = real_img_alt($r, $imgs[0], 1, $curLang);
-  $firstLbUrl = real_img_url($imgs[0]);
-  $firstWebp = preg_replace('/\.(?:png|jpe?g)$/i', '.webp', $firstLbUrl);
-  if ($firstWebp && is_file(PUBLIC_PATH.$firstWebp)) {
+  $ogMeta        = real_og_image_meta($imgs[0]);
+  $ogImage       = $siteUrl.$ogMeta['url'];
+  $ogImageType   = $ogMeta['mime'];
+  $ogImageWidth  = $ogMeta['width'];
+  $ogImageHeight = $ogMeta['height'];
+  $ogImageAlt    = real_img_alt($r, $imgs[0], 1, $curLang);
+  $firstOrigUrl  = real_img_url($imgs[0]);
+  $firstWebp     = preg_replace('/\.(?:png|jpe?g)$/i', '.webp', $firstOrigUrl);
+  if ($firstWebp && $firstWebp !== $firstOrigUrl && is_file(PUBLIC_PATH.$firstWebp)) {
     $preloadWebp = $firstWebp;
-    $firstLbUrl = $firstWebp;
   }
 }
 $logoImg = real_img($v('logo'), 'Logo '.($v('client') !== '' ? $v('client') : $r['title']), '', true);
 $extraSchema = ['@type'=>'CreativeWork','@id'=>$canonical.'#work','name'=>$r['title'],'description'=>$desc,'url'=>$canonical,'inLanguage'=>pvs_bcp47_lang($curLang),
   'creator'=>['@id'=>$siteUrl.'/#organization'],'about'=>$svcName,'datePublished'=>$r['date']]
-  + ($imgs ? ['image'=>$siteUrl.real_img_url($imgs[0])] : []);
+  + ($imgs ? ['image'=>$ogImage] : []);
 $isProto = real_is_prototype($r);
 $protoLabel = t('rzp.proto_badge', 'Prototype');
 $trustRz = pvs_trust_settings();
@@ -64,14 +66,14 @@ include TEMPLATES_PATH.'/header.php'; ?>
   <div class="rz-detail">
     <div class="rz-main">
       <?php if ($imgs): ?><div class="rz-gal"><?php foreach ($imgs as $i => $f):
-        $lbUrl = real_img_url($f);
-        $lbWebp = preg_replace('/\.(?:png|jpe?g)$/i', '.webp', $lbUrl);
-        if ($lbWebp && is_file(PUBLIC_PATH.$lbWebp)) $lbUrl = $lbWebp;
+        $lbOrigUrl = real_img_url($f);
+        $lbWebp    = preg_replace('/\.(?:png|jpe?g)$/i', '.webp', $lbOrigUrl);
+        $hasLbWebp = ($lbWebp && $lbWebp !== $lbOrigUrl && is_file(PUBLIC_PATH.$lbWebp));
         $imgAltTxt = real_img_alt($r, $f, $i + 1, $curLang);
       ?>
-        <a class="rz-fig" href="<?= e($lbUrl) ?>" data-lb data-alt="<?= e($imgAltTxt) ?>" data-r style="--i:<?= $i % 2 ?>"><?= real_img($f, $imgAltTxt, '', $i > 0) ?><span class="sr"><?= e($imgAltTxt) ?></span></a>
+        <a class="rz-fig" href="<?= e($lbOrigUrl) ?>"<?= $hasLbWebp ? ' data-webp="'.e($lbWebp).'"' : '' ?> data-lb data-alt="<?= e($imgAltTxt) ?>" data-r style="--i:<?= $i % 2 ?>"><?= real_img($f, $imgAltTxt, '', $i > 0) ?><span class="sr"><?= e($imgAltTxt) ?></span></a>
       <?php endforeach; ?></div><?php endif; ?>
-      <?php $cleanBody = pvs_strip_markdown_fences((string)$r['body']); ?>
+      <?php $cleanBody = real_body_with_webp(pvs_strip_markdown_fences((string)$r['body'])); ?>
       <?php if (trim(strip_tags($cleanBody, '<img>')) !== ''): ?><div class="article-body rz-text" data-r><?= $cleanBody ?></div><?php endif; ?>
       <?php if ($results): ?><h2 data-r><?= e(t('rzd.res_h2')) ?></h2><ul class="rz-results"><?php foreach ($results as $i => $x): ?><li data-r style="--i:<?= $i % 3 ?>"><?= e($x) ?></li><?php endforeach; ?></ul><?php endif; ?>
     </div>
@@ -90,6 +92,6 @@ include TEMPLATES_PATH.'/header.php'; ?>
 <p class="back" style="max-width:1120px;width:min(1120px,100% - 2.5rem);margin:0 auto 3rem"><a href="/realisations">← <?= e(t('rzd.all_btn')) ?></a></p>
 
 <?php if ($imgs): ?>
-<dialog class="rz-lb" aria-label="<?= match ($curLang) { 'en' => 'Image viewer', 'it' => 'Visualizzatore immagini', default => 'Visionneuse d’images' } ?>"><button type="button" class="rz-lb-x" data-lb-close aria-label="<?= match ($curLang) { 'en' => 'Close', 'it' => 'Chiudi', default => 'Fermer' } ?>">×</button><button type="button" class="rz-lb-nav prev" data-lb-prev aria-label="<?= match ($curLang) { 'en' => 'Previous image', 'it' => 'Immagine precedente', default => 'Image précédente' } ?>">←</button><img src="<?= e($firstLbUrl) ?>" alt="<?= e(real_img_alt($r, $imgs[0], 1, $curLang)) ?>" loading="lazy" decoding="async"><button type="button" class="rz-lb-nav next" data-lb-next aria-label="<?= match ($curLang) { 'en' => 'Next image', 'it' => 'Immagine successiva', default => 'Image suivante' } ?>">→</button><span class="rz-lb-n" aria-live="polite"></span></dialog>
+<dialog class="rz-lb" aria-label="<?= match ($curLang) { 'en' => 'Image viewer', 'it' => 'Visualizzatore immagini', default => 'Visionneuse d’images' } ?>"><button type="button" class="rz-lb-x" data-lb-close aria-label="<?= match ($curLang) { 'en' => 'Close', 'it' => 'Chiudi', default => 'Fermer' } ?>">×</button><button type="button" class="rz-lb-nav prev" data-lb-prev aria-label="<?= match ($curLang) { 'en' => 'Previous image', 'it' => 'Immagine precedente', default => 'Image précédente' } ?>">←</button><?= real_img($imgs[0], real_img_alt($r, $imgs[0], 1, $curLang), 'rz-lb-img', true) ?><button type="button" class="rz-lb-nav next" data-lb-next aria-label="<?= match ($curLang) { 'en' => 'Next image', 'it' => 'Immagine successiva', default => 'Image suivante' } ?>">→</button><span class="rz-lb-n" aria-live="polite"></span></dialog>
 <?php endif; ?>
 <?php include TEMPLATES_PATH.'/footer.php'; ?>

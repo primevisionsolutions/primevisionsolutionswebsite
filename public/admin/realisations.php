@@ -9,14 +9,14 @@ function rz_valid(array $f): bool {
   if (($f['err'] ?? 1) !== UPLOAD_ERR_OK) return false;
   return Security::validateUploadedImage((string)$f['tmp'], (int)$f['size'], 4 * 1024 * 1024) !== null;
 }
-// Enregistre l'image sous un nom aléatoire : r-<slug>-<8 hexa>.<ext>
-function rz_store(array $f, string $slug, string $dir): ?string {
+// Enregistre l'image sous un nom aléatoire : r-<slug>-<8 hexa>.<ext>, puis génère .webp et -og.jpg
+function rz_store(array $f, string $slug, string $dir, bool $withOg = true): ?string {
   $ext = Security::validateUploadedImage((string)$f['tmp'], (int)$f['size'], 4 * 1024 * 1024);
   if (!$ext) return null;
   if (!is_dir($dir)) @mkdir($dir, 0755, true);
   $name = 'r-'.$slug.'-'.bin2hex(random_bytes(4)).'.'.$ext;
   if (!move_uploaded_file($f['tmp'], "$dir/$name")) return null;
-  pvs_optimize_image("$dir/$name", IMG_MAX_REALISATION); // redimensionnement + copie WebP
+  pvs_optimize_image("$dir/$name", IMG_MAX_REALISATION, true, true, $withOg);
   return $name;
 }
 function rz_rm(string $f, string $dir): void {
@@ -24,6 +24,8 @@ function rz_rm(string $f, string $dir): void {
   @unlink("$dir/$f");
   $webp = (string)preg_replace('/\.(?:png|jpe?g)$/i', '.webp', $f);
   if ($webp !== $f && real_img_ok($webp)) @unlink("$dir/$webp");
+  $og = (string)preg_replace('/\.(?:png|jpe?g|webp)$/i', '-og.jpg', $f);
+  if ($og !== $f && preg_match('/^r-[a-z0-9-]+-[a-f0-9]{8}-og\.jpg$/', $og)) @unlink("$dir/$og");
 }
 function rz_lines(string $s): array { return array_values(array_filter(array_map('trim', preg_split('/\R/u', $s) ?: []))); }
 // Fichier envoyé (un seul champ) : null si aucun fichier choisi.
@@ -169,7 +171,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           $r['cover'] = '';
         }
         // Logo du client
-        if ($logoUp) { if (($n = rz_store($logoUp, $s, $dir)) !== null) { rz_rm($r['logo'], $dir); $r['logo'] = $n; } else $errs[] = 'Impossible d’enregistrer le logo.'; }
+        if ($logoUp) { if (($n = rz_store($logoUp, $s, $dir, false)) !== null) { rz_rm($r['logo'], $dir); $r['logo'] = $n; } else $errs[] = 'Impossible d’enregistrer le logo.'; }
         elseif (!empty($_POST['rmlogo'])) { rz_rm($r['logo'], $dir); $r['logo'] = ''; }
         // Galerie
         foreach ($rmG as $f) { unset($r['img_alts'][$f]); rz_rm($f, $dir); }

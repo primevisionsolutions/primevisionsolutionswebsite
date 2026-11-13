@@ -255,9 +255,9 @@ $cssFiles = array_values(array_unique($cssFiles));
 <meta property="og:title" content="<?= e($seoTitle) ?>">
 <meta property="og:description" content="<?= e($seoDescription) ?>">
 <meta property="og:image" content="<?= e($ogImg) ?>">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="<?= e($ogImageType ?? 'image/png') ?>">
+<meta property="og:image:width" content="<?= (int)($ogImageWidth ?? 1200) ?>">
+<meta property="og:image:height" content="<?= (int)($ogImageHeight ?? 630) ?>">
 <meta property="og:image:alt" content="<?= e($ogAlt) ?>">
 <meta property="og:type" content="<?= e($ogType ?? 'website') ?>">
 <?php if (($ogType ?? '') === 'article' && isset($pubDate)): ?><meta property="article:published_time" content="<?= e($pubDate) ?>">

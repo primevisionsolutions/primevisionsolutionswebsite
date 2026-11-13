@@ -27,10 +27,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif (cl_save($t, $items)) { flash('Titre enregistré.'); go('/admin/clients.php'); }
     else $errs[] = 'Écriture impossible dans le dossier data/ : vérifiez ses droits.';
   } elseif ($op === 'optimize') {
-    // Images déjà en ligne : redimensionnement + copies WebP (logos clients et réalisations)
+    // Images déjà en ligne : copies WebP + miniatures OG JPEG 1200x630 (sans supprimer les PNG/JPG originaux)
     @set_time_limit(120);
-    $a = pvs_optimize_dir($dir, IMG_MAX_LOGO);
-    $b = pvs_optimize_dir(ROOT.'/assets/img/realisations', IMG_MAX_REALISATION);
+    $a = pvs_optimize_dir($dir, IMG_MAX_LOGO, true, false, false);
+    $b = pvs_optimize_dir(ROOT.'/assets/img/realisations', IMG_MAX_REALISATION, true, false, true);
     $ko = static fn(int $n): string => number_format($n / 1024, 0, ',', ' ').' Ko';
     $skip = $a['skipped'] + $b['skipped'];
     flash(sprintf('%d images optimisées : %s → %s servis aux navigateurs.', $a['files'] + $b['files'], $ko($a['before'] + $b['before']), $ko($a['after'] + $b['after']))
