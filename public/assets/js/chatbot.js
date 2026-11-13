@@ -36,6 +36,28 @@
   const leadEndpoint = root.getAttribute('data-endpoint') || '/chatbot-lead';
   const askEndpoint = leadEndpoint.replace(/\/chatbot-lead$/, '/chatbot-ask');
   let csrf = root.getAttribute('data-csrf') || '';
+  let csrfInflight = null;
+
+  const ensureCsrf = () => {
+    if (csrf) return Promise.resolve(csrf);
+    if (csrfInflight) return csrfInflight;
+    csrfInflight = fetch(askEndpoint + '?a=csrf', {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: { 'Accept': 'application/json' }
+    })
+      .then((r) => r.json())
+      .then((j) => {
+        if (j && j.csrf) {
+          csrf = String(j.csrf);
+          root.setAttribute('data-csrf', csrf);
+        }
+        return csrf;
+      })
+      .catch(() => '')
+      .finally(() => { csrfInflight = null; });
+    return csrfInflight;
+  };
 
   let started = false;
   let currentService = '';
@@ -526,6 +548,7 @@
 
     let payload = null;
     try {
+      await ensureCsrf();
       const response = await fetch(askEndpoint, {
         method: 'POST',
         credentials: 'same-origin',
@@ -621,6 +644,7 @@
       started = true;
       startConversation();
     }
+    ensureCsrf();
     if (window.matchMedia('(min-width: 641px)').matches && questionInput && composer && !composer.hidden) {
       setTimeout(() => questionInput.focus({ preventScroll: true }), 260);
     }
@@ -724,6 +748,7 @@
     if (labelSpan) labelSpan.textContent = T.sending || 'Envoi en cours…';
 
     try {
+      payload.csrf = await ensureCsrf();
       const response = await fetch(leadEndpoint, {
         method: 'POST',
         credentials: 'same-origin',

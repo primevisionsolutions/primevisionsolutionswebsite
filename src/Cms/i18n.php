@@ -150,6 +150,7 @@ function pvs_i18n_ensure_tables(): bool {
  */
 function pvs_i18n_reset_cache(): void {
   unset($GLOBALS['__pvs_langs_cache'], $GLOBALS['__pvs_texts_cache']);
+  if (class_exists('HttpCache')) HttpCache::purge();
 }
 
 /**

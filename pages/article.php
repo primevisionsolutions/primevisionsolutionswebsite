@@ -167,6 +167,7 @@ foreach ([(string)($a['updated_at'] ?? ''), (string)($a['updated'] ?? ''), (stri
   }
 }
 if ($modDate === '' || strcmp($modDate, $pubDate) < 0) $modDate = $pubDate;
+HttpCache::hintLastModified($modDate, $pubDate);
 
 $authorObj   = !empty($a['author']) ? pvs_author_public_find((string)$a['author'], $curLang) : null;
 $reviewerObj = !empty($a['reviewed_by']) ? pvs_author_public_find((string)$a['reviewed_by'], $curLang) : null;

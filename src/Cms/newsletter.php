@@ -115,9 +115,14 @@ function nl_unsubscribe(string $token): bool {
 
 // Formulaire d'inscription (pied de page et page /newsletter). Fonctionne sans JavaScript.
 function nl_form(string $id, string $source): string {
-  pvs_session_start();
-  $_SESSION['nl_t'] ??= bin2hex(random_bytes(16));
-  $t = e($_SESSION['nl_t']);
+  $t = '';
+  if ($source === 'page') {
+    pvs_session_start();
+  }
+  if (session_status() === PHP_SESSION_ACTIVE) {
+    $_SESSION['nl_t'] ??= bin2hex(random_bytes(16));
+    $t = e($_SESSION['nl_t']);
+  }
   $curL = function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr';
   $ph = function_exists('t') ? t('ft.news_ph', 'nom@entreprise.fr') : 'nom@entreprise.fr';
   $bt = function_exists('t') ? t('ft.news_btn', 'S’inscrire') : 'S’inscrire';

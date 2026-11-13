@@ -35,6 +35,7 @@ $webType       = 'ProfilePage';
 $canonicalPath = '/equipe/'.$author['slug'];
 $baseCanonical = $siteUrl.$canonicalPath;
 $canonical     = pvs_canonical_for_lang($baseCanonical, $curLang);
+HttpCache::hintLastModified((string)($author['updated_at'] ?? ''), (string)($author['created_at'] ?? ''));
 $title         = pvs_author_seo_title($author);
 $desc          = $author['bio'] !== ''
   ? mb_substr($author['bio'], 0, 155, 'UTF-8')

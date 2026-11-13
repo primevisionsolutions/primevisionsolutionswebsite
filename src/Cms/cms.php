@@ -41,21 +41,32 @@ function cms_save(string $f, array $d): bool {
         ? 'INSERT INTO cms_records (record_key, record_value, updated_at) VALUES (:k, :v, CURRENT_TIMESTAMP) ON CONFLICT(record_key) DO UPDATE SET record_value = excluded.record_value, updated_at = CURRENT_TIMESTAMP'
         : 'INSERT INTO cms_records (record_key, record_value, updated_at) VALUES (:k, :v, NOW()) ON DUPLICATE KEY UPDATE record_value = VALUES(record_value), updated_at = NOW()';
       $st = $db->prepare($sql);
-      return $st->execute(['k'=>$key, 'v'=>$json]);
+      $ok = $st->execute(['k'=>$key, 'v'=>$json]);
+      if ($ok && class_exists('HttpCache')) HttpCache::purge();
+      return $ok;
     } catch (Throwable $e) { error_log('CMS save failed: '.$e->getMessage()); return false; }
   }
   $p = DATA_DIR.'/'.$f;
   if (!is_dir(dirname($p)) && !@mkdir(dirname($p), 0755, true)) return false;
   $tmp = $p.'.'.bin2hex(random_bytes(4)).'.tmp';
   if (@file_put_contents($tmp, json_encode($d, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT), LOCK_EX) === false) return false;
-  return @rename($tmp, $p);
+  $ok = @rename($tmp, $p);
+  if ($ok && class_exists('HttpCache')) HttpCache::purge();
+  return $ok;
 }
 function cms_delete(string $f): bool {
   if (cms_db_enabled()) {
-    try { $st = cms_db()->prepare('DELETE FROM cms_records WHERE record_key = :k'); return $st->execute(['k'=>cms_key($f)]); }
-    catch (Throwable $e) { error_log('CMS delete failed: '.$e->getMessage()); return false; }
+    try {
+      $st = cms_db()->prepare('DELETE FROM cms_records WHERE record_key = :k');
+      $ok = $st->execute(['k'=>cms_key($f)]);
+      if ($ok && class_exists('HttpCache')) HttpCache::purge();
+      return $ok;
+    } catch (Throwable $e) { error_log('CMS delete failed: '.$e->getMessage()); return false; }
   }
-  $p = DATA_DIR.'/'.$f; return !is_file($p) || @unlink($p);
+  $p = DATA_DIR.'/'.$f;
+  $ok = !is_file($p) || @unlink($p);
+  if ($ok && class_exists('HttpCache')) HttpCache::purge();
+  return $ok;
 }
 function cms_records(string $prefix): array {
   if (cms_db_enabled()) {
@@ -131,12 +142,16 @@ function pvs_trust_settings(): array {
   $showAuthors = array_key_exists('show_authors', $s)
     ? !empty($s['show_authors'])
     : false;
+  $enablePublicCache = array_key_exists('enable_public_cache', $s)
+    ? !empty($s['enable_public_cache'])
+    : true;
   return [
     'show_clients'          => $showClients,
     'show_reassurance'      => $showReassurance,
     'show_prototype_notice' => $showProtoNotice,
     'show_related_links'    => $showRelatedLinks,
     'show_authors'          => $showAuthors,
+    'enable_public_cache'   => $enablePublicCache,
   ];
 }
 function pvs_save_trust_settings(array $patch): bool {
@@ -155,8 +170,9 @@ function pvs_save_trust_settings(array $patch): bool {
     'show_prototype_notice' => true,
     'show_related_links'    => true,
     'show_authors'          => false,
+    'enable_public_cache'   => true,
   ];
-  foreach (['show_clients', 'show_reassurance', 'show_prototype_notice', 'show_related_links', 'show_authors'] as $k) {
+  foreach (['show_clients', 'show_reassurance', 'show_prototype_notice', 'show_related_links', 'show_authors', 'enable_public_cache'] as $k) {
     if (array_key_exists($k, $patch)) $s[$k] = (bool)$patch[$k];
   }
   $ok = cms_save('settings.json', $s);

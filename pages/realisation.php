@@ -11,6 +11,7 @@ $tech    = array_values(array_filter(array_map('trim', (array)$r['tech']), fn($x
 $page = 'realisations'; $webType = 'WebPage'; $canonicalPath = '/realisations/'.$slug;
 $curLang = pvs_current_lang();
 $canonical = pvs_canonical_for_lang($siteUrl.$canonicalPath, $curLang);
+HttpCache::hintLastModified((string)($r['updated_at'] ?? ''), (string)($r['_updated_at'] ?? ''), (string)($r['date'] ?? ''));
 // Titre Google (≤ 60 caractères sans couper un mot en fallback) + og:title & twitter:title synchronisés via templates/header.php.
 $title = real_seo_title($r, $curLang);
 $desc  = real_seo_desc($r, $svcName);

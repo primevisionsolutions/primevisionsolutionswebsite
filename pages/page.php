@@ -30,6 +30,7 @@ if (pvs_current_lang() !== 'fr') {
   }
 }
 $page = 'p-'.$slug; $canonicalPath = '/'.$slug;
+HttpCache::hintLastModified((string)($p['updated_at'] ?? ''), (string)($p['updated'] ?? ''), (string)($p['_updated_at'] ?? ''));
 $title = $p['title']; $desc = $p['desc'] ?? '';
 $crumbTrail = [[($p['nav'] ?? '') ?: $p['title'], 'https://primevisionsolutions.fr/'.$slug]];
 include TEMPLATES_PATH.'/header.php'; ?>
