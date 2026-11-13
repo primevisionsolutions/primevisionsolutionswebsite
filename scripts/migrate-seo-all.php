@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Orchestrateur idempotent des migrations SEO (A1, A2, A3, A4, B, C).
+ * Orchestrateur idempotent des migrations SEO (A1, A2, A3, A4, B, B2, C).
  *
  * N'altère aucune valeur déjà éditée dans /admin/.
  * Note : le fichier historique `migrate.php` à la racine (restructuration initiale des dossiers)
@@ -24,6 +24,7 @@ $steps = [
   'migrate-seo-a3-cache.php',
   'migrate-seo-a4-titles.php',
   'migrate-seo-b-pages.php',
+  'migrate-seo-b2-sync-texts.php',
   'migrate-seo-c-contenus.php',
 ];
 
