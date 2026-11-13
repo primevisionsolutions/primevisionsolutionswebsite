@@ -61,7 +61,7 @@ jobs:
           set sftp:connect-program "ssh -a -x -p $PORT -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
           cd "$REMOTE_DIR"
           pwd
-          mirror --reverse --verbose --exclude-glob .git/ --exclude-glob .github/ --exclude-glob .gitignore --exclude-glob docs/ --exclude-glob migrate.php --exclude-glob config/app.php --exclude-glob config/app.local.php --exclude-glob storage/data/ --exclude-glob storage/logs/ --exclude-glob storage/sessions/ --exclude-glob storage/cache/  --exclude-glob public/assets/img/realisations/ --exclude-glob public/assets/img/clients/ ./ .
+          mirror --reverse --verbose --exclude-glob .git/ --exclude-glob .github/ --exclude-glob .gitignore --exclude-glob docs/ --exclude-glob tests/ --exclude-glob vendor/ --exclude-glob composer.json --exclude-glob composer.lock --exclude-glob phpunit.xml --exclude-glob phpstan.neon --exclude-glob .php-cs-fixer.dist.php --exclude-glob .editorconfig --exclude-glob migrate.php --exclude-glob config/app.php --exclude-glob config/app.local.php --exclude-glob storage/data/ --exclude-glob storage/logs/ --exclude-glob storage/sessions/ --exclude-glob storage/cache/  --exclude-glob public/assets/img/realisations/ --exclude-glob public/assets/img/clients/ ./ .
           bye
           LFTP
 
