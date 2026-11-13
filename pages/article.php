@@ -204,7 +204,7 @@ include TEMPLATES_PATH.'/header.php'; ?>
 <section class="band" style="padding-top:clamp(2rem,5vw,3.5rem)"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/"><?= e(t('nav.home')) ?></a> <span aria-hidden="true">/</span> <a href="/blog"><?= e(t('nav.blog')) ?></a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e($a['short'] ?? $a['h1']) ?></span></nav>
   <article class="article" data-art-root>
-    <?= photo($a['img'] ?? '', $a['imgAlt'] ?? '', 'banner post-banner', false) ?>
+    <?= photo($a['img'] ?? '', trim((string)($a['imgAlt'] ?? '')) !== '' ? (string)$a['imgAlt'] : (string)$a['h1'], 'banner post-banner', false) ?>
     <?php if (count($toc) >= 2): ?>
     <nav class="toc" aria-labelledby="toc-h" data-toc>
       <div class="toc-head">

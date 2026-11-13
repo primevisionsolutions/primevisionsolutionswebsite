@@ -11,6 +11,9 @@ return [
   'legal_capital'   => '', // ex. « 1 000 € »
   'legal_rcs'       => '', // ex. « RCS Paris 130 493 273 »
   'legal_publisher' => '', // directeur ou directrice de la publication (nom et prénom)
+  // Réglages de transparence (modifiables depuis /admin).
+  'show_clients'          => false,
+  'show_prototype_notice' => true,
   // Une valeur vide masque l'icône correspondante.
   'social' => [
     'facebook'  => ['Facebook',  'https://www.facebook.com/primevisionsolutions.fr'],

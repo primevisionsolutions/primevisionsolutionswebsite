@@ -1,15 +1,27 @@
 <?php
 require dirname(__DIR__, 2).'/src/Admin/lib.php'; need_login();
 $raw = cms_json('clients.json'); $items = $raw['items'] ?? []; $title = ($raw['title'] ?? '') ?: 'Ils nous font confiance';
+$trust = pvs_trust_settings();
 $dir = ROOT.'/assets/img/clients'; $errs = [];
-function cl_save(string $title, array $items): bool { return cms_save('clients.json', ['title'=>$title, 'items'=>array_values($items)]); }
+
+function cl_save(string $title, array $items): bool {
+  $cur = cms_json('clients.json');
+  $enabled = array_key_exists('enabled', $cur) ? (bool)$cur['enabled'] : pvs_trust_settings()['show_clients'];
+  return cms_save('clients.json', ['enabled'=>$enabled, 'title'=>$title, 'items'=>array_values($items)]);
+}
 function cl_idx(array $items, string $id): int { foreach ($items as $i => $c) if (($c['id'] ?? '') === $id) return $i; return -1; }
 function cl_rm(string $dir, string $id): void { foreach (glob("$dir/c-$id.*") ?: [] as $f) @unlink($f); }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (!csrf_ok()) { flash('Session expirée : réessayez.', 'err'); go('/admin/clients.php'); }
   $op = p('op'); $id = p('id'); $i = preg_match('/^[a-f0-9]{8}$/', $id) ? cl_idx($items, $id) : -1;
-  if ($op === 'title') {
+  if ($op === 'toggles') {
+    $ok = pvs_save_trust_settings([
+      'show_clients' => !empty($_POST['show_clients']),
+    ]);
+    if ($ok) { flash('Réglages d’affichage de la page d’accueil enregistrés.'); go('/admin/clients.php'); }
+    $errs[] = 'Écriture impossible dans la configuration : vérifiez la base ou les droits de storage/data/.';
+  } elseif ($op === 'title') {
     $t = p('title');
     if ($t === '' || mb_strlen($t) > 80 || preg_match('/[<>]/', $t)) $errs[] = 'Titre invalide (80 caractères maximum, sans < ni >).';
     elseif (cl_save($t, $items)) { flash('Titre enregistré.'); go('/admin/clients.php'); }
@@ -74,9 +86,23 @@ if ($cur): $isNew = !empty($cur['_new']); head($isNew ? 'Nouveau client' : 'Modi
 <div class="bar"><button class="btn">Enregistrer</button><a class="btn alt" href="/admin/clients.php">Annuler</a></div></form>
 <?php foot(); exit; endif;
 
-head('Logos clients', 'clients'); ?>
+head('Logos clients', 'clients');
+?>
 <?php foreach ($errs as $e): ?><p class="fl err" role="alert"><?= h($e) ?></p><?php endforeach; ?>
-<form method="post" class="card"><input type="hidden" name="csrf" value="<?= csrf() ?>"><input type="hidden" name="op" value="title"><label for="t">Titre du bloc sur la page d’accueil</label>
+
+<form method="post" class="card">
+  <input type="hidden" name="csrf" value="<?= csrf() ?>">
+  <input type="hidden" name="op" value="toggles">
+  <div class="ch"><h2>Affichage sur la page d’accueil</h2></div>
+  <p class="mut">Lorsque la section est désactivée, aucun code HTML correspondant n’est généré sur la page d’accueil. Les logos clients restent intégralement conservés.</p>
+  <label style="display:flex;align-items:center;gap:.6rem;margin:.65rem 0">
+    <input type="checkbox" name="show_clients" value="1"<?= $trust['show_clients'] ? ' checked' : '' ?>>
+    <span><b>Afficher la section « Ils nous font confiance »</b> <span class="tag <?= $trust['show_clients'] ? 't-ok' : 't-warn' ?>"><?= $trust['show_clients'] ? 'Activée' : 'Désactivée' ?></span></span>
+  </label>
+  <div class="bar"><button class="btn" type="submit">Enregistrer l’affichage</button></div>
+</form>
+
+<form method="post" class="card"><input type="hidden" name="csrf" value="<?= csrf() ?>"><input type="hidden" name="op" value="title"><label for="t">Titre du bloc « Ils nous font confiance » sur la page d’accueil</label>
 <div class="bar" style="margin-top:.3rem"><input id="t" name="title" value="<?= h($title) ?>" maxlength="80" style="flex:1;min-width:240px"><button class="btn">Enregistrer</button></div>
 <p class="mut">Par exemple « Ils nous font confiance » ou « Nos clients ». Le bloc n’apparaît que s’il y a au moins un logo.</p></form>
 <div class="bar" style="margin:0 0 1rem"><a class="btn" href="/admin/clients.php?new=1">+ Ajouter un client</a>

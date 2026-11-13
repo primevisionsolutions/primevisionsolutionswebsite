@@ -89,6 +89,7 @@ function reserved(string $s): bool {
 
 // Ne garde que les balises et attributs sûrs (pas de script, iframe, onclick, javascript:…).
 function clean_html(string $html): string {
+  if (function_exists('pvs_strip_markdown_fences')) $html = pvs_strip_markdown_fences($html);
   $ok = ['p'=>[],'h2'=>[],'h3'=>[],'h4'=>[],'ul'=>[],'ol'=>[],'li'=>[],'strong'=>[],'b'=>[],'em'=>[],'i'=>[],'u'=>[],'s'=>[],'br'=>[],'hr'=>[],'blockquote'=>[],'code'=>[],'pre'=>[],'div'=>[],'span'=>[],
          'table'=>[],'caption'=>[],'thead'=>[],'tbody'=>[],'tr'=>[],'td'=>['colspan','rowspan'],'th'=>['scope','colspan','rowspan'],'a'=>['href','target','rel'],'img'=>['src','alt','width','height']];
   $d = new DOMDocument(); libxml_use_internal_errors(true);
@@ -98,7 +99,8 @@ function clean_html(string $html): string {
   if (!$root) return '';
   clean_node($root, $ok);
   $out = ''; foreach ($root->childNodes as $c) $out .= $d->saveHTML($c);
-  return trim($out);
+  $out = trim($out);
+  return function_exists('pvs_strip_markdown_fences') ? pvs_strip_markdown_fences($out) : $out;
 }
 function clean_node(DOMNode $n, array $ok): void {
   $dropTags = ['script','style','iframe','object','embed','form','link','meta','svg','math','template','noscript','textarea','title','xmp','base','applet','frame','frameset','portal'];
@@ -493,7 +495,7 @@ function head(string $t, string $on = '', string $sub = ''): void {
 <!doctype html><html lang="<?= h($admLang) ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
 <title><?= h($t) ?> · Administration</title>
 <link rel="stylesheet" href="/assets/css/fonts.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/fonts.css') ?>">
-<?php if ($on === 'articles' || $on === 'pages'): ?>
+<?php if ($on === 'articles' || $on === 'pages' || $on === 'realisations'): ?>
 <link rel="stylesheet" href="/assets/vendor/quill/quill.snow.css?v=<?= filemtime(PUBLIC_PATH.'/assets/vendor/quill/quill.snow.css') ?>">
 <link rel="stylesheet" href="/assets/css/admin-editor.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/admin-editor.css') ?>">
 <?php endif; ?>
@@ -624,7 +626,7 @@ function seo_counter_html(string $key): string {
 function seo_preview_panel(string $urlPrefix, array $cur, string $coverImgUrl = ''): void {
   $GLOBALS['__adm_has_editor'] = true;
   $slugSample = ($cur['slug'] ?? '') !== '' ? $cur['slug'] : 'votre-adresse';
-  $crumbSep   = $urlPrefix === '/blog/' ? ' › blog › ' : ' › ';
+  $crumbSep   = $urlPrefix === '/blog/' ? ' › blog › ' : ($urlPrefix === '/realisations/' ? ' › realisations › ' : ' › ');
   $effTitle   = ($cur['title'] ?? '') !== '' ? $cur['title'] : ((($cur['h1'] ?? '') !== '') ? mb_substr((string)$cur['h1'], 0, 60).' | Prime Vision' : 'Titre de votre publication | Prime Vision');
   $effDesc    = ($cur['desc'] ?? '') !== '' ? $cur['desc'] : 'Saisissez un résumé attractif de 115 à 160 caractères pour inciter les internautes à cliquer depuis les résultats Google…';
   ?>

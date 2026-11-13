@@ -71,6 +71,47 @@ function cms_pages(bool $all = false): array {
   }
   $out=[]; foreach (glob(DATA_DIR.'/pages/*.json') ?: [] as $f) { $p=cms_json('pages/'.basename($f)); if (!isset($p['slug'],$p['title'],$p['body'])) continue; if (!$all && ($p['status']??'published')!=='published') continue; $out[$p['slug']]=$p; } ksort($out); return $out;
 }
+function pvs_trust_settings(): array {
+  $s = cms_json('settings.json');
+  $c = cms_json('clients.json');
+  $showClients = array_key_exists('show_clients', $s)
+    ? !empty($s['show_clients'])
+    : (array_key_exists('enabled', $c) ? !empty($c['enabled']) : false);
+  $showProtoNotice = array_key_exists('show_prototype_notice', $s)
+    ? !empty($s['show_prototype_notice'])
+    : true;
+  return [
+    'show_clients'          => $showClients,
+    'show_prototype_notice' => $showProtoNotice,
+  ];
+}
+function pvs_save_trust_settings(array $patch): bool {
+  $s = cms_json('settings.json');
+  $defaults = require CONFIG_PATH.'/site.php';
+  $s += [
+    'email'          => $defaults['email'],
+    'phone'          => $defaults['phone'],
+    'street'         => $defaults['street'],
+    'city'           => $defaults['city'],
+    'facebook'       => $defaults['social']['facebook'][1] ?? '',
+    'instagram'      => $defaults['social']['instagram'][1] ?? '',
+    'linkedin'       => $defaults['social']['linkedin'][1] ?? '',
+    'schema_address' => true,
+  ];
+  unset($s['show_reassurance']);
+  foreach (['show_clients', 'show_prototype_notice'] as $k) {
+    if (array_key_exists($k, $patch)) $s[$k] = (bool)$patch[$k];
+  }
+  $ok = cms_save('settings.json', $s);
+  if (array_key_exists('show_clients', $patch)) {
+    $c = cms_json('clients.json');
+    $c['enabled'] = (bool)$patch['show_clients'];
+    if (!isset($c['title'])) $c['title'] = 'Ils nous font confiance';
+    if (!isset($c['items']) || !is_array($c['items'])) $c['items'] = [];
+    cms_save('clients.json', $c);
+  }
+  return $ok;
+}
 function cms_clients(): array {
   $d=cms_json('clients.json'); $items=[];
   foreach ($d['items']??[] as $c) {
@@ -82,7 +123,8 @@ function cms_clients(): array {
   $title = function_exists('t')
     ? ($curLang === 'fr' ? t('home.clients.h2', $defTitle) : t('home.clients.h2'))
     : $defTitle;
-  return ['title'=>$title, 'items'=>$items];
+  $trust = pvs_trust_settings();
+  return ['enabled'=>$trust['show_clients'], 'title'=>$title, 'items'=>$items];
 }
 
 // Jeton HMAC signé pour prévisualiser un brouillon d'article ou de page sans le rendre public.

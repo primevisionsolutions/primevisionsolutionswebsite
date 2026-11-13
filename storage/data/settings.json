@@ -6,5 +6,7 @@
     "facebook": "https://www.facebook.com/primevisionsolutions.fr",
     "instagram": "https://www.instagram.com/prime_vision_solutions",
     "linkedin": "https://www.linkedin.com/company/prime-vision-solutions-france",
-    "schema_address": true
+    "schema_address": true,
+    "show_clients": false,
+    "show_prototype_notice": true
 }

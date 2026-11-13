@@ -41,7 +41,7 @@ $why = [
         <g fill="#00B8FF"><circle r="5"><animateMotion dur="4.5s" repeatCount="indefinite"><mpath href="#lk1"/></animateMotion></circle><circle r="5"><animateMotion dur="5.5s" begin="-1.5s" repeatCount="indefinite"><mpath href="#lk2"/></animateMotion></circle><circle r="5"><animateMotion dur="5s" begin="-3s" repeatCount="indefinite"><mpath href="#lk3"/></animateMotion></circle><circle r="5"><animateMotion dur="6s" begin="-2s" repeatCount="indefinite"><mpath href="#lk4"/></animateMotion></circle></g>
       </svg>
       <span class="chip c1" data-par="-.12"><?= icon('globe') ?><?= e(t('home.chip.1')) ?></span><span class="chip c2" data-par=".08"><?= icon('spark') ?><?= e(t('home.chip.2')) ?></span><span class="chip c3" data-par="-.2"><?= icon('cart') ?><?= e(t('home.chip.3')) ?></span><span class="chip c4" data-par=".14"><?= icon('shield') ?><?= e(t('home.chip.4')) ?></span>
-      <div class="lap" data-r style="--i:3" role="img" aria-label="<?= e(SITE) ?>"><div class="lap-lid"><div class="lap-scr"><picture class="pic-c"><source srcset="/assets/img/photos/site-scroll.webp" type="image/webp"><img src="/assets/img/photos/site-scroll.jpg" alt="" width="1440" height="2600" fetchpriority="high" decoding="async"></picture></div></div><div class="lap-base"></div></div>
+      <div class="lap" data-r style="--i:3"><div class="lap-lid"><div class="lap-scr"><picture class="pic-c"><source srcset="/assets/img/photos/site-scroll.webp" type="image/webp"><img src="/assets/img/photos/site-scroll.jpg" alt="<?= e(match (pvs_current_lang()) { 'en' => 'Preview of a web platform designed by Prime Vision Solutions', 'it' => 'Anteprima di una piattaforma web progettata da Prime Vision Solutions', default => 'Aperçu d’une interface web conçue par Prime Vision Solutions' }) ?>" width="1440" height="2600" fetchpriority="high" decoding="async"></picture></div></div><div class="lap-base"></div></div>
       <div class="ph-wrap" data-r style="--i:5"><?php include TEMPLATES_PATH.'/chat.php'; ?></div>
     </div>
   </div>
@@ -53,7 +53,7 @@ $why = [
   <h2 data-r><?= e(t('home.exp.h2')) ?></h2>
   <p class="lead" data-r style="--i:1"><?= e(t('home.exp.lead')) ?></p>
   <div class="tiles"><?php $i = 0; foreach ($services as $k => $s): $o = $tarifs[$k][1]; ?>
-    <a class="tile t-<?= e($k) ?><?= in_array($k, $dk, true) ? ' dark' : '' ?>" href="/<?= e($slugs[$k]) ?>" data-r style="--i:<?= $i++ % 2 ?>"><h3><?= e($s[0]) ?></h3><p><?= e($s[1]) ?></p><span class="from"><?= e(t('home.exp.from')) ?> <?= euro((int)$o[0][1]) ?><?= e($tarifs[$k][0]) ?> <?= e(t('ct.s1.ht', 'HT')) ?></span><?= vis($k, 'tile-art') ?></a>
+    <a class="tile t-<?= e($k) ?><?= in_array($k, $dk, true) ? ' dark' : '' ?>" href="/<?= e($slugs[$k]) ?>" data-r style="--i:<?= $i++ % 2 ?>"><h3><?= e($s[0]) ?></h3><p><?= e($s[1]) ?></p><span class="from"><?= e(t('home.exp.from')) ?> <?= euro((int)$o[0][1]) ?><?= e($tarifs[$k][0]) ?> <?= e(t('ct.s1.ht', 'HT')) ?></span><?= vis($k, 'tile-art', $s[0]) ?></a>
   <?php endforeach; ?></div>
 </div></section>
 
@@ -183,7 +183,7 @@ $why = [
   <div class="news-track" tabindex="0" role="region" aria-label="<?= e(t('home.blog.h2')) ?>">
   <?php foreach ($news as $na): ?>
     <article class="post-card">
-      <a class="post-card-img" href="/blog/<?= e($na['slug']) ?>" tabindex="-1" aria-hidden="true"><?= photo($na['img'] ?? '', '', '') ?></a>
+      <a class="post-card-img" href="/blog/<?= e($na['slug']) ?>" tabindex="-1" aria-hidden="true"><?= photo($na['img'] ?? '', trim((string)($na['imgAlt'] ?? '')) !== '' ? (string)$na['imgAlt'] : (string)$na['h1'], '') ?></a>
       <div class="post-card-b">
         <p class="post-meta"><span class="post-cat"><?= e($na['cat']) ?></span><time datetime="<?= e($na['date']) ?>"><?= e(blog_date($na['date'])) ?></time></p>
         <h3><a href="/blog/<?= e($na['slug']) ?>"><?= e($na['h1']) ?></a></h3>
@@ -197,7 +197,7 @@ $why = [
 </div></section>
 <?php endif; ?>
 
-<?php $cl = cms_clients(); if ($cl['items']): $rep = max(1, (int)ceil(8 / count($cl['items']))); ?>
+<?php $cl = cms_clients(); if (!empty($cl['enabled']) && $cl['items']): $rep = max(1, (int)ceil(8 / count($cl['items']))); ?>
 <section class="band logos" aria-labelledby="logos-h"><div class="wrap"><h2 id="logos-h" class="center logos-h" data-r><?= e($cl['title']) ?></h2></div>
 <div class="logos-view" style="--dur:<?= count($cl['items']) * $rep * 5 ?>s"><ul class="logos-track">
 <?php for ($g = 0; $g < 2; $g++): for ($r = 0; $r < $rep; $r++): foreach ($cl['items'] as $c):

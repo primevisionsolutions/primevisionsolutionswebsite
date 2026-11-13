@@ -11,24 +11,36 @@ $tech    = array_values(array_filter(array_map('trim', (array)$r['tech']), fn($x
 $page = 'realisations'; $webType = 'WebPage'; $canonicalPath = '/realisations/'.$slug;
 $curLang = pvs_current_lang();
 $canonical = pvs_canonical_for_lang($siteUrl.$canonicalPath, $curLang);
-// Titre Google ≤ 62 caractères : « Titre | Prime Vision » si possible, sinon titre coupé au dernier mot entier.
-$title = mb_strlen($r['title']) + 15 <= 62 ? $r['title'].' | Prime Vision' : seo_trim($r['title'], 62, '');
-$desc = $v('summary') !== '' ? $v('summary') : $svcName.' : '.$r['title'].'.';
+// Titre Google (≤ 60 caractères sans couper un mot en fallback) + og:title & twitter:title synchronisés via templates/header.php.
+$title = real_seo_title($r, $curLang);
+$desc  = real_seo_desc($r, $svcName);
 $crumbTrail = [[t('nav.portfolio'), $siteUrl.'/realisations'], [$r['title'], $siteUrl.$canonicalPath]];
 $imgs = array_values(array_filter(array_merge([$v('cover')], (array)$r['gallery']), fn($f) => $f !== '' && real_img_ok($f) && is_file(PUBLIC_PATH.real_img_url($f))));
+$firstLbUrl = '';
 if ($imgs) {
   $ogImage = $siteUrl.real_img_url($imgs[0]);
-  $ogImageAlt = $r['title'];
-  $firstWebp = preg_replace('/\.(?:png|jpe?g)$/i', '.webp', real_img_url($imgs[0]));
-  if ($firstWebp && is_file(PUBLIC_PATH.$firstWebp)) $preloadWebp = $firstWebp;
+  $ogImageAlt = real_img_alt($r, $imgs[0], 1, $curLang);
+  $firstLbUrl = real_img_url($imgs[0]);
+  $firstWebp = preg_replace('/\.(?:png|jpe?g)$/i', '.webp', $firstLbUrl);
+  if ($firstWebp && is_file(PUBLIC_PATH.$firstWebp)) {
+    $preloadWebp = $firstWebp;
+    $firstLbUrl = $firstWebp;
+  }
 }
 $logoImg = real_img($v('logo'), 'Logo '.($v('client') !== '' ? $v('client') : $r['title']), '', true);
 $extraSchema = ['@type'=>'CreativeWork','@id'=>$canonical.'#work','name'=>$r['title'],'description'=>$desc,'url'=>$canonical,'inLanguage'=>pvs_bcp47_lang($curLang),
   'creator'=>['@id'=>$siteUrl.'/#organization'],'about'=>$svcName,'datePublished'=>$r['date']]
   + ($imgs ? ['image'=>$siteUrl.real_img_url($imgs[0])] : []);
+$isProto = real_is_prototype($r);
+$protoLabel = t('rzp.proto_badge', 'Prototype');
+$trustRz = pvs_trust_settings();
 // Fiche « Le projet en bref » : seules les lignes renseignées sont affichées.
 $rows = [];
-if ($v('client') !== '') $rows[] = [t('rzd.client'), e($v('client'))];
+if ($isProto) {
+  $rows[] = [match ($curLang) { 'en' => 'Type', 'it' => 'Tipologia', default => 'Type' }, '<span class="rz-proto-inline">'.e($protoLabel).'</span>'];
+} elseif ($v('client') !== '') {
+  $rows[] = [t('rzd.client'), e($v('client'))];
+}
 if ($v('sector') !== '') $rows[] = [t('rzd.sector'), e($v('sector'))];
 $rows[] = [t('rzd.svc_lbl'), '<a href="/'.e($slugs[$r['service']] ?? 'services').'">'.e($svcName).'</a>'];
 if ($v('year') !== '')     $rows[] = [t('rzd.year'), e($v('year'))];
@@ -37,8 +49,15 @@ if ($tech) $rows[] = [t('rzp.tech_h'), '<ul class="rz-tech">'.implode('', array_
 $related = array_values(array_slice(array_filter($all, fn($x) => $x['service'] === $r['service'] && $x['slug'] !== $slug), 0, 3));
 include TEMPLATES_PATH.'/header.php'; ?>
 <section class="band dark center" style="padding-bottom:3.5rem"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
-<div class="wrap" style="position:relative"><p class="post-meta center-meta" data-r><a class="post-cat" href="/realisations#<?= e($r['service']) ?>"><?= e($svcName) ?></a><?php if ($v('client') !== ''): ?><span><?= e($v('client')) ?></span><?php endif; ?><?php if ($v('year') !== ''): ?><span><?= e($v('year')) ?></span><?php endif; ?></p>
-<h1 class="post-h1" data-r style="--i:1"><?= e($r['title']) ?></h1><?php if ($v('summary') !== ''): ?><p class="lead" data-r style="--i:2"><?= e($v('summary')) ?></p><?php endif; ?></div></section>
+<div class="wrap" style="position:relative"><p class="post-meta center-meta" data-r><a class="post-cat" href="/realisations#<?= e($r['service']) ?>"><?= e($svcName) ?></a><?php if ($isProto): ?><span class="rz-proto-tag"><?= e($protoLabel) ?></span><?php elseif ($v('client') !== ''): ?><span><?= e($v('client')) ?></span><?php endif; ?><?php if ($v('year') !== ''): ?><span><?= e($v('year')) ?></span><?php endif; ?></p>
+<h1 class="post-h1" data-r style="--i:1"><?= e($r['title']) ?></h1>
+<?php if ($isProto && !empty($trustRz['show_prototype_notice'])): ?>
+<div class="rz-proto-notice" role="note" data-r style="--i:1.5">
+  <?= icon('shield') ?>
+  <p><?= e(t('rzd.proto_notice', "Projet de démonstration conçu par notre équipe pour illustrer notre savoir-faire. Il ne s'agit pas d'une réalisation pour un client réel.")) ?></p>
+</div>
+<?php endif; ?>
+<?php if ($v('summary') !== ''): ?><p class="lead" data-r style="--i:2"><?= e($v('summary')) ?></p><?php endif; ?></div></section>
 
 <section class="band" style="padding-top:clamp(2rem,5vw,3.5rem)"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb" style="max-width:none"><a href="/"><?= e(t('nav.home')) ?></a> <span aria-hidden="true">/</span> <a href="/realisations"><?= e(t('nav.portfolio')) ?></a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e($r['title']) ?></span></nav>
@@ -48,10 +67,12 @@ include TEMPLATES_PATH.'/header.php'; ?>
         $lbUrl = real_img_url($f);
         $lbWebp = preg_replace('/\.(?:png|jpe?g)$/i', '.webp', $lbUrl);
         if ($lbWebp && is_file(PUBLIC_PATH.$lbWebp)) $lbUrl = $lbWebp;
+        $imgAltTxt = real_img_alt($r, $f, $i + 1, $curLang);
       ?>
-        <a class="rz-fig" href="<?= e($lbUrl) ?>" data-lb data-alt="<?= e($r['title'].' : image '.($i + 1)) ?>" data-r style="--i:<?= $i % 2 ?>"><?= real_img($f, $r['title'].' : image '.($i + 1), '', $i > 0) ?><span class="sr"><?= e($r['title'].' — '.($i + 1)) ?></span></a>
+        <a class="rz-fig" href="<?= e($lbUrl) ?>" data-lb data-alt="<?= e($imgAltTxt) ?>" data-r style="--i:<?= $i % 2 ?>"><?= real_img($f, $imgAltTxt, '', $i > 0) ?><span class="sr"><?= e($imgAltTxt) ?></span></a>
       <?php endforeach; ?></div><?php endif; ?>
-      <?php if (trim(strip_tags((string)$r['body'], '<img>')) !== ''): ?><div class="article-body rz-text" data-r><?= $r['body'] ?></div><?php endif; ?>
+      <?php $cleanBody = pvs_strip_markdown_fences((string)$r['body']); ?>
+      <?php if (trim(strip_tags($cleanBody, '<img>')) !== ''): ?><div class="article-body rz-text" data-r><?= $cleanBody ?></div><?php endif; ?>
       <?php if ($results): ?><h2 data-r><?= e(t('rzd.res_h2')) ?></h2><ul class="rz-results"><?php foreach ($results as $i => $x): ?><li data-r style="--i:<?= $i % 3 ?>"><?= e($x) ?></li><?php endforeach; ?></ul><?php endif; ?>
     </div>
     <aside class="rz-info" data-r aria-label="<?= e(t('rzd.info_h2')) ?>">
@@ -68,5 +89,7 @@ include TEMPLATES_PATH.'/header.php'; ?>
   <div class="rz-grid"><?php foreach ($related as $i => $x) echo real_card($x, $services, $i); ?></div></div></section><?php endif; ?>
 <p class="back" style="max-width:1120px;width:min(1120px,100% - 2.5rem);margin:0 auto 3rem"><a href="/realisations">← <?= e(t('rzd.all_btn')) ?></a></p>
 
-<dialog class="rz-lb" aria-label="<?= match ($curLang) { 'en' => 'Image viewer', 'it' => 'Visualizzatore immagini', default => 'Visionneuse d’images' } ?>"><button type="button" class="rz-lb-x" data-lb-close aria-label="<?= match ($curLang) { 'en' => 'Close', 'it' => 'Chiudi', default => 'Fermer' } ?>">×</button><button type="button" class="rz-lb-nav prev" data-lb-prev aria-label="<?= match ($curLang) { 'en' => 'Previous image', 'it' => 'Immagine precedente', default => 'Image précédente' } ?>">←</button><img src="" alt=""><button type="button" class="rz-lb-nav next" data-lb-next aria-label="<?= match ($curLang) { 'en' => 'Next image', 'it' => 'Immagine successiva', default => 'Image suivante' } ?>">→</button><span class="rz-lb-n" aria-live="polite"></span></dialog>
+<?php if ($imgs): ?>
+<dialog class="rz-lb" aria-label="<?= match ($curLang) { 'en' => 'Image viewer', 'it' => 'Visualizzatore immagini', default => 'Visionneuse d’images' } ?>"><button type="button" class="rz-lb-x" data-lb-close aria-label="<?= match ($curLang) { 'en' => 'Close', 'it' => 'Chiudi', default => 'Fermer' } ?>">×</button><button type="button" class="rz-lb-nav prev" data-lb-prev aria-label="<?= match ($curLang) { 'en' => 'Previous image', 'it' => 'Immagine precedente', default => 'Image précédente' } ?>">←</button><img src="<?= e($firstLbUrl) ?>" alt="<?= e(real_img_alt($r, $imgs[0], 1, $curLang)) ?>" loading="lazy" decoding="async"><button type="button" class="rz-lb-nav next" data-lb-next aria-label="<?= match ($curLang) { 'en' => 'Next image', 'it' => 'Immagine successiva', default => 'Image suivante' } ?>">→</button><span class="rz-lb-n" aria-live="polite"></span></dialog>
+<?php endif; ?>
 <?php include TEMPLATES_PATH.'/footer.php'; ?>

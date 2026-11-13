@@ -103,7 +103,7 @@ function pvs_i18n_ensure_tables(): bool {
         INDEX idx_site_texts_lang (lang_code)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
       $db->exec("CREATE TABLE IF NOT EXISTS site_article_translations (
-        entity_type ENUM('article','page') NOT NULL DEFAULT 'article',
+        entity_type ENUM('article','page','realisation') NOT NULL DEFAULT 'article',
         slug VARCHAR(120) NOT NULL,
         lang_code VARCHAR(10) NOT NULL,
         payload LONGTEXT NOT NULL,
@@ -111,6 +111,12 @@ function pvs_i18n_ensure_tables(): bool {
         PRIMARY KEY (entity_type, slug, lang_code),
         INDEX idx_art_trans_lang (lang_code)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+      try {
+        $colType = (string)$db->query("SHOW COLUMNS FROM site_article_translations LIKE 'entity_type'")->fetch()['Type'];
+        if ($colType !== '' && !str_contains($colType, "'realisation'")) {
+          $db->exec("ALTER TABLE site_article_translations MODIFY entity_type ENUM('article','page','realisation') NOT NULL DEFAULT 'article'");
+        }
+      } catch (Throwable $ignore) {}
     }
     return $ready = true;
   } catch (Throwable $e) {
@@ -829,7 +835,7 @@ function pvs_localize_services_detail(array $svcMap, ?string $lang = null): arra
 function pvs_entity_translation(string $entityType, string $slug, string $lang): ?array {
   $lang = strtolower(trim($lang));
   if ($lang === 'fr' || !preg_match('/^[a-z0-9-]+$/', $slug)) return null;
-  if (!in_array($entityType, ['article', 'page'], true)) return null;
+  if (!in_array($entityType, ['article', 'page', 'realisation'], true)) return null;
 
   if (pvs_i18n_ensure_tables()) {
     try {
@@ -886,7 +892,7 @@ function pvs_save_entity_translation(string $entityType, string $slug, string $l
   $avail = pvs_available_languages();
   $lang  = strtolower(trim($lang));
   if ($lang === 'fr' || !isset($avail[$lang]) || !preg_match('/^[a-z0-9-]+$/', $slug)) return false;
-  if (!in_array($entityType, ['article', 'page'], true)) return false;
+  if (!in_array($entityType, ['article', 'page', 'realisation'], true)) return false;
 
   $payload['updated_at'] = date('Y-m-d H:i:s');
 

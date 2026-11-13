@@ -60,7 +60,7 @@ function parallax_img(string $n, string $par = '-.05'): string {
   $jpg  = "/assets/img/photos/$n.jpg";
   $webp = "/assets/img/photos/$n.webp";
   $wh   = img_dims($jpg);
-  $img  = '<img class="bgimg" src="'.e($jpg).'" alt=""'.$wh.' loading="lazy" decoding="async" data-par="'.e($par).'">';
+  $img  = '<img class="bgimg" src="'.e($jpg).'" alt="" aria-hidden="true"'.$wh.' loading="lazy" decoding="async" data-par="'.e($par).'">';
   if (is_file(PUBLIC_PATH.$webp)) {
     return '<picture class="pic-c"><source srcset="'.e($webp).'" type="image/webp">'.$img.'</picture>';
   }
@@ -91,6 +91,43 @@ function seo_trim(string $s, int $max, string $ellipsis = '…'): string {
   return rtrim($cut, " ,;:–—-·|").$ellipsis;
 }
 function euro(int $n): string { return number_format($n, 0, ',', "\u{202F}").' €'; }
+
+/**
+ * Supprime les délimiteurs de blocs de code Markdown bruts (ex. ```html, ```)
+ * qu'ils soient sur une ligne seule (^\s*```[a-z]*\s*$) ou encapsulés dans un <p>/<div> Quill.
+ */
+function pvs_strip_markdown_fences(string $html): string {
+  if ($html === '' || !str_contains($html, '```')) return $html;
+  // 1. Paragraphes / blocs HTML ne contenant qu'un délimiteur ```lang ou ```
+  $html = (string)preg_replace(
+    '~<(p|div|span|pre|code)\b[^>]*>(?:\s|&nbsp;|&#160;|&#xA0;|<br\s*/?>)*```[a-zA-Z0-9_-]*(?:\s|&nbsp;|&#160;|&#xA0;|<br\s*/?>)*</\1>~iu',
+    '',
+    $html
+  );
+  // 2. Délimiteur en début ou fin immédiate d'un bloc HTML suivi/précédé d'un <br> ou saut de ligne
+  $html = (string)preg_replace(
+    '~(<(?:p|div)\b[^>]*>)(?:\s|&nbsp;|&#160;)*```[a-zA-Z0-9_-]*(?:\s|&nbsp;|&#160;)*(?:<br\s*/?>|\R)+~iu',
+    '$1',
+    $html
+  );
+  $html = (string)preg_replace(
+    '~(?:<br\s*/?>|\R)+(?:\s|&nbsp;|&#160;)*```[a-zA-Z0-9_-]*(?:\s|&nbsp;|&#160;)*(</(?:p|div)>)~iu',
+    '$1',
+    $html
+  );
+  // 3. Filtre ligne par ligne : retire toute ligne correspondant à ^\s*```[a-z]*\s*$ (et variantes alphanumériques)
+  $lines = preg_split('/\r\n|\r|\n/', $html);
+  if (is_array($lines)) {
+    $kept = [];
+    foreach ($lines as $line) {
+      $plain = str_replace(["\u{00A0}", '&nbsp;', '&#160;'], ' ', $line);
+      if (preg_match('/^\s*```[a-zA-Z0-9_-]*\s*$/u', $plain)) continue;
+      $kept[] = $line;
+    }
+    $html = implode("\n", $kept);
+  }
+  return trim($html);
+}
 
 function turnstile_verify(string $token): bool {
   if ($token === '' || strlen($token) > 2048 || TURNSTILE_SECRET === '') return false;
