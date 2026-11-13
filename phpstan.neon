@@ -1,5 +1,6 @@
-# Analyse statique : le code de la version 2 (src/App) est analysé au niveau 8.
-# Le code historique (src/Core, src/Cms, pages…) sera ajouté au périmètre au fil de sa migration.
+# Analyse statique : le code de la version 2 (src/App) est analysé au niveau 8 (le plus strict avant « max »).
+# Le code historique n'est pas analysé : il est seulement « scanné » pour que PHPStan connaisse les
+# fonctions et classes encore utilisées par la version 2. Il rejoindra le périmètre au fil de sa migration.
 parameters:
     level: 8
     paths:
@@ -7,3 +8,11 @@ parameters:
         - tests/Unit
     bootstrapFiles:
         - tests/phpstan-bootstrap.php
+    scanFiles:
+        - src/Core/Security.php
+        - src/Core/Database.php
+        - src/Core/session.php
+        - src/Cms/cms.php
+        - src/Cms/i18n.php
+        - src/Cms/site-audit.php
+        - src/Cms/simulator.php

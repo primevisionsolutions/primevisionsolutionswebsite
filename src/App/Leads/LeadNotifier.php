@@ -15,9 +15,7 @@ final class LeadNotifier
 {
     private const SENDER_NAME = 'Prime Vision Solutions';
 
-    public function __construct(private readonly Mailer $mailer)
-    {
-    }
+    public function __construct(private readonly Mailer $mailer) {}
 
     public function notify(string $recipient, string $subject, string $body, string $replyTo): bool
     {

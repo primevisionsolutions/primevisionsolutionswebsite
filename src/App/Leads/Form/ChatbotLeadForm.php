@@ -29,8 +29,7 @@ final class ChatbotLeadForm implements LeadForm
         private readonly LeadNotifier $notifier,
         private readonly array $services,
         private readonly array $tarifs,
-    ) {
-    }
+    ) {}
 
     public function policy(): LeadPolicy
     {
@@ -104,7 +103,7 @@ final class ChatbotLeadForm implements LeadForm
             )]);
         }
 
-        $line = static fn (string $s): string => str_replace(["\r", "\n"], ' ', $s);
+        $line = static fn(string $s): string => str_replace(["\r", "\n"], ' ', $s);
         $body = "Nouvelle demande de rendez-vous via l’assistant Prime Vision Solutions\n\n"
             .'Nom et prénom : '.$line($name)."\n"
             .'Téléphone : '.$line($phone)."\n"

@@ -14,9 +14,7 @@ final class NativeSession implements Session
     /**
      * @param Closure(): void $starter démarre la session (pvs_session_start)
      */
-    public function __construct(private readonly Closure $starter)
-    {
-    }
+    public function __construct(private readonly Closure $starter) {}
 
     public function start(): void
     {

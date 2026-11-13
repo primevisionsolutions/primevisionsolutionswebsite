@@ -26,8 +26,7 @@ final class WorkshopLeadForm implements LeadForm
     public function __construct(
         private readonly ContactRequestRepository $requests,
         private readonly LeadNotifier $notifier,
-    ) {
-    }
+    ) {}
 
     public function policy(): LeadPolicy
     {

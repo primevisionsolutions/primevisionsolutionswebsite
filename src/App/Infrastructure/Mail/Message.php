@@ -16,6 +16,5 @@ final class Message
         public readonly string $fromEmail,
         public readonly string $fromName = '',
         public readonly string $replyTo = '',
-    ) {
-    }
+    ) {}
 }

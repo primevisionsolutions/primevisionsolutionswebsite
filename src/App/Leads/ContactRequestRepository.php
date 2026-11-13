@@ -19,8 +19,7 @@ final class ContactRequestRepository
     public function __construct(
         private readonly Closure $isConfigured,
         private readonly Closure $connection,
-    ) {
-    }
+    ) {}
 
     public function isAvailable(): bool
     {

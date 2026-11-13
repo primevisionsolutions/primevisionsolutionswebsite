@@ -18,6 +18,5 @@ final class WorkshopBrief
         public readonly string $subject,
         public readonly string $summary,
         public readonly array $confirmation,
-    ) {
-    }
+    ) {}
 }

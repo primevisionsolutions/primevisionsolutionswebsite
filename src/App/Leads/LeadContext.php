@@ -24,8 +24,7 @@ final class LeadContext
         private readonly Session $session,
         private readonly LeadPolicy $policy,
         private readonly array $recentSubmissions,
-    ) {
-    }
+    ) {}
 
     public function t(string $fr, string $en, string $it): string
     {

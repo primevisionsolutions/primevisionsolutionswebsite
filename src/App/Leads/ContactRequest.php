@@ -18,6 +18,5 @@ final class ContactRequest
         public readonly string $message,
         public readonly string $serviceCode,
         public readonly string $status = 'new',
-    ) {
-    }
+    ) {}
 }

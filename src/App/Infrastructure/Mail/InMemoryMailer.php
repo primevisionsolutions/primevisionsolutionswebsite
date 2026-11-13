@@ -12,9 +12,7 @@ final class InMemoryMailer implements Mailer
     /** @var list<Message> */
     public array $sent = [];
 
-    public function __construct(private readonly bool $accept = true)
-    {
-    }
+    public function __construct(private readonly bool $accept = true) {}
 
     public function send(Message $message): bool
     {

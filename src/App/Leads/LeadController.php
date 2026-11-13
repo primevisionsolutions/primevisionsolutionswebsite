@@ -41,8 +41,7 @@ final class LeadController implements Controller
         private readonly Closure $readJsonBody,
         private readonly Closure $pageLanguage,
         private readonly string $recipient,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $data
@@ -84,7 +83,7 @@ final class LeadController implements Controller
         $history = $this->session->get($policy->historyKey, []);
         $recent = array_values(array_filter(
             is_array($history) ? $history : [],
-            static fn (mixed $t): bool => is_int($t) && $t > $since,
+            static fn(mixed $t): bool => is_int($t) && $t > $since,
         ));
         if (count($recent) >= $policy->maxPerSession
             || !$this->rateLimiter->allow($policy->rateLimitKey, $policy->maxPerIp, $policy->windowSeconds)) {

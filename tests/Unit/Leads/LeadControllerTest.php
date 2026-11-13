@@ -41,16 +41,14 @@ final class LeadControllerTest extends TestCase
     private function call(LeadForm $form, ?array $body, string $method = 'POST'): Response
     {
         $limiter = new class ($this) implements RateLimiter {
-            public function __construct(private readonly LeadControllerTest $test)
-            {
-            }
+            public function __construct(private readonly LeadControllerTest $test) {}
 
             public function allow(string $action, int $max, int $windowSeconds): bool
             {
                 return $this->test->rateLimitAllows();
             }
         };
-        $clock = new class () implements Clock {
+        $clock = new class implements Clock {
             public function now(): DateTimeImmutable
             {
                 return new DateTimeImmutable('2026-11-13 10:00:00');
@@ -61,8 +59,8 @@ final class LeadControllerTest extends TestCase
             $this->session,
             $limiter,
             $clock,
-            static fn (int $b, int $d): ?array => $body,
-            static fn (): string => 'fr',
+            static fn(int $b, int $d): ?array => $body,
+            static fn(): string => 'fr',
             'contact@example.test',
         );
 
@@ -76,7 +74,7 @@ final class LeadControllerTest extends TestCase
 
     private function repository(bool $available = true): ContactRequestRepository
     {
-        return new ContactRequestRepository(static fn (): bool => $available, fn (): PDO => $this->pdo);
+        return new ContactRequestRepository(static fn(): bool => $available, fn(): PDO => $this->pdo);
     }
 
     private function chatbot(bool $dbAvailable = true): ChatbotLeadForm
@@ -154,7 +152,9 @@ final class LeadControllerTest extends TestCase
         self::assertNotSame('jeton', $data['next_csrf']);
         self::assertSame($data['next_csrf'], $this->session->get('pvs_chat_csrf'));
 
-        $row = $this->pdo->query('SELECT * FROM contact_requests')->fetch(PDO::FETCH_ASSOC);
+        $statement = $this->pdo->query('SELECT * FROM contact_requests');
+        self::assertNotFalse($statement);
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
         self::assertIsArray($row);
         self::assertSame('Jean Test', $row['name']);
         self::assertSame('web', $row['service_code']);
@@ -203,7 +203,9 @@ final class LeadControllerTest extends TestCase
         self::assertArrayNotHasKey('next_csrf', $data);
         self::assertSame('jeton', $this->session->get('pvs_atelier_csrf'));
 
-        $row = $this->pdo->query('SELECT subject, message, service_code FROM contact_requests')->fetch(PDO::FETCH_ASSOC);
+        $statement = $this->pdo->query('SELECT subject, message, service_code FROM contact_requests');
+        self::assertNotFalse($statement);
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
         self::assertIsArray($row);
         self::assertSame('shop', $row['service_code']);
         self::assertStringContainsString('Chic · Noir', (string) $row['subject']);
@@ -225,9 +227,7 @@ final class ArraySession implements Session
     /** @var array<string, mixed> */
     private array $data = [];
 
-    public function start(): void
-    {
-    }
+    public function start(): void {}
 
     public function get(string $key, mixed $default = null): mixed
     {

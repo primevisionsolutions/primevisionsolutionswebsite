@@ -20,8 +20,7 @@ final class ContactFields
         public readonly string $phone,
         public readonly string $note,
         public readonly bool $consent,
-    ) {
-    }
+    ) {}
 
     /** @param array<string, mixed> $input */
     public static function fromInput(array $input): self

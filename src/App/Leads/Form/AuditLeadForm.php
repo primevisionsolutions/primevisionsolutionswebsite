@@ -26,8 +26,7 @@ final class AuditLeadForm implements LeadForm
         private readonly ContactRequestRepository $requests,
         private readonly LeadNotifier $notifier,
         private readonly string $auditLibrary,
-    ) {
-    }
+    ) {}
 
     public function policy(): LeadPolicy
     {

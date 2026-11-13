@@ -11,9 +11,7 @@ final class Lang
 {
     public const SUPPORTED = ['fr', 'en', 'it'];
 
-    private function __construct(public readonly string $code)
-    {
-    }
+    private function __construct(public readonly string $code) {}
 
     /** Toute langue inconnue retombe sur le français (langue principale du site). */
     public static function from(?string $code): self

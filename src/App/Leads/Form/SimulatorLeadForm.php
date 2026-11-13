@@ -32,8 +32,7 @@ final class SimulatorLeadForm implements LeadForm
         private readonly array $tarifs,
         private readonly array $slugs,
         private readonly string $simulatorLibrary,
-    ) {
-    }
+    ) {}
 
     public function policy(): LeadPolicy
     {

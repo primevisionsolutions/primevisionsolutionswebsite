@@ -31,8 +31,7 @@ final class LeadPolicy
         public readonly array $honeypot,
         public readonly array $tooManyRequests,
         public readonly int $windowSeconds = 3600,
-    ) {
-    }
+    ) {}
 
     /** @param array{fr:string, en:string, it:string} $message */
     public static function say(array $message, Lang $lang): string
