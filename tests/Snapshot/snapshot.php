@@ -22,9 +22,28 @@ const COMPARED_HEADERS = [
 ];
 
 /** @return array{status:int, headers:array<string,string>, body:string} */
-function snap_fetch(string $base, array $case): array
+function snap_fetch(string $base, array $case, ?string $jar = null): array
 {
+    // Parcours avec session : la page « prime » est chargée d'abord (même cookie de session), le jeton CSRF
+    // de l'élément portant data-endpoint="<endpoint>" est extrait puis injecté à la place de __CSRF__.
+    if (isset($case['prime']) && $jar === null) {
+        $jar = tempnam(sys_get_temp_dir(), 'jar');
+        $page = snap_fetch($base, ['path' => $case['prime']['path']], $jar)['body'];
+        $token = '';
+        if (($case['prime']['endpoint'] ?? '') === 'json' && preg_match('#"csrf"\s*:\s*"([a-f0-9]+)"#', $page, $m)) {
+            $token = $m[1];
+        } elseif (preg_match('#<[^>]*data-endpoint="'.preg_quote($case['prime']['endpoint'], '#').'"[^>]*>#', $page, $tag)
+            && preg_match('#data-csrf="([a-f0-9]+)"#', $tag[0], $m)) {
+            $token = $m[1];
+        }
+        if (isset($case['post']) && is_string($case['post'])) $case['post'] = str_replace('__CSRF__', $token, $case['post']);
+        unset($case['prime']);
+        $r = snap_fetch($base, $case, $jar);
+        @unlink($jar);
+        return $r;
+    }
     $ch = curl_init(rtrim($base, '/').$case['path']);
+    if ($jar !== null) curl_setopt_array($ch, [CURLOPT_COOKIEJAR => $jar, CURLOPT_COOKIEFILE => $jar]);
     $headers = [];
     $reqHeaders = [];
     foreach (($case['headers'] ?? []) as $k => $v) $reqHeaders[] = $k.': '.$v;
@@ -132,6 +151,50 @@ function snap_discover(string $base): array
     $add('/chatbot-ask', ['method' => 'POST', 'post' => '{"q":"Quels sont vos tarifs ?","lang":"fr"}', 'headers' => ['Content-Type' => 'application/json'], 'name' => 'question-tarifs']);
     $add('/chatbot-ask', ['method' => 'POST', 'post' => '{"q":"Do you build mobile apps?","lang":"en"}', 'headers' => ['Content-Type' => 'application/json'], 'name' => 'question-mobile-en']);
     foreach (['/admin/login.php', '/admin/index.php', '/admin/setup.php', '/admin/settings.php'] as $p) $add($p);
+
+    // Parcours complets des formulaires de lead (jeton CSRF réel, champ piège, validations, envoi).
+    $json = ['Content-Type' => 'application/json'];
+    $flows = [
+        'chatbot-lead' => ['/chatbot-ask?a=csrf', 'json', [
+            'csrf-faux'      => ['csrf' => 'faux', 'name' => 'A'],
+            'piege'          => ['csrf' => '__CSRF__', 'website' => 'http://spam'],
+            'nom-vide'       => ['csrf' => '__CSRF__', 'name' => '', 'phone' => '0102030405', 'email' => 'a@b.fr', 'consent' => true],
+            'tel-vide'       => ['csrf' => '__CSRF__', 'name' => 'Jean Test', 'phone' => '', 'email' => 'a@b.fr', 'consent' => true],
+            'email-invalide' => ['csrf' => '__CSRF__', 'name' => 'Jean Test', 'phone' => '0102030405', 'email' => 'pas-un-email', 'consent' => true],
+            'sans-accord'    => ['csrf' => '__CSRF__', 'name' => 'Jean Test', 'phone' => '0102030405', 'email' => 'a@b.fr'],
+            'valide'         => ['csrf' => '__CSRF__', 'name' => 'Jean Test', 'phone' => '0102030405', 'email' => 'jean@example.com', 'service' => 'web', 'context' => 'Question test', 'consent' => true],
+        ]],
+        'simulateur-lead' => ['/simulateur', '/simulateur-lead', [
+            'piege'          => ['csrf' => '__CSRF__', 'website' => 'x'],
+            'nom-vide'       => ['csrf' => '__CSRF__', 'name' => '', 'email' => 'a@b.fr', 'consent' => true],
+            'email-invalide' => ['csrf' => '__CSRF__', 'name' => 'Jean Test', 'email' => 'x', 'consent' => true],
+            'tel-invalide'   => ['csrf' => '__CSRF__', 'name' => 'Jean Test', 'email' => 'a@b.fr', 'phone' => 'abc', 'consent' => true],
+            'sans-accord'    => ['csrf' => '__CSRF__', 'name' => 'Jean Test', 'email' => 'a@b.fr'],
+            'valide'         => ['csrf' => '__CSRF__', 'name' => 'Jean Test', 'email' => 'jean@example.com', 'phone' => '01 02 03 04 05', 'company' => 'ACME', 'note' => 'Note', 'consent' => true, 'ref' => 'EST-20260101-ABCD', 'config' => ['service' => 'web', 'offer' => 1]],
+        ]],
+        'atelier-lead' => ['/configurateur-style', '/atelier-lead', [
+            'piege'          => ['csrf' => '__CSRF__', 'website' => 'x'],
+            'source-inconnue'=> ['csrf' => '__CSRF__', 'source' => 'autre', 'name' => 'Jean Test', 'email' => 'a@b.fr', 'consent' => true],
+            'nom-vide'       => ['csrf' => '__CSRF__', 'source' => 'style_config', 'name' => '', 'email' => 'a@b.fr', 'consent' => true],
+            'email-invalide' => ['csrf' => '__CSRF__', 'source' => 'style_config', 'name' => 'Jean Test', 'email' => 'x', 'consent' => true],
+            'sans-accord'    => ['csrf' => '__CSRF__', 'source' => 'style_config', 'name' => 'Jean Test', 'email' => 'a@b.fr'],
+            'valide-style'   => ['csrf' => '__CSRF__', 'source' => 'style_config', 'name' => 'Jean Test', 'email' => 'jean@example.com', 'consent' => true, 'config' => ['ambiance' => 'minimal', 'palette' => 'ocean']],
+        ]],
+        'audit-lead' => ['/audit-gratuit', '/audit-run', [
+            'piege'           => ['csrf' => '__CSRF__', 'website' => 'x'],
+            'rapport-invalide'=> ['csrf' => '__CSRF__', 'name' => 'Jean Test', 'email' => 'a@b.fr', 'consent' => true, 'report' => ['url' => 'https://example.com'], 'sig' => 'faux'],
+        ]],
+    ];
+    foreach ($flows as $endpoint => [$primePath, $primeEndpoint, $variants]) {
+        foreach ($variants as $label => $payload) {
+            $add('/'.$endpoint, ['method' => 'POST', 'name' => 'parcours-'.$label, 'headers' => $json,
+                'prime' => ['path' => $primePath, 'endpoint' => $primeEndpoint],
+                'post' => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+        }
+    }
+    $add('/chatbot-lead?lang=en', ['method' => 'POST', 'name' => 'parcours-email-invalide-en', 'headers' => $json,
+        'prime' => ['path' => '/chatbot-ask?a=csrf&lang=en', 'endpoint' => 'json'],
+        'post' => json_encode(['csrf' => '__CSRF__', 'name' => 'John', 'phone' => '0102030405', 'email' => 'bad', 'consent' => true])]);
     ksort($cases);
     return $cases;
 }

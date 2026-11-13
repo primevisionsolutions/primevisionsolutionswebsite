@@ -456,10 +456,106 @@
     "GET /tarifs?lang=it": {
         "path": "/tarifs?lang=it"
     },
+    "POST /atelier-lead parcours-email-invalide": {
+        "path": "/atelier-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/configurateur-style",
+            "endpoint": "/atelier-lead"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"source\":\"style_config\",\"name\":\"Jean Test\",\"email\":\"x\",\"consent\":true}"
+    },
+    "POST /atelier-lead parcours-nom-vide": {
+        "path": "/atelier-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/configurateur-style",
+            "endpoint": "/atelier-lead"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"source\":\"style_config\",\"name\":\"\",\"email\":\"a@b.fr\",\"consent\":true}"
+    },
+    "POST /atelier-lead parcours-piege": {
+        "path": "/atelier-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/configurateur-style",
+            "endpoint": "/atelier-lead"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"website\":\"x\"}"
+    },
+    "POST /atelier-lead parcours-sans-accord": {
+        "path": "/atelier-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/configurateur-style",
+            "endpoint": "/atelier-lead"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"source\":\"style_config\",\"name\":\"Jean Test\",\"email\":\"a@b.fr\"}"
+    },
+    "POST /atelier-lead parcours-source-inconnue": {
+        "path": "/atelier-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/configurateur-style",
+            "endpoint": "/atelier-lead"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"source\":\"autre\",\"name\":\"Jean Test\",\"email\":\"a@b.fr\",\"consent\":true}"
+    },
+    "POST /atelier-lead parcours-valide-style": {
+        "path": "/atelier-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/configurateur-style",
+            "endpoint": "/atelier-lead"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"source\":\"style_config\",\"name\":\"Jean Test\",\"email\":\"jean@example.com\",\"consent\":true,\"config\":{\"ambiance\":\"minimal\",\"palette\":\"ocean\"}}"
+    },
     "POST /atelier-lead vide": {
         "path": "/atelier-lead",
         "method": "POST",
         "post": []
+    },
+    "POST /audit-lead parcours-piege": {
+        "path": "/audit-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/audit-gratuit",
+            "endpoint": "/audit-run"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"website\":\"x\"}"
+    },
+    "POST /audit-lead parcours-rapport-invalide": {
+        "path": "/audit-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/audit-gratuit",
+            "endpoint": "/audit-run"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"name\":\"Jean Test\",\"email\":\"a@b.fr\",\"consent\":true,\"report\":{\"url\":\"https://example.com\"},\"sig\":\"faux\"}"
     },
     "POST /audit-lead vide": {
         "path": "/audit-lead",
@@ -497,10 +593,106 @@
         "method": "POST",
         "post": []
     },
+    "POST /chatbot-lead parcours-csrf-faux": {
+        "path": "/chatbot-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/chatbot-ask?a=csrf",
+            "endpoint": "json"
+        },
+        "post": "{\"csrf\":\"faux\",\"name\":\"A\"}"
+    },
+    "POST /chatbot-lead parcours-email-invalide": {
+        "path": "/chatbot-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/chatbot-ask?a=csrf",
+            "endpoint": "json"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"name\":\"Jean Test\",\"phone\":\"0102030405\",\"email\":\"pas-un-email\",\"consent\":true}"
+    },
+    "POST /chatbot-lead parcours-nom-vide": {
+        "path": "/chatbot-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/chatbot-ask?a=csrf",
+            "endpoint": "json"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"name\":\"\",\"phone\":\"0102030405\",\"email\":\"a@b.fr\",\"consent\":true}"
+    },
+    "POST /chatbot-lead parcours-piege": {
+        "path": "/chatbot-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/chatbot-ask?a=csrf",
+            "endpoint": "json"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"website\":\"http://spam\"}"
+    },
+    "POST /chatbot-lead parcours-sans-accord": {
+        "path": "/chatbot-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/chatbot-ask?a=csrf",
+            "endpoint": "json"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"name\":\"Jean Test\",\"phone\":\"0102030405\",\"email\":\"a@b.fr\"}"
+    },
+    "POST /chatbot-lead parcours-tel-vide": {
+        "path": "/chatbot-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/chatbot-ask?a=csrf",
+            "endpoint": "json"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"name\":\"Jean Test\",\"phone\":\"\",\"email\":\"a@b.fr\",\"consent\":true}"
+    },
+    "POST /chatbot-lead parcours-valide": {
+        "path": "/chatbot-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/chatbot-ask?a=csrf",
+            "endpoint": "json"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"name\":\"Jean Test\",\"phone\":\"0102030405\",\"email\":\"jean@example.com\",\"service\":\"web\",\"context\":\"Question test\",\"consent\":true}"
+    },
     "POST /chatbot-lead vide": {
         "path": "/chatbot-lead",
         "method": "POST",
         "post": []
+    },
+    "POST /chatbot-lead?lang=en parcours-email-invalide-en": {
+        "path": "/chatbot-lead?lang=en",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/chatbot-ask?a=csrf&lang=en",
+            "endpoint": "json"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"name\":\"John\",\"phone\":\"0102030405\",\"email\":\"bad\",\"consent\":true}"
     },
     "POST /contact invalide": {
         "path": "/contact",
@@ -514,6 +706,78 @@
         "path": "/newsletter",
         "method": "POST",
         "post": []
+    },
+    "POST /simulateur-lead parcours-email-invalide": {
+        "path": "/simulateur-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/simulateur",
+            "endpoint": "/simulateur-lead"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"name\":\"Jean Test\",\"email\":\"x\",\"consent\":true}"
+    },
+    "POST /simulateur-lead parcours-nom-vide": {
+        "path": "/simulateur-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/simulateur",
+            "endpoint": "/simulateur-lead"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"name\":\"\",\"email\":\"a@b.fr\",\"consent\":true}"
+    },
+    "POST /simulateur-lead parcours-piege": {
+        "path": "/simulateur-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/simulateur",
+            "endpoint": "/simulateur-lead"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"website\":\"x\"}"
+    },
+    "POST /simulateur-lead parcours-sans-accord": {
+        "path": "/simulateur-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/simulateur",
+            "endpoint": "/simulateur-lead"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"name\":\"Jean Test\",\"email\":\"a@b.fr\"}"
+    },
+    "POST /simulateur-lead parcours-tel-invalide": {
+        "path": "/simulateur-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/simulateur",
+            "endpoint": "/simulateur-lead"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"name\":\"Jean Test\",\"email\":\"a@b.fr\",\"phone\":\"abc\",\"consent\":true}"
+    },
+    "POST /simulateur-lead parcours-valide": {
+        "path": "/simulateur-lead",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/simulateur",
+            "endpoint": "/simulateur-lead"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"name\":\"Jean Test\",\"email\":\"jean@example.com\",\"phone\":\"01 02 03 04 05\",\"company\":\"ACME\",\"note\":\"Note\",\"consent\":true,\"ref\":\"EST-20260101-ABCD\",\"config\":{\"service\":\"web\",\"offer\":1}}"
     },
     "POST /simulateur-lead vide": {
         "path": "/simulateur-lead",
