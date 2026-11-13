@@ -30,16 +30,24 @@ jobs:
         run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
 
       - name: Style de code (PER-CS)
+        if: ${{ !cancelled() }}
         run: composer cs
 
       - name: Analyse statique (PHPStan)
+        if: ${{ !cancelled() }}
         run: composer stan
 
       - name: Tests unitaires (PHPUnit)
+        if: ${{ !cancelled() }}
         run: composer test
 
-      - name: Non-régression (163 routes de la version 1)
+      - name: Non-régression (163 routes de la version 1, sans base de données)
+        if: ${{ !cancelled() }}
         run: tests/Snapshot/run.sh verify
+
+      - name: Non-régression (163 routes, base SQLite)
+        if: ${{ !cancelled() }}
+        run: SNAP_DB=sqlite tests/Snapshot/run.sh verify
 
   compat-php81:
     name: Compatibilité PHP 8.1 (syntaxe)

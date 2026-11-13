@@ -16,8 +16,7 @@ final class SchemaGuard
     public function __construct(
         private readonly string $markerDir,
         private readonly string $connectionFingerprint,
-    ) {
-    }
+    ) {}
 
     public function isVerified(string $schema, string $sourceFile): bool
     {
