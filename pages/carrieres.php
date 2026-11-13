@@ -6,21 +6,76 @@ require_once SRC_PATH.'/Cms/careers.php';
 $curLang = pvs_current_lang();
 $allJobs = careers_offers_published($curLang);
 
-// Filtres serveur (fonctionnent même sans JavaScript)
-$filterDept = isset($_GET['dept']) && is_scalar($_GET['dept']) ? trim((string)$_GET['dept']) : 'all';
-$filterQ    = isset($_GET['q']) && is_scalar($_GET['q']) ? trim((string)$_GET['q']) : '';
+// Filtres serveur (fonctionnent également sans JavaScript)
+$filterDept  = isset($_GET['dept']) && is_scalar($_GET['dept']) ? trim((string)$_GET['dept']) : 'all';
+$filterSkill = isset($_GET['skill']) && is_scalar($_GET['skill']) ? mb_strtolower(trim((string)$_GET['skill']), 'UTF-8') : '';
+$filterQ     = isset($_GET['q']) && is_scalar($_GET['q']) ? trim((string)$_GET['q']) : '';
 
+// Pôles & compteurs + Compétences clés extraites des offres publiées
 $departments = [];
+$skillsFreq  = [];
+$skillsLabel = [];
+
 foreach ($allJobs as $jb) {
   $d = trim((string)($jb['department'] ?? ''));
   if ($d !== '') {
     $departments[$d] = ($departments[$d] ?? 0) + 1;
   }
+  foreach (($jb['skills_list'] ?? []) as $skRaw) {
+    $skClean = trim((string)$skRaw);
+    if ($skClean === '') continue;
+    $skKey = mb_strtolower($skClean, 'UTF-8');
+    $skillsFreq[$skKey] = ($skillsFreq[$skKey] ?? 0) + 1;
+    $skillsLabel[$skKey] ??= $skClean;
+  }
 }
 
-$filteredJobs = array_values(array_filter($allJobs, static function (array $jb) use ($filterDept, $filterQ): bool {
+// Sélection équilibrée des compétences clés : jusqu'à 3 compétences phares par offre (max 21 tags variés)
+$topSkills = [];
+for ($pass = 0; $pass < 3 && count($topSkills) < 21; $pass++) {
+  foreach ($allJobs as $jb) {
+    $list = $jb['skills_list'] ?? [];
+    if (!isset($list[$pass])) continue;
+    $skClean = trim((string)$list[$pass]);
+    if ($skClean === '') continue;
+    $skKey = mb_strtolower($skClean, 'UTF-8');
+    if (!isset($topSkills[$skKey])) {
+      $topSkills[$skKey] = $skillsFreq[$skKey] ?? 1;
+      if (count($topSkills) >= 21) break 2;
+    }
+  }
+}
+if ($filterSkill !== '' && isset($skillsLabel[$filterSkill]) && !isset($topSkills[$filterSkill])) {
+  $topSkills[$filterSkill] = $skillsFreq[$filterSkill] ?? 1;
+}
+
+// Icône métier automatique selon le nom du pôle (FR / EN / IT)
+$deptIcon = static function (string $deptName): string {
+  $low = mb_strtolower($deptName, 'UTF-8');
+  if (preg_match('/ing[eé]nierie|develop|d[eé]velop|ingegneria|tech|data|ia/u', $low)) return 'bolt';
+  if (preg_match('/projet|project|delivery|progetti/u', $low)) return 'layers';
+  if (preg_match('/design|ux|ui|esperienza/u', $low)) return 'user';
+  if (preg_match('/commercial|sales|vendit|business/u', $low)) return 'chart';
+  if (preg_match('/client|conseil|customer|support/u', $low)) return 'message';
+  return 'spark';
+};
+
+$filteredJobs = array_values(array_filter($allJobs, static function (array $jb) use ($filterDept, $filterSkill, $filterQ): bool {
   if ($filterDept !== '' && $filterDept !== 'all' && ($jb['department'] ?? '') !== $filterDept) {
     return false;
+  }
+  if ($filterSkill !== '') {
+    $matchedSkill = false;
+    foreach (($jb['skills_list'] ?? []) as $s) {
+      $sLow = mb_strtolower(trim((string)$s), 'UTF-8');
+      if ($sLow === $filterSkill || str_contains($sLow, $filterSkill)) {
+        $matchedSkill = true;
+        break;
+      }
+    }
+    if (!$matchedSkill) {
+      return false;
+    }
   }
   if ($filterQ !== '') {
     $hay = mb_strtolower(implode(' ', [
@@ -34,6 +89,7 @@ $filteredJobs = array_values(array_filter($allJobs, static function (array $jb) 
   return true;
 }));
 
+$hasActiveFilter = ($filterDept !== '' && $filterDept !== 'all') || $filterSkill !== '' || $filterQ !== '';
 $totalOpen = count($allJobs);
 $visibleN  = count($filteredJobs);
 
@@ -143,122 +199,170 @@ include TEMPLATES_PATH.'/header.php';
   </div>
 </section>
 
-<!-- LISTE DES OFFRES D'EMPLOI -->
+<!-- ESPACE OFFRES D'EMPLOI : FILTRES À GAUCHE + OFFRES À DROITE (aligné sur /realisations et /blog) -->
 <section class="band car-jobs-band" id="offres">
   <div class="wrap">
     <div class="car-sec-head" data-r>
       <h2><?= e(t('car.list_h2', 'Nos postes actuellement ouverts')) ?></h2>
     </div>
 
-    <form class="car-toolbar" method="get" action="/carrieres#offres" role="search">
-      <?php if ($curLang !== 'fr'): ?>
-      <input type="hidden" name="lang" value="<?= e($curLang) ?>">
-      <?php endif; ?>
-      <div class="car-search-row">
-        <div class="car-search-box">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input type="search" id="carSearchInput" name="q" value="<?= e($filterQ) ?>"
-                 placeholder="<?= e(t('car.search_ph')) ?>"
-                 aria-label="<?= e(t('car.search_ph')) ?>">
-        </div>
-        <span class="car-count-badge" id="carVisibleCount" aria-live="polite"><?= e($fmtCount($visibleN)) ?></span>
-      </div>
-      <?php if (count($departments) > 1): ?>
-      <div class="car-dept-pills" role="toolbar" aria-label="Filtrer par pôle">
-        <a href="/carrieres#offres"
-           data-car-dept="all"
-           class="car-dept-btn<?= ($filterDept === '' || $filterDept === 'all') ? ' is-active' : '' ?>"
-           aria-pressed="<?= ($filterDept === '' || $filterDept === 'all') ? 'true' : 'false' ?>">
-          <?= e(t('car.all_depts', 'Tous les pôles')) ?> (<?= $totalOpen ?>)
-        </a>
-        <?php foreach ($departments as $deptName => $deptCount):
-          $isAct = ($filterDept === $deptName);
-        ?>
-        <a href="/carrieres?dept=<?= rawurlencode($deptName) ?>#offres"
-           data-car-dept="<?= e($deptName) ?>"
-           class="car-dept-btn<?= $isAct ? ' is-active' : '' ?>"
-           aria-pressed="<?= $isAct ? 'true' : 'false' ?>">
-          <?= e($deptName) ?> (<?= $deptCount ?>)
-        </a>
-        <?php endforeach; ?>
-      </div>
-      <?php endif; ?>
-    </form>
-
-    <div class="car-list" id="carJobsList">
-      <?php foreach ($allJobs as $job):
-        $jobUrl   = '/carrieres/'.$job['slug'];
-        $applyUrl = $jobUrl.'#postuler';
-        $showNow  = in_array($job, $filteredJobs, true);
-        $searchBlob = implode(' ', [
-          $job['title'], $job['department'], $job['skills'], $job['summary'],
-          $job['location'], $job['contract_type'], $job['remote_policy'], $job['reference'],
-        ]);
-      ?>
-      <article class="car-card<?= !empty($job['is_featured']) ? ' is-featured' : '' ?>"
-               data-car-card
-               data-dept="<?= e($job['department']) ?>"
-               data-search="<?= e($searchBlob) ?>"
-               <?= !$showNow ? 'hidden' : '' ?>>
-        <div class="car-card-body">
-          <div class="car-card-top">
-            <?php if (!empty($job['is_featured'])): ?>
-            <span class="car-badge car-badge-feat">★ <?= e(t('car.featured', 'À la une')) ?></span>
-            <?php endif; ?>
-            <span class="car-badge"><?= e($job['department']) ?></span>
-            <?php if ($job['reference'] !== ''): ?>
-            <span class="car-ref">Réf. <?= e($job['reference']) ?></span>
-            <?php endif; ?>
-          </div>
-
-          <h3><a href="<?= e($jobUrl) ?>"><?= e($job['title']) ?></a></h3>
-
-          <ul class="car-meta">
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.4-7-11a7 7 0 1 1 14 0c0 5.6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-              <span><?= e($job['location']) ?></span>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-              <span><?= e($job['contract_type']) ?></span>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-              <span><?= e($job['work_hours']) ?></span>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-              <span><?= e($job['remote_policy']) ?></span>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-              <span><?= e($job['salary']) ?></span>
-            </li>
-          </ul>
-
-          <?php if ($job['summary'] !== ''): ?>
-          <p class="car-summary"><?= e($job['summary']) ?></p>
+    <div class="car-layout">
+      <!-- COLONNE GAUCHE : BARRE LATÉRALE DE FILTRES STICKY -->
+      <aside class="car-side" aria-label="<?= e(t('car.flt_dept', 'Pôles & métiers')) ?>">
+        <form class="car-panel" method="get" action="/carrieres#offres" role="search">
+          <?php if ($curLang !== 'fr'): ?>
+          <input type="hidden" name="lang" value="<?= e($curLang) ?>">
           <?php endif; ?>
 
-          <?php if (!empty($job['skills_list'])): ?>
-          <ul class="car-tags" aria-label="Compétences clés">
-            <?php foreach (array_slice($job['skills_list'], 0, 7) as $skTag): ?>
-            <li><?= e($skTag) ?></li>
+          <label class="car-search">
+            <span class="sr"><?= e(t('car.search_ph')) ?></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="carSearchInput" name="q" value="<?= e($filterQ) ?>"
+                   placeholder="<?= e(t('car.search_ph')) ?>" autocomplete="off">
+            <button type="button" class="car-clear" id="carSearchClear" <?= $filterQ === '' ? 'hidden' : '' ?> aria-label="<?= e(t('car.flt_reset', 'Réinitialiser les filtres')) ?>">×</button>
+          </label>
+
+          <?php if ($departments): ?>
+          <p class="car-side-h" id="carDeptHead"><?= e(t('car.flt_dept', 'Pôles & métiers')) ?></p>
+          <div class="car-cats" role="group" aria-labelledby="carDeptHead">
+            <?php $allActive = ($filterDept === '' || $filterDept === 'all'); ?>
+            <a href="/carrieres#offres"
+               data-car-dept="all"
+               class="car-cat<?= $allActive ? ' is-active' : '' ?>"
+               aria-pressed="<?= $allActive ? 'true' : 'false' ?>">
+              <span class="car-cat-ic"><?= icon('layers') ?></span>
+              <span class="car-cat-lab"><?= e(t('car.all_depts', 'Tous les pôles')) ?></span>
+              <span class="car-cat-n"><?= $totalOpen ?></span>
+            </a>
+            <?php foreach ($departments as $deptName => $deptCount):
+              $isAct = ($filterDept === $deptName);
+            ?>
+            <a href="/carrieres?dept=<?= rawurlencode($deptName) ?>#offres"
+               data-car-dept="<?= e($deptName) ?>"
+               class="car-cat<?= $isAct ? ' is-active' : '' ?>"
+               aria-pressed="<?= $isAct ? 'true' : 'false' ?>">
+              <span class="car-cat-ic"><?= icon($deptIcon($deptName)) ?></span>
+              <span class="car-cat-lab"><?= e($deptName) ?></span>
+              <span class="car-cat-n"><?= $deptCount ?></span>
+            </a>
             <?php endforeach; ?>
-          </ul>
+          </div>
           <?php endif; ?>
+
+          <?php if ($topSkills): ?>
+          <p class="car-side-h" id="carSkillHead"><?= e(t('car.flt_skills', 'Compétences & outils')) ?></p>
+          <div class="car-skills" role="group" aria-labelledby="carSkillHead">
+            <?php foreach ($topSkills as $skKey => $_skFreq):
+              $skDisp  = $skillsLabel[$skKey];
+              $skIsAct = ($filterSkill !== '' && $filterSkill === $skKey);
+            ?>
+            <a href="/carrieres?skill=<?= rawurlencode($skDisp) ?>#offres"
+               data-car-skill="<?= e($skKey) ?>"
+               class="car-skill<?= $skIsAct ? ' is-active' : '' ?>"
+               aria-pressed="<?= $skIsAct ? 'true' : 'false' ?>"><?= e($skDisp) ?></a>
+            <?php endforeach; ?>
+          </div>
+          <?php endif; ?>
+
+          <a href="/carrieres#offres" class="btn alt car-reset" data-car-reset <?= !$hasActiveFilter ? 'hidden' : '' ?>><?= e(t('car.flt_reset', 'Réinitialiser les filtres')) ?></a>
+        </form>
+
+        <div class="car-side-cta">
+          <h3><?= e(t('car.side_h3', 'Nos bureaux à Paris 8e')) ?></h3>
+          <p><?= e(t('car.side_p', '25 rue de Ponthieu, à deux pas des Champs-Élysées : rythme équilibré sur 35h, télétravail hybride et équipe à taille humaine.')) ?></p>
+          <a class="btn" href="/about"><?= e(t('car.side_btn', 'Découvrir l’agence')) ?></a>
+        </div>
+      </aside>
+
+      <!-- COLONNE DROITE : COMPTEUR & CARTES D'OFFRES D'EMPLOI -->
+      <div class="car-main">
+        <div class="car-bar">
+          <p class="car-count-bar" role="status" aria-live="polite">
+            <span class="car-count-dot" aria-hidden="true"></span>
+            <span id="carVisibleCount"><?= e($fmtCount($visibleN)) ?></span>
+          </p>
+          <a href="/carrieres#offres" class="car-bar-reset" data-car-reset <?= !$hasActiveFilter ? 'hidden' : '' ?>><?= e(t('car.flt_reset', 'Réinitialiser les filtres')) ?></a>
         </div>
 
-        <div class="car-card-actions">
-          <a class="btn" href="<?= e($applyUrl) ?>"><?= e(t('car.btn_apply', 'Postuler')) ?> →</a>
-          <a class="btn alt" href="<?= e($jobUrl) ?>"><?= e(t('car.btn_view', 'Voir le détail')) ?></a>
-        </div>
-      </article>
-      <?php endforeach; ?>
-    </div>
+        <div class="car-list" id="carJobsList">
+          <?php foreach ($allJobs as $job):
+            $jobUrl   = '/carrieres/'.$job['slug'];
+            $applyUrl = $jobUrl.'#postuler';
+            $showNow  = in_array($job, $filteredJobs, true);
+            $jobSkillsNorm = implode('|', array_map(static fn($s): string => mb_strtolower(trim((string)$s), 'UTF-8'), $job['skills_list'] ?? []));
+            $searchBlob = implode(' ', [
+              $job['title'], $job['department'], $job['skills'], $job['summary'],
+              $job['location'], $job['contract_type'], $job['remote_policy'], $job['reference'],
+            ]);
+          ?>
+          <article class="car-card<?= !empty($job['is_featured']) ? ' is-featured' : '' ?>"
+                   data-car-card
+                   data-dept="<?= e($job['department']) ?>"
+                   data-skills="|<?= e($jobSkillsNorm) ?>|"
+                   data-search="<?= e($searchBlob) ?>"
+                   <?= !$showNow ? 'hidden' : '' ?>>
+            <div class="car-card-body">
+              <div class="car-card-top">
+                <?php if (!empty($job['is_featured'])): ?>
+                <span class="car-badge car-badge-feat">★ <?= e(t('car.featured', 'À la une')) ?></span>
+                <?php endif; ?>
+                <span class="car-badge"><?= e($job['department']) ?></span>
+                <?php if ($job['reference'] !== ''): ?>
+                <span class="car-ref">Réf. <?= e($job['reference']) ?></span>
+                <?php endif; ?>
+              </div>
 
-    <div class="car-empty" id="carEmptyState" <?= $visibleN > 0 ? 'hidden' : '' ?>>
-      <p style="margin:0;font-weight:600"><?= e(t('car.empty', 'Aucune offre ne correspond à ce filtre pour le moment.')) ?></p>
+              <h3><a href="<?= e($jobUrl) ?>"><?= e($job['title']) ?></a></h3>
+
+              <ul class="car-meta">
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.4-7-11a7 7 0 1 1 14 0c0 5.6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  <span><?= e($job['location']) ?></span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  <span><?= e($job['contract_type']) ?></span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <span><?= e($job['work_hours']) ?></span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                  <span><?= e($job['remote_policy']) ?></span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                  <span><?= e($job['salary']) ?></span>
+                </li>
+              </ul>
+
+              <?php if ($job['summary'] !== ''): ?>
+              <p class="car-summary"><?= e($job['summary']) ?></p>
+              <?php endif; ?>
+
+              <?php if (!empty($job['skills_list'])): ?>
+              <ul class="car-tags" aria-label="Compétences clés">
+                <?php foreach (array_slice($job['skills_list'], 0, 7) as $skTag): ?>
+                <li><?= e($skTag) ?></li>
+                <?php endforeach; ?>
+              </ul>
+              <?php endif; ?>
+            </div>
+
+            <div class="car-card-actions">
+              <a class="btn" href="<?= e($applyUrl) ?>"><?= e(t('car.btn_apply', 'Postuler')) ?> →</a>
+              <a class="btn alt" href="<?= e($jobUrl) ?>"><?= e(t('car.btn_view', 'Voir le détail')) ?></a>
+            </div>
+          </article>
+          <?php endforeach; ?>
+        </div>
+
+        <div class="car-empty" id="carEmptyState" <?= $visibleN > 0 ? 'hidden' : '' ?>>
+          <p><?= e(t('car.empty', 'Aucune offre ne correspond à ce filtre pour le moment.')) ?></p>
+          <a href="/carrieres#offres" class="btn" data-car-reset><?= e(t('car.flt_reset', 'Réinitialiser les filtres')) ?></a>
+        </div>
+      </div>
     </div>
   </div>
 </section>

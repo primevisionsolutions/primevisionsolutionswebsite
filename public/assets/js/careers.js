@@ -1,19 +1,24 @@
 /**
  * Prime Vision Solutions — Module interactif Carrières & Candidature
- * Filtrage instantané des offres d'emploi + prévisualisation et contrôle du CV téléversé.
+ * Barre latérale gauche de filtres (recherche, pôles, compétences, réinitialisation)
+ * + prévisualisation et contrôle du CV téléversé.
  */
 (function () {
   'use strict';
 
   var cfg = window.PVS_CAREERS_I18N || {};
 
-  // 1. Filtrage instantané des offres sur /carrieres
+  // 1. Filtrage instantané des offres sur /carrieres (colonne gauche -> offres à droite)
   var searchInput = document.getElementById('carSearchInput');
+  var clearBtn    = document.getElementById('carSearchClear');
   var deptBtns    = document.querySelectorAll('[data-car-dept]');
+  var skillBtns   = document.querySelectorAll('[data-car-skill]');
+  var resetBtns   = document.querySelectorAll('[data-car-reset]');
   var jobCards    = document.querySelectorAll('[data-car-card]');
   var countEl     = document.getElementById('carVisibleCount');
   var emptyEl     = document.getElementById('carEmptyState');
   var activeDept  = 'all';
+  var activeSkill = '';
 
   function normalizeText(str) {
     return (str || '')
@@ -22,18 +27,35 @@
       .replace(/[\u0300-\u036f]/g, '');
   }
 
+  function syncFilterControls() {
+    var hasQ = !!(searchInput && searchInput.value.trim() !== '');
+    if (clearBtn) {
+      clearBtn.hidden = !hasQ;
+    }
+    var hasAny = (activeDept !== 'all') || (activeSkill !== '') || hasQ;
+    resetBtns.forEach(function (rb) {
+      // Le bouton reset situé dans l'état vide reste toujours visible quand emptyEl est affiché
+      if (emptyEl && emptyEl.contains(rb)) return;
+      rb.hidden = !hasAny;
+    });
+  }
+
   function applyJobFilter() {
     if (!jobCards.length) return;
-    var q = normalizeText(searchInput ? searchInput.value : '');
+    var q = normalizeText(searchInput ? searchInput.value.trim() : '');
     var visible = 0;
 
     jobCards.forEach(function (card) {
-      var dept = card.getAttribute('data-dept') || '';
-      var hay  = normalizeText(card.getAttribute('data-search') || card.textContent || '');
-      var matchDept = (activeDept === 'all' || dept === activeDept);
-      var matchQ    = (!q || hay.indexOf(q) !== -1);
-      var show      = matchDept && matchQ;
-      card.hidden   = !show;
+      var dept   = card.getAttribute('data-dept') || '';
+      var skills = (card.getAttribute('data-skills') || '').toLowerCase();
+      var hay    = normalizeText(card.getAttribute('data-search') || card.textContent || '');
+
+      var matchDept  = (activeDept === 'all' || dept === activeDept);
+      var matchSkill = (!activeSkill || skills.indexOf('|' + activeSkill.toLowerCase() + '|') !== -1);
+      var matchQ     = (!q || hay.indexOf(q) !== -1);
+      var show       = matchDept && matchSkill && matchQ;
+
+      card.hidden = !show;
       if (show) visible++;
     });
 
@@ -44,6 +66,7 @@
     if (emptyEl) {
       emptyEl.hidden = visible > 0;
     }
+    syncFilterControls();
   }
 
   if (deptBtns.length) {
@@ -64,15 +87,62 @@
     });
   }
 
+  if (skillBtns.length) {
+    skillBtns.forEach(function (btn) {
+      if (btn.classList.contains('is-active')) {
+        activeSkill = btn.getAttribute('data-car-skill') || '';
+      }
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var val = btn.getAttribute('data-car-skill') || '';
+        activeSkill = (activeSkill === val) ? '' : val;
+        skillBtns.forEach(function (b) {
+          var on = (activeSkill !== '' && b.getAttribute('data-car-skill') === activeSkill);
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        applyJobFilter();
+      });
+    });
+  }
+
   if (searchInput) {
     searchInput.addEventListener('input', applyJobFilter);
-    // Empêche la soumission inutile par Entrée lorsque JS filtre déjà en direct
     if (searchInput.form) {
       searchInput.form.addEventListener('submit', function (ev) {
         ev.preventDefault();
         applyJobFilter();
       });
     }
+  }
+
+  if (clearBtn && searchInput) {
+    clearBtn.addEventListener('click', function () {
+      searchInput.value = '';
+      searchInput.focus();
+      applyJobFilter();
+    });
+  }
+
+  if (resetBtns.length) {
+    resetBtns.forEach(function (rb) {
+      rb.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        activeDept  = 'all';
+        activeSkill = '';
+        if (searchInput) searchInput.value = '';
+        deptBtns.forEach(function (b) {
+          var on = ((b.getAttribute('data-car-dept') || '') === 'all');
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        skillBtns.forEach(function (b) {
+          b.classList.remove('is-active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        applyJobFilter();
+      });
+    });
   }
 
   // 2. Zone de dépôt CV (Drag & Drop + contrôle poids/format côté client)

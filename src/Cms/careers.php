@@ -1108,7 +1108,13 @@ function careers_send_mime_mail(
     return true;
   }
 
-  return @mail($toClean, $encodedSubject, $body, $rawHeaders);
+  $extraParams = preg_match('/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/', $fromClean)
+    ? '-f'.$fromClean
+    : '';
+
+  return $extraParams !== ''
+    ? @mail($toClean, $encodedSubject, $body, $rawHeaders, $extraParams)
+    : @mail($toClean, $encodedSubject, $body, $rawHeaders);
 }
 
 /**
@@ -1373,7 +1379,7 @@ function careers_send_candidate_email(array $app, array $offer): bool {
     $sub     = "Reference {$app['reference']} · {$jobTitle}";
     $p1Plain = "Hello {$enHon} {$fullName},\n\nWe have received your application for the position of \"{$jobTitle}\" at Prime Vision Solutions, and we sincerely thank you for your interest in joining our team in Paris.";
     $p2Plain = "Our recruitment and technical leads will carefully review your resume ({$app['cv_original_name']}). If your profile matches the requirements of this role, we will reach out within 5 to 10 business days to schedule an introductory call.";
-    $foot    = 'This is an automated confirmation sent from no-reply@primevisionsolutions.fr. For any question regarding your application or personal data (GDPR), please contact contact@primevisionsolutions.com.';
+    $foot    = 'This is an automated message sent from no-reply@primevisionsolutions.fr — please do not reply directly to this email. You can review our GDPR privacy policy at primevisionsolutions.fr/confidentialite.';
     $lblRef  = 'Application ID';
     $lblRole = 'Position';
     $lblLoc  = 'Location & Schedule';
@@ -1397,7 +1403,7 @@ function careers_send_candidate_email(array $app, array $offer): bool {
     $sub     = "Riferimento {$app['reference']} · {$jobTitle}";
     $p1Plain = "Buongiorno {$itHon} {$fullName},\n\nabbiamo ricevuto la tua candidatura per la posizione di « {$jobTitle} » presso Prime Vision Solutions e ti ringraziamo sinceramente per l'interesse dimostrato verso la nostra agenzia.";
     $p2Plain = "Il nostro team esaminerà con attenzione il tuo profilo e il tuo CV ({$app['cv_original_name']}). Se la tua esperienza risulterà in linea con la posizione, ti ricontatteremo entro 5–10 giorni lavorativi per un primo colloquio conoscitivo.";
-    $foot    = 'Questo messaggio automatico è inviato da no-reply@primevisionsolutions.fr. Per qualsiasi domanda sulla tua candidatura o sui tuoi dati personali (GDPR), puoi scrivere a contact@primevisionsolutions.com.';
+    $foot    = 'Questo messaggio automatico è inviato da no-reply@primevisionsolutions.fr — ti preghiamo di non rispondere direttamente a questa email. Informativa sulla privacy GDPR disponibile su primevisionsolutions.fr/confidentialite.';
     $lblRef  = 'Numero pratica';
     $lblRole = 'Posizione';
     $lblLoc  = 'Sede & Orario';
@@ -1420,7 +1426,7 @@ function careers_send_candidate_email(array $app, array $offer): bool {
     $sub     = "Dossier {$app['reference']} · Reçue le {$submitted}";
     $p1Plain = "Bonjour {$honorific} {$fullName},\n\nNous avons bien reçu votre candidature sur le poste « {$jobTitle} » au sein de Prime Vision Solutions, et nous vous remercions sincèrement pour l’intérêt que vous portez à notre agence et à nos équipes.";
     $p2Plain = "Votre dossier ainsi que votre CV ({$app['cv_original_name']}) ont été transmis à notre équipe recrutement qui va les étudier avec la plus grande attention. Si votre profil correspond aux attentes de ce poste, nous reviendrons vers vous sous 5 à 10 jours ouvrés afin de convenir d’un premier échange.";
-    $foot    = 'Cet e-mail automatique vous est adressé depuis no-reply@primevisionsolutions.fr. Conformément au RGPD, vous disposez d’un droit d’accès, de rectification et de suppression de vos données de candidature en écrivant à contact@primevisionsolutions.com.';
+    $foot    = 'Cet e-mail automatique vous est adressé depuis no-reply@primevisionsolutions.fr — merci de ne pas répondre directement à ce message. Consultez notre politique de confidentialité (RGPD) sur primevisionsolutions.fr/confidentialite.';
     $lblRef  = 'Référence de suivi';
     $lblRole = 'Poste visé';
     $lblLoc  = 'Lieu & Rythme';
@@ -1506,11 +1512,12 @@ HTML;
     $foot
   );
 
+  // Aucun en-tête Reply-To : le candidat voit uniquement l'adresse d'expédition no-reply@primevisionsolutions.fr
   return careers_send_mime_mail(
     $candEmail,
     CAREERS_NOREPLY_EMAIL,
     'Prime Vision Solutions',
-    CAREERS_RECRUITMENT_EMAIL,
+    '',
     $subject,
     $plain,
     $html,
