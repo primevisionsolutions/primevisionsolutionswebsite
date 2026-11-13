@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Lance une copie propre de l'application (code + storage vierge) sur un serveur PHP local,
+# puis exécute le mode demandé du filet de non-régression.
+#   tests/Snapshot/run.sh record|verify [source_dir] [port]
+set -euo pipefail
+MODE="${1:?record|verify}"
+SRC="$(cd "${2:-$(dirname "$0")/../..}" && pwd)"
+PORT="${3:-8191}"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+WORK="$(mktemp -d)"
+trap 'kill "${PID:-0}" 2>/dev/null || true; rm -rf "$WORK"' EXIT
+tar -C "$SRC" --exclude=.git --exclude=storage/cache --exclude=storage/sessions --exclude=storage/logs -cf - . | tar -C "$WORK" -xf -
+mkdir -p "$WORK/storage/cache" "$WORK/storage/sessions" "$WORK/storage/logs"
+git -C "$SRC" checkout -q -- storage/data 2>/dev/null || true
+cp -r "$SRC/storage/data/." "$WORK/storage/data/" 2>/dev/null || true
+rm -f "$WORK/storage/data/preview_secret.json" "$WORK/storage/data/rate"* 2>/dev/null || true
+# Heure figée pour les dates affichées : non nécessaire tant que les pages n'affichent pas l'heure courante.
+DOCROOT="$WORK/public"
+ROUTER="$WORK/public/index.php"
+php -S "127.0.0.1:${PORT}" -t "$DOCROOT" "$ROUTER" >"$WORK/server.log" 2>&1 &
+PID=$!
+for _ in $(seq 1 50); do curl -s -o /dev/null "http://127.0.0.1:${PORT}/robots.txt" && break; sleep 0.1; done
+php "$HERE/snapshot.php" "$MODE" "http://127.0.0.1:${PORT}" "${SNAP_DIR:-$HERE/__snapshots__}"

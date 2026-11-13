@@ -1,0 +1,11 @@
+STATUS 303
+location: /newsletter
+content-type: text/html; charset=UTF-8
+cache-control: no-store
+x-robots-tag: noindex, follow
+x-frame-options: SAMEORIGIN
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=()
+set-cookie-names: PHPSESSID
+

@@ -1,0 +1,10 @@
+STATUS 400
+content-type: text/plain; charset=utf-8
+cache-control: no-store, no-cache, must-revalidate
+x-frame-options: SAMEORIGIN
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=()
+set-cookie-names: PHPSESSID
+
+Requête invalide.

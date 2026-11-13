@@ -1,0 +1,528 @@
+{
+    "GET /": {
+        "path": "/"
+    },
+    "GET / accept-language-en": {
+        "path": "/",
+        "headers": {
+            "Accept-Language": "en-US"
+        }
+    },
+    "GET /?lang=en": {
+        "path": "/?lang=en"
+    },
+    "GET /?lang=it": {
+        "path": "/?lang=it"
+    },
+    "GET /about": {
+        "path": "/about"
+    },
+    "GET /about?lang=en": {
+        "path": "/about?lang=en"
+    },
+    "GET /about?lang=it": {
+        "path": "/about?lang=it"
+    },
+    "GET /admin": {
+        "path": "/admin"
+    },
+    "GET /admin/index.php": {
+        "path": "/admin/index.php"
+    },
+    "GET /admin/login.php": {
+        "path": "/admin/login.php"
+    },
+    "GET /admin/settings.php": {
+        "path": "/admin/settings.php"
+    },
+    "GET /admin/setup.php": {
+        "path": "/admin/setup.php"
+    },
+    "GET /analyse-ingenierie-donnees-data-science": {
+        "path": "/analyse-ingenierie-donnees-data-science"
+    },
+    "GET /analyse-ingenierie-donnees-data-science?lang=en": {
+        "path": "/analyse-ingenierie-donnees-data-science?lang=en"
+    },
+    "GET /analyse-ingenierie-donnees-data-science?lang=it": {
+        "path": "/analyse-ingenierie-donnees-data-science?lang=it"
+    },
+    "GET /application-sur-mesure": {
+        "path": "/application-sur-mesure"
+    },
+    "GET /application-sur-mesure?lang=en": {
+        "path": "/application-sur-mesure?lang=en"
+    },
+    "GET /application-sur-mesure?lang=it": {
+        "path": "/application-sur-mesure?lang=it"
+    },
+    "GET /atelier-lead": {
+        "path": "/atelier-lead"
+    },
+    "GET /audit-gratuit": {
+        "path": "/audit-gratuit"
+    },
+    "GET /audit-gratuit?lang=en": {
+        "path": "/audit-gratuit?lang=en"
+    },
+    "GET /audit-gratuit?lang=it": {
+        "path": "/audit-gratuit?lang=it"
+    },
+    "GET /audit-lead": {
+        "path": "/audit-lead"
+    },
+    "GET /audit-pdf": {
+        "path": "/audit-pdf"
+    },
+    "GET /audit-run": {
+        "path": "/audit-run"
+    },
+    "GET /blog": {
+        "path": "/blog"
+    },
+    "GET /blog/agence-web-paris-choisir-son-agence": {
+        "path": "/blog/agence-web-paris-choisir-son-agence"
+    },
+    "GET /blog/agence-web-paris-choisir-son-agence?lang=en": {
+        "path": "/blog/agence-web-paris-choisir-son-agence?lang=en"
+    },
+    "GET /blog/agence-web-paris-choisir-son-agence?lang=it": {
+        "path": "/blog/agence-web-paris-choisir-son-agence?lang=it"
+    },
+    "GET /blog/application-mobile-pme-cout-etapes": {
+        "path": "/blog/application-mobile-pme-cout-etapes"
+    },
+    "GET /blog/application-mobile-pme-cout-etapes?lang=en": {
+        "path": "/blog/application-mobile-pme-cout-etapes?lang=en"
+    },
+    "GET /blog/application-mobile-pme-cout-etapes?lang=it": {
+        "path": "/blog/application-mobile-pme-cout-etapes?lang=it"
+    },
+    "GET /blog/application-sur-mesure-entreprise": {
+        "path": "/blog/application-sur-mesure-entreprise"
+    },
+    "GET /blog/application-sur-mesure-entreprise?lang=en": {
+        "path": "/blog/application-sur-mesure-entreprise?lang=en"
+    },
+    "GET /blog/application-sur-mesure-entreprise?lang=it": {
+        "path": "/blog/application-sur-mesure-entreprise?lang=it"
+    },
+    "GET /blog/audit-seo-performance-site-web-guide": {
+        "path": "/blog/audit-seo-performance-site-web-guide"
+    },
+    "GET /blog/audit-seo-performance-site-web-guide?lang=en": {
+        "path": "/blog/audit-seo-performance-site-web-guide?lang=en"
+    },
+    "GET /blog/audit-seo-performance-site-web-guide?lang=it": {
+        "path": "/blog/audit-seo-performance-site-web-guide?lang=it"
+    },
+    "GET /blog/chatbot-ia-automatisation-pme": {
+        "path": "/blog/chatbot-ia-automatisation-pme"
+    },
+    "GET /blog/chatbot-ia-automatisation-pme?lang=en": {
+        "path": "/blog/chatbot-ia-automatisation-pme?lang=en"
+    },
+    "GET /blog/chatbot-ia-automatisation-pme?lang=it": {
+        "path": "/blog/chatbot-ia-automatisation-pme?lang=it"
+    },
+    "GET /blog/creer-boutique-en-ligne-etapes-budget": {
+        "path": "/blog/creer-boutique-en-ligne-etapes-budget"
+    },
+    "GET /blog/creer-boutique-en-ligne-etapes-budget?lang=en": {
+        "path": "/blog/creer-boutique-en-ligne-etapes-budget?lang=en"
+    },
+    "GET /blog/creer-boutique-en-ligne-etapes-budget?lang=it": {
+        "path": "/blog/creer-boutique-en-ligne-etapes-budget?lang=it"
+    },
+    "GET /blog/inexistant": {
+        "path": "/blog/inexistant"
+    },
+    "GET /blog/prix-site-internet-tpe-pme": {
+        "path": "/blog/prix-site-internet-tpe-pme"
+    },
+    "GET /blog/prix-site-internet-tpe-pme?lang=en": {
+        "path": "/blog/prix-site-internet-tpe-pme?lang=en"
+    },
+    "GET /blog/prix-site-internet-tpe-pme?lang=it": {
+        "path": "/blog/prix-site-internet-tpe-pme?lang=it"
+    },
+    "GET /blog/tableaux-de-bord-bi-pme-piloter-activite": {
+        "path": "/blog/tableaux-de-bord-bi-pme-piloter-activite"
+    },
+    "GET /blog/tableaux-de-bord-bi-pme-piloter-activite?lang=en": {
+        "path": "/blog/tableaux-de-bord-bi-pme-piloter-activite?lang=en"
+    },
+    "GET /blog/tableaux-de-bord-bi-pme-piloter-activite?lang=it": {
+        "path": "/blog/tableaux-de-bord-bi-pme-piloter-activite?lang=it"
+    },
+    "GET /blog?lang=en": {
+        "path": "/blog?lang=en"
+    },
+    "GET /blog?lang=it": {
+        "path": "/blog?lang=it"
+    },
+    "GET /carriere": {
+        "path": "/carriere"
+    },
+    "GET /carrieres": {
+        "path": "/carrieres"
+    },
+    "GET /carrieres/chef-de-projet-digital": {
+        "path": "/carrieres/chef-de-projet-digital"
+    },
+    "GET /carrieres/chef-de-projet-digital?lang=en": {
+        "path": "/carrieres/chef-de-projet-digital?lang=en"
+    },
+    "GET /carrieres/chef-de-projet-digital?lang=it": {
+        "path": "/carrieres/chef-de-projet-digital?lang=it"
+    },
+    "GET /carrieres/commercial-b2b-solutions-digitales": {
+        "path": "/carrieres/commercial-b2b-solutions-digitales"
+    },
+    "GET /carrieres/commercial-b2b-solutions-digitales?lang=en": {
+        "path": "/carrieres/commercial-b2b-solutions-digitales?lang=en"
+    },
+    "GET /carrieres/commercial-b2b-solutions-digitales?lang=it": {
+        "path": "/carrieres/commercial-b2b-solutions-digitales?lang=it"
+    },
+    "GET /carrieres/data-engineer-ia-automatisation": {
+        "path": "/carrieres/data-engineer-ia-automatisation"
+    },
+    "GET /carrieres/data-engineer-ia-automatisation?lang=en": {
+        "path": "/carrieres/data-engineer-ia-automatisation?lang=en"
+    },
+    "GET /carrieres/data-engineer-ia-automatisation?lang=it": {
+        "path": "/carrieres/data-engineer-ia-automatisation?lang=it"
+    },
+    "GET /carrieres/designer-ui-ux-product": {
+        "path": "/carrieres/designer-ui-ux-product"
+    },
+    "GET /carrieres/designer-ui-ux-product?lang=en": {
+        "path": "/carrieres/designer-ui-ux-product?lang=en"
+    },
+    "GET /carrieres/designer-ui-ux-product?lang=it": {
+        "path": "/carrieres/designer-ui-ux-product?lang=it"
+    },
+    "GET /carrieres/developpeur-full-stack-java-angular": {
+        "path": "/carrieres/developpeur-full-stack-java-angular"
+    },
+    "GET /carrieres/developpeur-full-stack-java-angular?lang=en": {
+        "path": "/carrieres/developpeur-full-stack-java-angular?lang=en"
+    },
+    "GET /carrieres/developpeur-full-stack-java-angular?lang=it": {
+        "path": "/carrieres/developpeur-full-stack-java-angular?lang=it"
+    },
+    "GET /carrieres/developpeur-senior-php-symfony": {
+        "path": "/carrieres/developpeur-senior-php-symfony"
+    },
+    "GET /carrieres/developpeur-senior-php-symfony?lang=en": {
+        "path": "/carrieres/developpeur-senior-php-symfony?lang=en"
+    },
+    "GET /carrieres/developpeur-senior-php-symfony?lang=it": {
+        "path": "/carrieres/developpeur-senior-php-symfony?lang=it"
+    },
+    "GET /carrieres/inexistante": {
+        "path": "/carrieres/inexistante"
+    },
+    "GET /carrieres/teleconseiller-relation-client": {
+        "path": "/carrieres/teleconseiller-relation-client"
+    },
+    "GET /carrieres/teleconseiller-relation-client?lang=en": {
+        "path": "/carrieres/teleconseiller-relation-client?lang=en"
+    },
+    "GET /carrieres/teleconseiller-relation-client?lang=it": {
+        "path": "/carrieres/teleconseiller-relation-client?lang=it"
+    },
+    "GET /carrieres?lang=en": {
+        "path": "/carrieres?lang=en"
+    },
+    "GET /carrieres?lang=it": {
+        "path": "/carrieres?lang=it"
+    },
+    "GET /chatbot-ask": {
+        "path": "/chatbot-ask"
+    },
+    "GET /chatbot-ia-et-automatisation": {
+        "path": "/chatbot-ia-et-automatisation"
+    },
+    "GET /chatbot-ia-et-automatisation?lang=en": {
+        "path": "/chatbot-ia-et-automatisation?lang=en"
+    },
+    "GET /chatbot-ia-et-automatisation?lang=it": {
+        "path": "/chatbot-ia-et-automatisation?lang=it"
+    },
+    "GET /chatbot-lead": {
+        "path": "/chatbot-lead"
+    },
+    "GET /confidentialite": {
+        "path": "/confidentialite"
+    },
+    "GET /confidentialite?lang=en": {
+        "path": "/confidentialite?lang=en"
+    },
+    "GET /confidentialite?lang=it": {
+        "path": "/confidentialite?lang=it"
+    },
+    "GET /configurateur-style": {
+        "path": "/configurateur-style"
+    },
+    "GET /configurateur-style?lang=en": {
+        "path": "/configurateur-style?lang=en"
+    },
+    "GET /configurateur-style?lang=it": {
+        "path": "/configurateur-style?lang=it"
+    },
+    "GET /contact": {
+        "path": "/contact"
+    },
+    "GET /contact?lang=en": {
+        "path": "/contact?lang=en"
+    },
+    "GET /contact?lang=it": {
+        "path": "/contact?lang=it"
+    },
+    "GET /creation-boutique-en-ligne": {
+        "path": "/creation-boutique-en-ligne"
+    },
+    "GET /creation-boutique-en-ligne?lang=en": {
+        "path": "/creation-boutique-en-ligne?lang=en"
+    },
+    "GET /creation-boutique-en-ligne?lang=it": {
+        "path": "/creation-boutique-en-ligne?lang=it"
+    },
+    "GET /creation-site-web": {
+        "path": "/creation-site-web"
+    },
+    "GET /creation-site-web?lang=en": {
+        "path": "/creation-site-web?lang=en"
+    },
+    "GET /creation-site-web?lang=it": {
+        "path": "/creation-site-web?lang=it"
+    },
+    "GET /demo-ia": {
+        "path": "/demo-ia"
+    },
+    "GET /demo-ia?lang=en": {
+        "path": "/demo-ia?lang=en"
+    },
+    "GET /demo-ia?lang=it": {
+        "path": "/demo-ia?lang=it"
+    },
+    "GET /design-ui-ux": {
+        "path": "/design-ui-ux"
+    },
+    "GET /design-ui-ux?lang=en": {
+        "path": "/design-ui-ux?lang=en"
+    },
+    "GET /design-ui-ux?lang=it": {
+        "path": "/design-ui-ux?lang=it"
+    },
+    "GET /developpement-application-mobile-ios-android": {
+        "path": "/developpement-application-mobile-ios-android"
+    },
+    "GET /developpement-application-mobile-ios-android?lang=en": {
+        "path": "/developpement-application-mobile-ios-android?lang=en"
+    },
+    "GET /developpement-application-mobile-ios-android?lang=it": {
+        "path": "/developpement-application-mobile-ios-android?lang=it"
+    },
+    "GET /equipe/inconnu": {
+        "path": "/equipe/inconnu"
+    },
+    "GET /index.php": {
+        "path": "/index.php"
+    },
+    "GET /maintenance-site-web": {
+        "path": "/maintenance-site-web"
+    },
+    "GET /maintenance-site-web?lang=en": {
+        "path": "/maintenance-site-web?lang=en"
+    },
+    "GET /maintenance-site-web?lang=it": {
+        "path": "/maintenance-site-web?lang=it"
+    },
+    "GET /mentions-legales": {
+        "path": "/mentions-legales"
+    },
+    "GET /mentions-legales?lang=en": {
+        "path": "/mentions-legales?lang=en"
+    },
+    "GET /mentions-legales?lang=it": {
+        "path": "/mentions-legales?lang=it"
+    },
+    "GET /newsletter": {
+        "path": "/newsletter"
+    },
+    "GET /page-inexistante": {
+        "path": "/page-inexistante"
+    },
+    "GET /realisations": {
+        "path": "/realisations"
+    },
+    "GET /realisations/automatisation-des-demandes-clients-et-chatbot-ia-pour-un-centre-automobile": {
+        "path": "/realisations/automatisation-des-demandes-clients-et-chatbot-ia-pour-un-centre-automobile"
+    },
+    "GET /realisations/automatisation-des-demandes-clients-et-chatbot-ia-pour-un-centre-automobile?lang=en": {
+        "path": "/realisations/automatisation-des-demandes-clients-et-chatbot-ia-pour-un-centre-automobile?lang=en"
+    },
+    "GET /realisations/automatisation-des-demandes-clients-et-chatbot-ia-pour-un-centre-automobile?lang=it": {
+        "path": "/realisations/automatisation-des-demandes-clients-et-chatbot-ia-pour-un-centre-automobile?lang=it"
+    },
+    "GET /realisations/conception-d-une-plateforme-web-premium-pour-un-cabinet-d-architecture": {
+        "path": "/realisations/conception-d-une-plateforme-web-premium-pour-un-cabinet-d-architecture"
+    },
+    "GET /realisations/conception-d-une-plateforme-web-premium-pour-un-cabinet-d-architecture?lang=en": {
+        "path": "/realisations/conception-d-une-plateforme-web-premium-pour-un-cabinet-d-architecture?lang=en"
+    },
+    "GET /realisations/conception-d-une-plateforme-web-premium-pour-un-cabinet-d-architecture?lang=it": {
+        "path": "/realisations/conception-d-une-plateforme-web-premium-pour-un-cabinet-d-architecture?lang=it"
+    },
+    "GET /realisations/developpement-d-une-application-web-de-gestion-pour-restaurants": {
+        "path": "/realisations/developpement-d-une-application-web-de-gestion-pour-restaurants"
+    },
+    "GET /realisations/developpement-d-une-application-web-de-gestion-pour-restaurants?lang=en": {
+        "path": "/realisations/developpement-d-une-application-web-de-gestion-pour-restaurants?lang=en"
+    },
+    "GET /realisations/developpement-d-une-application-web-de-gestion-pour-restaurants?lang=it": {
+        "path": "/realisations/developpement-d-une-application-web-de-gestion-pour-restaurants?lang=it"
+    },
+    "GET /realisations/inexistante": {
+        "path": "/realisations/inexistante"
+    },
+    "GET /realisations/refonte-ux-ui-d-une-plateforme-de-gestion-pour-cabinets-medicaux": {
+        "path": "/realisations/refonte-ux-ui-d-une-plateforme-de-gestion-pour-cabinets-medicaux"
+    },
+    "GET /realisations/refonte-ux-ui-d-une-plateforme-de-gestion-pour-cabinets-medicaux?lang=en": {
+        "path": "/realisations/refonte-ux-ui-d-une-plateforme-de-gestion-pour-cabinets-medicaux?lang=en"
+    },
+    "GET /realisations/refonte-ux-ui-d-une-plateforme-de-gestion-pour-cabinets-medicaux?lang=it": {
+        "path": "/realisations/refonte-ux-ui-d-une-plateforme-de-gestion-pour-cabinets-medicaux?lang=it"
+    },
+    "GET /realisations?lang=en": {
+        "path": "/realisations?lang=en"
+    },
+    "GET /realisations?lang=it": {
+        "path": "/realisations?lang=it"
+    },
+    "GET /services": {
+        "path": "/services"
+    },
+    "GET /services cookie-lang-en": {
+        "path": "/services",
+        "cookies": "pv_lang=en"
+    },
+    "GET /services/": {
+        "path": "/services/"
+    },
+    "GET /services?lang=en": {
+        "path": "/services?lang=en"
+    },
+    "GET /services?lang=fr": {
+        "path": "/services?lang=fr"
+    },
+    "GET /services?lang=it": {
+        "path": "/services?lang=it"
+    },
+    "GET /simulateur": {
+        "path": "/simulateur"
+    },
+    "GET /simulateur-lead": {
+        "path": "/simulateur-lead"
+    },
+    "GET /simulateur-mobile": {
+        "path": "/simulateur-mobile"
+    },
+    "GET /simulateur-mobile?lang=en": {
+        "path": "/simulateur-mobile?lang=en"
+    },
+    "GET /simulateur-mobile?lang=it": {
+        "path": "/simulateur-mobile?lang=it"
+    },
+    "GET /simulateur-pdf": {
+        "path": "/simulateur-pdf"
+    },
+    "GET /simulateur?lang=en": {
+        "path": "/simulateur?lang=en"
+    },
+    "GET /simulateur?lang=it": {
+        "path": "/simulateur?lang=it"
+    },
+    "GET /tarifs": {
+        "path": "/tarifs"
+    },
+    "GET /tarifs?lang=en": {
+        "path": "/tarifs?lang=en"
+    },
+    "GET /tarifs?lang=it": {
+        "path": "/tarifs?lang=it"
+    },
+    "POST /atelier-lead vide": {
+        "path": "/atelier-lead",
+        "method": "POST",
+        "post": []
+    },
+    "POST /audit-lead vide": {
+        "path": "/audit-lead",
+        "method": "POST",
+        "post": []
+    },
+    "POST /audit-pdf vide": {
+        "path": "/audit-pdf",
+        "method": "POST",
+        "post": []
+    },
+    "POST /audit-run vide": {
+        "path": "/audit-run",
+        "method": "POST",
+        "post": []
+    },
+    "POST /chatbot-ask question-mobile-en": {
+        "path": "/chatbot-ask",
+        "method": "POST",
+        "post": "{\"q\":\"Do you build mobile apps?\",\"lang\":\"en\"}",
+        "headers": {
+            "Content-Type": "application/json"
+        }
+    },
+    "POST /chatbot-ask question-tarifs": {
+        "path": "/chatbot-ask",
+        "method": "POST",
+        "post": "{\"q\":\"Quels sont vos tarifs ?\",\"lang\":\"fr\"}",
+        "headers": {
+            "Content-Type": "application/json"
+        }
+    },
+    "POST /chatbot-ask vide": {
+        "path": "/chatbot-ask",
+        "method": "POST",
+        "post": []
+    },
+    "POST /chatbot-lead vide": {
+        "path": "/chatbot-lead",
+        "method": "POST",
+        "post": []
+    },
+    "POST /contact invalide": {
+        "path": "/contact",
+        "method": "POST",
+        "post": {
+            "nom": "",
+            "email": "invalide"
+        }
+    },
+    "POST /newsletter vide": {
+        "path": "/newsletter",
+        "method": "POST",
+        "post": []
+    },
+    "POST /simulateur-lead vide": {
+        "path": "/simulateur-lead",
+        "method": "POST",
+        "post": []
+    },
+    "POST /simulateur-pdf vide": {
+        "path": "/simulateur-pdf",
+        "method": "POST",
+        "post": []
+    }
+}
