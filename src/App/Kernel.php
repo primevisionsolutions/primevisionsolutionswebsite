@@ -24,7 +24,7 @@ final class Kernel
     private const ALLOWED_METHODS = ['GET', 'HEAD', 'POST'];
 
     /**
-     * @param array<string, class-string<Controller>> $controllers page => contrôleur
+     * @param array<string, string> $controllers page => identifiant du contrôleur dans le conteneur
      */
     public function __construct(
         private readonly Container $container,
@@ -52,11 +52,11 @@ final class Kernel
             return Response::redirect($this->basePath.$route->redirect.($qs !== '' ? '?'.$qs : ''), 301);
         }
 
-        $controllerClass = $this->controllers[$route->page] ?? null;
-        if ($controllerClass !== null) {
-            $controller = $this->container->get($controllerClass);
+        $controllerId = $this->controllers[$route->page] ?? null;
+        if ($controllerId !== null) {
+            $controller = $this->container->get($controllerId);
             if (!$controller instanceof Controller) {
-                throw new RuntimeException(sprintf('%s doit implémenter %s.', $controllerClass, Controller::class));
+                throw new RuntimeException(sprintf('%s doit implémenter %s.', $controllerId, Controller::class));
             }
 
             return $controller($request, $route);

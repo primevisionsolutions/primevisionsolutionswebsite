@@ -1,5 +1,9 @@
 <?php
-// Pages migrées vers l'architecture de la version 2 : nom de page (voir config/routes.php) => contrôleur.
+// Pages migrées vers l'architecture de la version 2 : nom de page (voir config/routes.php) => service du conteneur.
 // Une page absente de cette liste est encore servie par son script historique pages/<page>.php.
 return [
+  'chatbot-lead'    => 'lead.chatbot',
+  'simulateur-lead' => 'lead.simulator',
+  'atelier-lead'    => 'lead.workshop',
+  'audit-lead'      => 'lead.audit',
 ];

@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Session;
+
+/**
+ * Accès à la session PHP du visiteur.
+ */
+interface Session
+{
+    /** Démarre la session (cookie durci) si nécessaire. */
+    public function start(): void;
+
+    public function get(string $key, mixed $default = null): mixed;
+
+    public function set(string $key, mixed $value): void;
+}

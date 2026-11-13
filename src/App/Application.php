@@ -20,7 +20,7 @@ final class Application
         $container->set(Container::class, static fn(): Container => $container);
         (require $configPath.'/services.php')($container, $context);
 
-        /** @var array<string, class-string<Http\Controller\Controller>> $controllers */
+        /** @var array<string, string> $controllers */
         $controllers = require $configPath.'/controllers.php';
 
         return new Kernel($container, $controllers, $pagesPath, $basePath);
