@@ -89,6 +89,7 @@ function reserved(string $s): bool {
 
 // Ne garde que les balises et attributs sûrs (pas de script, iframe, onclick, javascript:…).
 function clean_html(string $html): string {
+  if (function_exists('pvs_strip_markdown_fences')) $html = pvs_strip_markdown_fences($html);
   $ok = ['p'=>[],'h2'=>[],'h3'=>[],'h4'=>[],'ul'=>[],'ol'=>[],'li'=>[],'strong'=>[],'b'=>[],'em'=>[],'i'=>[],'u'=>[],'s'=>[],'br'=>[],'hr'=>[],'blockquote'=>[],'code'=>[],'pre'=>[],'div'=>[],'span'=>[],
          'table'=>[],'caption'=>[],'thead'=>[],'tbody'=>[],'tr'=>[],'td'=>['colspan','rowspan'],'th'=>['scope','colspan','rowspan'],'a'=>['href','target','rel'],'img'=>['src','alt','width','height']];
   $d = new DOMDocument(); libxml_use_internal_errors(true);
@@ -98,7 +99,8 @@ function clean_html(string $html): string {
   if (!$root) return '';
   clean_node($root, $ok);
   $out = ''; foreach ($root->childNodes as $c) $out .= $d->saveHTML($c);
-  return trim($out);
+  $out = trim($out);
+  return function_exists('pvs_strip_markdown_fences') ? pvs_strip_markdown_fences($out) : $out;
 }
 function clean_node(DOMNode $n, array $ok): void {
   $dropTags = ['script','style','iframe','object','embed','form','link','meta','svg','math','template','noscript','textarea','title','xmp','base','applet','frame','frameset','portal'];

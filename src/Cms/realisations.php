@@ -22,6 +22,10 @@ function real_all(): array {
         }
       }
     }
+    if (function_exists('pvs_strip_markdown_fences')) {
+      $r['body']    = pvs_strip_markdown_fences((string)($r['body'] ?? ''));
+      $r['summary'] = pvs_strip_markdown_fences((string)($r['summary'] ?? ''));
+    }
     $list[$r['slug']] = $r;
   }
   uasort($list, fn($a, $b) => strcmp((string)$b['date'], (string)$a['date']));

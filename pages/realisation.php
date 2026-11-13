@@ -65,7 +65,8 @@ include TEMPLATES_PATH.'/header.php'; ?>
       ?>
         <a class="rz-fig" href="<?= e($lbUrl) ?>" data-lb data-alt="<?= e($r['title'].' : image '.($i + 1)) ?>" data-r style="--i:<?= $i % 2 ?>"><?= real_img($f, $r['title'].' : image '.($i + 1), '', $i > 0) ?><span class="sr"><?= e($r['title'].' — '.($i + 1)) ?></span></a>
       <?php endforeach; ?></div><?php endif; ?>
-      <?php if (trim(strip_tags((string)$r['body'], '<img>')) !== ''): ?><div class="article-body rz-text" data-r><?= $r['body'] ?></div><?php endif; ?>
+      <?php $cleanBody = pvs_strip_markdown_fences((string)$r['body']); ?>
+      <?php if (trim(strip_tags($cleanBody, '<img>')) !== ''): ?><div class="article-body rz-text" data-r><?= $cleanBody ?></div><?php endif; ?>
       <?php if ($results): ?><h2 data-r><?= e(t('rzd.res_h2')) ?></h2><ul class="rz-results"><?php foreach ($results as $i => $x): ?><li data-r style="--i:<?= $i % 3 ?>"><?= e($x) ?></li><?php endforeach; ?></ul><?php endif; ?>
     </div>
     <aside class="rz-info" data-r aria-label="<?= e(t('rzd.info_h2')) ?>">
