@@ -55,7 +55,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!ok_slug($s)) $errs[] = 'Adresse invalide : lettres minuscules, chiffres et tirets uniquement.';
     elseif ($new && (isset($all[$s]) || reserved($s))) $errs[] = 'Cette adresse est déjà utilisée par le site : choisissez-en une autre.';
     if ($body === '') $errs[] = 'Le contenu est vide.';
-    if (!$errs) { unset($a['_new']); if (cms_save("pages/$s.json", $a)) { flash('Page enregistrée.'); go('/admin/pages.php?a='.$s); } $errs[] = 'Écriture impossible dans le dossier data/ : vérifiez ses droits.'; }
+    if (!$errs) {
+      unset($a['_new']);
+      if (isset($all[$s]) && is_array($all[$s])) {
+        foreach (['faq', 'schema_service', 'primary_keyword'] as $keepKey) {
+          if (isset($all[$s][$keepKey]) && !isset($a[$keepKey])) $a[$keepKey] = $all[$s][$keepKey];
+        }
+      }
+      if (cms_save("pages/$s.json", $a)) {
+        if (!empty($_POST['_has_links_ui'])) {
+          $selSvcs = is_array($_POST['linked_services'] ?? null) ? array_map('strval', $_POST['linked_services']) : [];
+          $selArts = is_array($_POST['linked_articles'] ?? null) ? array_map('strval', $_POST['linked_articles']) : [];
+          $curPgCfg = pvs_seo_links_live()['page_links'][$s]['examples'] ?? [];
+          pvs_sync_page_links($s, $selSvcs, $selArts, $curPgCfg);
+        }
+        flash('Page enregistrée.');
+        go('/admin/pages.php?a='.$s);
+      }
+      $errs[] = 'Écriture impossible dans le dossier data/ : vérifiez ses droits.';
+    }
     $form = $a;
   }
 }
@@ -182,6 +200,7 @@ if ($cur):
           <option value="draft"<?= $cur['status'] === 'draft' ? ' selected' : '' ?>>Brouillon (invisible)</option>
         </select>
       </label>
+      <?php if (!empty($cur['seo_hold'])): ?><p class="mut" style="color:#b45309;margin:.35rem 0 0">⚠ <?= h((string)$cur['seo_hold']) ?></p><?php endif; ?>
     </div>
     <div>
       <label>Texte dans le menu <small>si la case ci-dessous est cochée</small>
@@ -190,6 +209,36 @@ if ($cur):
     </div>
   </div>
   <label><input type="checkbox" name="menu" value="1"<?= !empty($cur['menu']) ? ' checked' : '' ?>>Afficher cette page dans le menu du site</label>
+
+  <?php
+  $pgCfgAll   = pvs_seo_links_live()['page_links'][$cur['slug'] ?? ''] ?? ['services'=>[], 'articles'=>[], 'examples'=>[]];
+  $pgArticles = blog_all();
+  ?>
+  <input type="hidden" name="_has_links_ui" value="1">
+  <div class="row" style="align-items:start;margin:.85rem 0">
+    <div>
+      <label>Services parents liés <small>maillage bidirectionnel</small></label>
+      <div style="display:grid;gap:.35rem;padding:.6rem;border:1px solid var(--line);border-radius:10px">
+        <?php foreach ($services as $sk => $sv): ?>
+        <label style="display:flex;align-items:center;gap:.5rem;margin:0;font-weight:400;cursor:pointer">
+          <input type="checkbox" name="linked_services[]" value="<?= h($sk) ?>"<?= in_array($sk, $pgCfgAll['services'] ?? [], true) ? ' checked' : '' ?>>
+          <span><?= h($sv[0]) ?></span>
+        </label>
+        <?php endforeach; ?>
+      </div>
+    </div>
+    <div>
+      <label>Articles « À lire aussi » liés</label>
+      <div style="display:grid;gap:.35rem;max-height:200px;overflow:auto;padding:.6rem;border:1px solid var(--line);border-radius:10px">
+        <?php foreach ($pgArticles as $oaSlug => $oa): ?>
+        <label style="display:flex;align-items:flex-start;gap:.5rem;margin:0;font-weight:400;cursor:pointer">
+          <input type="checkbox" name="linked_articles[]" value="<?= h($oaSlug) ?>"<?= in_array($oaSlug, $pgCfgAll['articles'] ?? [], true) ? ' checked' : '' ?>>
+          <span><?= h((string)($oa['h1'] ?? $oa['title'])) ?></span>
+        </label>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </div>
 
   <?php editor($cur['body']); ?>
 
@@ -221,7 +270,7 @@ head('Pages', 'pages'); ?>
   $isDraft = ($a['status'] ?? 'published') === 'draft';
   $pHref   = $isDraft ? '/'.$a['slug'].'?preview='.pvs_preview_token('page', $a['slug']) : '/'.$a['slug'];
 ?><tr><td><a href="/admin/pages.php?a=<?= h($a['slug']) ?>"><?= h($a['h1'] ?? $a['title']) ?></a></td><td class="mut">/<?= h($a['slug']) ?></td>
-<td><span class="tag"><?= $isDraft ? 'Brouillon' : 'Publiée' ?></span><?= !empty($a['menu']) ? ' <span class="tag">menu</span>' : '' ?></td>
+<td><span class="tag"><?= $isDraft ? 'Brouillon' : 'Publiée' ?></span><?= !empty($a['menu']) ? ' <span class="tag">menu</span>' : '' ?><?php if (!empty($a['seo_hold'])): ?><br><small class="mut" style="color:#b45309">⚠ <?= h((string)$a['seo_hold']) ?></small><?php endif; ?></td>
 <td class="bar"><a class="btn alt sm" href="<?= h($pHref) ?>" target="_blank" rel="noopener"><?= aico('ext') ?><?= $isDraft ? 'Aperçu' : 'Voir' ?></a><a class="btn sm" href="/admin/pages.php?a=<?= h($a['slug']) ?>">Ouvrir</a></td></tr><?php endforeach; ?>
 <?php if (!$all): ?><tr><td colspan="4" class="mut">Aucune page ajoutée pour l’instant.</td></tr><?php endif; ?></table></div>
 <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">

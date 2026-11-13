@@ -66,7 +66,7 @@ return [
 <li><strong><?= $o[0] ?></strong> : à partir de <strong><?= euro($o[1]) ?><?= $tarifs['web'][0] ?> HT</strong><?= $o[2] ? ', délai indicatif de '.$o[2] : '' ?>. <?= implode(', ', array_map(fn($p) => lcfirst($p), $o[3])) ?>.</li>
 <?php endforeach; ?>
 </ul>
-<p>Pour le détail, consultez notre page <a href="/<?= $slugs['web'] ?>">création de site web</a>, notre accompagnement en <a href="/<?= $slugs['maint'] ?>">maintenance de site web</a> et notre article sur le <a href="/blog/prix-site-internet-tpe-pme">prix d’un site internet pour une TPE ou une PME</a>.</p>
+<p>Pour comparer chaque formule, consultez notre offre de <a href="/<?= $slugs['web'] ?>">création de site internet professionnel</a>, notre suivi en <a href="/<?= $slugs['maint'] ?>">maintenance et sécurité de site web</a>, notre <a href="/tarifs#web">grille tarifaire détaillée</a> ainsi que notre guide sur le <a href="/blog/prix-site-internet-tpe-pme">budget d’un site internet pour une TPE ou une PME</a>.</p>
 
 <h2>Questions fréquentes</h2>
 <h3>Faut-il choisir une agence web située près de chez moi ?</h3>

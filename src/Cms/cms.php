@@ -11,6 +11,10 @@ function cms_key(string $f): string {
   if ($f === 'admin.json') return 'admin';
   if ($f === 'attempts.json') return 'attempts';
   if ($f === 'hidden.json') return 'hidden';
+  if ($f === 'published_seeds.json') return 'published_seeds';
+  if ($f === 'seo_links.json') return 'seo_links';
+  if ($f === 'article_meta.json') return 'article_meta';
+  if ($f === 'team_authors.json') return 'team_authors';
   if ($f === 'preview_secret.json') return 'preview_secret';
   if (preg_match('#^revisions/articles/([a-z0-9-]+)\.json$#', $f, $m)) return 'article_rev:'.$m[1];
   if (preg_match('#^revisions/pages/([a-z0-9-]+)\.json$#', $f, $m)) return 'page_rev:'.$m[1];
@@ -38,21 +42,36 @@ function cms_save(string $f, array $d): bool {
         ? 'INSERT INTO cms_records (record_key, record_value, updated_at) VALUES (:k, :v, CURRENT_TIMESTAMP) ON CONFLICT(record_key) DO UPDATE SET record_value = excluded.record_value, updated_at = CURRENT_TIMESTAMP'
         : 'INSERT INTO cms_records (record_key, record_value, updated_at) VALUES (:k, :v, NOW()) ON DUPLICATE KEY UPDATE record_value = VALUES(record_value), updated_at = NOW()';
       $st = $db->prepare($sql);
-      return $st->execute(['k'=>$key, 'v'=>$json]);
+      $ok = $st->execute(['k'=>$key, 'v'=>$json]);
+      unset($GLOBALS['__pvs_blog_cache'], $GLOBALS['__pvs_seo_links_cache']);
+      if ($ok && class_exists('HttpCache')) HttpCache::purge();
+      return $ok;
     } catch (Throwable $e) { error_log('CMS save failed: '.$e->getMessage()); return false; }
   }
   $p = DATA_DIR.'/'.$f;
   if (!is_dir(dirname($p)) && !@mkdir(dirname($p), 0755, true)) return false;
   $tmp = $p.'.'.bin2hex(random_bytes(4)).'.tmp';
   if (@file_put_contents($tmp, json_encode($d, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT), LOCK_EX) === false) return false;
-  return @rename($tmp, $p);
+  $ok = @rename($tmp, $p);
+  unset($GLOBALS['__pvs_blog_cache'], $GLOBALS['__pvs_seo_links_cache']);
+  if ($ok && class_exists('HttpCache')) HttpCache::purge();
+  return $ok;
 }
 function cms_delete(string $f): bool {
   if (cms_db_enabled()) {
-    try { $st = cms_db()->prepare('DELETE FROM cms_records WHERE record_key = :k'); return $st->execute(['k'=>cms_key($f)]); }
-    catch (Throwable $e) { error_log('CMS delete failed: '.$e->getMessage()); return false; }
+    try {
+      $st = cms_db()->prepare('DELETE FROM cms_records WHERE record_key = :k');
+      $ok = $st->execute(['k'=>cms_key($f)]);
+      unset($GLOBALS['__pvs_blog_cache'], $GLOBALS['__pvs_seo_links_cache']);
+      if ($ok && class_exists('HttpCache')) HttpCache::purge();
+      return $ok;
+    } catch (Throwable $e) { error_log('CMS delete failed: '.$e->getMessage()); return false; }
   }
-  $p = DATA_DIR.'/'.$f; return !is_file($p) || @unlink($p);
+  $p = DATA_DIR.'/'.$f;
+  $ok = !is_file($p) || @unlink($p);
+  unset($GLOBALS['__pvs_blog_cache'], $GLOBALS['__pvs_seo_links_cache']);
+  if ($ok && class_exists('HttpCache')) HttpCache::purge();
+  return $ok;
 }
 function cms_records(string $prefix): array {
   if (cms_db_enabled()) {
@@ -81,10 +100,36 @@ function cms_records(string $prefix): array {
   return $out;
 }
 function cms_pages(bool $all = false): array {
-  if (cms_db_enabled()) {
-    $out=[]; foreach (cms_records('page:') as $slug=>$p) { if (!isset($p['slug'],$p['title'],$p['body'])) continue; if (!$all && ($p['status']??'published')!=='published') continue; $out[$p['slug']]=$p; } ksort($out); return $out;
+  $out = [];
+  foreach (glob(CONTENT_PATH.'/pages/*.php') ?: [] as $seedFile) {
+    $sp = include $seedFile;
+    if (!is_array($sp) || !isset($sp['slug'], $sp['title'], $sp['body'])) continue;
+    $sp += ['status' => 'draft', 'menu' => false, '_src' => 'code'];
+    if (!$all && ($sp['status'] ?? 'published') !== 'published') continue;
+    $out[(string)$sp['slug']] = $sp;
   }
-  $out=[]; foreach (glob(DATA_DIR.'/pages/*.json') ?: [] as $f) { $p=cms_json('pages/'.basename($f)); if (!isset($p['slug'],$p['title'],$p['body'])) continue; if (!$all && ($p['status']??'published')!=='published') continue; $out[$p['slug']]=$p; } ksort($out); return $out;
+  $stored = cms_db_enabled() ? cms_records('page:') : [];
+  if (!cms_db_enabled()) {
+    foreach (glob(DATA_DIR.'/pages/*.json') ?: [] as $f) {
+      $jp = cms_json('pages/'.basename($f));
+      if (is_array($jp) && isset($jp['slug'])) $stored[(string)$jp['slug']] = $jp;
+    }
+  }
+  foreach ($stored as $slug => $p) {
+    if (!is_array($p) || !isset($p['slug'], $p['title'], $p['body'])) continue;
+    $pSlug = (string)$p['slug'];
+    if (isset($out[$pSlug])) {
+      $p = array_merge($out[$pSlug], $p);
+    }
+    $p['_src'] = 'admin';
+    if (($p['status'] ?? 'published') !== 'published' && !$all) {
+      unset($out[$pSlug]);
+      continue;
+    }
+    $out[$pSlug] = $p;
+  }
+  ksort($out);
+  return $out;
 }
 function pvs_reassurance_default_text(string $lang = 'fr'): string {
   return match (strtolower(trim($lang))) {
@@ -122,28 +167,48 @@ function pvs_trust_settings(): array {
   $showProtoNotice = array_key_exists('show_prototype_notice', $s)
     ? !empty($s['show_prototype_notice'])
     : true;
+  $showRelatedLinks = array_key_exists('show_related_links', $s)
+    ? !empty($s['show_related_links'])
+    : true;
+  $showAuthors = array_key_exists('show_authors', $s)
+    ? !empty($s['show_authors'])
+    : false;
+  $enablePublicCache = array_key_exists('enable_public_cache', $s)
+    ? !empty($s['enable_public_cache'])
+    : true;
+  $showSeoEditorial = array_key_exists('show_seo_editorial_blocks', $s)
+    ? !empty($s['show_seo_editorial_blocks'])
+    : true;
   return [
-    'show_clients'          => $showClients,
-    'show_reassurance'      => $showReassurance,
-    'show_prototype_notice' => $showProtoNotice,
+    'show_clients'              => $showClients,
+    'show_reassurance'          => $showReassurance,
+    'show_prototype_notice'     => $showProtoNotice,
+    'show_related_links'        => $showRelatedLinks,
+    'show_authors'              => $showAuthors,
+    'enable_public_cache'       => $enablePublicCache,
+    'show_seo_editorial_blocks' => $showSeoEditorial,
   ];
 }
 function pvs_save_trust_settings(array $patch): bool {
   $s = cms_json('settings.json');
   $defaults = require CONFIG_PATH.'/site.php';
   $s += [
-    'email'                 => $defaults['email'],
-    'phone'                 => $defaults['phone'],
-    'street'                => $defaults['street'],
-    'city'                  => $defaults['city'],
-    'facebook'              => $defaults['social']['facebook'][1] ?? '',
-    'instagram'             => $defaults['social']['instagram'][1] ?? '',
-    'linkedin'              => $defaults['social']['linkedin'][1] ?? '',
-    'schema_address'        => true,
-    'show_reassurance'      => true,
-    'show_prototype_notice' => true,
+    'email'                     => $defaults['email'],
+    'phone'                     => $defaults['phone'],
+    'street'                    => $defaults['street'],
+    'city'                      => $defaults['city'],
+    'facebook'                  => $defaults['social']['facebook'][1] ?? '',
+    'instagram'                 => $defaults['social']['instagram'][1] ?? '',
+    'linkedin'                  => $defaults['social']['linkedin'][1] ?? '',
+    'schema_address'            => true,
+    'show_reassurance'          => true,
+    'show_prototype_notice'     => true,
+    'show_related_links'        => true,
+    'show_authors'              => false,
+    'enable_public_cache'       => true,
+    'show_seo_editorial_blocks' => true,
   ];
-  foreach (['show_clients', 'show_reassurance', 'show_prototype_notice'] as $k) {
+  foreach (['show_clients', 'show_reassurance', 'show_prototype_notice', 'show_related_links', 'show_authors', 'enable_public_cache', 'show_seo_editorial_blocks'] as $k) {
     if (array_key_exists($k, $patch)) $s[$k] = (bool)$patch[$k];
   }
   $ok = cms_save('settings.json', $s);

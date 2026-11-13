@@ -76,7 +76,7 @@ return [
 <p>C’est l’étape invisible mais vitale : dédoublonner les fiches clients présentes sous deux orthographes différentes entre le CRM et la comptabilité, harmoniser les formats de dates et historiser vos données dans un entrepôt propre dont vous restez propriétaire à 100 %.</p>
 
 <h3>Étape 3 : Restitution claire et alertes proactives</h3>
-<p>En complément du tableau de bord web (ou intégré directement dans votre <a href="/<?= $slugs['app'] ?>">application métier sur mesure</a>, dès <?= $app ?> HT pour un premier module), nous pouvons configurer un récapitulatif hebdomadaire automatique ou une alerte immédiate dès qu’un seuil critique est franchi.</p>
+<p>En complément du tableau de bord web (ou intégré directement dans votre <a href="/<?= $slugs['app'] ?>">application métier sur mesure</a>, dès <?= $app ?> HT pour un premier module), nous pouvons configurer un récapitulatif hebdomadaire automatique ou une alerte immédiate dès qu’un seuil critique est franchi. Consultez l’ensemble de nos <a href="/tarifs#data">tarifs Data &amp; tableaux de bord BI</a> pour comparer les trois paliers.</p>
 
 <div class="post-cta">
   <h2>Combien d’heures gagnez-vous en automatisant vos reportings ?</h2>

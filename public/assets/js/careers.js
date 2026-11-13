@@ -7,6 +7,10 @@
   'use strict';
 
   var cfg = window.PVS_CAREERS_I18N || {};
+  var cfgEl = document.getElementById('pvs-careers-i18n');
+  if (cfgEl && cfgEl.textContent) {
+    try { cfg = JSON.parse(cfgEl.textContent) || cfg; } catch (_) {}
+  }
 
   // 1. Filtrage instantané des offres sur /carrieres (colonne gauche -> offres à droite)
   var searchInput = document.getElementById('carSearchInput');

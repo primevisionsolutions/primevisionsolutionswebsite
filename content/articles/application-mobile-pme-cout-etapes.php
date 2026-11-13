@@ -55,7 +55,7 @@ return [
   </tbody>
 </table></div>
 
-<p>Vous souhaitez visualiser l’impact de chaque brique (authentification, mode hors-ligne, paiement Apple Pay / Google Pay, chat intégré) sur votre budget ? Testez directement notre <a href="/simulateur-mobile">simulateur d’application mobile en direct</a> pour obtenir une fourchette instantanée.</p>
+<p>Vous souhaitez visualiser l’impact de chaque brique (authentification, mode hors-ligne, paiement Apple Pay / Google Pay, chat intégré) sur votre budget ? Testez notre <a href="/simulateur-mobile">simulateur d’application mobile en direct</a> ou consultez nos <a href="/tarifs#mobile">tarifs de développement mobile</a> pour préparer votre chiffrage.</p>
 
 <h2>Les 5 étapes d’un lancement réussi sur l’App Store et Google Play</h2>
 <p>Beaucoup de projets mobiles prennent du retard au dernier kilomètre faute d’anticipation des exigences d’Apple et de Google. Notre méthode sécurise chaque jalon avant de passer au suivant :</p>

@@ -56,7 +56,7 @@ return [
 <li><strong><?= $o[0] ?></strong> : à partir de <strong><?= euro($o[1]) ?><?= $tarifs['ux'][0] ?> HT</strong><?= $o[2] ? ', délai indicatif de '.$o[2] : '' ?>. <?= implode(', ', array_map(fn($p) => lcfirst($p), $o[3])) ?>.</li>
 <?php endforeach; ?>
 </ul>
-<p>Détail : <a href="/<?= $slugs['ux'] ?>">design UI/UX</a>. Les maquettes s’intègrent ensuite à votre <a href="/<?= $slugs['web'] ?>">création de site web</a> ou à votre <a href="/<?= $slugs['app'] ?>">application sur mesure</a>.</p>
+<p>Consultez le détail des livrables sur notre page <a href="/<?= $slugs['ux'] ?>">agence design UI/UX et prototypage</a> ainsi que nos <a href="/tarifs#ux">tarifs d’audit UX et de maquettes</a>. Les écrans validés s’intègrent ensuite directement à votre <a href="/<?= $slugs['web'] ?>">création de site internet professionnel</a> ou à votre <a href="/<?= $slugs['app'] ?>">application métier sur mesure</a>.</p>
 
 <p>Prime Vision Solutions est une agence web à Paris qui accompagne les entreprises partout en France.</p>
 

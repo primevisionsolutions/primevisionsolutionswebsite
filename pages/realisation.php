@@ -11,6 +11,7 @@ $tech    = array_values(array_filter(array_map('trim', (array)$r['tech']), fn($x
 $page = 'realisations'; $webType = 'WebPage'; $canonicalPath = '/realisations/'.$slug;
 $curLang = pvs_current_lang();
 $canonical = pvs_canonical_for_lang($siteUrl.$canonicalPath, $curLang);
+HttpCache::hintLastModified((string)($r['updated_at'] ?? ''), (string)($r['_updated_at'] ?? ''), (string)($r['date'] ?? ''));
 // Titre Google (≤ 60 caractères sans couper un mot en fallback) + og:title & twitter:title synchronisés via templates/header.php.
 $title = real_seo_title($r, $curLang);
 $desc  = real_seo_desc($r, $svcName);
@@ -86,6 +87,12 @@ include TEMPLATES_PATH.'/header.php'; ?>
     </aside>
   </div>
 </div></section>
+
+<?php
+require_once TEMPLATES_PATH.'/related-content.php';
+$rzRelLinks = pvs_links_for_realisation($slug, (string)($r['service'] ?? ''), $curLang);
+pvs_render_entity_related_blocks($rzRelLinks['service_keys'], $rzRelLinks['related_articles'], $services, $slugs, $tarifs, false);
+?>
 
 <?php if ($related): ?><section class="psec"><div class="wrap"><h2 data-r><?= e(t('rzd.rel_h2')) ?></h2>
   <div class="rz-grid"><?php foreach ($related as $i => $x) echo real_card($x, $services, $i); ?></div></div></section><?php endif; ?>

@@ -120,7 +120,7 @@ function pvs_etape2_target_prototypes(): array {
         'sector'           => 'Architecture & maîtrise d’œuvre',
         'duration'         => '3 semaines',
         'summary'          => 'Prototype de site vitrine éditorial mettant en valeur des projets architecturaux en haute définition avec filtrage fluide et prise de contact qualifiée.',
-        'meta_title'       => "Prototype : site web pour cabinet d'architecture | Prime Vision",
+        'meta_title'       => "Prototype : site web cabinet d'architecte | Prime Vision",
         'meta_description' => 'Prototype de plateforme web éditoriale conçu par Prime Vision Solutions pour un cabinet d’architecture : portfolio immersif haute définition et contact qualifié.',
         'results'          => [
           'Navigation éditoriale épurée valorisant plans, coupes et photographies grand format',

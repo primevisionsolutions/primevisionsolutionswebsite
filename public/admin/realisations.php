@@ -180,7 +180,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         foreach ($gal as $f) { if (($n = rz_store($f, $s, $dir)) !== null) $r['gallery'][] = $n; else $errs[] = 'Une image de la galerie n’a pas pu être enregistrée.'; }
         if (!$errs) {
           $r['updated_at'] = $new ? ($r['date'] ?: $today) : $today;
-          if (cms_save("realisations/$s.json", $r)) { flash('Réalisation enregistrée.'); go('/admin/realisations.php?a='.$s); }
+          if (cms_save("realisations/$s.json", $r)) {
+            if (!empty($_POST['_has_links_ui'])) {
+              $selSvcs = is_array($_POST['linked_services'] ?? null) ? array_map('strval', $_POST['linked_services']) : [$r['service']];
+              pvs_sync_realisation_links($s, $selSvcs);
+            }
+            flash('Réalisation enregistrée.');
+            go('/admin/realisations.php?a='.$s);
+          }
           $errs[] = 'Écriture impossible : vérifiez les droits du dossier data/ ou la base.';
         }
       }
@@ -237,6 +244,17 @@ if ($cur): $isNew = !empty($cur['_new']); head($isNew ? 'Nouvelle réalisation' 
 <?php if ($editLang === 'fr'): ?>
 <div class="row"><div><label>Date <small>sert à l’ordre d’affichage (les plus récentes d’abord)</small><input type="date" name="date" value="<?= h($cur['date']) ?>" required></label></div><div><label>Lien du site <small>facultatif, https://…</small><input name="url" value="<?= h($cur['url']) ?>" placeholder="https://"></label></div></div>
 <label>Technologies <small>facultatif, séparées par des virgules</small><input name="tech" value="<?= h(implode(', ', $cur['tech'])) ?>"></label>
+<?php $rzLinkedSvcs = !$isNew && $cur['slug'] !== '' ? pvs_realisation_service_keys((string)$cur['slug'], (string)($cur['service'] ?? '')) : array_filter([(string)($cur['service'] ?? '')]); ?>
+<input type="hidden" name="_has_links_ui" value="1">
+<label>Pages services associées (maillage bidirectionnel « Exemples de ce que nous construisons » / « Le service associé »)</label>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.35rem;padding:.6rem;border:1px solid var(--line);border-radius:10px;margin-bottom:.75rem">
+  <?php foreach ($services as $sk => $sv): ?>
+  <label style="display:flex;align-items:center;gap:.5rem;margin:0;font-weight:400;cursor:pointer">
+    <input type="checkbox" name="linked_services[]" value="<?= h($sk) ?>"<?= in_array($sk, $rzLinkedSvcs, true) ? ' checked' : '' ?>>
+    <span><?= h($sv[0]) ?></span>
+  </label>
+  <?php endforeach; ?>
+</div>
 <?php endif; ?>
 <label>Résultats (<?= h(strtoupper($editLang)) ?>) <small>facultatif, un par ligne, ex. « +40 % de demandes de contact »</small><textarea name="results" rows="4"><?= h(implode("\n", $cur['results'])) ?></textarea></label>
 

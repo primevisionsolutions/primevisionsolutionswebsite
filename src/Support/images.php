@@ -255,6 +255,17 @@ function pvs_optimize_image(string $path, int $maxWidth, bool $preserveOriginal 
       imagesavealpha($img, true);
     }
 
+    // GD refuse d'encoder en WebP une image en palette (PNG 8 bits, type couleur 3) :
+    // « Palette image not supported by webp ». Sans redimensionnement (largeur <= max),
+    // l'image restait en palette et aucun WebP n'était produit. Conversion en couleurs réelles.
+    if (!imageistruecolor($img)) {
+      imagepalettetotruecolor($img);
+      if ($alpha) {
+        imagealphablending($img, false);
+        imagesavealpha($img, true);
+      }
+    }
+
     if (!$preserveOriginal && $res['resized'] && $type !== IMAGETYPE_WEBP && is_writable($path)) {
       $tmp = $path.'.tmp';
       $written = match ($type) {

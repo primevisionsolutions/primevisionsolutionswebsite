@@ -112,9 +112,8 @@ $msgErr = [
   },
 ];
 
-$redirectSuccess = static function () use ($offer, $curLang): never {
-  $q = $curLang !== 'fr' ? '?candidature=1&lang='.rawurlencode($curLang) : '?candidature=1';
-  header('Location: '.PVS_BASE.'/carrieres/'.$offer['slug'].$q.'#postuler', true, 303);
+$redirectSuccess = static function () use ($offer): never {
+  header('Location: '.PVS_BASE.'/carrieres/'.$offer['slug'].'?candidature=1#postuler', true, 303);
   exit;
 };
 
@@ -231,7 +230,7 @@ $siteUrl       = 'https://primevisionsolutions.fr';
 $page          = 'carrieres';
 $canonicalPath = '/carrieres/'.$offer['slug'];
 $noindex       = ($offerFr['status'] ?? 'published') !== 'published';
-$title         = $offer['title'].' — '.$offer['location'].' | '.SITE;
+$title         = careers_seo_title($offer, $curLang);
 $desc          = $offer['summary'] !== '' ? $offer['summary'] : ($offer['title'].' ('.$offer['contract_type'].' · '.$offer['location'].' · '.$offer['work_hours'].')');
 $extraCss      = ['/assets/css/careers.css'];
 $crumbTrail    = [
@@ -591,10 +590,10 @@ include TEMPLATES_PATH.'/header.php';
   </div>
 </section>
 
-<script<?= Security::nonceAttr() ?>>window.PVS_CAREERS_I18N=<?= json_encode([
+<script type="application/json" id="pvs-careers-i18n"><?= json_encode([
   'errFormat' => $msgErr['cv_format'],
   'errSize'   => $msgErr['cv_size'],
   'sending'   => match ($curLang) { 'en' => 'Sending application…', 'it' => 'Invio candidatura…', default => 'Envoi de votre candidature…' },
-], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <script src="/assets/js/careers.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/careers.js') ?>" defer></script>
 <?php include TEMPLATES_PATH.'/footer.php'; ?>

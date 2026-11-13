@@ -24,13 +24,34 @@ final class Security
      */
     public static function nonce(): string
     {
-        return self::$nonce ??= rtrim(strtr(base64_encode(random_bytes(18)), '+/', '-_'), '=');
+        if (self::$nonce === null) {
+            self::$nonce = rtrim(strtr(base64_encode(random_bytes(18)), '+/', '-_'), '=');
+            self::emitCspHeader();
+        }
+        return self::$nonce;
     }
 
     /** Attribut HTML prêt à l'emploi : <script<?= Security::nonceAttr() ?>> */
     public static function nonceAttr(): string
     {
         return ' nonce="'.self::nonce().'"';
+    }
+
+    private static function emitCspHeader(): void
+    {
+        if (PHP_SAPI === 'cli' || headers_sent()) return;
+        $local = function_exists('pvs_is_local') && pvs_is_local();
+        if ($local) return;
+        $cfg = is_file(CONFIG_PATH.'/security.php') ? (require CONFIG_PATH.'/security.php') : [];
+        if (empty($cfg['csp']) || !is_array($cfg['csp'])) return;
+        $parts = [];
+        foreach ($cfg['csp'] as $directive => $sources) {
+            if ($directive === 'script-src' && self::$nonce !== null) {
+                $sources[] = "'nonce-".self::$nonce."'";
+            }
+            $parts[] = trim($directive.' '.implode(' ', $sources));
+        }
+        header('Content-Security-Policy: '.implode('; ', $parts));
     }
 
     public static function boot(): void
@@ -51,14 +72,7 @@ final class Security
         header('Cross-Origin-Opener-Policy: same-origin');
         header('X-Permitted-Cross-Domain-Policies: none');
         if (!empty($cfg['permissions'])) header('Permissions-Policy: '.$cfg['permissions']);
-        if (!empty($cfg['csp']) && !$local) {
-            $parts = [];
-            foreach ($cfg['csp'] as $directive => $sources) {
-                if ($directive === 'script-src') $sources[] = "'nonce-".self::nonce()."'";
-                $parts[] = trim($directive.' '.implode(' ', $sources));
-            }
-            header('Content-Security-Policy: '.implode('; ', $parts));
-        }
+        self::emitCspHeader();
         if (!empty($cfg['hsts']) && !$local && self::isHttps()) {
             header('Strict-Transport-Security: '.($cfg['hsts_value'] ?? 'max-age=31536000; includeSubDomains'));
         }

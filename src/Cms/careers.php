@@ -64,6 +64,7 @@ function careers_ensure_tables(): bool {
         slug TEXT NOT NULL UNIQUE,
         reference TEXT NOT NULL DEFAULT "",
         title TEXT NOT NULL,
+        meta_title TEXT NOT NULL DEFAULT "",
         department TEXT NOT NULL DEFAULT "Ingénierie & Tech",
         contract_type TEXT NOT NULL DEFAULT "CDI",
         location TEXT NOT NULL DEFAULT "Paris (75008)",
@@ -116,6 +117,7 @@ function careers_ensure_tables(): bool {
         `slug` VARCHAR(120) NOT NULL,
         `reference` VARCHAR(40) NOT NULL DEFAULT '',
         `title` VARCHAR(180) NOT NULL,
+        `meta_title` VARCHAR(180) NOT NULL DEFAULT '',
         `department` VARCHAR(90) NOT NULL DEFAULT 'Ingénierie & Tech',
         `contract_type` VARCHAR(60) NOT NULL DEFAULT 'CDI',
         `location` VARCHAR(120) NOT NULL DEFAULT 'Paris (75008)',
@@ -171,6 +173,21 @@ function careers_ensure_tables(): bool {
         KEY `idx_career_app_status` (`status`, `created_at`),
         KEY `idx_career_app_email` (`email`)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    }
+    // Mise à niveau douce : ajout idempotent de meta_title sur les bases existantes (A4)
+    $hasMetaCol = false;
+    if ($driver === 'sqlite') {
+      foreach ($pdo->query("PRAGMA table_info(career_offers)")->fetchAll() as $col) {
+        if (($col['name'] ?? '') === 'meta_title') { $hasMetaCol = true; break; }
+      }
+      if (!$hasMetaCol) {
+        $pdo->exec('ALTER TABLE career_offers ADD COLUMN meta_title TEXT NOT NULL DEFAULT ""');
+      }
+    } else {
+      $stCol = $pdo->query("SHOW COLUMNS FROM `career_offers` LIKE 'meta_title'");
+      if (!$stCol || !$stCol->fetch()) {
+        $pdo->exec("ALTER TABLE `career_offers` ADD COLUMN `meta_title` VARCHAR(180) NOT NULL DEFAULT '' AFTER `title`");
+      }
     }
     $ready = true;
   } catch (Throwable $e) {
@@ -320,6 +337,7 @@ function careers_normalize_offer(array $r): array {
     'slug'          => careers_clean_slug((string)($r['slug'] ?? '')),
     'reference'     => trim((string)($r['reference'] ?? '')),
     'title'         => trim((string)($r['title'] ?? '')),
+    'meta_title'    => trim((string)($r['meta_title'] ?? '')),
     'department'    => trim((string)($r['department'] ?? 'Ingénierie & Tech')),
     'contract_type' => trim((string)($r['contract_type'] ?? 'CDI')),
     'location'      => trim((string)($r['location'] ?? 'Paris (75008)')),
@@ -350,11 +368,15 @@ function careers_normalize_offer(array $r): array {
  */
 function careers_localize_offer(array $offer, ?string $lang = null): array {
   $lang = $lang ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr');
-  if ($lang === 'fr' || empty($offer['translations'][$lang]) || !is_array($offer['translations'][$lang])) {
+  if ($lang === 'fr') {
+    return $offer;
+  }
+  $offer['meta_title'] = '';
+  if (empty($offer['translations'][$lang]) || !is_array($offer['translations'][$lang])) {
     return $offer;
   }
   $tr = $offer['translations'][$lang];
-  foreach (['title', 'department', 'contract_type', 'location', 'remote_policy', 'work_hours', 'salary', 'experience', 'summary', 'description'] as $field) {
+  foreach (['title', 'meta_title', 'department', 'contract_type', 'location', 'remote_policy', 'work_hours', 'salary', 'experience', 'summary', 'description'] as $field) {
     if (!empty($tr[$field]) && is_string($tr[$field]) && trim($tr[$field]) !== '') {
       $offer[$field] = trim($tr[$field]);
     }
@@ -451,6 +473,72 @@ function careers_offers_published(?string $lang = null): array {
   return array_map(static fn(array $o) => careers_localize_offer($o, $lang), $published);
 }
 
+/**
+ * Calcule le <title> SEO d'une offre d'emploi (/carrieres/{slug}) en <= 60 caractères sans couper de mot :
+ * - Si meta_title est renseigné dans /admin/careers.php : utilisé tel quel.
+ * - Sinon : "{Poste} (H/F) à Paris 8e | Prime Vision" (FR) / "{Role} (M/F) in Paris | Prime Vision" (EN),
+ *   en raccourcissant {Poste} aux frontières de mots si nécessaire.
+ * @param array<string,mixed> $offer
+ */
+function careers_seo_title(array $offer, ?string $lang = null): string {
+  $custom = trim((string)($offer['meta_title'] ?? ''));
+  if ($custom !== '') {
+    return $custom;
+  }
+
+  $lang = $lang ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr');
+  $suffix = match ($lang) {
+    'en'    => ' (M/F) in Paris | Prime Vision',
+    'it'    => ' (M/F) a Parigi | Prime Vision',
+    default => ' (H/F) à Paris 8e | Prime Vision',
+  };
+
+  $rawRole = trim((string)($offer['title'] ?? ''));
+  $rawRole = (string)preg_replace('/\s*\((?:H\s*\/\s*F|F\s*\/\s*H|M\s*\/\s*F|F\s*\/\s*M)\)\s*$/iu', '', $rawRole);
+  $rawRole = (string)preg_replace('/\s*[\/—–-]\s*/u', ' ', $rawRole);
+  $rawRole = trim((string)preg_replace('/\s+/u', ' ', $rawRole));
+  if ($rawRole === '') {
+    return match ($lang) {
+      'en'    => 'Career Opportunity (M/F) in Paris | Prime Vision',
+      'it'    => 'Offerta di lavoro (M/F) a Parigi | Prime Vision',
+      default => 'Offre d’emploi (H/F) à Paris 8e | Prime Vision',
+    };
+  }
+
+  $budget = 60 - mb_strlen($suffix, 'UTF-8');
+  if (mb_strlen($rawRole, 'UTF-8') <= $budget) {
+    return $rawRole.$suffix;
+  }
+
+  $words = preg_split('/\s+/u', $rawRole) ?: [];
+  $stopWords = ['de', 'du', 'des', 'et', '&', 'à', 'au', 'aux', 'en', 'pour', 'sur', 'la', 'le', 'les', 'of', 'and', 'for', 'in', 'di', 'e', 'per', 'full', 'chargé', 'senior'];
+  $acc = '';
+  foreach ($words as $w) {
+    $cand = $acc === '' ? $w : $acc.' '.$w;
+    if (mb_strlen($cand, 'UTF-8') <= $budget) {
+      $acc = $cand;
+    } else {
+      break;
+    }
+  }
+  if ($acc === '') {
+    $acc = mb_substr($words[0] ?? 'Poste', 0, $budget, 'UTF-8');
+  }
+  while ($acc !== '') {
+    $parts = preg_split('/\s+/u', $acc) ?: [];
+    $last  = mb_strtolower((string)end($parts), 'UTF-8');
+    $last  = trim($last, " ,;:–—-·|&/");
+    if (count($parts) > 1 && ($last === '' || in_array($last, $stopWords, true))) {
+      array_pop($parts);
+      $acc = implode(' ', $parts);
+    } else {
+      break;
+    }
+  }
+  $acc = rtrim($acc, " ,;:–—-·|&/'’");
+  return $acc.$suffix;
+}
+
 /** @return ?array<string,mixed> */
 function careers_offer_find(string $slug, bool $onlyPublished = false, ?string $lang = null): ?array {
   careers_ensure_seeded();
@@ -498,30 +586,30 @@ function careers_offer_save(array $input, string $originalSlug = ''): bool {
       if ($existingId > 0) {
         $nowExpr = $driver === 'sqlite' ? "datetime('now')" : 'NOW()';
         $st = $pdo->prepare("UPDATE career_offers SET
-          slug = ?, reference = ?, title = ?, department = ?, contract_type = ?,
+          slug = ?, reference = ?, title = ?, meta_title = ?, department = ?, contract_type = ?,
           location = ?, remote_policy = ?, work_hours = ?, salary = ?, experience = ?,
           skills = ?, summary = ?, description = ?, missions_json = ?, profile_json = ?,
           benefits_json = ?, translations_json = ?, is_featured = ?, status = ?,
           published_at = ?, updated_at = $nowExpr
           WHERE id = ?");
         $st->execute([
-          $norm['slug'], $norm['reference'], $norm['title'], $norm['department'], $norm['contract_type'],
+          $norm['slug'], $norm['reference'], $norm['title'], $norm['meta_title'], $norm['department'], $norm['contract_type'],
           $norm['location'], $norm['remote_policy'], $norm['work_hours'], $norm['salary'], $norm['experience'],
           $norm['skills'], $norm['summary'], $norm['description'], $missionsJson, $profileJson,
           $benefitsJson, $translationsJson, $norm['is_featured'] ? 1 : 0, $norm['status'],
           $norm['published_at'], $existingId,
         ]);
       } else {
-        $isSeed = !empty($raw['_seed']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$norm['published_at']);
+        $isSeed = !empty($input['_seed']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$norm['published_at']);
         $initTs = $isSeed ? ($norm['published_at'].' 09:00:00') : date('Y-m-d H:i:s');
         $st = $pdo->prepare('INSERT INTO career_offers (
-          slug, reference, title, department, contract_type, location, remote_policy,
+          slug, reference, title, meta_title, department, contract_type, location, remote_policy,
           work_hours, salary, experience, skills, summary, description,
           missions_json, profile_json, benefits_json, translations_json,
           is_featured, status, published_at, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
         $st->execute([
-          $norm['slug'], $norm['reference'], $norm['title'], $norm['department'], $norm['contract_type'],
+          $norm['slug'], $norm['reference'], $norm['title'], $norm['meta_title'], $norm['department'], $norm['contract_type'],
           $norm['location'], $norm['remote_policy'], $norm['work_hours'], $norm['salary'], $norm['experience'],
           $norm['skills'], $norm['summary'], $norm['description'],
           $missionsJson, $profileJson, $benefitsJson, $translationsJson,
@@ -529,6 +617,7 @@ function careers_offer_save(array $input, string $originalSlug = ''): bool {
           $initTs, $initTs,
         ]);
       }
+      if (class_exists('HttpCache')) HttpCache::purge();
       return true;
     } catch (Throwable $e) {
       error_log('[PVS Careers Offer Save] '.$e->getMessage());
@@ -543,10 +632,12 @@ function careers_offer_save(array $input, string $originalSlug = ''): bool {
   if ($norm['id'] <= 0) {
     $norm['id'] = (int)( hexdec(substr(md5($norm['slug']), 0, 7)) );
   }
-  $isSeedJson = !empty($raw['_seed']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$norm['published_at']);
+  $isSeedJson = !empty($input['_seed']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$norm['published_at']);
   $norm['updated_at'] = $isSeedJson ? ($norm['published_at'].' 09:00:00') : date('Y-m-d H:i:s');
   $json = json_encode($norm, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-  return $json !== false && file_put_contents($dir.'/'.$norm['slug'].'.json', $json, LOCK_EX) !== false;
+  $ok   = $json !== false && file_put_contents($dir.'/'.$norm['slug'].'.json', $json, LOCK_EX) !== false;
+  if ($ok && class_exists('HttpCache')) HttpCache::purge();
+  return $ok;
 }
 
 function careers_offer_delete(string $slug): bool {
@@ -556,7 +647,9 @@ function careers_offer_delete(string $slug): bool {
   if (careers_ensure_tables()) {
     try {
       $st = cms_db()->prepare('DELETE FROM career_offers WHERE slug = ?');
-      return $st->execute([$slug]);
+      $ok = $st->execute([$slug]);
+      if ($ok && class_exists('HttpCache')) HttpCache::purge();
+      return $ok;
     } catch (Throwable $e) {
       error_log('[PVS Careers Offer Delete] '.$e->getMessage());
       return false;
@@ -564,7 +657,9 @@ function careers_offer_delete(string $slug): bool {
   }
 
   $path = careers_storage_dir('offers').'/'.$slug.'.json';
-  return !is_file($path) || @unlink($path);
+  $ok   = !is_file($path) || @unlink($path);
+  if ($ok && class_exists('HttpCache')) HttpCache::purge();
+  return $ok;
 }
 
 // =========================================================================

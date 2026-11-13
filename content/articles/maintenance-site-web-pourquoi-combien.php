@@ -50,7 +50,7 @@ return [
 <li><strong><?= $o[0] ?></strong> : à partir de <strong><?= euro($o[1]) ?><?= $tarifs['maint'][0] ?> HT</strong><?= $o[2] ? ', délai indicatif de '.$o[2] : '' ?>. <?= implode(', ', array_map(fn($p) => lcfirst($p), $o[3])) ?>.</li>
 <?php endforeach; ?>
 </ul>
-<p>Détail : <a href="/<?= $slugs['maint'] ?>">maintenance de site web</a>.</p>
+<p>Comparez le contenu de chaque formule sur notre page <a href="/<?= $slugs['maint'] ?>">maintenance de site internet et sécurité</a>, consultez l’ensemble de nos <a href="/tarifs#maint">forfaits mensuels de maintenance</a> ou <a href="/contact?service=maint">demandez un diagnostic préalable de votre site existant</a>.</p>
 
 <h2>Forfait mensuel ou intervention à la demande ?</h2>
 <p>L’intervention à la demande semble moins chère, mais vous ne payez qu’une fois le problème survenu, souvent dans l’urgence. Le forfait mensuel prévient les problèmes et vous donne un interlocuteur identifié. Pour un site qui apporte des demandes ou des ventes, c’est généralement le choix le plus sûr.</p>

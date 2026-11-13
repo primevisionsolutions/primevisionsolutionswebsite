@@ -138,20 +138,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $existing = $origSlug !== '' ? careers_offer_raw_find($origSlug) : careers_offer_raw_find($slugIn);
     $translations = is_array($existing['translations'] ?? null) ? $existing['translations'] : [];
     foreach (['en', 'it'] as $trLang) {
-      $trTitle = trim((string)($_POST['tr_title_'.$trLang] ?? ''));
-      $trDept  = trim((string)($_POST['tr_dept_'.$trLang] ?? ''));
-      $trLoc   = trim((string)($_POST['tr_loc_'.$trLang] ?? ''));
-      $trRem   = trim((string)($_POST['tr_rem_'.$trLang] ?? ''));
-      $trSal   = trim((string)($_POST['tr_sal_'.$trLang] ?? ''));
-      $trSum   = trim((string)($_POST['tr_sum_'.$trLang] ?? ''));
-      $trDesc  = clean_html((string)($_POST['tr_desc_'.$trLang] ?? ''));
-      $trMiss  = careers_parse_lines((string)($_POST['tr_miss_'.$trLang] ?? ''));
-      $trProf  = careers_parse_lines((string)($_POST['tr_prof_'.$trLang] ?? ''));
-      $trBen   = careers_parse_lines((string)($_POST['tr_ben_'.$trLang] ?? ''));
+      $trTitle     = trim((string)($_POST['tr_title_'.$trLang] ?? ''));
+      $trMetaTitle = trim((string)($_POST['tr_meta_title_'.$trLang] ?? ''));
+      $trDept      = trim((string)($_POST['tr_dept_'.$trLang] ?? ''));
+      $trLoc       = trim((string)($_POST['tr_loc_'.$trLang] ?? ''));
+      $trRem       = trim((string)($_POST['tr_rem_'.$trLang] ?? ''));
+      $trSal       = trim((string)($_POST['tr_sal_'.$trLang] ?? ''));
+      $trSum       = trim((string)($_POST['tr_sum_'.$trLang] ?? ''));
+      $trDesc      = clean_html((string)($_POST['tr_desc_'.$trLang] ?? ''));
+      $trMiss      = careers_parse_lines((string)($_POST['tr_miss_'.$trLang] ?? ''));
+      $trProf      = careers_parse_lines((string)($_POST['tr_prof_'.$trLang] ?? ''));
+      $trBen       = careers_parse_lines((string)($_POST['tr_ben_'.$trLang] ?? ''));
 
-      if ($trTitle !== '' || $trSum !== '' || $trDesc !== '' || $trMiss) {
+      if ($trTitle !== '' || $trMetaTitle !== '' || $trSum !== '' || $trDesc !== '' || $trMiss) {
         $translations[$trLang] = array_merge($translations[$trLang] ?? [], [
           'title'         => $trTitle,
+          'meta_title'    => $trMetaTitle,
           'department'    => $trDept,
           'location'      => $trLoc,
           'remote_policy' => $trRem,
@@ -169,6 +171,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
       'slug'          => $slugIn,
       'reference'     => trim((string)($_POST['reference'] ?? '')),
       'title'         => $titleIn,
+      'meta_title'    => trim((string)($_POST['meta_title'] ?? '')),
       'department'    => trim((string)($_POST['department'] ?? 'Ingénierie & Tech')),
       'contract_type' => trim((string)($_POST['contract_type'] ?? 'CDI')),
       'location'      => trim((string)($_POST['location'] ?? 'Paris (75008)')),
@@ -333,6 +336,12 @@ head(
         </div>
       </div>
 
+      <label>Titre Google SEO (&lt;title&gt;) <small class="mut">(60 caractères max conseillés — généré automatiquement au format « {Poste} (H/F) à Paris 8e | Prime Vision » si vide)</small>
+        <input type="text" name="meta_title" maxlength="120"
+               placeholder="<?= h(careers_seo_title(array_merge($editOffer, ['meta_title' => '']), 'fr')) ?>"
+               value="<?= h((string)($editOffer['meta_title'] ?? '')) ?>">
+      </label>
+
       <div class="row">
         <div>
           <label>Pôle / Département
@@ -468,6 +477,9 @@ head(
               </label>
             </div>
           </div>
+          <label>Titre SEO traduit (&lt;title&gt; <?= strtoupper($trCode) ?>, optionnel)
+            <input type="text" name="tr_meta_title_<?= $trCode ?>" maxlength="120" value="<?= h((string)($trCur['meta_title'] ?? '')) ?>">
+          </label>
           <div class="row">
             <div>
               <label>Lieu traduit

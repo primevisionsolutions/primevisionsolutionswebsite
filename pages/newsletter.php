@@ -22,6 +22,13 @@ $respond = function (bool $ok, string $msg, int $code = 200) use ($json): never 
   header('Location: '.PVS_BASE.'/newsletter', true, 303); exit;
 };
 
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['a'] ?? '') === 'csrf') {
+  $_SESSION['nl_t'] ??= bin2hex(random_bytes(16));
+  header('Content-Type: application/json; charset=utf-8');
+  echo json_encode(['ok' => true, 'csrf' => $_SESSION['nl_t']], JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
   $post = fn(string $k): string => isset($_POST[$k]) && is_scalar($_POST[$k]) ? trim((string)$_POST[$k]) : '';
   if (empty($_SESSION['nl_t']) || !hash_equals((string)$_SESSION['nl_t'], $post('t'))) {

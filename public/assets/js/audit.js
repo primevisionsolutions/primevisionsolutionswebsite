@@ -14,11 +14,7 @@
   const simBaseHref  = simBaseEl ? simBaseEl.getAttribute('href') : '/simulateur';
   const appPrefix    = simBaseHref.replace(/\/simulateur(?:\?.*)?$/, '');
   const leadEndpoint = appPrefix + '/audit-lead';
-  const withLang     = (path) => {
-    const clean = String(path || '');
-    if (lg === 'fr' || !clean || clean.includes('lang=')) return clean;
-    return clean + (clean.includes('?') ? '&' : '?') + 'lang=' + encodeURIComponent(lg);
-  };
+  const withLang     = (path) => String(path || '');
 
   const urlInput   = document.getElementById('aud-url');
   const submitBtn  = document.getElementById('aud-submit');

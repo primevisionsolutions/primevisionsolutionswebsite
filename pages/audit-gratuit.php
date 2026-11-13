@@ -43,18 +43,32 @@ $auditFaq = match ($audLang) {
 };
 
 $siteUrl = 'https://primevisionsolutions.fr';
-$extraSchema = [
-  '@type'               => 'WebApplication',
-  '@id'                 => pvs_canonical_for_lang($siteUrl.'/audit-gratuit').'#app',
-  'name'                => $audL('Outil d’Audit Gratuit de Site Web — Prime Vision Solutions', 'Free Website & SEO Audit Tool — Prime Vision Solutions', 'Strumento di Audit Gratuito Sito Web & SEO — Prime Vision Solutions'),
-  'url'                 => pvs_canonical_for_lang($siteUrl.'/audit-gratuit'),
-  'applicationCategory' => 'BusinessApplication',
-  'operatingSystem'     => 'All',
-  'inLanguage'          => match ($audLang) { 'en' => 'en', 'it' => 'it-IT', default => 'fr-FR' },
-  'offers'              => [
-    '@type'         => 'Offer',
-    'price'         => '0',
-    'priceCurrency' => 'EUR',
+$extraSchemas = [
+  [
+    '@type'               => 'WebApplication',
+    '@id'                 => pvs_canonical_for_lang($siteUrl.'/audit-gratuit').'#app',
+    'name'                => $audL('Outil d’Audit Gratuit de Site Web — Prime Vision Solutions', 'Free Website & SEO Audit Tool — Prime Vision Solutions', 'Strumento di Audit Gratuito Sito Web & SEO — Prime Vision Solutions'),
+    'url'                 => pvs_canonical_for_lang($siteUrl.'/audit-gratuit'),
+    'applicationCategory' => 'BusinessApplication',
+    'operatingSystem'     => 'All',
+    'inLanguage'          => match ($audLang) { 'en' => 'en', 'it' => 'it-IT', default => 'fr-FR' },
+    'offers'              => [
+      '@type'         => 'Offer',
+      'price'         => '0',
+      'priceCurrency' => 'EUR',
+    ],
+  ],
+  [
+    '@type'      => 'FAQPage',
+    '@id'        => pvs_canonical_for_lang($siteUrl.'/audit-gratuit').'#faq',
+    'mainEntity' => array_map(
+      static fn(array $qa): array => [
+        '@type'          => 'Question',
+        'name'           => $qa[0],
+        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $qa[1]],
+      ],
+      $auditFaq
+    ),
   ],
 ];
 
@@ -388,6 +402,36 @@ include TEMPLATES_PATH.'/header.php';
     </div>
   </div>
 </section>
+
+<?php if ($audLang === 'fr' && !empty(pvs_trust_settings()['show_seo_editorial_blocks'])): ?>
+<section class="band" id="comprendre-audit">
+  <div class="wrap" style="max-width:920px">
+    <h2 data-r>Comment fonctionne notre audit gratuit de site internet et comment exploiter vos résultats</h2>
+    <p class="lead" data-r style="--i:1">Réaliser l’audit gratuit de votre site internet vous donne en quelques secondes une photographie objective de ce que voient réellement Google, les moteurs conversationnels et vos visiteurs sur smartphone comme sur ordinateur.</p>
+
+    <div style="max-width:680px;margin:1.75rem auto 2rem" data-r>
+      <?= vis('web', 'illus', 'Diagnostic technique issu d’un audit gratuit de site internet : SEO, performance, sécurité HTTPS et mobile') ?>
+    </div>
+
+    <h3 data-r>Ce que vérifie l’outil en direct sur vos pages</h3>
+    <p data-r>Lorsque vous saisissez une adresse web, notre analyseur interroge votre serveur en temps réel afin de contrôler quatre dimensions complémentaires qui influencent directement votre visibilité et vos prises de contact :</p>
+    <ul class="checks" data-r>
+      <li><strong>Référencement naturel (SEO) :</strong> présence et longueur de la balise <code>&lt;title&gt;</code> et de la méta-description, unicité du titre principal <code>&lt;h1&gt;</code>, cohérence de la hiérarchie <code>&lt;h2&gt;</code>-<code>&lt;h3&gt;</code>, balise canonique auto-référente, données structurées Schema.org (JSON-LD) et déclaration du plan du site XML.</li>
+      <li><strong>Performance serveur et vitesse d’affichage :</strong> mesure du temps de réponse initial (TTFB), activation de la compression HTTP (Gzip ou Brotli), maîtrise du poids du code HTML, utilisation de formats d’images modernes (WebP ou AVIF) avec dimensions explicites et chargement différé des scripts non critiques.</li>
+      <li><strong>Sécurité HTTPS et conformité RGPD :</strong> validité du certificat TLS, redirection automatique du trafic non chiffré vers HTTPS, présence des en-têtes de protection (HSTS, Content-Security-Policy, X-Content-Type-Options) et accessibilité des mentions légales comme de la politique de confidentialité.</li>
+      <li><strong>Adaptation mobile et conversion commerciale :</strong> configuration de la balise viewport sur smartphone, textes alternatifs sur les visuels métiers, repères sémantiques d’accessibilité et clarté des appels à l’action (formulaire de devis, téléphone cliquable, accueil conversationnel).</li>
+    </ul>
+
+    <h3 data-r style="margin-top:1.75rem">Comment lire votre note sur 100 et prioriser vos actions</h3>
+    <p data-r>Le score global sur 100 synthétise les points validés, les avertissements à surveiller et les blocages critiques. Un résultat supérieur à <strong>80/100</strong> confirme que vos fondations techniques sont saines : vos efforts peuvent alors se concentrer sur l’enrichissement éditorial de vos pages métiers et le maillage interne. Entre <strong>55 et 79/100</strong>, votre site subit généralement des freins ciblés — images non compressées, balises SEO tronquées dans Google, absence de cache HTTP ou en-têtes de sécurité incomplets — qui peuvent être corrigés rapidement sans refonte intégrale.</p>
+    <p data-r>En dessous de <strong>55/100</strong>, plusieurs signaux fondamentaux pénalisent à la fois votre positionnement organique et la confiance des visiteurs mobiles : temps d’attente excessif, affichage décalé sur téléphone, absence de HTTPS strict ou structure HTML obsolète. Dans tous les cas, commencez toujours par traiter les alertes classées « Critiques » en haut de votre rapport PDF, car ce sont elles qui produisent le gain le plus immédiat.</p>
+
+    <h3 data-r style="margin-top:1.75rem">Quelles suites concrètes donner après votre diagnostic ?</h3>
+    <p data-r>Si votre site repose sur une base saine mais présente des vulnérabilités, des lenteurs serveur ou des réglages SEO perfectibles, la mise en place d’un suivi régulier via notre service de <a href="/maintenance-site-web">maintenance de site internet et sécurité</a> (dès 49 € HT/mois sans engagement) permet de corriger durablement les points techniques, d’automatiser vos sauvegardes et de surveiller votre disponibilité 24h/24.</p>
+    <p data-r>Si l’analyse révèle au contraire une architecture vieillissante ou un parcours commercial qui ne convertit plus, échangez directement avec notre équipe depuis la page <a href="/contact">contact et demande de devis</a> : nous relisons gratuitement votre rapport d’audit avec vous et vous proposons, sans engagement, un plan d’action chiffré par ordre de priorité.</p>
+  </div>
+</section>
+<?php endif; ?>
 
 <section class="band soft" id="faq">
   <div class="wrap" style="max-width:860px">

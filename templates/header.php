@@ -1,4 +1,4 @@
-<?php pvs_session_start();
+<?php
 require_once SRC_PATH.'/Admin/users.php';
 $pubAdm = pvs_public_admin();
 $curLang = pvs_current_lang();
@@ -197,9 +197,12 @@ try {
     'description' => $seoDescription,
     'inLanguage'  => $schemaLang,
     'isPartOf'    => ['@id' => $webId],
-    'about'       => ['@id' => $orgId],
+    'about'       => $webMainEntity ?? ['@id' => $orgId],
     'publisher'   => ['@id' => $orgId],
   ];
+  if (isset($webMainEntity) && is_array($webMainEntity)) {
+    $webSchema['mainEntity'] = $webMainEntity;
+  }
   $graph = [
     $schema,
     ['@type' => 'WebSite', '@id' => $webId, 'url' => pvs_canonical_for_lang($siteUrl.'/', $curLang), 'name' => SITE, 'inLanguage' => $schemaLang, 'publisher' => ['@id' => $orgId]],
@@ -286,7 +289,7 @@ $cssFiles = array_values(array_unique($cssFiles));
 <?php foreach ($cssFiles as $cssRel): $cssDisk = PUBLIC_PATH.$cssRel; if (!is_file($cssDisk)) continue; ?>
 <link rel="stylesheet" href="<?= e($cssRel) ?>?v=<?= filemtime($cssDisk) ?>">
 <?php endforeach; ?>
-<script<?= Security::nonceAttr() ?>>document.documentElement.classList.add('js')</script>
+<script src="/assets/js/head-init.js?v=<?= filemtime(PUBLIC_PATH.'/assets/js/head-init.js') ?>"></script>
 </head>
 <body>
 <a class="skip" href="#main"><?= e(t('nav.skip', 'Aller au contenu')) ?></a>

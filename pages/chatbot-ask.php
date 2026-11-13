@@ -16,6 +16,12 @@ function pvs_ask_reply(int $status, array $data): never {
 }
 
 $askLang = pvs_current_lang();
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['a'] ?? '') === 'csrf') {
+  if (empty($_SESSION['pvs_chat_csrf'])) {
+    $_SESSION['pvs_chat_csrf'] = bin2hex(random_bytes(32));
+  }
+  pvs_ask_reply(200, ['ok' => true, 'csrf' => (string)$_SESSION['pvs_chat_csrf']]);
+}
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   pvs_ask_reply(405, ['ok' => false, 'message' => match ($askLang) { 'en' => 'Method not allowed.', 'it' => 'Metodo non consentito.', default => 'Méthode non autorisée.' }]);
 }

@@ -2,7 +2,7 @@
 // Article de blog. Les prix « Prime Vision » sont lus dans config.php : ils restent donc identiques à ceux de /tarifs.
 return [
   'slug'     => 'chatbot-ia-automatisation-pme',
-  'title'    => 'Chatbot IA et automatisation pour PME : le guide | Prime Vision',
+  'title'    => 'Chatbot IA et automatisation PME : le guide | Prime Vision',
   'h1'       => 'Chatbot IA et automatisation : que peut faire l’IA pour votre PME ?',
   'short'    => 'Chatbot IA et automatisation pour PME',
   'desc'     => 'Chatbot IA pour votre site, automatisation des tâches répétitives : cas d’usage, limites, coût et façon de démarrer pour une TPE ou une PME en France.',
@@ -54,7 +54,7 @@ return [
 <li><strong><?= $o[0] ?></strong> : à partir de <strong><?= euro($o[1]) ?><?= $tarifs['ai'][0] ?> HT</strong><?= $o[2] ? ', délai indicatif de '.$o[2] : '' ?>. <?= implode(', ', array_map(fn($p) => lcfirst($p), $o[3])) ?>.</li>
 <?php endforeach; ?>
 </ul>
-<p>Un devis écrit fixe le prix exact, sans engagement. Pour le détail de l’offre, consultez notre page <a href="/<?= $slugs['ai'] ?>">chatbot IA et automatisation</a>.</p>
+<p>Un devis écrit fixe le prix exact, sans engagement. Retrouvez les livrables de chaque formule sur notre page <a href="/<?= $slugs['ai'] ?>">chatbot IA et automatisation pour entreprise</a>, testez un cas concret sur notre <a href="/demo-ia">démonstration d’assistant IA</a>, consultez nos <a href="/tarifs#ai">tarifs d’automatisation et d’IA</a> ou <a href="/contact?service=ai">présentez-nous vos cas d’usage récurrents</a>.</p>
 
 <h2>Comment démarrer sans prendre de risque</h2>
 <ol>

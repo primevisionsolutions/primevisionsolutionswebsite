@@ -299,6 +299,13 @@ include TEMPLATES_PATH.'/header.php'; ?>
       <div class="actions">
         <a class="btn alt" href="/contact"><?= e(t('trf.faq.btn', 'Nous poser une question')) ?></a>
       </div>
+      <div style="margin-top:1.5rem;border-radius:14px;overflow:hidden">
+        <?= photo('tarifs', match ($trfLang) {
+          'en' => 'Transparent starting price grid for website creation, custom apps and AI',
+          'it' => 'Griglia prezzi trasparente per creazione siti web, applicazioni e IA',
+          default => 'Grille des tarifs de création de site internet, d’application sur mesure et de maintenance',
+        }, 'illus') ?>
+      </div>
     </div>
     <div class="faq trf-faq" data-r style="--i:1">
       <?php foreach ($pricingFaq as $qi => [$qq, $qa]): ?>

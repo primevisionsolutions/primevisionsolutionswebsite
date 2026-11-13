@@ -1,6 +1,9 @@
 <?php
-pvs_session_start();
-if (empty($_SESSION['pvs_chat_csrf'])) $_SESSION['pvs_chat_csrf'] = bin2hex(random_bytes(32));
+$chatCsrf = '';
+if (session_status() === PHP_SESSION_ACTIVE) {
+  if (empty($_SESSION['pvs_chat_csrf'])) $_SESSION['pvs_chat_csrf'] = bin2hex(random_bytes(32));
+  $chatCsrf = (string)$_SESSION['pvs_chat_csrf'];
+}
 
 $chatLang = pvs_current_lang();
 $chatHtSfx = t('ct.s1.ht', match ($chatLang) { 'en' => 'ex-VAT', 'it' => 'IVA escl.', default => 'HT' });
@@ -184,7 +187,7 @@ $chatI18n = match ($chatLang) {
   ],
 };
 ?>
-<aside class="pvs-chat" id="pvs-chat" data-pvs-chatbot data-endpoint="/chatbot-lead" data-csrf="<?= e($_SESSION['pvs_chat_csrf']) ?>" aria-label="<?= match ($chatLang) { 'en' => 'Prime Vision Solutions Assistant', 'it' => 'Assistente Prime Vision Solutions', default => 'Assistant Prime Vision Solutions' } ?>">
+<aside class="pvs-chat" id="pvs-chat" data-pvs-chatbot data-endpoint="/chatbot-lead" data-csrf="<?= e($chatCsrf) ?>" aria-label="<?= match ($chatLang) { 'en' => 'Prime Vision Solutions Assistant', 'it' => 'Assistente Prime Vision Solutions', default => 'Assistant Prime Vision Solutions' } ?>">
   <div class="pvs-chat-teaser" data-chat-teaser hidden>
     <button type="button" class="pvs-chat-teaser-body" data-chat-teaser-open>
       <span class="pvs-chat-teaser-dot" aria-hidden="true"></span>

@@ -68,7 +68,7 @@ return [
 
 <h2>Faut-il optimiser l’existant ou repartir sur des bases saines ?</h2>
 <ul>
-  <li><strong>Score global supérieur à 65 / 100</strong> : une intervention ciblée (compression média, nettoyage des balises SEO, ajustement UX — audit accompagné dès <?= $uxAudit ?> HT) produit un retour sur investissement très rapide.</li>
+  <li><strong>Score global supérieur à 65 / 100</strong> : une intervention ciblée (compression média, nettoyage des balises SEO, ajustement UX — audit accompagné dès <?= $uxAudit ?> HT, voir l’ensemble de nos <a href="/tarifs">tarifs d’intervention web et UX</a>) produit un retour sur investissement très rapide.</li>
   <li><strong>Socle obsolète, lent et non évolutif</strong> : repartir sur une <a href="/<?= $slugs['web'] ?>">création de site internet professionnel</a> moderne et légère (à partir de <?= $webPro ?> HT en formule Professionnel) coûte souvent moins cher que d’empiler des correctifs sur un thème vieillissant. Vous pouvez même prévisualiser votre future direction artistique sur notre <a href="/configurateur-style">configurateur de style web</a>.</li>
 </ul>
 

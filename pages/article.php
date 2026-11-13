@@ -158,15 +158,65 @@ if (!empty($a['img'])) {
   }
 }
 
+$pubDate = (string)$a['date'];
+$modDate = '';
+foreach ([(string)($a['updated_at'] ?? ''), (string)($a['updated'] ?? ''), (string)($a['_updated_at'] ?? ''), $pubDate] as $__candDate) {
+  if ($__candDate !== '' && preg_match('/^(\d{4}-\d{2}-\d{2})/', trim($__candDate), $__dm)) {
+    $modDate = $__dm[1];
+    break;
+  }
+}
+if ($modDate === '' || strcmp($modDate, $pubDate) < 0) $modDate = $pubDate;
+HttpCache::hintLastModified($modDate, $pubDate);
+
+$authorObj   = !empty($a['author']) ? pvs_author_public_find((string)$a['author'], $curLang) : null;
+$reviewerObj = !empty($a['reviewed_by']) ? pvs_author_public_find((string)$a['reviewed_by'], $curLang) : null;
+
+$schemaAuthor = ['@id' => $siteUrl.'/#organization'];
+if ($authorObj !== null) {
+  $authorUrl    = $siteUrl.'/equipe/'.$authorObj['slug'];
+  $schemaAuthor = [
+    '@type'    => 'Person',
+    '@id'      => $authorUrl.'#person',
+    'name'     => $authorObj['name'],
+    'url'      => $authorUrl,
+    'worksFor' => ['@id' => $siteUrl.'/#organization'],
+  ];
+  if ($authorObj['role'] !== '')     $schemaAuthor['jobTitle'] = $authorObj['role'];
+  if ($authorObj['linkedin'] !== '') $schemaAuthor['sameAs']   = [$authorObj['linkedin']];
+  $authorPhotoRel = pvs_author_photo_url((string)($authorObj['photo'] ?? ''));
+  if ($authorPhotoRel !== '')        $schemaAuthor['image']    = $siteUrl.$authorPhotoRel;
+}
+
 $extraSchema = [
-  '@type'=>'BlogPosting', '@id'=>$canonical.'#article', 'headline'=>$a['h1'], 'description'=>$desc,
-  'datePublished'=>$a['date'], 'dateModified'=>$a['updated'] ?? $a['date'], 'inLanguage'=>pvs_bcp47_lang($artLang),
-  'mainEntityOfPage'=>['@id'=>$canonical.'#webpage'], 'url'=>$canonical,
-  'image'=>$artImgUrl,
-  'author'=>['@id'=>$siteUrl.'/#organization'], 'publisher'=>['@id'=>$siteUrl.'/#organization'],
-  'articleSection'=>$a['cat'], 'keywords'=>implode(', ', $a['keywords'] ?? []),
+  '@type'            => 'BlogPosting',
+  '@id'              => $canonical.'#article',
+  'headline'         => $a['h1'],
+  'description'      => $desc,
+  'datePublished'    => $pubDate,
+  'dateModified'     => $modDate,
+  'inLanguage'       => pvs_bcp47_lang($artLang),
+  'mainEntityOfPage' => ['@id' => $canonical.'#webpage'],
+  'url'              => $canonical,
+  'image'            => $artImgUrl,
+  'author'           => $schemaAuthor,
+  'publisher'        => ['@id' => $siteUrl.'/#organization'],
+  'articleSection'   => $a['cat'],
+  'keywords'         => implode(', ', $a['keywords'] ?? []),
 ];
-$pubDate = $a['date']; $modDate = $a['updated'] ?? $a['date'];
+if ($reviewerObj !== null) {
+  $revUrl = $siteUrl.'/equipe/'.$reviewerObj['slug'];
+  $revNode = [
+    '@type'    => 'Person',
+    '@id'      => $revUrl.'#person',
+    'name'     => $reviewerObj['name'],
+    'url'      => $revUrl,
+    'worksFor' => ['@id' => $siteUrl.'/#organization'],
+  ];
+  if ($reviewerObj['role'] !== '')     $revNode['jobTitle'] = $reviewerObj['role'];
+  if ($reviewerObj['linkedin'] !== '') $revNode['sameAs']   = [$reviewerObj['linkedin']];
+  $extraSchema['reviewedBy'] = $revNode;
+}
 $extraCss = ['/assets/css/share.css'];
 
 // Partage : liens directs vers les réseaux (aucun script ni cookie tiers).
@@ -199,7 +249,28 @@ include TEMPLATES_PATH.'/header.php'; ?>
 <?php endif; ?>
 <section class="band dark center" style="padding-bottom:3.5rem"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
 <div class="wrap" style="position:relative"><p class="post-meta center-meta" data-r><span class="post-cat"><?= e($a['cat']) ?></span><time datetime="<?= e($a['date']) ?>"><?= e(blog_date($a['date'])) ?></time><span><?= $minutes ?> <?= e(t('blg.read_min', 'min de lecture')) ?></span></p>
-<h1 class="post-h1" data-r style="--i:1"><?= e($a['h1']) ?></h1><p class="lead" data-r style="--i:2"><?= e($desc) ?></p></div></section>
+<h1 class="post-h1" data-r style="--i:1"><?= e($a['h1']) ?></h1><p class="lead" data-r style="--i:2"><?= e($desc) ?></p>
+<?php if ($authorObj !== null):
+  $byLbl  = match ($curLang) { 'en' => 'By', 'it' => 'Di', default => 'Par' };
+  $pubLbl = match ($curLang) { 'en' => 'Published on', 'it' => 'Pubblicato il', default => 'Publié le' };
+  $updLbl = match ($curLang) { 'en' => 'Updated on', 'it' => 'Aggiornato il', default => 'Mis à jour le' };
+  $revLbl = match ($curLang) { 'en' => 'Reviewed by', 'it' => 'Revisionato da', default => 'Relu par' };
+?>
+<p class="pvs-byline" data-r style="--i:2.5">
+  <span><?= e($byLbl) ?> <a href="/equipe/<?= e($authorObj['slug']) ?>"><?= e($authorObj['name']) ?></a><?= $authorObj['role'] !== '' ? ', '.e($authorObj['role']) : '' ?></span>
+  <span class="pvs-byline-sep" aria-hidden="true">·</span>
+  <span><?= e($pubLbl) ?> <time datetime="<?= e($pubDate) ?>"><?= e(blog_date($pubDate, $curLang)) ?></time></span>
+  <?php if ($modDate !== $pubDate): ?>
+    <span class="pvs-byline-sep" aria-hidden="true">·</span>
+    <span><?= e($updLbl) ?> <time datetime="<?= e($modDate) ?>"><?= e(blog_date($modDate, $curLang)) ?></time></span>
+  <?php endif; ?>
+  <?php if ($reviewerObj !== null): ?>
+    <span class="pvs-byline-sep" aria-hidden="true">·</span>
+    <span><?= e($revLbl) ?> <a href="/equipe/<?= e($reviewerObj['slug']) ?>"><?= e($reviewerObj['name']) ?></a><?= $reviewerObj['role'] !== '' ? ', '.e($reviewerObj['role']) : '' ?></span>
+  <?php endif; ?>
+</p>
+<?php endif; ?>
+</div></section>
 
 <section class="band" style="padding-top:clamp(2rem,5vw,3.5rem)"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/"><?= e(t('nav.home')) ?></a> <span aria-hidden="true">/</span> <a href="/blog"><?= e(t('nav.blog')) ?></a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e($a['short'] ?? $a['h1']) ?></span></nav>
@@ -268,7 +339,32 @@ include TEMPLATES_PATH.'/header.php'; ?>
       <p class="sh-st" role="status" aria-live="polite"></p>
     </aside>
 
-    <p class="post-updated"><?= e(t('blg.pub_on')) ?> <time datetime="<?= e($a['date']) ?>"><?= e(blog_date($a['date'])) ?></time><?php if (($a['updated'] ?? $a['date']) !== $a['date']): ?>, <?= e(t('blg.upd_on')) ?> <time datetime="<?= e($a['updated']) ?>"><?= e(blog_date($a['updated'])) ?></time><?php endif; ?> <?= e(t('blg.by_team')) ?></p>
+    <?php if ($authorObj !== null):
+      $authBoxPhoto = pvs_author_photo_url((string)($authorObj['photo'] ?? ''));
+    ?>
+    <aside class="pvs-author-box" aria-label="<?= match ($curLang) { 'en' => 'About the author', 'it' => 'Sull’autore', default => 'À propos de l’auteur' } ?>" data-r>
+      <?php if ($authBoxPhoto !== ''): ?>
+        <img class="pvs-author-av" src="<?= e($authBoxPhoto) ?>" alt="<?= e($authorObj['name']) ?>" width="64" height="64" loading="lazy">
+      <?php else: ?>
+        <span class="pvs-author-av" aria-hidden="true"><?= e(pvs_author_initials($authorObj['name'])) ?></span>
+      <?php endif; ?>
+      <div class="pvs-author-meta">
+        <h3><a href="/equipe/<?= e($authorObj['slug']) ?>"><?= e($authorObj['name']) ?></a></h3>
+        <?php if ($authorObj['role'] !== ''): ?><p class="pvs-author-role"><?= e($authorObj['role']) ?></p><?php endif; ?>
+        <?php if ($authorObj['bio'] !== ''): ?><p><?= e($authorObj['bio']) ?></p><?php endif; ?>
+        <?php if (!empty($authorObj['expertise'])): ?>
+          <ul class="pvs-exp-tags"><?php foreach (array_slice($authorObj['expertise'], 0, 5) as $exp): ?><li><?= e($exp) ?></li><?php endforeach; ?></ul>
+        <?php endif; ?>
+      </div>
+    </aside>
+    <?php else: ?>
+    <p class="post-updated"><?= e(t('blg.pub_on')) ?> <time datetime="<?= e($pubDate) ?>"><?= e(blog_date($pubDate, $curLang)) ?></time><?php if ($modDate !== $pubDate): ?>, <?= e(t('blg.upd_on')) ?> <time datetime="<?= e($modDate) ?>"><?= e(blog_date($modDate, $curLang)) ?></time><?php endif; ?> <?= e(t('blg.by_team')) ?></p>
+    <?php endif; ?>
+    <?php
+    require_once TEMPLATES_PATH.'/related-content.php';
+    $artRelLinks = pvs_links_for_article($slug, $artSvc, $curLang);
+    pvs_render_entity_related_blocks($artRelLinks['service_keys'], $artRelLinks['related_articles'], $services, $slugs, $tarifs, true);
+    ?>
   </article>
   <p class="back"><a href="/blog"><?= e(t('blg.back', '← Tous les articles')) ?></a></p>
 </div></section>

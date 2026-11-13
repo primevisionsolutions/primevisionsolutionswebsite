@@ -12,9 +12,17 @@ function art_status(array $a, string $today): string {
   return !empty($a['draft']) ? ($a['_src'] === 'code' ? 'Masqué' : 'Brouillon') : ($a['date'] > $today ? 'Programmé' : 'Publié');
 }
 function set_hidden(string $s, bool $hide): void {
-  $h = cms_json('hidden.json'); $h = array_values(array_diff($h, [$s]));
+  $h = cms_json('hidden.json');
+  if (!is_array($h)) $h = [];
+  $h = array_values(array_diff($h, [$s]));
   if ($hide) $h[] = $s;
   cms_save('hidden.json', $h);
+
+  $ps = cms_json('published_seeds.json');
+  if (!is_array($ps)) $ps = [];
+  $ps = array_values(array_diff($ps, [$s]));
+  if (!$hide) $ps[] = $s;
+  cms_save('published_seeds.json', $ps);
 }
 function art_cover_url(string $imgKey): string {
   if ($imgKey === '') return '';
@@ -80,6 +88,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $errs[] = 'Impossible d’enregistrer la traduction en base de données.';
     }
     $trForm = $trPayload;
+  }
+
+  if ($op === 'save_links' && ok_slug($s) && isset($all[$s])) {
+    $selSvcs = is_array($_POST['linked_services'] ?? null) ? array_map('strval', $_POST['linked_services']) : [];
+    $selRels = is_array($_POST['related_articles'] ?? null) ? array_map('strval', $_POST['related_articles']) : [];
+    $okLinks = pvs_sync_article_links($s, $selSvcs, $selRels);
+    $okAuth  = pvs_save_article_author_meta($s, p('author'), p('reviewed_by'));
+    if ($okLinks && $okAuth) {
+      flash('Maillage interne et signature de l’article enregistrés.');
+      go('/admin/articles.php?a='.urlencode($s));
+    }
+    $errs[] = 'Impossible d’enregistrer le maillage interne ou la signature.';
   }
 
   if ($op === 'toggle' && ok_slug($s) && ($all[$s]['_src'] ?? '') === 'code') {
@@ -160,20 +180,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($new && $s === '') $s = blog_slug($h1);
     $body = clean_html((string)($_POST['body'] ?? ''));
 
+    $authorSlug     = pvs_author_clean_slug(p('author'));
+    $reviewedBySlug = pvs_author_clean_slug(p('reviewed_by'));
+    if ($reviewedBySlug !== '' && $reviewedBySlug === $authorSlug) $reviewedBySlug = '';
+
     $a = [
-      'slug'     => $s,
-      'title'    => p('title') ?: mb_substr($h1, 0, 60).' | Prime Vision',
-      'h1'       => $h1,
-      'short'    => p('short') ?: $h1,
-      'desc'     => p('desc'),
-      'cat'      => p('cat') ?: 'Blog',
-      'date'     => p('date'),
-      'keywords' => array_values(array_filter(array_map('trim', explode(',', p('keywords'))))),
-      'img'      => $old['img'] ?? '',
-      'imgAlt'   => p('imgAlt'),
-      'draft'    => p('status') === 'draft',
-      'body'     => $body,
-      '_new'     => $new,
+      'slug'        => $s,
+      'title'       => p('title') ?: mb_substr($h1, 0, 60).' | Prime Vision',
+      'h1'          => $h1,
+      'short'       => p('short') ?: $h1,
+      'desc'        => p('desc'),
+      'cat'         => p('cat') ?: 'Blog',
+      'date'        => p('date'),
+      'keywords'    => array_values(array_filter(array_map('trim', explode(',', p('keywords'))))),
+      'img'         => $old['img'] ?? '',
+      'imgAlt'      => p('imgAlt'),
+      'author'      => $authorSlug,
+      'reviewed_by' => $reviewedBySlug,
+      'draft'       => p('status') === 'draft',
+      'body'        => $body,
+      '_new'        => $new,
     ];
 
     if ($h1 === '') $errs[] = 'Le titre de l’article est obligatoire.';
@@ -205,6 +231,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $a['updated'] = $new ? $a['date'] : max($today, $a['date']);
       unset($a['_new']);
       if (cms_save("articles/$s.json", $a)) {
+        if (!empty($_POST['_has_links_ui'])) {
+          $selSvcs = is_array($_POST['linked_services'] ?? null) ? array_map('strval', $_POST['linked_services']) : [];
+          $selRels = is_array($_POST['related_articles'] ?? null) ? array_map('strval', $_POST['related_articles']) : [];
+          pvs_sync_article_links($s, $selSvcs, $selRels);
+          pvs_save_article_author_meta($s, $authorSlug, $reviewedBySlug);
+        }
         blog_revision_push($s, $a, $new ? 'Création de l’article' : 'Modification', $meAdmin);
         flash('Article enregistré.');
         go('/admin/articles.php?a='.$s);
@@ -364,6 +396,68 @@ if ($cur && ($cur['_src'] ?? 'admin') === 'code'):
     <a class="btn alt" href="/admin/articles.php">Retour</a>
   </div>
 </div>
+<?php
+  $codeLinksCfg    = pvs_seo_links_live();
+  $codeLinkedSvcs  = pvs_article_service_keys($cur['slug'], (string)($cur['service'] ?? ''));
+  $codeRelatedArts = $codeLinksCfg['article_related'][$cur['slug']] ?? [];
+  $allTeamAuthors  = pvs_authors_all();
+  $curAuthSlug     = (string)($cur['author'] ?? '');
+  $curRevSlug      = (string)($cur['reviewed_by'] ?? '');
+?>
+<form method="post" class="card">
+  <input type="hidden" name="csrf" value="<?= csrf() ?>">
+  <input type="hidden" name="op" value="save_links">
+  <input type="hidden" name="slug" value="<?= h($cur['slug']) ?>">
+  <h2>Signature (EEAT) &amp; Maillage interne bidirectionnel</h2>
+  <p class="mut">Associez un auteur réel (affiché uniquement si l’interrupteur global est activé dans <a href="/admin/equipe.php">Équipe &amp; auteurs</a>) et gérez les contenus liés.</p>
+  <div class="row" style="margin-bottom:.85rem">
+    <div>
+      <label>Auteur de l’article
+        <select name="author">
+          <option value="">— Organisation (Prime Vision Solutions) —</option>
+          <?php foreach ($allTeamAuthors as $tmSlug => $tm): ?>
+          <option value="<?= h($tmSlug) ?>"<?= $curAuthSlug === $tmSlug ? ' selected' : '' ?>><?= h($tm['name']) ?><?= $tm['role'] !== '' ? ' · '.h($tm['role']) : '' ?><?= empty($tm['is_published']) ? ' (brouillon)' : '' ?></option>
+          <?php endforeach; ?>
+        </select>
+      </label>
+    </div>
+    <div>
+      <label>Relu par <small>facultatif</small>
+        <select name="reviewed_by">
+          <option value="">— Aucun relecteur distinct —</option>
+          <?php foreach ($allTeamAuthors as $tmSlug => $tm): ?>
+          <option value="<?= h($tmSlug) ?>"<?= $curRevSlug === $tmSlug ? ' selected' : '' ?>><?= h($tm['name']) ?><?= $tm['role'] !== '' ? ' · '.h($tm['role']) : '' ?><?= empty($tm['is_published']) ? ' (brouillon)' : '' ?></option>
+          <?php endforeach; ?>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div class="row" style="align-items:start">
+    <div>
+      <label>Services associés</label>
+      <div style="display:grid;gap:.35rem;padding:.6rem;border:1px solid var(--line);border-radius:10px">
+        <?php foreach ($services as $sk => $sv): ?>
+        <label style="display:flex;align-items:center;gap:.5rem;margin:0;font-weight:400;cursor:pointer">
+          <input type="checkbox" name="linked_services[]" value="<?= h($sk) ?>"<?= in_array($sk, $codeLinkedSvcs, true) ? ' checked' : '' ?>>
+          <span><?= h($sv[0]) ?> <small class="mut">(/<?= h($slugs[$sk] ?? '') ?>)</small></span>
+        </label>
+        <?php endforeach; ?>
+      </div>
+    </div>
+    <div>
+      <label>Articles « À lire aussi » (2 à 3 recommandés)</label>
+      <div style="display:grid;gap:.35rem;max-height:220px;overflow:auto;padding:.6rem;border:1px solid var(--line);border-radius:10px">
+        <?php foreach ($all as $otherSlug => $otherArt): if ($otherSlug === $cur['slug']) continue; ?>
+        <label style="display:flex;align-items:flex-start;gap:.5rem;margin:0;font-weight:400;cursor:pointer">
+          <input type="checkbox" name="related_articles[]" value="<?= h($otherSlug) ?>"<?= in_array($otherSlug, $codeRelatedArts, true) ? ' checked' : '' ?>>
+          <span><?= h((string)($otherArt['h1'] ?? $otherArt['title'])) ?></span>
+        </label>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </div>
+  <div class="bar"><button class="btn sm"><?= aico('check') ?>Enregistrer le maillage</button></div>
+</form>
 <?php foot(); exit; endif;
 
 // Cas 2 : Création ou édition d'un article (Français)
@@ -460,6 +554,62 @@ if ($cur):
   <label>Description de l’image (attribut <code>alt</code>) <small>pour l’accessibilité et Google Images</small>
     <input name="imgAlt" value="<?= h($cur['imgAlt'] ?? '') ?>" placeholder="Ex. Maquette responsive d’un site vitrine pour PME">
   </label>
+
+  <?php
+  $admLinksCfg    = pvs_seo_links_live();
+  $admLinkedSvcs  = !$isNew && $cur['slug'] !== '' ? pvs_article_service_keys($cur['slug'], (string)($cur['service'] ?? '')) : [];
+  $admRelatedArts = !$isNew && $cur['slug'] !== '' ? ($admLinksCfg['article_related'][$cur['slug']] ?? []) : [];
+  $admTeamAuthors = pvs_authors_all();
+  $admAuthSlug    = (string)($cur['author'] ?? '');
+  $admRevSlug     = (string)($cur['reviewed_by'] ?? '');
+  ?>
+  <input type="hidden" name="_has_links_ui" value="1">
+  <div class="row" style="margin-top:.85rem">
+    <div>
+      <label>Auteur de l’article <small>EEAT — actif si l’interrupteur global est coché dans <a href="/admin/equipe.php">Équipe &amp; auteurs</a></small>
+        <select name="author">
+          <option value="">— Organisation (Prime Vision Solutions) —</option>
+          <?php foreach ($admTeamAuthors as $tmSlug => $tm): ?>
+          <option value="<?= h($tmSlug) ?>"<?= $admAuthSlug === $tmSlug ? ' selected' : '' ?>><?= h($tm['name']) ?><?= $tm['role'] !== '' ? ' · '.h($tm['role']) : '' ?><?= empty($tm['is_published']) ? ' (brouillon)' : '' ?></option>
+          <?php endforeach; ?>
+        </select>
+      </label>
+    </div>
+    <div>
+      <label>Relu par <small>facultatif</small>
+        <select name="reviewed_by">
+          <option value="">— Aucun relecteur distinct —</option>
+          <?php foreach ($admTeamAuthors as $tmSlug => $tm): ?>
+          <option value="<?= h($tmSlug) ?>"<?= $admRevSlug === $tmSlug ? ' selected' : '' ?>><?= h($tm['name']) ?><?= $tm['role'] !== '' ? ' · '.h($tm['role']) : '' ?><?= empty($tm['is_published']) ? ' (brouillon)' : '' ?></option>
+          <?php endforeach; ?>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div class="row" style="align-items:start;margin:1rem 0">
+    <div>
+      <label>Services associés <small>relation bidirectionnelle avec les pages services</small></label>
+      <div style="display:grid;gap:.35rem;padding:.6rem;border:1px solid var(--line);border-radius:10px">
+        <?php foreach ($services as $sk => $sv): ?>
+        <label style="display:flex;align-items:center;gap:.5rem;margin:0;font-weight:400;cursor:pointer">
+          <input type="checkbox" name="linked_services[]" value="<?= h($sk) ?>"<?= in_array($sk, $admLinkedSvcs, true) ? ' checked' : '' ?>>
+          <span><?= h($sv[0]) ?> <small class="mut">(/<?= h($slugs[$sk] ?? '') ?>)</small></span>
+        </label>
+        <?php endforeach; ?>
+      </div>
+    </div>
+    <div>
+      <label>Articles « À lire aussi » <small>2 à 3 articles recommandés</small></label>
+      <div style="display:grid;gap:.35rem;max-height:220px;overflow:auto;padding:.6rem;border:1px solid var(--line);border-radius:10px">
+        <?php foreach ($all as $otherSlug => $otherArt): if ($otherSlug === ($cur['slug'] ?? '')) continue; ?>
+        <label style="display:flex;align-items:flex-start;gap:.5rem;margin:0;font-weight:400;cursor:pointer">
+          <input type="checkbox" name="related_articles[]" value="<?= h($otherSlug) ?>"<?= in_array($otherSlug, $admRelatedArts, true) ? ' checked' : '' ?>>
+          <span><?= h((string)($otherArt['h1'] ?? $otherArt['title'])) ?></span>
+        </label>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </div>
 
   <?php editor($cur['body']); ?>
 
