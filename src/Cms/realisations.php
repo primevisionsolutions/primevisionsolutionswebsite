@@ -119,6 +119,31 @@ function real_seo_desc(array $r, string $svcName = ''): string {
   return function_exists('seo_trim') ? seo_trim($fallback, 160) : $fallback;
 }
 
+/**
+ * Texte alternatif d'une image de réalisation (couverture ou galerie).
+ * - Utilise le texte alternatif personnalisé (par nom de fichier ou clé positionnelle #1, #2…)
+ * - Sinon génère un texte alternatif non vide : « {Titre du projet} : capture {n} » (localisé EN/IT).
+ */
+function real_img_alt(array $r, string $file, int $pos = 1, ?string $lang = null): string {
+  $pos = max(1, $pos);
+  $alts = is_array($r['img_alts'] ?? null) ? $r['img_alts'] : [];
+  if ($file !== '' && isset($alts[$file]) && is_string($alts[$file]) && trim($alts[$file]) !== '') {
+    return trim($alts[$file]);
+  }
+  $posKey = '#'.$pos;
+  if (isset($alts[$posKey]) && is_string($alts[$posKey]) && trim($alts[$posKey]) !== '') {
+    return trim($alts[$posKey]);
+  }
+  $lang = $lang ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr');
+  $title = trim((string)($r['title'] ?? ''));
+  if ($title === '') $title = 'Prime Vision Solutions';
+  return match ($lang) {
+    'en'    => $title.': screenshot '.$pos,
+    'it'    => $title.': schermata '.$pos,
+    default => $title.' : capture '.$pos,
+  };
+}
+
 function real_img_ok(string $f): bool { return (bool)preg_match('/^r-[a-z0-9-]+-[a-f0-9]{8}\.(jpg|png|webp)$/', $f); }
 function real_img_url(string $f): string { return '/assets/img/realisations/'.$f; }
 function real_img(string $f, string $alt = '', string $cls = '', bool $lazy = true): string {
@@ -146,7 +171,8 @@ function real_card(array $r, array $services, $i = 0): string {
   $isProto = real_is_prototype($r);
   $protoLabel = function_exists('t') ? t('rzp.proto_badge', 'Prototype') : 'Prototype';
   $meta = implode(' · ', array_filter([$isProto ? $protoLabel : $r['client'], $r['year']]));
-  $media = real_img($r['cover'], $r['title'], 'rz-img') ?: vis($r['service'], 'rz-ph');
+  $coverAlt = real_img_alt($r, (string)($r['cover'] ?? ''), 1);
+  $media = real_img($r['cover'], $coverAlt, 'rz-img') ?: vis($r['service'], 'rz-ph', $r['title']);
   return '<div class="rz-item" data-r style="--i:'.($i % 3).'"><a class="rz-card" href="/realisations/'.e($r['slug']).'">'
     .'<span class="rz-media">'.$media.'<span class="rz-chip">'.e($svc).'</span>'.($isProto ? '<span class="rz-proto-badge">'.e($protoLabel).'</span>' : '').'</span>'
     .'<span class="rz-body">'.($meta !== '' ? '<span class="rz-meta">'.e($meta).'</span>' : '')

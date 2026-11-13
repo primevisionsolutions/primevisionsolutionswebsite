@@ -60,7 +60,7 @@ function parallax_img(string $n, string $par = '-.05'): string {
   $jpg  = "/assets/img/photos/$n.jpg";
   $webp = "/assets/img/photos/$n.webp";
   $wh   = img_dims($jpg);
-  $img  = '<img class="bgimg" src="'.e($jpg).'" alt=""'.$wh.' loading="lazy" decoding="async" data-par="'.e($par).'">';
+  $img  = '<img class="bgimg" src="'.e($jpg).'" alt="" aria-hidden="true"'.$wh.' loading="lazy" decoding="async" data-par="'.e($par).'">';
   if (is_file(PUBLIC_PATH.$webp)) {
     return '<picture class="pic-c"><source srcset="'.e($webp).'" type="image/webp">'.$img.'</picture>';
   }

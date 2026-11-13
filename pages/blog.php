@@ -19,7 +19,8 @@ foreach ($posts as $p) { $s = blog_slug((string)$p['cat']); $cats[$s] = [(string
 
 // Carte d'article : image en fond, texte en bas, numéro. Toute la carte est cliquable via le titre.
 function blg_card(array $p, array $tarifs, array $slugs, int $i): string {
-  $img = photo($p['img'] ?? '', $p['imgAlt'] ?? '', 'blg-img') ?: vis((string)($p['service'] ?? ''), 'blg-ph');
+  $alt = trim((string)($p['imgAlt'] ?? '')) !== '' ? (string)$p['imgAlt'] : (string)$p['h1'];
+  $img = photo($p['img'] ?? '', $alt, 'blg-img', $i > 0) ?: vis((string)($p['service'] ?? ''), 'blg-ph', $alt);
   $min = blog_minutes(blog_html($p, $tarifs, $slugs));
   $q = mb_strtolower(implode(' ', [$p['h1'], $p['desc'], $p['cat'], implode(' ', (array)($p['keywords'] ?? []))]));
   $u = '/blog/'.e($p['slug']);

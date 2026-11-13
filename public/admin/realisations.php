@@ -92,6 +92,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $trPayload['body']             = clean_html((string)($_POST['body'] ?? ''));
       $trPayload['meta_title']       = pvs_clean_plain_text((string)($_POST['meta_title'] ?? ''), false, 100);
       $trPayload['meta_description'] = pvs_clean_plain_text((string)($_POST['meta_description'] ?? ''), true, 220);
+      $postedAlts = is_array($_POST['alt_img'] ?? null) ? $_POST['alt_img'] : [];
+      $cleanAlts = is_array($oldTr['img_alts'] ?? null) ? $oldTr['img_alts'] : [];
+      foreach ($postedAlts as $af => $av) {
+        if (!is_string($af) || (!real_img_ok($af) && !preg_match('/^#\d{1,2}$/', $af))) continue;
+        $cv = pvs_clean_plain_text((string)$av, false, 180);
+        if ($cv === '') unset($cleanAlts[$af]); else $cleanAlts[$af] = $cv;
+      }
+      $trPayload['img_alts'] = $cleanAlts;
       if ($h1 !== '' && (mb_strlen($h1) > 120 || preg_match('/[<>]/', $h1))) $errs[] = 'Le titre traduit ne doit pas dépasser 120 caractères (sans < ni >).';
       if (mb_strlen($trPayload['summary']) > 220 || preg_match('/[<>]/', $trPayload['summary'])) $errs[] = 'Le résumé traduit : 220 caractères maximum, sans < ni >.';
       foreach (['sector'=>60, 'duration'=>40] as $k => $max) if (mb_strlen($trPayload[$k]) > $max || preg_match('/[<>]/', $trPayload[$k])) $errs[] = "Champ « $k » trop long ou invalide.";
@@ -110,11 +118,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
       $metaTitleIn = pvs_clean_plain_text((string)($_POST['meta_title'] ?? ''), false, 100);
       $metaDescIn  = pvs_clean_plain_text((string)($_POST['meta_description'] ?? ''), true, 220);
+      $postedAlts  = is_array($_POST['alt_img'] ?? null) ? $_POST['alt_img'] : [];
+      $cleanAlts   = is_array($old['img_alts'] ?? null) ? $old['img_alts'] : [];
+      foreach ($postedAlts as $af => $av) {
+        if (!is_string($af) || (!real_img_ok($af) && !preg_match('/^#\d{1,2}$/', $af))) continue;
+        $cv = pvs_clean_plain_text((string)$av, false, 180);
+        if ($cv === '') unset($cleanAlts[$af]); else $cleanAlts[$af] = $cv;
+      }
+      $newCoverAlt = pvs_clean_plain_text((string)($_POST['alt_cover_new'] ?? ''), false, 180);
       $r = ['slug'=>$s, 'title'=>$h1, 'service'=>p('service'), 'type'=>$projType, 'client'=>p('client'), 'sector'=>p('sector'), 'year'=>p('year'), 'duration'=>p('duration'),
             'summary'=>p('summary'), 'url'=>p('url'), 'date'=>p('date'), 'draft'=>p('status') === 'draft',
             'results'=>rz_lines((string)($_POST['results'] ?? '')), 'tech'=>array_values(array_filter(array_map('trim', explode(',', p('tech'))))),
             'body'=>clean_html((string)($_POST['body'] ?? '')),
-            'meta_title'=>$metaTitleIn, 'meta_description'=>$metaDescIn, 'img_alts'=>is_array($old['img_alts'] ?? null) ? $old['img_alts'] : [],
+            'meta_title'=>$metaTitleIn, 'meta_description'=>$metaDescIn, 'img_alts'=>$cleanAlts,
             'cover'=>$old['cover'] ?? '', 'logo'=>$old['logo'] ?? '', 'gallery'=>array_values((array)($old['gallery'] ?? []))];
 
       // Champs obligatoires : titre, catégorie, adresse, date. Tout le reste est facultatif.
@@ -138,13 +154,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
       if (!$errs) {
         // Couverture
-        if ($coverUp) { if (($n = rz_store($coverUp, $s, $dir)) !== null) { rz_rm($r['cover'], $dir); $r['cover'] = $n; } else $errs[] = 'Impossible d’enregistrer la couverture (droits du dossier assets/img/realisations).'; }
-        elseif (!empty($_POST['rmcover'])) { rz_rm($r['cover'], $dir); $r['cover'] = ''; }
+        if ($coverUp) {
+          if (($n = rz_store($coverUp, $s, $dir)) !== null) {
+            if ($r['cover'] !== '') unset($r['img_alts'][$r['cover']]);
+            rz_rm($r['cover'], $dir);
+            $r['cover'] = $n;
+            if ($newCoverAlt !== '') $r['img_alts'][$n] = $newCoverAlt;
+          } else {
+            $errs[] = 'Impossible d’enregistrer la couverture (droits du dossier assets/img/realisations).';
+          }
+        } elseif (!empty($_POST['rmcover'])) {
+          if ($r['cover'] !== '') unset($r['img_alts'][$r['cover']]);
+          rz_rm($r['cover'], $dir);
+          $r['cover'] = '';
+        }
         // Logo du client
         if ($logoUp) { if (($n = rz_store($logoUp, $s, $dir)) !== null) { rz_rm($r['logo'], $dir); $r['logo'] = $n; } else $errs[] = 'Impossible d’enregistrer le logo.'; }
         elseif (!empty($_POST['rmlogo'])) { rz_rm($r['logo'], $dir); $r['logo'] = ''; }
         // Galerie
-        foreach ($rmG as $f) rz_rm($f, $dir);
+        foreach ($rmG as $f) { unset($r['img_alts'][$f]); rz_rm($f, $dir); }
         $r['gallery'] = array_values(array_diff($r['gallery'], $rmG));
         foreach ($gal as $f) { if (($n = rz_store($f, $s, $dir)) !== null) $r['gallery'][] = $n; else $errs[] = 'Une image de la galerie n’a pas pu être enregistrée.'; }
         if (!$errs) {
@@ -223,9 +251,23 @@ $serpImg = (!empty($cur['cover']) && is_file($dir.'/'.$cur['cover'])) ? real_img
 seo_preview_panel('/realisations/', $serpCur, $serpImg);
 ?>
 
+<h2 style="margin:1.4rem 0 .4rem;font-size:1.05rem">Visuels &amp; Textes alternatifs (<?= h(strtoupper($editLang)) ?>)</h2>
+<p class="mut">Chaque image dispose d’un champ « Texte alternatif » par langue pour l’accessibilité et Google Images. S’il est laissé vide, le site génère automatiquement un texte descriptif non vide (<code>{Titre du projet} : capture {n}</code>).</p>
+
+<?php $curAlts = is_array($cur['img_alts'] ?? null) ? $cur['img_alts'] : []; ?>
 <?php if ($editLang === 'fr'): ?>
-<label>Image de couverture <small>facultatif, JPG, PNG ou WebP, 4 Mo maximum, format paysage conseillé</small></label>
-<?php if (!empty($cur['cover']) && is_file($dir.'/'.$cur['cover'])): ?><img class="thumb" src="<?= h(real_img_url($cur['cover'])) ?>" alt=""><label><input type="checkbox" name="rmcover" value="1">Retirer la couverture</label><?php endif; ?>
+<label>Image de couverture <small>facultatif, JPG, PNG ou WebP, 4 Mo maximum, format paysage conseillé (convertie automatiquement en WebP &le; 1600 px)</small></label>
+<?php if (!empty($cur['cover']) && is_file($dir.'/'.$cur['cover'])): ?>
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:1rem;margin:.4rem 0 .7rem">
+    <img class="thumb" src="<?= h(real_img_url($cur['cover'])) ?>" alt="" style="margin:0">
+    <div style="flex:1;min-width:240px">
+      <label style="margin:0">Texte alternatif de la couverture (FR)<input name="alt_img[<?= h($cur['cover']) ?>]" value="<?= h((string)($curAlts[$cur['cover']] ?? $curAlts['#1'] ?? '')) ?>" maxlength="180" placeholder="<?= h(real_img_alt(array_merge($cur, ['img_alts'=>[]]), $cur['cover'], 1, 'fr')) ?>"></label>
+      <label style="margin-top:.35rem"><input type="checkbox" name="rmcover" value="1">Retirer la couverture</label>
+    </div>
+  </div>
+<?php else: ?>
+  <label>Texte alternatif de la nouvelle couverture (FR) <small>facultatif</small><input name="alt_cover_new" value="" maxlength="180" placeholder="Ex. Interface principale du tableau de bord"></label>
+<?php endif; ?>
 <input type="file" name="cover" accept="image/jpeg,image/png,image/webp">
 
 <label>Logo du client <small>facultatif, JPG, PNG ou WebP, de préférence sur fond transparent ou blanc</small></label>
@@ -233,8 +275,33 @@ seo_preview_panel('/realisations/', $serpCur, $serpImg);
 <input type="file" name="logo" accept="image/jpeg,image/png,image/webp">
 
 <label>Photos de la galerie <small>facultatif, plusieurs fichiers possibles (<?= RZ_MAX_IMG ?> maximum au total)</small></label>
-<?php foreach ($cur['gallery'] as $f): if (!is_file($dir.'/'.$f)) continue; ?><div><img class="thumb" src="<?= h(real_img_url($f)) ?>" alt=""><label><input type="checkbox" name="rm_gallery[]" value="<?= h($f) ?>">Supprimer cette photo</label></div><?php endforeach; ?>
+<?php $gIdx = (!empty($cur['cover']) && is_file($dir.'/'.$cur['cover'])) ? 2 : 1; foreach ($cur['gallery'] as $f): if (!is_file($dir.'/'.$f)) continue; $posKey = '#'.$gIdx; ?>
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:1rem;margin:.5rem 0;padding:.6rem;border:1px solid var(--line);border-radius:10px">
+    <img class="thumb" src="<?= h(real_img_url($f)) ?>" alt="" style="margin:0">
+    <div style="flex:1;min-width:240px">
+      <label style="margin:0">Texte alternatif — capture <?= $gIdx ?> (FR)<input name="alt_img[<?= h($f) ?>]" value="<?= h((string)($curAlts[$f] ?? $curAlts[$posKey] ?? '')) ?>" maxlength="180" placeholder="<?= h(real_img_alt(array_merge($cur, ['img_alts'=>[]]), $f, $gIdx, 'fr')) ?>"></label>
+      <label style="margin-top:.35rem"><input type="checkbox" name="rm_gallery[]" value="<?= h($f) ?>">Supprimer cette photo</label>
+    </div>
+  </div>
+<?php $gIdx++; endforeach; ?>
 <input type="file" name="gallery[]" accept="image/jpeg,image/png,image/webp" multiple>
+<?php else: ?>
+  <?php
+  $allImgsLang = array_values(array_filter(array_merge([(string)($cur['cover'] ?? '')], (array)($cur['gallery'] ?? [])), fn($f) => $f !== '' && is_file($dir.'/'.$f)));
+  if ($allImgsLang):
+    foreach ($allImgsLang as $idxL => $fL):
+      $posN = $idxL + 1;
+      $posKey = '#'.$posN;
+  ?>
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:1rem;margin:.5rem 0;padding:.6rem;border:1px solid var(--line);border-radius:10px">
+    <img class="thumb" src="<?= h(real_img_url($fL)) ?>" alt="" style="margin:0">
+    <div style="flex:1;min-width:240px">
+      <label style="margin:0">Texte alternatif — capture <?= $posN ?> (<?= h(strtoupper($editLang)) ?>)<input name="alt_img[<?= h($fL) ?>]" value="<?= h((string)($curAlts[$fL] ?? $curAlts[$posKey] ?? '')) ?>" maxlength="180" placeholder="<?= h(real_img_alt(array_merge($cur, ['img_alts'=>[]]), $fL, $posN, $editLang)) ?>"></label>
+    </div>
+  </div>
+  <?php endforeach; else: ?>
+  <p class="mut">Aucune image enregistrée sur la fiche française pour le moment.</p>
+  <?php endif; ?>
 <?php endif; ?>
 
 <?php editor((string)$cur['body']); ?>

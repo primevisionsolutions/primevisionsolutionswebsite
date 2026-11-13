@@ -30,7 +30,8 @@ function rzp_card(array $r, array $services, int $i): string {
   $isProto = real_is_prototype($r);
   $protoLabel = t('rzp.proto_badge', 'Prototype');
   $meta = implode(' · ', array_filter([$isProto ? $protoLabel : $r['client'], $r['year']]));
-  $media = real_img($r['cover'], $r['title'], 'rzp-img', $i > 0) ?: vis($r['service'], 'rzp-ph');
+  $coverAlt = real_img_alt($r, (string)($r['cover'] ?? ''), 1);
+  $media = real_img($r['cover'], $coverAlt, 'rzp-img', $i > 0) ?: vis($r['service'], 'rzp-ph', $r['title']);
   $q = mb_strtolower(implode(' ', [$r['title'], $isProto ? $protoLabel : $r['client'], $r['sector'], $r['summary'], $svc, implode(' ', $tech)]));
   $h  = '<li class="rzp-item" data-r style="--i:'.($i % 3).'" data-service="'.e($r['service']).'" data-ts="'.(int)strtotime((string)$r['date']).'" data-title="'.e(mb_strtolower($r['title'])).'" data-tech="'.e(implode('|', $tech)).'" data-q="'.e($q).'"'.($isProto ? ' data-proto="1"' : '').'>';
   $h .= '<a class="rzp-card" href="/realisations/'.e($r['slug']).'">';

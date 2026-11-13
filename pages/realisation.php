@@ -16,11 +16,16 @@ $title = real_seo_title($r, $curLang);
 $desc  = real_seo_desc($r, $svcName);
 $crumbTrail = [[t('nav.portfolio'), $siteUrl.'/realisations'], [$r['title'], $siteUrl.$canonicalPath]];
 $imgs = array_values(array_filter(array_merge([$v('cover')], (array)$r['gallery']), fn($f) => $f !== '' && real_img_ok($f) && is_file(PUBLIC_PATH.real_img_url($f))));
+$firstLbUrl = '';
 if ($imgs) {
   $ogImage = $siteUrl.real_img_url($imgs[0]);
-  $ogImageAlt = $r['title'];
-  $firstWebp = preg_replace('/\.(?:png|jpe?g)$/i', '.webp', real_img_url($imgs[0]));
-  if ($firstWebp && is_file(PUBLIC_PATH.$firstWebp)) $preloadWebp = $firstWebp;
+  $ogImageAlt = real_img_alt($r, $imgs[0], 1, $curLang);
+  $firstLbUrl = real_img_url($imgs[0]);
+  $firstWebp = preg_replace('/\.(?:png|jpe?g)$/i', '.webp', $firstLbUrl);
+  if ($firstWebp && is_file(PUBLIC_PATH.$firstWebp)) {
+    $preloadWebp = $firstWebp;
+    $firstLbUrl = $firstWebp;
+  }
 }
 $logoImg = real_img($v('logo'), 'Logo '.($v('client') !== '' ? $v('client') : $r['title']), '', true);
 $extraSchema = ['@type'=>'CreativeWork','@id'=>$canonical.'#work','name'=>$r['title'],'description'=>$desc,'url'=>$canonical,'inLanguage'=>pvs_bcp47_lang($curLang),
@@ -62,8 +67,9 @@ include TEMPLATES_PATH.'/header.php'; ?>
         $lbUrl = real_img_url($f);
         $lbWebp = preg_replace('/\.(?:png|jpe?g)$/i', '.webp', $lbUrl);
         if ($lbWebp && is_file(PUBLIC_PATH.$lbWebp)) $lbUrl = $lbWebp;
+        $imgAltTxt = real_img_alt($r, $f, $i + 1, $curLang);
       ?>
-        <a class="rz-fig" href="<?= e($lbUrl) ?>" data-lb data-alt="<?= e($r['title'].' : image '.($i + 1)) ?>" data-r style="--i:<?= $i % 2 ?>"><?= real_img($f, $r['title'].' : image '.($i + 1), '', $i > 0) ?><span class="sr"><?= e($r['title'].' — '.($i + 1)) ?></span></a>
+        <a class="rz-fig" href="<?= e($lbUrl) ?>" data-lb data-alt="<?= e($imgAltTxt) ?>" data-r style="--i:<?= $i % 2 ?>"><?= real_img($f, $imgAltTxt, '', $i > 0) ?><span class="sr"><?= e($imgAltTxt) ?></span></a>
       <?php endforeach; ?></div><?php endif; ?>
       <?php $cleanBody = pvs_strip_markdown_fences((string)$r['body']); ?>
       <?php if (trim(strip_tags($cleanBody, '<img>')) !== ''): ?><div class="article-body rz-text" data-r><?= $cleanBody ?></div><?php endif; ?>
@@ -83,5 +89,7 @@ include TEMPLATES_PATH.'/header.php'; ?>
   <div class="rz-grid"><?php foreach ($related as $i => $x) echo real_card($x, $services, $i); ?></div></div></section><?php endif; ?>
 <p class="back" style="max-width:1120px;width:min(1120px,100% - 2.5rem);margin:0 auto 3rem"><a href="/realisations">← <?= e(t('rzd.all_btn')) ?></a></p>
 
-<dialog class="rz-lb" aria-label="<?= match ($curLang) { 'en' => 'Image viewer', 'it' => 'Visualizzatore immagini', default => 'Visionneuse d’images' } ?>"><button type="button" class="rz-lb-x" data-lb-close aria-label="<?= match ($curLang) { 'en' => 'Close', 'it' => 'Chiudi', default => 'Fermer' } ?>">×</button><button type="button" class="rz-lb-nav prev" data-lb-prev aria-label="<?= match ($curLang) { 'en' => 'Previous image', 'it' => 'Immagine precedente', default => 'Image précédente' } ?>">←</button><img src="" alt=""><button type="button" class="rz-lb-nav next" data-lb-next aria-label="<?= match ($curLang) { 'en' => 'Next image', 'it' => 'Immagine successiva', default => 'Image suivante' } ?>">→</button><span class="rz-lb-n" aria-live="polite"></span></dialog>
+<?php if ($imgs): ?>
+<dialog class="rz-lb" aria-label="<?= match ($curLang) { 'en' => 'Image viewer', 'it' => 'Visualizzatore immagini', default => 'Visionneuse d’images' } ?>"><button type="button" class="rz-lb-x" data-lb-close aria-label="<?= match ($curLang) { 'en' => 'Close', 'it' => 'Chiudi', default => 'Fermer' } ?>">×</button><button type="button" class="rz-lb-nav prev" data-lb-prev aria-label="<?= match ($curLang) { 'en' => 'Previous image', 'it' => 'Immagine precedente', default => 'Image précédente' } ?>">←</button><img src="<?= e($firstLbUrl) ?>" alt="<?= e(real_img_alt($r, $imgs[0], 1, $curLang)) ?>" loading="lazy" decoding="async"><button type="button" class="rz-lb-nav next" data-lb-next aria-label="<?= match ($curLang) { 'en' => 'Next image', 'it' => 'Immagine successiva', default => 'Image suivante' } ?>">→</button><span class="rz-lb-n" aria-live="polite"></span></dialog>
+<?php endif; ?>
 <?php include TEMPLATES_PATH.'/footer.php'; ?>
