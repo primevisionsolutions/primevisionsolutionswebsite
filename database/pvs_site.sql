@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS site_texts (
  INDEX idx_site_texts_lang (lang_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE IF NOT EXISTS site_article_translations (
- entity_type ENUM('article','page') NOT NULL DEFAULT 'article',
+ entity_type ENUM('article','page','realisation') NOT NULL DEFAULT 'article',
  slug VARCHAR(120) NOT NULL,
  lang_code VARCHAR(10) NOT NULL,
  payload LONGTEXT NOT NULL,

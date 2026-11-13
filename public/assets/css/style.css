@@ -1031,6 +1031,13 @@ a.pvs-chat-card:hover .pvs-chat-card-cta{transform:translateX(3px)}
 .rz-home .rz-card{background:linear-gradient(160deg,#0F1D45,#0C1633)}
 @media (max-width:860px){.rz-show{grid-template-columns:minmax(0,1fr)}.rz-show .rz-item,.rz-n1 .rz-item,.rz-n3 .rz-item:first-child,.rz-n3 .rz-item:nth-child(n+2){grid-column:auto;grid-row:auto}.rz-n3 .rz-item:first-child .rz-media{aspect-ratio:16/10;min-height:0}}
 /* Page détail (minmax(0,…) : le contenu ne force jamais la largeur de la colonne) */
+.rz-proto-notice{display:flex;align-items:flex-start;gap:.85rem;max-width:64ch;margin:1.1rem auto 1.35rem;padding:1rem 1.3rem;border-radius:1.2rem;background:rgba(245,158,11,.15);border:1px solid rgba(251,191,36,.48);border-left:4px solid #fbbf24;text-align:left;color:#fff;box-shadow:0 16px 40px -24px rgba(0,0,0,.45)}
+.rz-proto-notice svg{width:1.3rem;height:1.3rem;flex:none;margin-top:.12rem;color:#fbbf24;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rz-proto-notice p{margin:0;font-size:.96rem;line-height:1.55;font-weight:500;color:#f8fafc}
+.rz-proto-tag{display:inline-flex;align-items:center;padding:.2rem .68rem;border-radius:999px;background:rgba(245,158,11,.2);border:1px solid rgba(251,191,36,.5);color:#fde68a;font-size:.76rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.rz-proto-inline{display:inline-flex;align-items:center;padding:.22rem .68rem;border-radius:999px;background:color-mix(in srgb,#f59e0b 14%,var(--surface));border:1px solid color-mix(in srgb,#f59e0b 40%,var(--line));color:#b45309;font-size:.82rem;font-weight:700}
+[data-theme=dark] .rz-proto-inline{color:#fbbf24}
+.rz-proto-badge{position:absolute;top:.85rem;right:.85rem;z-index:2;padding:.28rem .7rem;border-radius:999px;background:rgba(15,23,42,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(251,191,36,.55);color:#fde68a;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
 .rz-detail{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:3rem;align-items:start}
 .rz-main,.rz-info{min-width:0}
 .rz-gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-bottom:2.5rem}

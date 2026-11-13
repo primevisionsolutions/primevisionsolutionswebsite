@@ -493,7 +493,7 @@ function head(string $t, string $on = '', string $sub = ''): void {
 <!doctype html><html lang="<?= h($admLang) ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
 <title><?= h($t) ?> · Administration</title>
 <link rel="stylesheet" href="/assets/css/fonts.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/fonts.css') ?>">
-<?php if ($on === 'articles' || $on === 'pages'): ?>
+<?php if ($on === 'articles' || $on === 'pages' || $on === 'realisations'): ?>
 <link rel="stylesheet" href="/assets/vendor/quill/quill.snow.css?v=<?= filemtime(PUBLIC_PATH.'/assets/vendor/quill/quill.snow.css') ?>">
 <link rel="stylesheet" href="/assets/css/admin-editor.css?v=<?= filemtime(PUBLIC_PATH.'/assets/css/admin-editor.css') ?>">
 <?php endif; ?>

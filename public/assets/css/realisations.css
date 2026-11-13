@@ -84,6 +84,11 @@ html:not(.js) .rzp-side{display:none}html:not(.js) .rzp-layout{grid-template-col
   .rzp-item[data-feat] .rzp-flag{display:block}
 }
 
+/* Badge Prototype sur les vignettes (/realisations) */
+.rzp-proto-badge{position:absolute;top:.9rem;right:.9rem;z-index:2;padding:.32rem .76rem;border-radius:999px;background:rgba(15,23,42,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(251,191,36,.55);color:#fde68a;font-size:.73rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 8px 22px -10px rgba(15,23,42,.65)}
+.rzp-proto-pill{display:inline-flex;align-items:center;padding:.18rem .58rem;border-radius:999px;background:color-mix(in srgb,#f59e0b 14%,var(--surface));color:#b45309;border:1px solid color-mix(in srgb,#f59e0b 38%,var(--line));font-size:.73rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+[data-theme=dark] .rzp-proto-pill{color:#fbbf24}
+
 /* État vide */
 .rzp-empty{padding:3.5rem 1.5rem;border-radius:1.8rem;border:2px dashed var(--line);text-align:center}
 .rzp-empty[hidden]{display:none}.rzp-empty p{margin-inline:auto;color:var(--muted)}

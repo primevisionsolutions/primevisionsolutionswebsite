@@ -15,7 +15,10 @@ $extraSchema = ['@type'=>'ItemList','@id'=>pvs_canonical_for_lang($siteUrl.'/rea
 $tcount = [];
 foreach ($all as $r) foreach (array_filter(array_map('trim', (array)$r['tech'])) as $t) $tcount[$t] = ($tcount[$t] ?? 0) + 1;
 arsort($tcount); $techs = array_slice(array_keys($tcount), 0, 12);
-$nClients = count(array_unique(array_filter(array_map(fn($r) => trim((string)$r['client']), $all))));
+$nClients = count(array_unique(array_filter(array_map(
+  fn($r) => real_is_prototype($r) ? '' : trim((string)$r['client']),
+  $all
+))));
 $stats = array_filter([[t('rzp.stat.proj'), count($all)], [t('rzp.stat.svc'), count($by)], [t('rzp.stat.cli'), $nClients]], fn($s) => $s[1] > 0);
 $ico = ['web'=>'globe', 'shop'=>'cart', 'app'=>'bolt', 'mobile'=>'smartphone', 'ai'=>'spark', 'data'=>'database', 'ux'=>'user', 'maint'=>'shield'];
 
@@ -24,14 +27,17 @@ function rzp_card(array $r, array $services, int $i): string {
   $svc  = (string)($services[$r['service']][0] ?? '');
   $tech = array_values(array_filter(array_map('trim', (array)$r['tech'])));
   $res  = array_values(array_filter(array_map('trim', (array)$r['results'])));
-  $meta = implode(' · ', array_filter([$r['client'], $r['year']]));
-  $media = real_img($r['cover'], '', 'rzp-img') ?: vis($r['service'], 'rzp-ph');
-  $q = mb_strtolower(implode(' ', [$r['title'], $r['client'], $r['sector'], $r['summary'], $svc, implode(' ', $tech)]));
-  $h  = '<li class="rzp-item" data-r style="--i:'.($i % 3).'" data-service="'.e($r['service']).'" data-ts="'.(int)strtotime((string)$r['date']).'" data-title="'.e(mb_strtolower($r['title'])).'" data-tech="'.e(implode('|', $tech)).'" data-q="'.e($q).'">';
+  $isProto = real_is_prototype($r);
+  $protoLabel = t('rzp.proto_badge', 'Prototype');
+  $meta = implode(' · ', array_filter([$isProto ? $protoLabel : $r['client'], $r['year']]));
+  $media = real_img($r['cover'], $r['title'], 'rzp-img', $i > 0) ?: vis($r['service'], 'rzp-ph');
+  $q = mb_strtolower(implode(' ', [$r['title'], $isProto ? $protoLabel : $r['client'], $r['sector'], $r['summary'], $svc, implode(' ', $tech)]));
+  $h  = '<li class="rzp-item" data-r style="--i:'.($i % 3).'" data-service="'.e($r['service']).'" data-ts="'.(int)strtotime((string)$r['date']).'" data-title="'.e(mb_strtolower($r['title'])).'" data-tech="'.e(implode('|', $tech)).'" data-q="'.e($q).'"'.($isProto ? ' data-proto="1"' : '').'>';
   $h .= '<a class="rzp-card" href="/realisations/'.e($r['slug']).'">';
-  $h .= '<span class="rzp-media">'.$media.'<span class="rzp-chip">'.e($svc).'</span><span class="rzp-flag">'.e(t('rzp.featured')).'</span>'
+  $h .= '<span class="rzp-media">'.$media.'<span class="rzp-chip">'.e($svc).'</span>'
+      . ($isProto ? '<span class="rzp-proto-badge">'.e($protoLabel).'</span>' : '<span class="rzp-flag">'.e(t('rzp.featured')).'</span>')
       . '<span class="rzp-go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>';
-  $h .= '<div class="rzp-body">'.($meta !== '' ? '<span class="rzp-meta">'.e($meta).'</span>' : '').'<h3>'.e($r['title']).'</h3>';
+  $h .= '<div class="rzp-body">'.($meta !== '' ? '<span class="rzp-meta">'.($isProto ? '<span class="rzp-proto-pill">'.e($protoLabel).'</span>'.($r['year'] !== '' ? ' · '.e($r['year']) : '') : e($meta)).'</span>' : '').'<h3>'.e($r['title']).'</h3>';
   if (trim($r['summary']) !== '') $h .= '<span class="rzp-sum">'.e($r['summary']).'</span>';
   if ($res) $h .= '<span class="rzp-kpi"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l4 4 10-10"/></svg><span>'.e($res[0]).'</span></span>';
   if ($tech) $h .= '<span class="rzp-tags">'.implode('', array_map(fn($t) => '<span>'.e($t).'</span>', array_slice($tech, 0, 3))).'</span>';

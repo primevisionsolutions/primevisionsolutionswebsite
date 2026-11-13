@@ -8,14 +8,18 @@ function real_all(): array {
   $list = [];
   foreach ($stored as $r) {
     if (!is_array($r) || !isset($r['slug'], $r['title'], $r['service'])) continue;
-    $r += ['client'=>'','sector'=>'','year'=>'','duration'=>'','summary'=>'','body'=>'','results'=>[],'tech'=>[],'url'=>'','cover'=>'','logo'=>'','gallery'=>[],'date'=>date('Y-m-d'),'draft'=>false];
+    $r += ['client'=>'','sector'=>'','year'=>'','duration'=>'','summary'=>'','body'=>'','results'=>[],'tech'=>[],'url'=>'','cover'=>'','logo'=>'','gallery'=>[],'date'=>date('Y-m-d'),'draft'=>false,'type'=>'client','meta_title'=>'','meta_description'=>'','img_alts'=>[]];
+    $r['type'] = (($r['type'] ?? 'client') === 'prototype') ? 'prototype' : 'client';
     if ($lang !== 'fr' && function_exists('pvs_entity_translation')) {
       $tr = pvs_entity_translation('realisation', (string)$r['slug'], $lang);
       if (is_array($tr)) {
-        foreach (['title','sector','duration','summary','body'] as $rf) {
+        foreach (['title','sector','duration','summary','body','meta_title','meta_description'] as $rf) {
           if (!empty($tr[$rf]) && is_string($tr[$rf])) $r[$rf] = $tr[$rf];
         }
         if (!empty($tr['results']) && is_array($tr['results'])) $r['results'] = $tr['results'];
+        if (!empty($tr['img_alts']) && is_array($tr['img_alts'])) {
+          $r['img_alts'] = array_merge(is_array($r['img_alts']) ? $r['img_alts'] : [], $tr['img_alts']);
+        }
       }
     }
     $list[$r['slug']] = $r;
@@ -24,6 +28,7 @@ function real_all(): array {
   return $list;
 }
 function real_public(): array { return array_filter(real_all(), fn($r) => empty($r['draft'])); }
+function real_is_prototype(array $r): bool { return ($r['type'] ?? 'client') === 'prototype'; }
 
 function real_img_ok(string $f): bool { return (bool)preg_match('/^r-[a-z0-9-]+-[a-f0-9]{8}\.(jpg|png|webp)$/', $f); }
 function real_img_url(string $f): string { return '/assets/img/realisations/'.$f; }
@@ -49,10 +54,12 @@ function real_img(string $f, string $alt = '', string $cls = '', bool $lazy = tr
 function real_card(array $r, array $services, $i = 0): string {
   $i = is_int($i) ? $i : 0;
   $svc  = (string)($services[$r['service']][0] ?? '');
-  $meta = implode(' · ', array_filter([$r['client'], $r['year']]));
-  $media = real_img($r['cover'], '', 'rz-img') ?: vis($r['service'], 'rz-ph');
+  $isProto = real_is_prototype($r);
+  $protoLabel = function_exists('t') ? t('rzp.proto_badge', 'Prototype') : 'Prototype';
+  $meta = implode(' · ', array_filter([$isProto ? $protoLabel : $r['client'], $r['year']]));
+  $media = real_img($r['cover'], $r['title'], 'rz-img') ?: vis($r['service'], 'rz-ph');
   return '<div class="rz-item" data-r style="--i:'.($i % 3).'"><a class="rz-card" href="/realisations/'.e($r['slug']).'">'
-    .'<span class="rz-media">'.$media.'<span class="rz-chip">'.e($svc).'</span></span>'
+    .'<span class="rz-media">'.$media.'<span class="rz-chip">'.e($svc).'</span>'.($isProto ? '<span class="rz-proto-badge">'.e($protoLabel).'</span>' : '').'</span>'
     .'<span class="rz-body">'.($meta !== '' ? '<span class="rz-meta">'.e($meta).'</span>' : '')
     .'<h3>'.e($r['title']).'</h3>'.(trim($r['summary']) !== '' ? '<p>'.e($r['summary']).'</p>' : '')
     .'<span class="rz-more">'.e(t('rzp.card_more')).'<span class="sr"> : '.e($r['title']).'</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>'

@@ -26,9 +26,16 @@ $logoImg = real_img($v('logo'), 'Logo '.($v('client') !== '' ? $v('client') : $r
 $extraSchema = ['@type'=>'CreativeWork','@id'=>$canonical.'#work','name'=>$r['title'],'description'=>$desc,'url'=>$canonical,'inLanguage'=>pvs_bcp47_lang($curLang),
   'creator'=>['@id'=>$siteUrl.'/#organization'],'about'=>$svcName,'datePublished'=>$r['date']]
   + ($imgs ? ['image'=>$siteUrl.real_img_url($imgs[0])] : []);
+$isProto = real_is_prototype($r);
+$protoLabel = t('rzp.proto_badge', 'Prototype');
+$trustRz = pvs_trust_settings();
 // Fiche « Le projet en bref » : seules les lignes renseignées sont affichées.
 $rows = [];
-if ($v('client') !== '') $rows[] = [t('rzd.client'), e($v('client'))];
+if ($isProto) {
+  $rows[] = [match ($curLang) { 'en' => 'Type', 'it' => 'Tipologia', default => 'Type' }, '<span class="rz-proto-inline">'.e($protoLabel).'</span>'];
+} elseif ($v('client') !== '') {
+  $rows[] = [t('rzd.client'), e($v('client'))];
+}
 if ($v('sector') !== '') $rows[] = [t('rzd.sector'), e($v('sector'))];
 $rows[] = [t('rzd.svc_lbl'), '<a href="/'.e($slugs[$r['service']] ?? 'services').'">'.e($svcName).'</a>'];
 if ($v('year') !== '')     $rows[] = [t('rzd.year'), e($v('year'))];
@@ -37,8 +44,15 @@ if ($tech) $rows[] = [t('rzp.tech_h'), '<ul class="rz-tech">'.implode('', array_
 $related = array_values(array_slice(array_filter($all, fn($x) => $x['service'] === $r['service'] && $x['slug'] !== $slug), 0, 3));
 include TEMPLATES_PATH.'/header.php'; ?>
 <section class="band dark center" style="padding-bottom:3.5rem"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
-<div class="wrap" style="position:relative"><p class="post-meta center-meta" data-r><a class="post-cat" href="/realisations#<?= e($r['service']) ?>"><?= e($svcName) ?></a><?php if ($v('client') !== ''): ?><span><?= e($v('client')) ?></span><?php endif; ?><?php if ($v('year') !== ''): ?><span><?= e($v('year')) ?></span><?php endif; ?></p>
-<h1 class="post-h1" data-r style="--i:1"><?= e($r['title']) ?></h1><?php if ($v('summary') !== ''): ?><p class="lead" data-r style="--i:2"><?= e($v('summary')) ?></p><?php endif; ?></div></section>
+<div class="wrap" style="position:relative"><p class="post-meta center-meta" data-r><a class="post-cat" href="/realisations#<?= e($r['service']) ?>"><?= e($svcName) ?></a><?php if ($isProto): ?><span class="rz-proto-tag"><?= e($protoLabel) ?></span><?php elseif ($v('client') !== ''): ?><span><?= e($v('client')) ?></span><?php endif; ?><?php if ($v('year') !== ''): ?><span><?= e($v('year')) ?></span><?php endif; ?></p>
+<h1 class="post-h1" data-r style="--i:1"><?= e($r['title']) ?></h1>
+<?php if ($isProto && !empty($trustRz['show_prototype_notice'])): ?>
+<div class="rz-proto-notice" role="note" data-r style="--i:1.5">
+  <?= icon('shield') ?>
+  <p><?= e(t('rzd.proto_notice', "Projet de démonstration conçu par notre équipe pour illustrer notre savoir-faire. Il ne s'agit pas d'une réalisation pour un client réel.")) ?></p>
+</div>
+<?php endif; ?>
+<?php if ($v('summary') !== ''): ?><p class="lead" data-r style="--i:2"><?= e($v('summary')) ?></p><?php endif; ?></div></section>
 
 <section class="band" style="padding-top:clamp(2rem,5vw,3.5rem)"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb" style="max-width:none"><a href="/"><?= e(t('nav.home')) ?></a> <span aria-hidden="true">/</span> <a href="/realisations"><?= e(t('nav.portfolio')) ?></a> <span aria-hidden="true">/</span> <span aria-current="page"><?= e($r['title']) ?></span></nav>
