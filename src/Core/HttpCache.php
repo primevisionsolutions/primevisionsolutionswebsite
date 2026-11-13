@@ -38,6 +38,8 @@ final class HttpCache
         foreach (glob($dir.'/http_*.json') ?: [] as $f) {
             @unlink($f);
         }
+        $m = self::purgeMarker();
+        if ($m !== '' && is_writable($dir)) @touch($m);
     }
 
     public static function hintLastModified(?string ...$candidates): void
@@ -65,18 +67,35 @@ final class HttpCache
             return self::$lastModifiedTs;
         }
         $now = time();
+        // Plancher = dernière purge du cache (chaque sauvegarde /admin/ purge) : un texte modifié dans le
+        // dashboard ne peut jamais être servi avec un Last-Modified antérieur à sa modification
+        // (sinon un client qui revalide uniquement par If-Modified-Since recevrait un 304 périmé).
+        $floor = self::lastPurgeTs();
         $datesFile = defined('CONFIG_PATH') ? CONFIG_PATH.'/sitemap-dates.php' : '';
         if ($datesFile !== '' && is_file($datesFile)) {
             $dates = require $datesFile;
             if (is_array($dates) && isset($dates[$uriPath]) && is_string($dates[$uriPath])) {
                 $ts = strtotime($dates[$uriPath].' 08:00:00 UTC');
                 if ($ts !== false && $ts > 0) {
-                    return min($ts, $now);
+                    return min(max($ts, $floor), $now);
                 }
             }
         }
-        $fallback = strtotime('2026-11-13 08:00:00 UTC') ?: $now;
-        return min($fallback, $now);
+        // Aucune date éditoriale connue : date de génération de cette entrée de cache (pas de date codée en dur).
+        return $now;
+    }
+
+    private static function purgeMarker(): string
+    {
+        return defined('STORAGE_PATH') ? STORAGE_PATH.'/cache/.last_purge' : '';
+    }
+
+    private static function lastPurgeTs(): int
+    {
+        $m = self::purgeMarker();
+        if ($m === '' || !is_file($m)) return 0;
+        clearstatcache(true, $m);
+        return (int)@filemtime($m);
     }
 
     public static function isRequestEligible(string $method, string $routePage = ''): bool
