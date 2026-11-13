@@ -8,6 +8,8 @@ storage/sessions/*
 storage/data/install-key.txt
 storage/data/preview_secret.json
 storage/data/admin.json
+storage/data/careers_meta.json
+storage/data/careers/
 !storage/logs/.gitkeep
 !storage/cache/.gitkeep
 !storage/sessions/.gitkeep

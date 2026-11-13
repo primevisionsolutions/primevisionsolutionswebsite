@@ -16,6 +16,7 @@ $urls = [
   '/configurateur-style' => ['pages/configurateur-style.php', $cfg],
   '/simulateur-mobile'   => ['pages/simulateur-mobile.php', $cfg],
   '/realisations'        => ['pages/realisations.php'],
+  '/carrieres'           => ['pages/carrieres.php', 'src/Cms/careers.php'],
   '/blog'             => ['pages/blog.php'],
   '/about'            => ['pages/about.php', $cfg],
   '/contact'          => ['pages/contact.php'],
@@ -87,6 +88,11 @@ foreach ($blog as $p) {
 foreach ($reals as $r) {
   $lm = (string)($r['date'] ?? '');
   $emitUrlGroup($base.'/realisations/'.$r['slug'], $lm);
+}
+require_once SRC_PATH.'/Cms/careers.php';
+foreach (careers_offers_published('fr') as $job) {
+  $lm = (string)($job['published_at'] ?? date('Y-m-d'));
+  $emitUrlGroup($base.'/carrieres/'.$job['slug'], $lm);
 }
 foreach (cms_pages() as $p) {
   $lm = (string)($p['updated'] ?? date('Y-m-d'));

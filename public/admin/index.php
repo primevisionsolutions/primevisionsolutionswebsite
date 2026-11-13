@@ -37,6 +37,9 @@ $maxW = max(1, ...$weeks);
 
 $me = current_admin();
 $usersCount = admin_users_count();
+require_once SRC_PATH.'/Cms/careers.php';
+$openOffersCount = count(careers_offers_published('fr'));
+$appCounts       = careers_application_counts();
 
 // ---- Contrôles du site
 $checks = [];
@@ -61,16 +64,16 @@ head('Tableau de bord', 'index'); ?>
     <p><?= h($ucfirst($jours[(int)date('w')]).' '.blog_date($today)) ?>.
       <?php if ($dbOn): ?><?= $st['new'] > 0 ? '<b>'.$st['new'].' nouvelle'.($st['new'] > 1 ? 's' : '').' demande'.($st['new'] > 1 ? 's' : '').'</b> à traiter.' : 'Aucune nouvelle demande en attente.' ?><?php else: ?>Configurez MySQL pour suivre vos demandes de devis.<?php endif; ?></p>
   </div>
-  <div class="bar"><a class="btn" href="/admin/texts.php"><?= aico('edit') ?>Textes &amp; prix</a><a class="btn alt" href="/admin/languages.php"><?= aico('globe') ?>Langues</a><a class="btn alt" href="/admin/articles.php?new=1"><?= aico('plus') ?>Nouvel article</a></div>
+  <div class="bar"><a class="btn" href="/admin/texts.php"><?= aico('edit') ?>Textes &amp; prix</a><a class="btn alt" href="/admin/careers.php"><?= aico('briefcase') ?>Carrières &amp; RH</a><a class="btn alt" href="/admin/articles.php?new=1"><?= aico('plus') ?>Nouvel article</a></div>
 </section>
 
 <div class="stats">
   <a class="card kpi<?= $st['new'] > 0 ? ' hot' : '' ?>" href="/admin/contact-requests.php?s=new"><span class="kpi-ic"><?= aico('inbox') ?></span><b><?= $st['new'] ?></b><small>nouvelles demandes</small></a>
+  <a class="card kpi<?= ($appCounts['new'] ?? 0) > 0 ? ' hot' : '' ?>" href="/admin/careers.php?tab=applications"><span class="kpi-ic"><?= aico('briefcase') ?></span><b><?= (int)($appCounts['all'] ?? 0) ?></b><small>candidatures (<?= $openOffersCount ?> offres)</small></a>
   <a class="card kpi" href="/admin/contact-requests.php"><span class="kpi-ic"><?= aico('trend') ?></span><b><?= $last30 ?></b><small>demandes sur 30 jours</small></a>
   <a class="card kpi" href="/admin/newsletter.php"><span class="kpi-ic"><?= aico('mail') ?></span><b><?= $nl['confirmed'] ?></b><small>abonnés confirmés</small></a>
   <a class="card kpi" href="/admin/articles.php"><span class="kpi-ic"><?= aico('doc') ?></span><b><?= $n['pub'] ?></b><small>articles publiés</small></a>
   <a class="card kpi" href="/admin/realisations.php"><span class="kpi-ic"><?= aico('image') ?></span><b><?= $rzPub ?></b><small>réalisations en ligne</small></a>
-  <a class="card kpi" href="/admin/users.php"><span class="kpi-ic"><?= aico('user') ?></span><b><?= $usersCount ?></b><small>comptes utilisateurs</small></a>
 </div>
 
 <div class="g2">

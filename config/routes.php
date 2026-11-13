@@ -26,4 +26,5 @@ return [
   '/newsletter'       => 'newsletter',
   '/sitemap.xml'      => 'sitemap',
   '/realisations'     => 'realisations',
+  '/carrieres'        => 'carrieres',
 ];

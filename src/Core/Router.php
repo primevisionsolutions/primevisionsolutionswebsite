@@ -13,6 +13,7 @@ final class Router
 
         if (!preg_match('#^/[A-Za-z0-9/_.-]*$#', $path) || str_contains($path, '..')) return self::notFound();
         if ($path === '/index.php') return ['redirect' => '/'];
+        if ($path === '/carriere') return ['redirect' => '/carrieres'];
         if ($path === '/admin' || $path === '/admin/') return ['redirect' => '/admin/index.php'];
         if ($path !== '/' && str_ends_with($path, '/')) return ['redirect' => rtrim($path, '/')];
 
@@ -23,6 +24,7 @@ final class Router
         if ($k !== false) return ['page' => 'service', 'get' => ['s' => (string)$k]];
         if (preg_match('#^/blog/([a-z0-9-]+)$#', $path, $m)) return ['page' => 'article', 'get' => ['a' => $m[1]]];
         if (preg_match('#^/realisations/([a-z0-9-]+)$#', $path, $m)) return ['page' => 'realisation', 'get' => ['r' => $m[1]]];
+        if (preg_match('#^/carrieres/([a-z0-9-]+)$#', $path, $m)) return ['page' => 'carriere', 'get' => ['j' => $m[1]]];
         if (preg_match('#^/([a-z0-9-]+)$#', $path, $m)) return ['page' => 'page', 'get' => ['p' => $m[1]]]; // pages créées dans /admin
 
         return self::notFound();

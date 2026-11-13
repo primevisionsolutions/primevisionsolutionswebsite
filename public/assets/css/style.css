@@ -1164,6 +1164,13 @@ html{scroll-padding-top:5.5rem}
 .menu-btn[aria-expanded="true"] .menu-ico i:nth-child(2){opacity:0}
 .menu-btn[aria-expanded="true"] .menu-ico i:nth-child(3){top:5px;transform:rotate(-45deg)}
 
+@media (min-width:1061px) and (max-width:1240px){
+  .top nav{gap:.04rem}
+  .top nav a:not(.btn){padding:.65rem .72rem;font-size:.91rem;white-space:nowrap}
+  .top .nav-item>.nav-l{padding-right:1.75rem}
+  .top nav a.hdr-cta{margin-left:.45rem;padding:.6rem 1.05rem;font-size:.91rem;white-space:nowrap}
+}
+
 /* Tablette et mobile */
 @media (max-width:1060px){
   .js .menu-btn{display:inline-flex}
