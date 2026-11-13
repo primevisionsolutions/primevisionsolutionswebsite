@@ -1,64 +1,105 @@
 <?php
-// Sitemap généré automatiquement, servi à /sitemap.xml (voir config/routes.php).
-// <lastmod> = date de dernière modification des fichiers ou contenus publiés sur la page.
+// Sitemap XML généré dynamiquement à /sitemap.xml (voir config/routes.php).
+// - N'inclut que les langues activées ET autorisées à l'indexation (pvs_indexable_languages()).
+// - N'émet aucune balise xhtml:link hreflang (ni x-default) lorsqu'une seule langue est indexable.
+// - Utilise les vraies dates de modification (updated_at / updated / date) sans jamais retomber
+//   sur date('Y-m-d') ni sur le filemtime() uniformisé par le déploiement SFTP.
 header('Content-Type: application/xml; charset=UTF-8');
 header('X-Robots-Tag: noindex, follow');
 
 $base = 'https://primevisionsolutions.fr';
-$cfg  = 'config/catalog.php';
-$urls = [
-  '/'                 => ['pages/index.php', $cfg],
-  '/services'         => ['pages/services.php', $cfg],
-  '/tarifs'           => ['pages/tarifs.php', $cfg],
-  '/simulateur'       => ['pages/simulateur.php', 'templates/budget-simulator.php', 'src/Cms/simulator.php', $cfg],
-  '/audit-gratuit'       => ['pages/audit-gratuit.php', 'src/Cms/site-audit.php', $cfg],
-  '/demo-ia'             => ['pages/demo-ia.php', $cfg],
-  '/configurateur-style' => ['pages/configurateur-style.php', $cfg],
-  '/simulateur-mobile'   => ['pages/simulateur-mobile.php', $cfg],
-  '/realisations'        => ['pages/realisations.php'],
-  '/carrieres'           => ['pages/carrieres.php', 'src/Cms/careers.php'],
-  '/blog'             => ['pages/blog.php'],
-  '/about'            => ['pages/about.php', $cfg],
-  '/contact'          => ['pages/contact.php'],
-  '/mentions-legales' => ['pages/mentions-legales.php'],
-  '/confidentialite'  => ['pages/confidentialite.php'],
+$editorialDates = is_file(CONFIG_PATH.'/sitemap-dates.php') ? (require CONFIG_PATH.'/sitemap-dates.php') : [];
+if (!is_array($editorialDates)) $editorialDates = [];
+
+$staticPaths = [
+  '/',
+  '/services',
+  '/tarifs',
+  '/simulateur',
+  '/audit-gratuit',
+  '/demo-ia',
+  '/configurateur-style',
+  '/simulateur-mobile',
+  '/realisations',
+  '/carrieres',
+  '/blog',
+  '/about',
+  '/contact',
+  '/mentions-legales',
+  '/confidentialite',
 ];
 foreach ($slugs as $slug) {
-  $urls['/'.$slug] = ['pages/service.php', 'content/services-content.php', $cfg];
+  $staticPaths[] = '/'.$slug;
 }
 
+$normDate = static function (?string ...$candidates): string {
+  foreach ($candidates as $c) {
+    if ($c !== null && preg_match('/^(\d{4}-\d{2}-\d{2})/', trim($c), $m)) {
+      return $m[1];
+    }
+  }
+  return '';
+};
+
+$maxDate = static function (string ...$dates) use ($normDate): string {
+  $best = '';
+  foreach ($dates as $d) {
+    $nd = $normDate($d);
+    if ($nd !== '' && ($best === '' || strcmp($nd, $best) > 0)) {
+      $best = $nd;
+    }
+  }
+  return $best;
+};
+
+require_once SRC_PATH.'/Cms/careers.php';
 $blog  = blog_articles();
 $reals = real_public();
+$jobs  = careers_offers_published('fr');
+$pages = cms_pages();
 
-$latestBlogTs = 0;
+$latestBlogDate = '';
 foreach ($blog as $bp) {
-  $ts = strtotime((string)($bp['updated'] ?? $bp['date'] ?? ''));
-  if ($ts && $ts > $latestBlogTs) $latestBlogTs = $ts;
+  $latestBlogDate = $maxDate(
+    $latestBlogDate,
+    $normDate((string)($bp['updated_at'] ?? ''), (string)($bp['updated'] ?? ''), (string)($bp['date'] ?? ''), (string)($bp['_updated_at'] ?? ''))
+  );
 }
-$latestRealTs = 0;
+
+$latestRealDate = '';
 foreach ($reals as $rp) {
-  $ts = strtotime((string)($rp['date'] ?? ''));
-  if ($ts && $ts > $latestRealTs) $latestRealTs = $ts;
+  $latestRealDate = $maxDate(
+    $latestRealDate,
+    $normDate((string)($rp['updated_at'] ?? ''), (string)($rp['date'] ?? ''), (string)($rp['_updated_at'] ?? ''))
+  );
+}
+
+$latestJobDate = '';
+foreach ($jobs as $jb) {
+  $latestJobDate = $maxDate(
+    $latestJobDate,
+    $normDate((string)($jb['updated_at'] ?? ''), (string)($jb['published_at'] ?? ''))
+  );
 }
 
 $x = static fn(string $s): string => htmlspecialchars($s, ENT_XML1 | ENT_QUOTES, 'UTF-8');
 
-$activeLangs = pvs_active_languages();
-$multiLang   = count($activeLangs) > 1;
+$indexableLangs = pvs_indexable_languages();
+$multiLang      = count($indexableLangs) > 1;
 
-$emitUrlGroup = static function (string $baseLoc, string $lastmod) use ($x, $activeLangs, $multiLang): void {
+$emitUrlGroup = static function (string $baseLoc, string $lastmod) use ($x, $indexableLangs, $multiLang): void {
   if (!$multiLang) {
     echo '  <url><loc>'.$x($baseLoc).'</loc>'.($lastmod !== '' ? '<lastmod>'.$x($lastmod).'</lastmod>' : '').'</url>'."\n";
     return;
   }
   $links = '';
-  foreach ($activeLangs as $hlCode => $_hlMeta) {
+  foreach ($indexableLangs as $hlCode => $_hlMeta) {
     $hlHref = pvs_canonical_for_lang($baseLoc, $hlCode);
     $links .= "\n".'    <xhtml:link rel="alternate" hreflang="'.$x($hlCode).'" href="'.$x($hlHref).'"/>';
   }
   $links .= "\n".'    <xhtml:link rel="alternate" hreflang="x-default" href="'.$x($baseLoc).'"/>';
 
-  foreach ($activeLangs as $locCode => $_locMeta) {
+  foreach ($indexableLangs as $locCode => $_locMeta) {
     $locHref = pvs_canonical_for_lang($baseLoc, $locCode);
     echo '  <url>'."\n"
       .'    <loc>'.$x($locHref).'</loc>'
@@ -71,31 +112,39 @@ $emitUrlGroup = static function (string $baseLoc, string $lastmod) use ($x, $act
 echo '<?xml version="1.0" encoding="UTF-8"?>'."\n";
 echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
   .($multiLang ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : '').'>'."\n";
-foreach ($urls as $path => $files) {
-  $t = 0;
-  foreach ($files as $f) {
-    $m = @filemtime(ROOT_PATH.'/'.$f);
-    if ($m && $m > $t) $t = $m;
+
+foreach ($staticPaths as $path) {
+  $lm = isset($editorialDates[$path]) ? $normDate((string)$editorialDates[$path]) : '';
+  if ($path === '/') {
+    $lm = $maxDate($lm, $latestRealDate, $latestBlogDate);
+  } elseif ($path === '/blog') {
+    $lm = $maxDate($lm, $latestBlogDate);
+  } elseif ($path === '/realisations') {
+    $lm = $maxDate($lm, $latestRealDate);
+  } elseif ($path === '/carrieres') {
+    $lm = $maxDate($lm, $latestJobDate);
   }
-  if ($path === '/blog' && $latestBlogTs > $t) $t = $latestBlogTs;
-  if (($path === '/realisations' || $path === '/') && $latestRealTs > $t) $t = $latestRealTs;
-  $emitUrlGroup($base.$path, $t ? date('Y-m-d', $t) : '');
+  $emitUrlGroup($base.$path, $lm);
 }
+
 foreach ($blog as $p) {
-  $lm = (string)($p['updated'] ?? $p['date'] ?? '');
+  $lm = $normDate((string)($p['updated_at'] ?? ''), (string)($p['updated'] ?? ''), (string)($p['date'] ?? ''), (string)($p['_updated_at'] ?? ''));
   $emitUrlGroup($base.'/blog/'.$p['slug'], $lm);
 }
+
 foreach ($reals as $r) {
-  $lm = (string)($r['date'] ?? '');
+  $lm = $normDate((string)($r['updated_at'] ?? ''), (string)($r['date'] ?? ''), (string)($r['_updated_at'] ?? ''));
   $emitUrlGroup($base.'/realisations/'.$r['slug'], $lm);
 }
-require_once SRC_PATH.'/Cms/careers.php';
-foreach (careers_offers_published('fr') as $job) {
-  $lm = (string)($job['published_at'] ?? date('Y-m-d'));
+
+foreach ($jobs as $job) {
+  $lm = $normDate((string)($job['updated_at'] ?? ''), (string)($job['published_at'] ?? ''));
   $emitUrlGroup($base.'/carrieres/'.$job['slug'], $lm);
 }
-foreach (cms_pages() as $p) {
-  $lm = (string)($p['updated'] ?? date('Y-m-d'));
+
+foreach ($pages as $p) {
+  $lm = $normDate((string)($p['updated_at'] ?? ''), (string)($p['updated'] ?? ''), (string)($p['_updated_at'] ?? ''));
   $emitUrlGroup($base.'/'.$p['slug'], $lm);
 }
+
 echo '</urlset>'."\n";

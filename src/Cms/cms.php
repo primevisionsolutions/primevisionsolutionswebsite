@@ -56,13 +56,28 @@ function cms_delete(string $f): bool {
 }
 function cms_records(string $prefix): array {
   if (cms_db_enabled()) {
-    $st = cms_db()->prepare('SELECT record_key, record_value FROM cms_records WHERE record_key LIKE :p ORDER BY record_key');
+    $st = cms_db()->prepare('SELECT record_key, record_value, updated_at FROM cms_records WHERE record_key LIKE :p ORDER BY record_key');
     $st->execute(['p'=>$prefix.'%']); $out=[];
-    foreach ($st->fetchAll() as $r) { $v=json_decode($r['record_value'],true); if (is_array($v)) $out[substr($r['record_key'],strlen($prefix))]=$v; }
+    foreach ($st->fetchAll() as $r) {
+      $v = json_decode($r['record_value'], true);
+      if (is_array($v)) {
+        if (!empty($r['updated_at']) && preg_match('/^\d{4}-\d{2}-\d{2}/', (string)$r['updated_at'], $dm)) {
+          $v['_updated_at'] = $dm[0];
+        }
+        $out[substr($r['record_key'], strlen($prefix))] = $v;
+      }
+    }
     return $out;
   }
   $out=[]; $dir=DATA_DIR.'/'.rtrim(str_replace(':','/',$prefix),'/');
-  foreach (glob($dir.'/*.json') ?: [] as $f) { $v=json_decode((string)file_get_contents($f),true); if (is_array($v)) $out[basename($f,'.json')]=$v; }
+  foreach (glob($dir.'/*.json') ?: [] as $f) {
+    $v = json_decode((string)file_get_contents($f), true);
+    if (is_array($v)) {
+      $m = @filemtime($f);
+      if ($m) $v['_updated_at'] = date('Y-m-d', $m);
+      $out[basename($f, '.json')] = $v;
+    }
+  }
   return $out;
 }
 function cms_pages(bool $all = false): array {

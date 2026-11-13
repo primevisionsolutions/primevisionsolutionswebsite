@@ -52,8 +52,10 @@ $checks[] = SCHEMA_WITH_ADDRESS ? ['ok', 'Adresse envoyée à Google', ADDR_STRE
 $trustDash = pvs_trust_settings();
 $checks[] = ['ok', 'Confiance & EEAT (Accueil)', 'Bandeau de réassurance : '.($trustDash['show_reassurance'] ? 'activé' : 'désactivé').' · Section « Ils nous font confiance » : '.($trustDash['show_clients'] ? 'activée' : 'désactivée').'.'];
 $activeLangs = pvs_active_languages();
+$idxLangsDash = pvs_indexable_languages();
 $langNames = implode(', ', array_map(static fn(array $l): string => (string)$l['label'], $activeLangs));
-$checks[] = ['ok', count($activeLangs) > 1 ? 'Multilingue actif ('.count($activeLangs).' langues)' : 'Langue active : Français', count($activeLangs) > 1 ? 'Drapeaux visibles sur le site : '.$langNames.'.' : 'Aucun drapeau affiché tant qu’une seule langue est active (modifiable dans Langues).'];
+$idxNames  = implode(', ', array_map(static fn(array $l): string => strtoupper((string)$l['code']), $idxLangsDash));
+$checks[] = ['ok', count($activeLangs) > 1 ? 'Multilingue actif ('.count($activeLangs).' langues · Indexées : '.$idxNames.')' : 'Langue active : Français (indexée)', count($activeLangs) > 1 ? 'Drapeaux visibles : '.$langNames.' · Indexation Google : '.$idxNames.'.' : 'Aucun drapeau affiché tant qu’une seule langue est active (modifiable dans Langues).'];
 if ($n['brou'] > 0) $checks[] = ['wn', $n['brou'].' article'.($n['brou'] > 1 ? 's' : '').' en brouillon ou masqué'.($n['brou'] > 1 ? 's' : ''), 'Ils ne sont pas visibles sur le site.'];
 if ($n['prog'] > 0) $checks[] = ['ok', $n['prog'].' publication'.($n['prog'] > 1 ? 's' : '').' programmée'.($n['prog'] > 1 ? 's' : ''), 'Elles seront mises en ligne à leur date.'];
 

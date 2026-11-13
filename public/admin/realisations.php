@@ -108,7 +108,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       foreach ($trPayload['results'] as $x) if (mb_strlen($x) > 160 || preg_match('/[<>]/', $x)) { $errs[] = 'Chaque résultat : 160 caractères maximum, sans < ni >.'; break; }
       if (!$errs) {
         $baseRec = $all[$s];
-        $baseRec['type'] = $projType;
+        $baseRec['type']       = $projType;
+        $baseRec['updated_at'] = $today;
         cms_save("realisations/$s.json", $baseRec);
         if (pvs_save_entity_translation('realisation', $s, $eLang, $trPayload)) {
           flash('Traduction ('.strtoupper($eLang).') enregistrée.');
@@ -178,6 +179,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $r['gallery'] = array_values(array_diff($r['gallery'], $rmG));
         foreach ($gal as $f) { if (($n = rz_store($f, $s, $dir)) !== null) $r['gallery'][] = $n; else $errs[] = 'Une image de la galerie n’a pas pu être enregistrée.'; }
         if (!$errs) {
+          $r['updated_at'] = $new ? ($r['date'] ?: $today) : $today;
           if (cms_save("realisations/$s.json", $r)) { flash('Réalisation enregistrée.'); go('/admin/realisations.php?a='.$s); }
           $errs[] = 'Écriture impossible : vérifiez les droits du dossier data/ ou la base.';
         }

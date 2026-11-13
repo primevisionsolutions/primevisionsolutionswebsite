@@ -65,9 +65,21 @@ function pvs_i18n_ensure_tables(): bool {
         flag_code TEXT NOT NULL DEFAULT "",
         is_default INTEGER NOT NULL DEFAULT 0,
         is_active INTEGER NOT NULL DEFAULT 0,
+        is_indexable INTEGER NOT NULL DEFAULT 0,
         sort_order INTEGER NOT NULL DEFAULT 10,
         updated_at TEXT DEFAULT CURRENT_TIMESTAMP
       )');
+      try {
+        $cols = $db->query('PRAGMA table_info(site_languages)')->fetchAll();
+        $hasIdxCol = false;
+        foreach ($cols as $col) {
+          if (($col['name'] ?? '') === 'is_indexable') { $hasIdxCol = true; break; }
+        }
+        if (!$hasIdxCol) {
+          $db->exec('ALTER TABLE site_languages ADD COLUMN is_indexable INTEGER NOT NULL DEFAULT 0');
+          $db->exec('UPDATE site_languages SET is_indexable = 1 WHERE is_default = 1 OR code = "fr"');
+        }
+      } catch (Throwable $ignore) {}
       $db->exec('CREATE TABLE IF NOT EXISTS site_texts (
         text_key TEXT NOT NULL,
         lang_code TEXT NOT NULL,
@@ -91,9 +103,17 @@ function pvs_i18n_ensure_tables(): bool {
         flag_code VARCHAR(10) NOT NULL DEFAULT '',
         is_default TINYINT(1) NOT NULL DEFAULT 0,
         is_active TINYINT(1) NOT NULL DEFAULT 0,
+        is_indexable TINYINT(1) NOT NULL DEFAULT 0,
         sort_order INT NOT NULL DEFAULT 10,
         updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+      try {
+        $hasIdxCol = (bool)$db->query("SHOW COLUMNS FROM site_languages LIKE 'is_indexable'")->fetch();
+        if (!$hasIdxCol) {
+          $db->exec("ALTER TABLE site_languages ADD COLUMN is_indexable TINYINT(1) NOT NULL DEFAULT 0 AFTER is_active");
+          $db->exec("UPDATE site_languages SET is_indexable = 1 WHERE is_default = 1 OR code = 'fr'");
+        }
+      } catch (Throwable $ignore) {}
       $db->exec("CREATE TABLE IF NOT EXISTS site_texts (
         text_key VARCHAR(190) NOT NULL,
         lang_code VARCHAR(10) NOT NULL,
@@ -133,8 +153,9 @@ function pvs_i18n_reset_cache(): void {
 }
 
 /**
- * Retourne toutes les langues ajoutées par l'administrateur (Français toujours présent et actif par défaut).
- * @return array<string, array{code:string,label:string,native_label:string,flag_code:string,is_default:bool,is_active:bool,sort_order:int,dir:string,og:string}>
+ * Retourne toutes les langues ajoutées par l'administrateur (Français toujours présent, actif et indexable par défaut).
+ * Les langues secondaires ont is_indexable = false par défaut (même si la colonne/clé est absente en base).
+ * @return array<string, array{code:string,label:string,native_label:string,flag_code:string,is_default:bool,is_active:bool,is_indexable:bool,sort_order:int,dir:string,og:string}>
  */
 function pvs_languages(): array {
   if (isset($GLOBALS['__pvs_langs_cache']) && is_array($GLOBALS['__pvs_langs_cache'])) {
@@ -145,7 +166,7 @@ function pvs_languages(): array {
 
   if (pvs_i18n_ensure_tables()) {
     try {
-      $st = cms_db()->query('SELECT code, label, native_label, flag_code, is_default, is_active, sort_order FROM site_languages ORDER BY is_default DESC, sort_order ASC, code ASC');
+      $st = cms_db()->query('SELECT * FROM site_languages ORDER BY is_default DESC, sort_order ASC, code ASC');
       $rows = $st ? $st->fetchAll() : [];
     } catch (Throwable $e) {
       error_log('pvs_languages read failed: '.$e->getMessage());
@@ -163,6 +184,7 @@ function pvs_languages(): array {
       'flag_code'    => 'fr',
       'is_default'   => true,
       'is_active'    => true,
+      'is_indexable' => true,
       'sort_order'   => 1,
       'dir'          => 'ltr',
       'og'           => 'fr_FR',
@@ -181,6 +203,7 @@ function pvs_languages(): array {
       'flag_code'    => (string)($r['flag_code'] ?: $meta['flag']),
       'is_default'   => false,
       'is_active'    => !empty($r['is_active']),
+      'is_indexable' => !empty($r['is_indexable']),
       'sort_order'   => (int)($r['sort_order'] ?? $meta['sort']),
       'dir'          => $meta['dir'],
       'og'           => $meta['og'],
@@ -193,8 +216,8 @@ function pvs_languages(): array {
       $db = cms_db();
       $driver = (string)$db->getAttribute(PDO::ATTR_DRIVER_NAME);
       $sql = $driver === 'sqlite'
-        ? 'INSERT OR IGNORE INTO site_languages (code, label, native_label, flag_code, is_default, is_active, sort_order) VALUES ("fr","Français","Français","fr",1,1,1)'
-        : "INSERT IGNORE INTO site_languages (code, label, native_label, flag_code, is_default, is_active, sort_order) VALUES ('fr','Français','Français','fr',1,1,1)";
+        ? 'INSERT OR IGNORE INTO site_languages (code, label, native_label, flag_code, is_default, is_active, is_indexable, sort_order) VALUES ("fr","Français","Français","fr",1,1,1,1)'
+        : "INSERT IGNORE INTO site_languages (code, label, native_label, flag_code, is_default, is_active, is_indexable, sort_order) VALUES ('fr','Français','Français','fr',1,1,1,1)";
       $db->exec($sql);
     } catch (Throwable $e) {}
   }
@@ -209,37 +232,80 @@ function pvs_active_languages(): array {
   return array_filter(pvs_languages(), static fn(array $l): bool => !empty($l['is_active']));
 }
 
+/**
+ * Retourne uniquement les langues à la fois ACTIVÉES sur le site et INDEXABLES par Google.
+ * Le Français (is_default) est toujours indexable ; les langues secondaires sont non indexables par défaut.
+ */
+function pvs_indexable_languages(): array {
+  return array_filter(
+    pvs_active_languages(),
+    static fn(array $l): bool => !empty($l['is_default']) || !empty($l['is_indexable'])
+  );
+}
+
+/**
+ * Indique si une langue donnée est autorisée à l'indexation Google.
+ */
+function pvs_is_lang_indexable(?string $lang = null): bool {
+  $lang = strtolower(trim($lang ?? pvs_current_lang()));
+  if ($lang === '' || $lang === 'fr') return true;
+  $idx = pvs_indexable_languages();
+  return isset($idx[$lang]);
+}
+
 function pvs_has_multilingual(): bool {
   return count(pvs_active_languages()) > 1;
 }
 
-function pvs_add_language(string $code, bool $activate = true): bool {
+function pvs_add_language(string $code, bool $activate = true, ?bool $indexable = null): bool {
   $avail = pvs_available_languages();
   $code  = strtolower(trim($code));
   if ($code === 'fr' || !isset($avail[$code])) return false;
   $meta = $avail[$code];
+  $idxVal = $indexable === true ? 1 : 0;
 
   if (pvs_i18n_ensure_tables()) {
     try {
       $db = cms_db();
       $driver = (string)$db->getAttribute(PDO::ATTR_DRIVER_NAME);
-      if ($driver === 'sqlite') {
-        $st = $db->prepare('INSERT INTO site_languages (code, label, native_label, flag_code, is_default, is_active, sort_order)
-                            VALUES (:c, :l, :n, :f, 0, :a, :s)
-                            ON CONFLICT(code) DO UPDATE SET is_active = excluded.is_active');
+      if ($indexable === null) {
+        if ($driver === 'sqlite') {
+          $st = $db->prepare('INSERT INTO site_languages (code, label, native_label, flag_code, is_default, is_active, is_indexable, sort_order)
+                              VALUES (:c, :l, :n, :f, 0, :a, 0, :s)
+                              ON CONFLICT(code) DO UPDATE SET is_active = excluded.is_active');
+        } else {
+          $st = $db->prepare('INSERT INTO site_languages (code, label, native_label, flag_code, is_default, is_active, is_indexable, sort_order)
+                              VALUES (:c, :l, :n, :f, 0, :a, 0, :s)
+                              ON DUPLICATE KEY UPDATE is_active = VALUES(is_active)');
+        }
+        $ok = $st->execute([
+          'c' => $code,
+          'l' => $meta['label'],
+          'n' => $meta['native'],
+          'f' => $meta['flag'],
+          'a' => $activate ? 1 : 0,
+          's' => $meta['sort'],
+        ]);
       } else {
-        $st = $db->prepare('INSERT INTO site_languages (code, label, native_label, flag_code, is_default, is_active, sort_order)
-                            VALUES (:c, :l, :n, :f, 0, :a, :s)
-                            ON DUPLICATE KEY UPDATE is_active = VALUES(is_active)');
+        if ($driver === 'sqlite') {
+          $st = $db->prepare('INSERT INTO site_languages (code, label, native_label, flag_code, is_default, is_active, is_indexable, sort_order)
+                              VALUES (:c, :l, :n, :f, 0, :a, :i, :s)
+                              ON CONFLICT(code) DO UPDATE SET is_active = excluded.is_active, is_indexable = excluded.is_indexable');
+        } else {
+          $st = $db->prepare('INSERT INTO site_languages (code, label, native_label, flag_code, is_default, is_active, is_indexable, sort_order)
+                              VALUES (:c, :l, :n, :f, 0, :a, :i, :s)
+                              ON DUPLICATE KEY UPDATE is_active = VALUES(is_active), is_indexable = VALUES(is_indexable)');
+        }
+        $ok = $st->execute([
+          'c' => $code,
+          'l' => $meta['label'],
+          'n' => $meta['native'],
+          'f' => $meta['flag'],
+          'a' => $activate ? 1 : 0,
+          'i' => $idxVal,
+          's' => $meta['sort'],
+        ]);
       }
-      $ok = $st->execute([
-        'c' => $code,
-        'l' => $meta['label'],
-        'n' => $meta['native'],
-        'f' => $meta['flag'],
-        'a' => $activate ? 1 : 0,
-        's' => $meta['sort'],
-      ]);
       pvs_i18n_reset_cache();
       return $ok;
     } catch (Throwable $e) {
@@ -249,6 +315,7 @@ function pvs_add_language(string $code, bool $activate = true): bool {
   }
 
   $cur = pvs_languages();
+  $prevIdx = isset($cur[$code]) ? !empty($cur[$code]['is_indexable']) : false;
   $cur[$code] = [
     'code'         => $code,
     'label'        => $meta['label'],
@@ -256,11 +323,36 @@ function pvs_add_language(string $code, bool $activate = true): bool {
     'flag_code'    => $meta['flag'],
     'is_default'   => false,
     'is_active'    => $activate,
+    'is_indexable' => $indexable ?? $prevIdx,
     'sort_order'   => $meta['sort'],
     'dir'          => $meta['dir'],
     'og'           => $meta['og'],
   ];
   $ok = cms_save('i18n/languages.json', ['items' => array_values($cur)]);
+  pvs_i18n_reset_cache();
+  return $ok;
+}
+
+function pvs_toggle_language_indexing(string $code, bool $indexable): bool {
+  $code = strtolower(trim($code));
+  if ($code === 'fr') return false;
+  $langs = pvs_languages();
+  if (!isset($langs[$code])) return false;
+
+  if (pvs_i18n_ensure_tables()) {
+    try {
+      $st = cms_db()->prepare('UPDATE site_languages SET is_indexable = :i WHERE code = :c AND is_default = 0');
+      $ok = $st->execute(['i' => $indexable ? 1 : 0, 'c' => $code]);
+      pvs_i18n_reset_cache();
+      return $ok;
+    } catch (Throwable $e) {
+      error_log('pvs_toggle_language_indexing failed: '.$e->getMessage());
+      return false;
+    }
+  }
+
+  $langs[$code]['is_indexable'] = $indexable;
+  $ok = cms_save('i18n/languages.json', ['items' => array_values($langs)]);
   pvs_i18n_reset_cache();
   return $ok;
 }
@@ -357,13 +449,11 @@ function pvs_detect_browser_lang(?string $acceptHeader = null): ?string {
 
 /**
  * Détecte et mémorise la langue du visiteur sur les pages publiques uniquement :
- * - S'il n'y a qu'une seule langue active sur le site (français), affiche toujours 'fr'.
- * - Lorsqu'il y a plus d'une langue active sur le site :
- *   1. Paramètre explicite ?lang=xx (mémorisé par cookie)
- *   2. Cookie de préférence déjà choisi par le visiteur
- *   3. Détection automatique de la langue du navigateur (Accept-Language) :
- *      affiche la langue du navigateur si elle est disponible/active sur le site,
- *      sinon affiche la version en anglais ('en').
+ * - Toute requête arrivant avec ?lang=fr pose le cookie 'fr' puis retourne une redirection
+ *   HTTP 301 vers la même URL sans le paramètre lang (en conservant les autres paramètres).
+ * - Sans paramètre ?lang=, le site sert toujours le Français ('fr') par défaut, sauf si le visiteur
+ *   possède déjà un cookie explicite de langue active (aucun basculement sur Accept-Language).
+ * - Aucun en-tête Vary: Accept-Language n'est émis afin de stabiliser le cache et le crawl Googlebot.
  */
 function pvs_boot_locale(): string {
   $script = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
@@ -372,32 +462,72 @@ function pvs_boot_locale(): string {
     return $GLOBALS['__pvs_cur_lang'] = 'fr';
   }
 
+  $rawUri = (string)($_SERVER['REQUEST_URI'] ?? '');
+  $rawQs  = $rawUri !== '' ? (string)parse_url($rawUri, PHP_URL_QUERY) : '';
+  if ($rawQs === '' && !empty($_SERVER['QUERY_STRING'])) {
+    $rawQs = (string)$_SERVER['QUERY_STRING'];
+  }
+
+  $reqLang = null;
+  if (isset($_GET['lang']) && is_scalar($_GET['lang'])) {
+    $reqLang = strtolower(trim((string)$_GET['lang']));
+  } elseif ($rawQs !== '') {
+    $parsedQs = [];
+    parse_str($rawQs, $parsedQs);
+    if (isset($parsedQs['lang']) && is_scalar($parsedQs['lang'])) {
+      $reqLang = strtolower(trim((string)$parsedQs['lang']));
+    }
+  }
+
+  $cookieOpts = [
+    'expires'  => time() + 180 * 86400,
+    'path'     => (defined('PVS_BASE') && PVS_BASE !== '') ? PVS_BASE : '/',
+    'secure'   => function_exists('pvs_is_https') ? pvs_is_https() : (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+    'httponly' => false,
+    'samesite' => 'Lax',
+  ];
+
+  // C5 — Élimination du doublon ?lang=fr : pose le cookie 'fr' puis 301 vers l'URL sans lang
+  if ($reqLang === 'fr') {
+    $_COOKIE[PVS_LANG_COOKIE] = 'fr';
+    if (!headers_sent()) {
+      setcookie(PVS_LANG_COOKIE, 'fr', $cookieOpts);
+      $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+      if ($rawUri !== '' && in_array($method, ['GET', 'HEAD'], true)) {
+        $path = rawurldecode((string)parse_url($rawUri, PHP_URL_PATH));
+        if (defined('PVS_BASE') && PVS_BASE !== '' && strncmp($path, PVS_BASE, strlen(PVS_BASE)) === 0) {
+          $path = substr($path, strlen(PVS_BASE));
+        }
+        if ($path === '' || !preg_match('#^/[A-Za-z0-9/_.-]*$#', $path) || str_contains($path, '..')) {
+          $path = '/';
+        }
+        if ($path === '/index.php') $path = '/';
+        elseif ($path !== '/' && str_ends_with($path, '/')) $path = rtrim($path, '/');
+
+        $qsArr = [];
+        if ($rawQs !== '') parse_str($rawQs, $qsArr);
+        unset($qsArr['lang']);
+        $cleanQs = http_build_query($qsArr);
+        $dest = (defined('PVS_BASE') ? PVS_BASE : '').$path.($cleanQs !== '' ? '?'.$cleanQs : '');
+        header('Location: '.$dest, true, 301);
+        exit;
+      }
+    }
+    return $GLOBALS['__pvs_cur_lang'] = 'fr';
+  }
+
   $active = pvs_active_languages();
   if (count($active) <= 1) {
     return $GLOBALS['__pvs_cur_lang'] = 'fr';
   }
 
-  $uriPath = (string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
-  if (!headers_sent() && !str_ends_with($uriPath, '/sitemap.xml')) {
-    header('Vary: Accept-Language', false);
-  }
-
   $chosen = '';
 
-  if (isset($_GET['lang']) && is_scalar($_GET['lang'])) {
-    $req = strtolower(trim((string)$_GET['lang']));
-    if (isset($active[$req])) {
-      $chosen = $req;
-      $_COOKIE[PVS_LANG_COOKIE] = $chosen;
-      if (!headers_sent()) {
-        setcookie(PVS_LANG_COOKIE, $chosen, [
-          'expires'  => time() + 180 * 86400,
-          'path'     => (defined('PVS_BASE') && PVS_BASE !== '') ? PVS_BASE : '/',
-          'secure'   => function_exists('pvs_is_https') ? pvs_is_https() : (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
-          'httponly' => true,
-          'samesite' => 'Lax',
-        ]);
-      }
+  if ($reqLang !== null && $reqLang !== '' && isset($active[$reqLang])) {
+    $chosen = $reqLang;
+    $_COOKIE[PVS_LANG_COOKIE] = $chosen;
+    if (!headers_sent()) {
+      setcookie(PVS_LANG_COOKIE, $chosen, $cookieOpts);
     }
   }
 
@@ -406,18 +536,7 @@ function pvs_boot_locale(): string {
     if (isset($active[$ck])) $chosen = $ck;
   }
 
-  if ($chosen === '') {
-    $ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
-    $isSearchBot = $ua !== '' && (bool)preg_match('/Googlebot|bingbot|DuckDuckBot|YandexBot|Baiduspider|Slurp|Applebot/i', $ua);
-    if (!$isSearchBot) {
-      $browserLang = pvs_detect_browser_lang();
-      if ($browserLang !== null) {
-        $chosen = isset($active[$browserLang]) ? $browserLang : 'en';
-      }
-    }
-  }
-
-  if ($chosen === '' || ($chosen !== 'en' && !isset($active[$chosen]))) {
+  if ($chosen === '' || !isset($active[$chosen])) {
     $chosen = 'fr';
   }
 
@@ -464,6 +583,7 @@ function pvs_canonical_for_lang(string $baseCanonical, ?string $lang = null): st
 
 /**
  * Construit le lien de bascule de langue sur la page courante (compatible sous-dossier Laragon et IONOS).
+ * Pour le français ('fr'), pointe toujours vers l'URL propre sans paramètre lang.
  */
 function pvs_lang_switch_url(string $targetLang): string {
   $uri  = (string)($_SERVER['REQUEST_URI'] ?? '/');
@@ -473,18 +593,22 @@ function pvs_lang_switch_url(string $targetLang): string {
   }
   if ($path === '' || !preg_match('#^/[A-Za-z0-9/_.-]*$#', $path)) $path = '/';
 
+  $rawQs = (string)parse_url($uri, PHP_URL_QUERY);
   $qs = [];
-  if (!empty($_SERVER['QUERY_STRING'])) parse_str((string)$_SERVER['QUERY_STRING'], $qs);
+  if ($rawQs !== '') parse_str($rawQs, $qs);
   // Ne conserve que les paramètres utiles (ex. service/offre sur /contact, preview sur un article)
-  $allowedParams = ['service', 'offre', 'preview', 's'];
+  $allowedParams = ['service', 'offre', 'preview'];
   $filtered = [];
   foreach ($allowedParams as $k) {
     if (isset($qs[$k]) && is_scalar($qs[$k]) && (string)$qs[$k] !== '') {
       $filtered[$k] = (string)$qs[$k];
     }
   }
-  $filtered['lang'] = strtolower($targetLang);
-  return $path.'?'.http_build_query($filtered);
+  $target = strtolower(trim($targetLang));
+  if ($target !== '' && $target !== 'fr') {
+    $filtered['lang'] = $target;
+  }
+  return $filtered !== [] ? $path.'?'.http_build_query($filtered) : $path;
 }
 
 /**

@@ -44,8 +44,11 @@ $seoPaths = [
   'privacy'      => '/confidentialite',
   'newsletter'   => '/newsletter',
 ];
-$is404   = ($page === '404');
-$noIndex = !empty($noindex) || $is404 || ($page === 'newsletter');
+$is404           = ($page === '404');
+$indexableLangs  = pvs_indexable_languages();
+$isLangIndexable = pvs_is_lang_indexable($curLang);
+$noIndex         = !empty($noindex) || $is404 || ($page === 'newsletter') || !$isLangIndexable;
+$emitHreflang    = !$noIndex && count($indexableLangs) > 1;
 $baseCanonical = 'https://primevisionsolutions.fr'.($canonicalPath ?? $seoPaths[$page] ?? '/');
 $canonical = pvs_canonical_for_lang($baseCanonical, $curLang);
 $schemaLang = pvs_bcp47_lang($curLang);
@@ -237,8 +240,8 @@ $cssFiles = array_values(array_unique($cssFiles));
 <title><?= e($seoTitle) ?></title>
 <meta name="description" content="<?= e($seoDescription) ?>">
 <?php if (!$is404): ?><link rel="canonical" href="<?= e($canonical) ?>"><?php endif; ?>
-<?php if (!$is404 && $showLangFlags):
-  foreach ($activeLangs as $hlCode => $hlMeta):
+<?php if ($emitHreflang):
+  foreach ($indexableLangs as $hlCode => $hlMeta):
     $hlUrl = pvs_canonical_for_lang($baseCanonical, $hlCode);
 ?>
 <link rel="alternate" hreflang="<?= e($hlCode) ?>" href="<?= e($hlUrl) ?>">
@@ -247,7 +250,7 @@ $cssFiles = array_values(array_unique($cssFiles));
 <?php endif; ?>
 <meta name="robots" content="<?= $noIndex ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1' ?>">
 <meta property="og:locale" content="<?= e(pvs_og_locale($curLang)) ?>">
-<?php if ($showLangFlags): foreach ($activeLangs as $ogLCode => $ogLMeta): if ($ogLCode === $curLang) continue; ?>
+<?php if ($emitHreflang): foreach ($indexableLangs as $ogLCode => $ogLMeta): if ($ogLCode === $curLang) continue; ?>
 <meta property="og:locale:alternate" content="<?= e(pvs_og_locale($ogLCode)) ?>">
 <?php endforeach; endif; ?>
 <meta property="og:site_name" content="Prime Vision Solutions">
@@ -319,8 +322,7 @@ $tbSocial = array_filter($social, fn($s) => $s[1] !== '');
         ?>
         <li>
           <a class="tb-lang<?= $isCurL ? ' is-active' : '' ?>"
-             href="<?= e(pvs_lang_switch_url($lCode)) ?>"
-             hreflang="<?= e($lCode) ?>"
+             href="<?= e(pvs_lang_switch_url($lCode)) ?>"<?= ($emitHreflang && isset($indexableLangs[$lCode])) ? ' hreflang="'.e($lCode).'"' : '' ?>
              lang="<?= e($lCode) ?>"
              <?= $isCurL ? 'aria-current="true"' : '' ?>
              title="<?= e($lMeta['native_label']) ?>"
