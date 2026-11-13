@@ -34,6 +34,91 @@ function real_all(): array {
 function real_public(): array { return array_filter(real_all(), fn($r) => empty($r['draft'])); }
 function real_is_prototype(array $r): bool { return ($r['type'] ?? 'client') === 'prototype'; }
 
+/**
+ * Raccourcit une chaîne à $max caractères maximum sans jamais couper un mot.
+ */
+function real_short_words(string $text, int $max): string {
+  $text = trim((string)preg_replace('/\s+/u', ' ', $text));
+  if ($text === '' || $max <= 0) return '';
+  if (mb_strlen($text, 'UTF-8') <= $max) return rtrim($text, " ,;:–—-·|");
+  $words = preg_split('/\s+/u', $text) ?: [];
+  $acc = '';
+  foreach ($words as $w) {
+    $cand = $acc === '' ? $w : $acc.' '.$w;
+    if (mb_strlen($cand, 'UTF-8') > $max) break;
+    $acc = $cand;
+  }
+  if ($acc === '' && isset($words[0])) {
+    // Mot composé très long : coupe uniquement sur un trait d'union entier si possible
+    $parts = explode('-', $words[0]);
+    foreach ($parts as $p) {
+      $cand = $acc === '' ? $p : $acc.'-'.$p;
+      if (mb_strlen($cand, 'UTF-8') > $max) break;
+      $acc = $cand;
+    }
+  }
+  $stopPattern = '/(?:(?:\s+|(?:d’|l’|d\'|l\'|un\'|dell’|dell\'))(?:un|une|des?|du|la|le|les|pour|et|ou|à|au|aux|en|par|sur|avec|dans|for|of|and|the|a|an|to|in|on|with|by|per|di|da|del|della|dei|degli|delle|il|lo|gli|con|su))+$/iu';
+  $prev = null;
+  while ($acc !== '' && $acc !== $prev) {
+    $prev = $acc;
+    $acc = rtrim($acc, " ,;:–—-·|");
+    $acc = (string)preg_replace('/(?:\s+(?:d’|l’|d\'|l\'|un\'|dell’|dell\'))$/iu', '', $acc);
+    $acc = (string)preg_replace($stopPattern, '', $acc);
+  }
+  return rtrim($acc, " ,;:–—-·|'’");
+}
+
+/**
+ * Calcule le <title> (et og:title / twitter:title) d'une fiche réalisation :
+ * - Si meta_title est renseigné : utilisé tel quel.
+ * - Sinon : « Prototype : {titre court} | Prime Vision » (ou « {titre court} | Prime Vision »),
+ *   strictement <= 60 caractères sans jamais couper un mot.
+ */
+function real_seo_title(array $r, ?string $lang = null): string {
+  $custom = trim((string)($r['meta_title'] ?? ''));
+  if ($custom !== '') return $custom;
+
+  $lang = $lang ?? (function_exists('pvs_current_lang') ? pvs_current_lang() : 'fr');
+  $isProto = real_is_prototype($r);
+  $suffix = ' | Prime Vision';
+  $prefix = '';
+  if ($isProto) {
+    $prefix = match ($lang) {
+      'en'    => 'Prototype: ',
+      'it'    => 'Prototipo: ',
+      default => 'Prototype : ',
+    };
+  }
+  $budget = 60 - mb_strlen($prefix, 'UTF-8') - mb_strlen($suffix, 'UTF-8');
+  $rawTitle = trim((string)($r['title'] ?? ''));
+  $short = real_short_words($rawTitle, $budget);
+  if ($short === '') {
+    $short = match ($lang) {
+      'en'    => 'demo project',
+      'it'    => 'progetto demo',
+      default => 'projet démo',
+    };
+  } elseif ($isProto && $lang === 'fr') {
+    $firstWord = strtok($short, ' ') ?: '';
+    if (!preg_match('/^[A-ZÀ-ÖØ-Þ0-9\/]{2,}$/u', $firstWord)) {
+      $short = mb_strtolower(mb_substr($short, 0, 1, 'UTF-8'), 'UTF-8').mb_substr($short, 1, null, 'UTF-8');
+    }
+  }
+  return $prefix.$short.$suffix;
+}
+
+/**
+ * Calcule la meta description d'une fiche réalisation.
+ */
+function real_seo_desc(array $r, string $svcName = ''): string {
+  $custom = trim((string)($r['meta_description'] ?? ''));
+  if ($custom !== '') return $custom;
+  $sum = trim((string)($r['summary'] ?? ''));
+  if ($sum !== '') return function_exists('seo_trim') ? seo_trim($sum, 160) : $sum;
+  $fallback = ($svcName !== '' ? $svcName.' : ' : '').trim((string)($r['title'] ?? '')).'.';
+  return function_exists('seo_trim') ? seo_trim($fallback, 160) : $fallback;
+}
+
 function real_img_ok(string $f): bool { return (bool)preg_match('/^r-[a-z0-9-]+-[a-f0-9]{8}\.(jpg|png|webp)$/', $f); }
 function real_img_url(string $f): string { return '/assets/img/realisations/'.$f; }
 function real_img(string $f, string $alt = '', string $cls = '', bool $lazy = true): string {

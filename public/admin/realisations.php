@@ -84,12 +84,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'meta_description' => '',
         'img_alts'         => [],
       ];
-      $trPayload['title']    = $h1;
-      $trPayload['sector']   = p('sector');
-      $trPayload['duration'] = p('duration');
-      $trPayload['summary']  = p('summary');
-      $trPayload['results']  = rz_lines((string)($_POST['results'] ?? ''));
-      $trPayload['body']     = clean_html((string)($_POST['body'] ?? ''));
+      $trPayload['title']            = $h1;
+      $trPayload['sector']           = p('sector');
+      $trPayload['duration']         = p('duration');
+      $trPayload['summary']          = p('summary');
+      $trPayload['results']          = rz_lines((string)($_POST['results'] ?? ''));
+      $trPayload['body']             = clean_html((string)($_POST['body'] ?? ''));
+      $trPayload['meta_title']       = pvs_clean_plain_text((string)($_POST['meta_title'] ?? ''), false, 100);
+      $trPayload['meta_description'] = pvs_clean_plain_text((string)($_POST['meta_description'] ?? ''), true, 220);
       if ($h1 !== '' && (mb_strlen($h1) > 120 || preg_match('/[<>]/', $h1))) $errs[] = 'Le titre traduit ne doit pas dépasser 120 caractères (sans < ni >).';
       if (mb_strlen($trPayload['summary']) > 220 || preg_match('/[<>]/', $trPayload['summary'])) $errs[] = 'Le résumé traduit : 220 caractères maximum, sans < ni >.';
       foreach (['sector'=>60, 'duration'=>40] as $k => $max) if (mb_strlen($trPayload[$k]) > $max || preg_match('/[<>]/', $trPayload[$k])) $errs[] = "Champ « $k » trop long ou invalide.";
@@ -106,11 +108,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       }
       $form = array_merge($all[$s], $trPayload, ['type'=>$projType, '_new'=>false, '_lang'=>$eLang]);
     } else {
+      $metaTitleIn = pvs_clean_plain_text((string)($_POST['meta_title'] ?? ''), false, 100);
+      $metaDescIn  = pvs_clean_plain_text((string)($_POST['meta_description'] ?? ''), true, 220);
       $r = ['slug'=>$s, 'title'=>$h1, 'service'=>p('service'), 'type'=>$projType, 'client'=>p('client'), 'sector'=>p('sector'), 'year'=>p('year'), 'duration'=>p('duration'),
             'summary'=>p('summary'), 'url'=>p('url'), 'date'=>p('date'), 'draft'=>p('status') === 'draft',
             'results'=>rz_lines((string)($_POST['results'] ?? '')), 'tech'=>array_values(array_filter(array_map('trim', explode(',', p('tech'))))),
             'body'=>clean_html((string)($_POST['body'] ?? '')),
-            'meta_title'=>$old['meta_title'] ?? '', 'meta_description'=>$old['meta_description'] ?? '', 'img_alts'=>is_array($old['img_alts'] ?? null) ? $old['img_alts'] : [],
+            'meta_title'=>$metaTitleIn, 'meta_description'=>$metaDescIn, 'img_alts'=>is_array($old['img_alts'] ?? null) ? $old['img_alts'] : [],
             'cover'=>$old['cover'] ?? '', 'logo'=>$old['logo'] ?? '', 'gallery'=>array_values((array)($old['gallery'] ?? []))];
 
       // Champs obligatoires : titre, catégorie, adresse, date. Tout le reste est facultatif.
@@ -203,6 +207,21 @@ if ($cur): $isNew = !empty($cur['_new']); head($isNew ? 'Nouvelle réalisation' 
 <label>Technologies <small>facultatif, séparées par des virgules</small><input name="tech" value="<?= h(implode(', ', $cur['tech'])) ?>"></label>
 <?php endif; ?>
 <label>Résultats (<?= h(strtoupper($editLang)) ?>) <small>facultatif, un par ligne, ex. « +40 % de demandes de contact »</small><textarea name="results" rows="4"><?= h(implode("\n", $cur['results'])) ?></textarea></label>
+
+<h2 style="margin:1.4rem 0 .4rem;font-size:1.05rem">Référencement Google &amp; Partage social (<?= h(strtoupper($editLang)) ?>)</h2>
+<p class="mut">Facultatifs : si le Meta title est vide, le site génère automatiquement <code><?= h(real_seo_title(array_merge($cur, ['meta_title'=>'']), $editLang)) ?></code> (&le; 60 caractères sans couper de mot). <code>og:title</code> et <code>twitter:title</code> sont automatiquement synchronisés.</p>
+<label>Meta title (<?= h(strtoupper($editLang)) ?>) <small>facultatif, 60 caractères conseillés</small><input name="meta_title" value="<?= h((string)($cur['meta_title'] ?? '')) ?>" maxlength="100" placeholder="<?= h(real_seo_title(array_merge($cur, ['meta_title'=>'']), $editLang)) ?>"></label>
+<label>Meta description (<?= h(strtoupper($editLang)) ?>) <small>facultatif, 120 à 160 caractères conseillés</small><textarea name="meta_description" rows="2" maxlength="220" placeholder="<?= h(real_seo_desc(array_merge($cur, ['meta_description'=>'']), (string)($services[$cur['service'] ?? ''][0] ?? ''))) ?>"><?= h((string)($cur['meta_description'] ?? '')) ?></textarea></label>
+<?php
+$serpCur = [
+  'slug'  => (string)($cur['slug'] ?? ''),
+  'h1'    => (string)($cur['title'] ?? ''),
+  'title' => real_seo_title($cur, $editLang),
+  'desc'  => real_seo_desc($cur, (string)($services[$cur['service'] ?? ''][0] ?? '')),
+];
+$serpImg = (!empty($cur['cover']) && is_file($dir.'/'.$cur['cover'])) ? real_img_url($cur['cover']) : '';
+seo_preview_panel('/realisations/', $serpCur, $serpImg);
+?>
 
 <?php if ($editLang === 'fr'): ?>
 <label>Image de couverture <small>facultatif, JPG, PNG ou WebP, 4 Mo maximum, format paysage conseillé</small></label>

@@ -626,7 +626,7 @@ function seo_counter_html(string $key): string {
 function seo_preview_panel(string $urlPrefix, array $cur, string $coverImgUrl = ''): void {
   $GLOBALS['__adm_has_editor'] = true;
   $slugSample = ($cur['slug'] ?? '') !== '' ? $cur['slug'] : 'votre-adresse';
-  $crumbSep   = $urlPrefix === '/blog/' ? ' › blog › ' : ' › ';
+  $crumbSep   = $urlPrefix === '/blog/' ? ' › blog › ' : ($urlPrefix === '/realisations/' ? ' › realisations › ' : ' › ');
   $effTitle   = ($cur['title'] ?? '') !== '' ? $cur['title'] : ((($cur['h1'] ?? '') !== '') ? mb_substr((string)$cur['h1'], 0, 60).' | Prime Vision' : 'Titre de votre publication | Prime Vision');
   $effDesc    = ($cur['desc'] ?? '') !== '' ? $cur['desc'] : 'Saisissez un résumé attractif de 115 à 160 caractères pour inciter les internautes à cliquer depuis les résultats Google…';
   ?>

@@ -11,9 +11,9 @@ $tech    = array_values(array_filter(array_map('trim', (array)$r['tech']), fn($x
 $page = 'realisations'; $webType = 'WebPage'; $canonicalPath = '/realisations/'.$slug;
 $curLang = pvs_current_lang();
 $canonical = pvs_canonical_for_lang($siteUrl.$canonicalPath, $curLang);
-// Titre Google ≤ 62 caractères : « Titre | Prime Vision » si possible, sinon titre coupé au dernier mot entier.
-$title = mb_strlen($r['title']) + 15 <= 62 ? $r['title'].' | Prime Vision' : seo_trim($r['title'], 62, '');
-$desc = $v('summary') !== '' ? $v('summary') : $svcName.' : '.$r['title'].'.';
+// Titre Google (≤ 60 caractères sans couper un mot en fallback) + og:title & twitter:title synchronisés via templates/header.php.
+$title = real_seo_title($r, $curLang);
+$desc  = real_seo_desc($r, $svcName);
 $crumbTrail = [[t('nav.portfolio'), $siteUrl.'/realisations'], [$r['title'], $siteUrl.$canonicalPath]];
 $imgs = array_values(array_filter(array_merge([$v('cover')], (array)$r['gallery']), fn($f) => $f !== '' && real_img_ok($f) && is_file(PUBLIC_PATH.real_img_url($f))));
 if ($imgs) {
