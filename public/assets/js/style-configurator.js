@@ -717,8 +717,7 @@
             '- Navigation : ' + HEADERS[state.header] + '\n' +
             '- Hero : ' + LAYOUTS[state.layout] + ' | Boutons : ' + RADII[state.radius] + '\n' +
             '- Fonctionnalités souhaitées : ' + (activeFeats.join(', ') || 'Standard'));
-      prefillLink.href = appPrefix + '/contact?' + (lg !== 'fr' ? 'lang=' + encodeURIComponent(lg) + '&' : '') +
-        'service=' + encodeURIComponent(svc) +
+      prefillLink.href = appPrefix + '/contact?service=' + encodeURIComponent(svc) +
         '&subject=' + encodeURIComponent(subject) +
         '&message=' + encodeURIComponent(msg);
     }

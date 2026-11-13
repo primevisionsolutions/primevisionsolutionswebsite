@@ -471,6 +471,7 @@ function head(string $t, string $on = '', string $sub = ''): void {
       'articles'     => ['Articles',              '/admin/articles.php',     'doc'],
       'realisations' => ['Réalisations',          '/admin/realisations.php', 'image'],
       'pages'        => ['Pages',                 '/admin/pages.php',        'layers'],
+      'maillage'     => ['Maillage interne',      '/admin/maillage.php',     'globe'],
       'clients'      => ['Logos clients',         '/admin/clients.php',      'users'],
     ],
     'Configuration' => [

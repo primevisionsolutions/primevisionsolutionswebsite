@@ -112,9 +112,8 @@ $msgErr = [
   },
 ];
 
-$redirectSuccess = static function () use ($offer, $curLang): never {
-  $q = $curLang !== 'fr' ? '?candidature=1&lang='.rawurlencode($curLang) : '?candidature=1';
-  header('Location: '.PVS_BASE.'/carrieres/'.$offer['slug'].$q.'#postuler', true, 303);
+$redirectSuccess = static function () use ($offer): never {
+  header('Location: '.PVS_BASE.'/carrieres/'.$offer['slug'].'?candidature=1#postuler', true, 303);
   exit;
 };
 

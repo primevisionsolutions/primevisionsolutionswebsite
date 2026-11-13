@@ -87,6 +87,12 @@ include TEMPLATES_PATH.'/header.php'; ?>
   </div>
 </div></section>
 
+<?php
+require_once TEMPLATES_PATH.'/related-content.php';
+$rzRelLinks = pvs_links_for_realisation($slug, (string)($r['service'] ?? ''), $curLang);
+pvs_render_entity_related_blocks($rzRelLinks['service_keys'], $rzRelLinks['related_articles'], $services, $slugs, $tarifs, false);
+?>
+
 <?php if ($related): ?><section class="psec"><div class="wrap"><h2 data-r><?= e(t('rzd.rel_h2')) ?></h2>
   <div class="rz-grid"><?php foreach ($related as $i => $x) echo real_card($x, $services, $i); ?></div></div></section><?php endif; ?>
 <p class="back" style="max-width:1120px;width:min(1120px,100% - 2.5rem);margin:0 auto 3rem"><a href="/realisations">← <?= e(t('rzd.all_btn')) ?></a></p>

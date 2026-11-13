@@ -82,6 +82,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $trForm = $trPayload;
   }
 
+  if ($op === 'save_links' && ok_slug($s) && isset($all[$s])) {
+    $selSvcs = is_array($_POST['linked_services'] ?? null) ? array_map('strval', $_POST['linked_services']) : [];
+    $selRels = is_array($_POST['related_articles'] ?? null) ? array_map('strval', $_POST['related_articles']) : [];
+    if (pvs_sync_article_links($s, $selSvcs, $selRels)) {
+      flash('Maillage interne de l’article enregistré.');
+      go('/admin/articles.php?a='.urlencode($s));
+    }
+    $errs[] = 'Impossible d’enregistrer le maillage interne.';
+  }
+
   if ($op === 'toggle' && ok_slug($s) && ($all[$s]['_src'] ?? '') === 'code') {
     set_hidden($s, empty($all[$s]['draft']));
     flash(empty($all[$s]['draft']) ? 'Article masqué du site.' : 'Article de nouveau visible.'); go('/admin/articles.php');
@@ -205,6 +215,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $a['updated'] = $new ? $a['date'] : max($today, $a['date']);
       unset($a['_new']);
       if (cms_save("articles/$s.json", $a)) {
+        if (!empty($_POST['_has_links_ui'])) {
+          $selSvcs = is_array($_POST['linked_services'] ?? null) ? array_map('strval', $_POST['linked_services']) : [];
+          $selRels = is_array($_POST['related_articles'] ?? null) ? array_map('strval', $_POST['related_articles']) : [];
+          pvs_sync_article_links($s, $selSvcs, $selRels);
+        }
         blog_revision_push($s, $a, $new ? 'Création de l’article' : 'Modification', $meAdmin);
         flash('Article enregistré.');
         go('/admin/articles.php?a='.$s);
@@ -364,6 +379,43 @@ if ($cur && ($cur['_src'] ?? 'admin') === 'code'):
     <a class="btn alt" href="/admin/articles.php">Retour</a>
   </div>
 </div>
+<?php
+  $codeLinksCfg = pvs_seo_links_live();
+  $codeLinkedSvcs = pvs_article_service_keys($cur['slug'], (string)($cur['service'] ?? ''));
+  $codeRelatedArts = $codeLinksCfg['article_related'][$cur['slug']] ?? [];
+?>
+<form method="post" class="card">
+  <input type="hidden" name="csrf" value="<?= csrf() ?>">
+  <input type="hidden" name="op" value="save_links">
+  <input type="hidden" name="slug" value="<?= h($cur['slug']) ?>">
+  <h2>Maillage interne bidirectionnel (« Le service associé » &amp; « À lire aussi »)</h2>
+  <p class="mut">Toute modification met automatiquement à jour la page service correspondante.</p>
+  <div class="row" style="align-items:start">
+    <div>
+      <label>Services associés</label>
+      <div style="display:grid;gap:.35rem;padding:.6rem;border:1px solid var(--line);border-radius:10px">
+        <?php foreach ($services as $sk => $sv): ?>
+        <label style="display:flex;align-items:center;gap:.5rem;margin:0;font-weight:400;cursor:pointer">
+          <input type="checkbox" name="linked_services[]" value="<?= h($sk) ?>"<?= in_array($sk, $codeLinkedSvcs, true) ? ' checked' : '' ?>>
+          <span><?= h($sv[0]) ?> <small class="mut">(/<?= h($slugs[$sk] ?? '') ?>)</small></span>
+        </label>
+        <?php endforeach; ?>
+      </div>
+    </div>
+    <div>
+      <label>Articles « À lire aussi » (2 à 3 recommandés)</label>
+      <div style="display:grid;gap:.35rem;max-height:220px;overflow:auto;padding:.6rem;border:1px solid var(--line);border-radius:10px">
+        <?php foreach ($all as $otherSlug => $otherArt): if ($otherSlug === $cur['slug']) continue; ?>
+        <label style="display:flex;align-items:flex-start;gap:.5rem;margin:0;font-weight:400;cursor:pointer">
+          <input type="checkbox" name="related_articles[]" value="<?= h($otherSlug) ?>"<?= in_array($otherSlug, $codeRelatedArts, true) ? ' checked' : '' ?>>
+          <span><?= h((string)($otherArt['h1'] ?? $otherArt['title'])) ?></span>
+        </label>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </div>
+  <div class="bar"><button class="btn sm"><?= aico('check') ?>Enregistrer le maillage</button></div>
+</form>
 <?php foot(); exit; endif;
 
 // Cas 2 : Création ou édition d'un article (Français)
@@ -460,6 +512,37 @@ if ($cur):
   <label>Description de l’image (attribut <code>alt</code>) <small>pour l’accessibilité et Google Images</small>
     <input name="imgAlt" value="<?= h($cur['imgAlt'] ?? '') ?>" placeholder="Ex. Maquette responsive d’un site vitrine pour PME">
   </label>
+
+  <?php
+  $admLinksCfg    = pvs_seo_links_live();
+  $admLinkedSvcs  = !$isNew && $cur['slug'] !== '' ? pvs_article_service_keys($cur['slug'], (string)($cur['service'] ?? '')) : [];
+  $admRelatedArts = !$isNew && $cur['slug'] !== '' ? ($admLinksCfg['article_related'][$cur['slug']] ?? []) : [];
+  ?>
+  <input type="hidden" name="_has_links_ui" value="1">
+  <div class="row" style="align-items:start;margin:1rem 0">
+    <div>
+      <label>Services associés <small>relation bidirectionnelle avec les pages services</small></label>
+      <div style="display:grid;gap:.35rem;padding:.6rem;border:1px solid var(--line);border-radius:10px">
+        <?php foreach ($services as $sk => $sv): ?>
+        <label style="display:flex;align-items:center;gap:.5rem;margin:0;font-weight:400;cursor:pointer">
+          <input type="checkbox" name="linked_services[]" value="<?= h($sk) ?>"<?= in_array($sk, $admLinkedSvcs, true) ? ' checked' : '' ?>>
+          <span><?= h($sv[0]) ?> <small class="mut">(/<?= h($slugs[$sk] ?? '') ?>)</small></span>
+        </label>
+        <?php endforeach; ?>
+      </div>
+    </div>
+    <div>
+      <label>Articles « À lire aussi » <small>2 à 3 articles recommandés</small></label>
+      <div style="display:grid;gap:.35rem;max-height:220px;overflow:auto;padding:.6rem;border:1px solid var(--line);border-radius:10px">
+        <?php foreach ($all as $otherSlug => $otherArt): if ($otherSlug === ($cur['slug'] ?? '')) continue; ?>
+        <label style="display:flex;align-items:flex-start;gap:.5rem;margin:0;font-weight:400;cursor:pointer">
+          <input type="checkbox" name="related_articles[]" value="<?= h($otherSlug) ?>"<?= in_array($otherSlug, $admRelatedArts, true) ? ' checked' : '' ?>>
+          <span><?= h((string)($otherArt['h1'] ?? $otherArt['title'])) ?></span>
+        </label>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </div>
 
   <?php editor($cur['body']); ?>
 

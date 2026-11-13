@@ -11,6 +11,9 @@ function cms_key(string $f): string {
   if ($f === 'admin.json') return 'admin';
   if ($f === 'attempts.json') return 'attempts';
   if ($f === 'hidden.json') return 'hidden';
+  if ($f === 'seo_links.json') return 'seo_links';
+  if ($f === 'article_meta.json') return 'article_meta';
+  if ($f === 'team_authors.json') return 'team_authors';
   if ($f === 'preview_secret.json') return 'preview_secret';
   if (preg_match('#^revisions/articles/([a-z0-9-]+)\.json$#', $f, $m)) return 'article_rev:'.$m[1];
   if (preg_match('#^revisions/pages/([a-z0-9-]+)\.json$#', $f, $m)) return 'page_rev:'.$m[1];
@@ -122,10 +125,18 @@ function pvs_trust_settings(): array {
   $showProtoNotice = array_key_exists('show_prototype_notice', $s)
     ? !empty($s['show_prototype_notice'])
     : true;
+  $showRelatedLinks = array_key_exists('show_related_links', $s)
+    ? !empty($s['show_related_links'])
+    : true;
+  $showAuthors = array_key_exists('show_authors', $s)
+    ? !empty($s['show_authors'])
+    : false;
   return [
     'show_clients'          => $showClients,
     'show_reassurance'      => $showReassurance,
     'show_prototype_notice' => $showProtoNotice,
+    'show_related_links'    => $showRelatedLinks,
+    'show_authors'          => $showAuthors,
   ];
 }
 function pvs_save_trust_settings(array $patch): bool {
@@ -142,8 +153,10 @@ function pvs_save_trust_settings(array $patch): bool {
     'schema_address'        => true,
     'show_reassurance'      => true,
     'show_prototype_notice' => true,
+    'show_related_links'    => true,
+    'show_authors'          => false,
   ];
-  foreach (['show_clients', 'show_reassurance', 'show_prototype_notice'] as $k) {
+  foreach (['show_clients', 'show_reassurance', 'show_prototype_notice', 'show_related_links', 'show_authors'] as $k) {
     if (array_key_exists($k, $patch)) $s[$k] = (bool)$patch[$k];
   }
   $ok = cms_save('settings.json', $s);

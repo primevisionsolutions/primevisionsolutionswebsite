@@ -119,6 +119,11 @@ $k = $key;
   <div class="faq" data-r><?php foreach ($c['faq'] as [$q, $a]): ?><details><summary><?= e($q) ?></summary><p><?= e($a) ?></p></details><?php endforeach; ?></div>
 </div></section>
 
+<?php
+require_once TEMPLATES_PATH.'/related-content.php';
+pvs_render_service_related_blocks($k, $tarifs, $slugs);
+?>
+
 <section class="band" style="padding-top:0"><div class="wrap center"><h2 data-r><?= e(t('svcp.rel_h2')) ?></h2>
   <div class="actions" data-r><?php foreach ($c['rel'] as $r): ?><a class="btn alt" href="/<?= e($slugs[$r]) ?>"><?= e($services[$r][0]) ?></a><?php endforeach; ?><a class="btn alt" href="/services"><?= e(t('home.show.cta1')) ?></a></div>
 </div></section>

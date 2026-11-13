@@ -42,5 +42,11 @@ include TEMPLATES_PATH.'/header.php'; ?>
 </div>
 <?php endif; ?>
 <div class="wrap prose"><div class="page-h"><h1><?= htmlspecialchars(($p['h1'] ?? '') ?: $p['title']) ?></h1></div>
-<div class="article-body"><?= $p['body'] ?></div></div>
+<div class="article-body"><?= $p['body'] ?></div>
+<?php
+require_once TEMPLATES_PATH.'/related-content.php';
+$pgLinks = pvs_links_for_cms_page($slug, pvs_current_lang());
+pvs_render_entity_related_blocks($pgLinks['service_keys'], $pgLinks['related_articles'], $services, $slugs, $tarifs, true, $pgLinks['examples']);
+?>
+</div>
 <?php include TEMPLATES_PATH.'/footer.php'; ?>

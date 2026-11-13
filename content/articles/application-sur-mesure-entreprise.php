@@ -56,7 +56,7 @@ return [
 <li><strong><?= $o[0] ?></strong> : à partir de <strong><?= euro($o[1]) ?><?= $tarifs['app'][0] ?> HT</strong><?= $o[2] ? ', délai indicatif de '.$o[2] : '' ?>. <?= implode(', ', array_map(fn($p) => lcfirst($p), $o[3])) ?>.</li>
 <?php endforeach; ?>
 </ul>
-<p>Détail de l’offre : <a href="/<?= $slugs['app'] ?>">application sur mesure</a>. Nous accompagnons des entreprises à Paris et partout en France.</p>
+<p>Pour explorer les livrables et étapes de cadrage, consultez notre accompagnement en <a href="/<?= $slugs['app'] ?>">développement d’application web sur mesure</a>, comparez nos <a href="/tarifs#app">paliers tarifaires applicatifs</a> ou <a href="/contact?service=app">échangez avec notre équipe projet</a> pour cadrer un premier module.</p>
 
 <h2>Questions fréquentes</h2>
 <h3>Combien de temps faut-il pour développer une application ?</h3>

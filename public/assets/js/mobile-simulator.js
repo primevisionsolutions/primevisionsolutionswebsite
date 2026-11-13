@@ -567,8 +567,7 @@
             '- Modules : ' + (modLabels.join(', ') || 'Standard') + '\n' +
             '- Diffusion : ' + PUBLISH[state.publish].label + '\n' +
             '- Estimation indicative : ' + q.low.toLocaleString('fr-FR') + ' € – ' + q.high.toLocaleString('fr-FR') + ' € HT (' + q.wMin + ' à ' + q.wMax + ' semaines)');
-      prefill.href = appPrefix + '/contact?' + (lg !== 'fr' ? 'lang=' + encodeURIComponent(lg) + '&' : '') +
-        'service=mobile&subject=' +
+      prefill.href = appPrefix + '/contact?service=mobile&subject=' +
         encodeURIComponent(L('Projet Application Mobile — ', 'Mobile App Project — ', 'Progetto App Mobile — ') + TYPES[state.apptype].label) +
         '&message=' + encodeURIComponent(msg);
     }

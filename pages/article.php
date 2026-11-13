@@ -269,6 +269,11 @@ include TEMPLATES_PATH.'/header.php'; ?>
     </aside>
 
     <p class="post-updated"><?= e(t('blg.pub_on')) ?> <time datetime="<?= e($a['date']) ?>"><?= e(blog_date($a['date'])) ?></time><?php if (($a['updated'] ?? $a['date']) !== $a['date']): ?>, <?= e(t('blg.upd_on')) ?> <time datetime="<?= e($a['updated']) ?>"><?= e(blog_date($a['updated'])) ?></time><?php endif; ?> <?= e(t('blg.by_team')) ?></p>
+    <?php
+    require_once TEMPLATES_PATH.'/related-content.php';
+    $artRelLinks = pvs_links_for_article($slug, $artSvc, $curLang);
+    pvs_render_entity_related_blocks($artRelLinks['service_keys'], $artRelLinks['related_articles'], $services, $slugs, $tarifs, true);
+    ?>
   </article>
   <p class="back"><a href="/blog"><?= e(t('blg.back', '← Tous les articles')) ?></a></p>
 </div></section>

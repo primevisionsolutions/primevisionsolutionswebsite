@@ -66,7 +66,7 @@ return [
 <li><strong><?= $o[0] ?></strong> : à partir de <strong><?= euro($o[1]) ?><?= $tarifs['shop'][0] ?> HT</strong><?= $o[2] ? ', délai indicatif de '.$o[2] : '' ?>. <?= implode(', ', array_map(fn($p) => lcfirst($p), $o[3])) ?>.</li>
 <?php endforeach; ?>
 </ul>
-<p>Détail de l’offre : <a href="/<?= $slugs['shop'] ?>">création de boutique en ligne</a>. Pour aller plus loin, lisez aussi notre guide sur le <a href="/blog/prix-site-internet-tpe-pme">prix d’un site internet</a> et découvrez notre <a href="/<?= $slugs['maint'] ?>">maintenance de site web</a>.</p>
+<p>Retrouvez le périmètre complet sur notre page <a href="/<?= $slugs['shop'] ?>">création de boutique en ligne sur mesure</a> et comparez nos formules sur la <a href="/tarifs#shop">grille des tarifs e-commerce</a>. Pour cadrer l’après-lancement, lisez aussi notre guide sur le <a href="/blog/prix-site-internet-tpe-pme">coût global d’un site internet</a> et notre offre de <a href="/<?= $slugs['maint'] ?>">maintenance e-commerce et sécurité</a>.</p>
 
 <p>Prime Vision Solutions est une agence web à Paris qui accompagne les entreprises partout en France.</p>
 
