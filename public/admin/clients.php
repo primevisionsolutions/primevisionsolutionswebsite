@@ -45,6 +45,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $b = pvs_optimize_dir(ROOT.'/assets/img/realisations', IMG_MAX_REALISATION, true, false, true);
     $ko = static fn(int $n): string => number_format($n / 1024, 0, ',', ' ').' Ko';
     $skip = $a['skipped'] + $b['skipped'];
+    // Les pages cachées (HttpCache, 300 s) doivent être régénérées pour servir les nouvelles balises <picture>.
+    if (class_exists('HttpCache')) HttpCache::purge();
     flash(sprintf('%d images optimisées : %s → %s servis aux navigateurs.', $a['files'] + $b['files'], $ko($a['before'] + $b['before']), $ko($a['after'] + $b['after']))
       .($skip ? sprintf(' %d fichier(s) ignoré(s) : droits d’écriture insuffisants sur le serveur.', $skip) : ''), $skip ? 'err' : 'ok');
     go('/admin/clients.php');
