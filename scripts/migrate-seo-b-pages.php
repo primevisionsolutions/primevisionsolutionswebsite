@@ -39,19 +39,19 @@ if (!array_key_exists('show_seo_editorial_blocks', $curSettings)) {
 $legacyMap = [
     'home.seo.desc' => [
         'old' => ['Agence digitale à Paris pour TPE et PME : création de site internet professionnel, application web sur mesure, boutique en ligne, chatbot IA et automatisation.'],
-        'new' => 'Votre agence web Paris dédiée aux TPE et PME : sites internet, applications métiers et IA à tarifs clairs. Demandez votre devis gratuit sans engagement.',
+        'new' => 'Agence web à Paris pour TPE et PME : sites internet, applications métiers et chatbots IA, à tarifs publiés. Demandez votre devis gratuit sans engagement.',
     ],
     'home.hero.h1' => [
         'old' => ['Sites internet, applications sur mesure et chatbots IA pour TPE et PME.'],
-        'new' => 'Agence web Paris pour TPE et PME : sites internet, applications et IA',
+        'new' => 'Agence web à Paris pour TPE et PME : sites internet, applications et IA',
     ],
     'home.hero.lead' => [
         'old' => ['Des solutions digitales concrètes pour attirer de nouveaux clients et automatiser vos tâches métiers. Un seul interlocuteur, des tarifs annoncés.'],
-        'new' => 'Depuis Paris 8e, notre agence web Paris accompagne les TPE et PME partout en France pour attirer des clients et automatiser leurs tâches métiers. Un seul interlocuteur, des tarifs annoncés.',
+        'new' => 'Depuis nos bureaux de Paris 8e, nous accompagnons les TPE et PME partout en France pour attirer des clients et automatiser leurs tâches métiers. Un seul interlocuteur, des tarifs annoncés.',
     ],
     'home.exp.h2' => [
         'old' => ['Nos expertises digitales pour développer votre activité'],
-        'new' => 'Les expertises de notre agence web Paris pour TPE et PME',
+        'new' => 'Nos expertises d’agence web au service des TPE et PME',
     ],
     'svc.seo.title' => [
         'old' => ['Services digitaux : web, mobile, data et IA | Prime Vision'],
@@ -59,19 +59,19 @@ $legacyMap = [
     ],
     'svc.seo.desc' => [
         'old' => ['Nos services pour TPE et PME : sites internet, applications mobiles iOS/Android, applications sur mesure, data et BI, chatbots IA et maintenance.'],
-        'new' => 'Découvrez nos services web PME : création de sites, boutiques, applications mobiles, BI et chatbots IA sur mesure. Demandez un devis écrit gratuit.',
+        'new' => 'Sites internet, boutiques en ligne, applications web et mobiles, BI et chatbots IA : découvrez tous nos services pour PME. Demandez un devis écrit gratuit.',
     ],
     'svc.h1' => [
         'old' => ['Services digitaux pour entreprises : sites web, apps mobiles, Data & IA'],
-        'new' => 'Services web PME : sites internet, applications mobiles, data et IA',
+        'new' => 'Nos services web pour PME : sites internet, applications mobiles, data et IA',
     ],
     'svc.lead' => [
         'old' => ['Un interlocuteur unique, des prix de départ publiés et un devis écrit sans engagement. Du site vitrine professionnel à l’automatisation de vos processus métiers.'],
-        'new' => 'Découvrez nos services web PME pensés pour les dirigeants : un interlocuteur unique, des prix de départ publiés et un devis écrit sans engagement, du site vitrine professionnel à l’automatisation métier.',
+        'new' => 'Des services pensés pour les dirigeants de PME : un interlocuteur unique, des prix de départ publiés et un devis écrit sans engagement, du site vitrine professionnel à l’automatisation métier.',
     ],
     'svc.over.h2' => [
         'old' => ['Des solutions concrètes pour chaque enjeu numérique de votre PME'],
-        'new' => 'Nos services web PME pour chaque enjeu numérique de votre entreprise',
+        'new' => 'Des services web pour chaque enjeu numérique de votre PME',
     ],
     'trf.seo.title' => [
         'old' => ['Tarifs site web, application et chatbot IA | Prime Vision'],
@@ -79,31 +79,31 @@ $legacyMap = [
     ],
     'trf.seo.desc' => [
         'old' => ['Tarifs indicatifs HT : site internet professionnel, boutique en ligne, application sur mesure, chatbot IA et maintenance. Devis gratuit.'],
-        'new' => 'Consultez chaque tarif création site internet, e-commerce, application sur mesure et IA : prix de départ HT publics. Simulez ou demandez un devis gratuit.',
+        'new' => 'Tarifs de création de site internet, e-commerce, application et chatbot IA : prix de départ HT publiés. Simulez votre budget ou demandez un devis.',
     ],
     'trf.h1_1' => [
         'old' => ['Tarifs de création de site web, boutique en ligne, application et'],
-        'new' => 'Tarif création site internet, boutique en ligne, application et',
+        'new' => 'Tarifs de création de site internet, boutique en ligne, application et',
     ],
     'trf.lead' => [
         'old' => ['Des prix clairs, dès le départ. Chaque formule indique un prix de départ HT et un délai indicatif. Votre devis écrit fixe le prix exact, sans engagement.'],
-        'new' => 'Consultez en toute transparence chaque tarif création site internet, logiciel métier et assistant IA : chaque formule affiche un prix de départ HT et un délai indicatif avant votre devis écrit sans engagement.',
+        'new' => 'Des prix clairs dès le départ pour votre site internet, votre logiciel métier ou votre assistant IA : chaque formule affiche un prix de départ HT et un délai indicatif, puis votre devis écrit fixe le prix exact, sans engagement.',
     ],
     'trf.fac.h2' => [
         'old' => ['Ce qui fait varier le prix d’un projet'],
-        'new' => 'Ce qui fait varier un tarif création site internet ou d’application',
+        'new' => 'Ce qui fait varier le prix d’un site internet ou d’une application',
     ],
     'aud.seo.desc' => [
         'old' => ['Analysez gratuitement votre site en quelques secondes : score sur 100, vitesse, référencement SEO, sécurité HTTPS, mobile et rapport PDF.'],
-        'new' => 'Lancez un audit site internet gratuit en ligne : score sur 100, SEO, vitesse, sécurité HTTPS, mobile et rapport PDF immédiat. Testez votre URL maintenant.',
+        'new' => 'Audit de site internet gratuit en ligne : score sur 100, SEO, vitesse, sécurité HTTPS et mobile, avec rapport PDF immédiat. Testez votre site maintenant.',
     ],
     'aud.h1_1' => [
         'old' => ['Auditez gratuitement votre site web et obtenez votre'],
-        'new' => 'Lancez votre audit site internet gratuit et obtenez votre',
+        'new' => 'Faites l’audit gratuit de votre site internet et obtenez votre',
     ],
     'aud.lead' => [
         'old' => ['Entrez l’adresse de votre site : en quelques secondes, nous analysons sa vitesse, son référencement Google, sa sécurité HTTPS/RGPD, son adaptation mobile et sa capacité à convertir vos visiteurs.'],
-        'new' => 'Cet outil d’audit site internet gratuit analyse en quelques secondes votre référencement Google, votre vitesse serveur, votre sécurité HTTPS/RGPD, votre affichage mobile et votre conversion.',
+        'new' => 'Entrez l’adresse de votre site : cet audit gratuit analyse en quelques secondes son référencement Google, sa vitesse serveur, sa sécurité HTTPS/RGPD, son affichage mobile et sa capacité à convertir.',
     ],
 ];
 

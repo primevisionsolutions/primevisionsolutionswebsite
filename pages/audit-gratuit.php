@@ -406,11 +406,11 @@ include TEMPLATES_PATH.'/header.php';
 <?php if ($audLang === 'fr' && !empty(pvs_trust_settings()['show_seo_editorial_blocks'])): ?>
 <section class="band" id="comprendre-audit">
   <div class="wrap" style="max-width:920px">
-    <h2 data-r>Comment fonctionne notre audit site internet gratuit et comment exploiter vos résultats</h2>
-    <p class="lead" data-r style="--i:1">Réaliser un audit site internet gratuit vous donne en quelques secondes une photographie objective de ce que voient réellement Google, les moteurs conversationnels et vos visiteurs sur smartphone comme sur ordinateur.</p>
+    <h2 data-r>Comment fonctionne notre audit gratuit de site internet et comment exploiter vos résultats</h2>
+    <p class="lead" data-r style="--i:1">Réaliser l’audit gratuit de votre site internet vous donne en quelques secondes une photographie objective de ce que voient réellement Google, les moteurs conversationnels et vos visiteurs sur smartphone comme sur ordinateur.</p>
 
     <div style="max-width:680px;margin:1.75rem auto 2rem" data-r>
-      <?= vis('web', 'illus', 'Diagnostic technique issu d’un audit site internet gratuit : SEO, performance, sécurité HTTPS et mobile') ?>
+      <?= vis('web', 'illus', 'Diagnostic technique issu d’un audit gratuit de site internet : SEO, performance, sécurité HTTPS et mobile') ?>
     </div>
 
     <h3 data-r>Ce que vérifie l’outil en direct sur vos pages</h3>

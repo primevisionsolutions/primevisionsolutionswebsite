@@ -5,10 +5,10 @@ $svc = [
 
 'web' => [
  'title'  => 'Création de site internet professionnel | Prime Vision',
- 'desc'   => 'Spécialiste création site internet professionnel pour TPE et PME : design mobile-first, SEO et code 100 % à vous dès 790 € HT. Demandez un devis gratuit.',
- 'h1'     => 'Création site internet professionnel sur mesure pour TPE et PME',
- 'h2'     => 'Pourquoi confier votre création site internet professionnel à un interlocuteur unique',
- 'imgAlt' => 'Maquette et création site internet professionnel responsive pour TPE et PME',
+ 'desc'   => 'Création de site internet professionnel pour TPE et PME : design mobile-first, SEO technique et code source à vous, dès {prix} HT. Devis gratuit.',
+ 'h1'     => 'Création de site internet professionnel sur mesure pour TPE et PME',
+ 'h2'     => 'Pourquoi confier la création de votre site internet professionnel à un interlocuteur unique',
+ 'imgAlt' => 'Maquette responsive d’un site internet professionnel pour TPE et PME',
  'intro'  => [
   'Un projet de création site internet professionnel doit servir votre développement commercial : expliquer clairement votre métier en quelques secondes, rassurer vos prospects sur smartphone comme sur ordinateur et convertir vos visites en demandes de devis qualifiées. Chez Prime Vision Solutions, un interlocuteur unique pilote toute la réalisation, du cadrage éditorial jusqu’à la mise en ligne HTTPS.',
   'Plutôt que d’empiler des extensions lourdes, nous concevons une architecture légère, rapide et structurée dès le départ pour le référencement naturel : hiérarchie H1-H3, balises méta calibrées, maillage interne, données structurées Schema.org, sitemap XML et Core Web Vitals.',
@@ -71,12 +71,12 @@ $svc = [
 
 'shop' => [
  'title'  => 'Création de site e-commerce sur mesure | Prime Vision',
- 'desc'   => 'Votre création site e-commerce sur mesure dès 1 900 € HT : catalogue SEO, paiement 3D Secure, livraisons et gestion simple. Demandez votre devis gratuit.',
- 'h1'     => 'Création site e-commerce sur mesure pour TPE et PME',
+ 'desc'   => 'Création de site e-commerce sur mesure dès {prix} HT : catalogue optimisé SEO, paiement sécurisé, livraisons et gestion des commandes. Devis gratuit.',
+ 'h1'     => 'Création de site e-commerce sur mesure pour TPE et PME',
  'h2'     => 'Réussir votre création site e-commerce avec un tunnel d’achat rapide et rassurant',
  'imgAlt' => 'Interface de création site e-commerce avec catalogue produits et paiement sécurisé',
  'intro'  => [
-  'Une création site e-commerce rentable ne se résume pas à mettre un catalogue en ligne : chaque seconde de chargement gagnée sur mobile, chaque filtre produit lisible et chaque étape simplifiée dans le panier agissent directement sur le passage de commande. Nous concevons des boutiques en ligne pensées pour convertir vos visiteurs tout en simplifiant votre préparation logistique quotidienne.',
+  'Créer un site e-commerce rentable ne se résume pas à mettre un catalogue en ligne : chaque seconde de chargement gagnée sur mobile, chaque filtre produit lisible et chaque étape simplifiée dans le panier agissent directement sur le passage de commande. Nous concevons des boutiques en ligne pensées pour convertir vos visiteurs tout en simplifiant votre préparation logistique quotidienne.',
   'Dès le cadrage, nous partons de vos contraintes opérationnelles réelles : nombre de références, déclinaisons (tailles, coloris, conditionnements), modes d’expédition, retrait en magasin (click & collect), règles de TVA, facturation automatique et gestion des retours. Vous disposez d’un back-office clair qui ne transforme pas vos fins de journée en saisie administrative.',
   'Construite sur un socle technique propre et conforme aux exigences bancaires européennes (DSP2 / 3D Secure v2), votre boutique intègre nativement le référencement des catégories et des fiches produits. À la livraison, le code, la base clients, le catalogue et les comptes d’encaissement sont ouverts directement au nom de votre société.',
  ],
@@ -137,7 +137,7 @@ $svc = [
 
 'app' => [
  'title'  => 'Application web et logiciel métier sur mesure | Prime Vision',
- 'desc'   => 'Développement d’application web sur mesure pour PME : remplacez vos tableurs par un outil métier fiable, code livré dès 2 900 € HT. Devis gratuit écrit.',
+ 'desc'   => 'Application web sur mesure pour PME : remplacez vos tableurs par un logiciel métier fiable, code source livré, dès {prix} HT. Devis écrit gratuit.',
  'h1'     => 'Développement d’application web sur mesure et logiciel métier pour PME',
  'h2'     => 'Pourquoi remplacer vos tableurs par une application web sur mesure',
  'imgAlt' => 'Écran d’application web sur mesure et logiciel métier avec tableau de bord PME',
@@ -208,8 +208,8 @@ $svc = [
 
 'mobile' => [
  'title'  => 'Création d’application mobile iOS et Android | Prime Vision',
- 'desc'   => 'Projet de création application mobile iOS et Android (Flutter, React Native) : mode hors-ligne, API et publication stores. Simulez votre devis gratuit.',
- 'h1'     => 'Création application mobile iOS et Android sur mesure pour entreprise',
+ 'desc'   => 'Création d’application mobile iOS et Android en Flutter ou React Native : mode hors-ligne, API et publication sur les stores. Simulez votre budget.',
+ 'h1'     => 'Création d’application mobile iOS et Android sur mesure pour entreprise',
  'h2'     => 'Réussir votre création application mobile sur iPhone et Android à budget maîtrisé',
  'imgAlt' => 'Écrans de création application mobile iOS et Android cross-plateforme pour PME',
  'intro'  => [
@@ -274,12 +274,12 @@ $svc = [
 
 'ai' => [
  'title'  => 'Chatbot IA pour entreprise et automatisation | Prime Vision',
- 'desc'   => 'Déployez un chatbot IA entreprise cadré sur vos documents et automatisez vos flux métiers 24h/24 dès 990 € HT. Testez la démo ou demandez un devis.',
- 'h1'     => 'Chatbot IA entreprise et automatisation des processus métiers',
- 'h2'     => 'Comment un chatbot IA entreprise qualifie vos prospects sans inventer de réponses',
- 'imgAlt' => 'Architecture de chatbot IA entreprise et automatisation des flux métiers pour PME',
+ 'desc'   => 'Chatbot IA pour entreprise qui s’appuie sur vos documents, et automatisation de vos tâches répétitives, dès {prix} HT. Testez la démo ou demandez un devis.',
+ 'h1'     => 'Chatbot IA pour entreprise et automatisation des processus métiers',
+ 'h2'     => 'Comment un chatbot IA d’entreprise qualifie vos prospects sans inventer de réponses',
+ 'imgAlt' => 'Architecture d’un chatbot IA pour entreprise et automatisation des flux métiers d’une PME',
  'intro'  => [
-  'Déployer un chatbot IA entreprise utile ne consiste pas à brancher un robot bavard générique sur votre page d’accueil : l’enjeu est de répondre instantanément 24h/24 aux questions récurrentes de vos visiteurs à partir de vos seules informations vérifiées, de qualifier proprement chaque demande de devis ou de rendez-vous et de transmettre une fiche claire à votre équipe.',
+  'Déployer un chatbot IA utile pour votre entreprise ne consiste pas à brancher un robot bavard générique sur votre page d’accueil : l’enjeu est de répondre instantanément 24h/24 aux questions récurrentes de vos visiteurs à partir de vos seules informations vérifiées, de qualifier proprement chaque demande de devis ou de rendez-vous et de transmettre une fiche claire à votre équipe.',
   'En parallèle de l’accueil conversationnel, nous automatisons les tâches administratives répétitives qui grignotent les journées de vos collaborateurs : recopie de formulaires dans votre CRM, tri et routage de demandes entrantes, génération de pré-devis, relances courtoises ou synchronisation entre votre site, votre agenda et votre facturation.',
   'Chaque assistant conçu par Prime Vision Solutions repose sur des garde-fous stricts : ancrage documentaire (RAG) limité à votre base métier validée, interdiction de promettre un prix ferme ou un engagement juridique hors règles, respect du RGPD et passage de relais immédiat vers un interlocuteur humain dès qu’une situation demande du discernement.',
  ],
@@ -340,12 +340,12 @@ $svc = [
 
 'data' => [
  'title'  => 'Tableaux de bord BI et data pour PME | Prime Vision',
- 'desc'   => 'Mettez en place un tableau de bord BI PME connecté à vos logiciels : pipelines ETL, entrepôt SQL et KPIs en temps réel. Demandez votre devis gratuit.',
- 'h1'     => 'Tableau de bord BI PME, intégration de données et Data Science',
- 'h2'     => 'Piloter votre activité en direct grâce à un tableau de bord BI PME fiable',
- 'imgAlt' => 'Interface de tableau de bord BI PME, pipeline ETL et indicateurs décisionnels',
+ 'desc'   => 'Tableau de bord BI pour PME connecté à vos logiciels : pipelines ETL, entrepôt de données et indicateurs à jour en continu. Demandez votre devis gratuit.',
+ 'h1'     => 'Tableau de bord BI pour PME, intégration de données et Data Science',
+ 'h2'     => 'Piloter votre activité en direct grâce à un tableau de bord BI fiable pour votre PME',
+ 'imgAlt' => 'Interface d’un tableau de bord BI pour PME, pipeline ETL et indicateurs décisionnels',
  'intro'  => [
-  'Dans beaucoup d’entreprises, construire les chiffres du mois exige encore d’exporter à la main les données du CRM, de la facturation, de la boutique en ligne et des plannings dans de lourds fichiers Excel qui finissent par se contredire. Mettre en place un tableau de bord BI PME automatisé permet à la direction et aux équipes de lire chaque matin les mêmes indicateurs vérifiés, sans ressaisie.',
+  'Dans beaucoup d’entreprises, construire les chiffres du mois exige encore d’exporter à la main les données du CRM, de la facturation, de la boutique en ligne et des plannings dans de lourds fichiers Excel qui finissent par se contredire. Mettre en place un tableau de bord BI automatisé permet à la direction et aux équipes de lire chaque matin les mêmes indicateurs vérifiés, sans ressaisie.',
   'Notre équipe intervient sur toute la chaîne de valeur de la donnée : extraction et nettoyage automatique depuis vos logiciels existants (pipelines ETL et API), structuration dans un entrepôt centralisé propre (Data Warehouse SQL), restitution visuelle claire par métier et, lorsque votre historique s’y prête, modèles prédictifs de Data Science.',
   'Notre approche reste résolument pragmatique : pas d’usine à gaz surdimensionnée, mais des indicateurs directement reliés à vos décisions quotidiennes (marge nette par prestation ou par canal, trésorerie prévisionnelle, rotation des stocks, taux de transformation commercial, suivi de production) dont vous conservez l’entière propriété technique.',
  ],
@@ -406,12 +406,12 @@ $svc = [
 
 'ux' => [
  'title'  => 'Agence UX/UI : audit, maquettes, prototype | Prime Vision',
- 'desc'   => 'Notre agence UX UI conçoit vos parcours, maquettes mobile/desktop et prototypes cliquables avant de coder dès 690 € HT. Demandez votre devis gratuit.',
- 'h1'     => 'Agence UX UI : audit ergonomique, maquettes et prototypes cliquables',
- 'h2'     => 'Pourquoi solliciter notre agence UX UI avant de lancer votre développement',
- 'imgAlt' => 'Maquettes haute fidélité et prototype cliquable réalisés par notre agence UX UI',
+ 'desc'   => 'Agence UX/UI : parcours utilisateurs, maquettes mobile et desktop, prototype cliquable validé avant de coder, dès {prix} HT. Demandez votre devis gratuit.',
+ 'h1'     => 'Agence UX/UI : audit ergonomique, maquettes et prototypes cliquables',
+ 'h2'     => 'Pourquoi faire appel à une agence UX/UI avant de lancer votre développement',
+ 'imgAlt' => 'Maquettes haute fidélité et prototype cliquable réalisés par notre équipe UX/UI',
  'intro'  => [
-  'Faire intervenir une agence UX UI en amont d’une création ou d’une refonte est le moyen le plus sûr d’éviter les développements coûteux qu’il faut refaire après mise en ligne. En dessinant et en testant chaque parcours sur maquette interactive avant d’écrire une ligne de code, vous validez concrètement ce que verront et comprendront vos clients ou vos équipes.',
+  'Faire intervenir une agence UX/UI en amont d’une création ou d’une refonte est le moyen le plus sûr d’éviter les développements coûteux qu’il faut refaire après mise en ligne. En dessinant et en testant chaque parcours sur maquette interactive avant d’écrire une ligne de code, vous validez concrètement ce que verront et comprendront vos clients ou vos équipes.',
   'L’UX (expérience utilisateur) clarifie l’architecture de l’information, raccourcit le nombre de clics vers la prise de contact ou l’action métier et élimine les hésitations sur mobile. L’UI (design d’interface) traduit votre positionnement en écrans lisibles, contrastés, cohérents et accessibles.',
   'Nous accompagnons aussi bien les dirigeants qui veulent cadrer visuellement un futur site ou logiciel métier que les équipes techniques ayant besoin d’un audit ergonomique précis ou d’un design system structuré prêt à intégrer.',
  ],
@@ -477,10 +477,10 @@ $svc = [
 
 'maint' => [
  'title'  => 'Maintenance de site internet et sécurité | Prime Vision',
- 'desc'   => 'Forfait maintenance site internet sans engagement dès 49 € HT/mois : correctifs de sécurité, sauvegardes et supervision 24/7. Demandez un audit gratuit.',
- 'h1'     => 'Maintenance site internet, sécurité applicative et supervision DevOps',
- 'h2'     => 'Pourquoi un contrat de maintenance site internet protège votre activité',
- 'imgAlt' => 'Supervision technique, sauvegardes externalisées et maintenance site internet PME',
+ 'desc'   => 'Maintenance de site internet sans engagement dès {prix} HT/mois : mises à jour de sécurité, sauvegardes et surveillance 24/7. Audit gratuit en ligne.',
+ 'h1'     => 'Maintenance de site internet, sécurité applicative et supervision DevOps',
+ 'h2'     => 'Pourquoi un contrat de maintenance de site internet protège votre activité',
+ 'imgAlt' => 'Supervision technique, sauvegardes externalisées et maintenance du site internet d’une PME',
  'intro'  => [
   'Un site vitrine, une boutique en ligne ou un outil métier laissé sans entretien finit presque toujours par rencontrer un incident au pire moment : certificat SSL expiré, formulaire de contact qui n’envoie plus les messages, ralentissement serveur, extension vulnérable ou sauvegarde introuvable. Mettre en place une maintenance site internet régulière protège votre image et vos demandes entrantes.',
   'Chez Prime Vision Solutions, la maintenance ne se limite pas à cliquer sur un bouton de mise à jour automatique : nous vérifions la compatibilité des correctifs en amont, externalisons vos sauvegardes avec tests de restauration, surveillons la disponibilité de vos pages en continu et maintenons vos en-têtes de sécurité (HTTPS, HSTS, CSP).',

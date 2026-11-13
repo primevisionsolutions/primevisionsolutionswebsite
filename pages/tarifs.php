@@ -303,7 +303,7 @@ include TEMPLATES_PATH.'/header.php'; ?>
         <?= photo('tarifs', match ($trfLang) {
           'en' => 'Transparent starting price grid for website creation, custom apps and AI',
           'it' => 'Griglia prezzi trasparente per creazione siti web, applicazioni e IA',
-          default => 'Grille de tarif création site internet, application sur mesure et maintenance Prime Vision',
+          default => 'Grille des tarifs de création de site internet, d’application sur mesure et de maintenance',
         }, 'illus') ?>
       </div>
     </div>
