@@ -37,8 +37,7 @@ final class ChatbotAnswerController implements Controller
         private readonly Closure $readJsonBody,
         private readonly Closure $pageLanguage,
         private readonly string $basePath,
-    ) {
-    }
+    ) {}
 
     public function __invoke(Request $request, RouteMatch $route): Response
     {
@@ -68,7 +67,7 @@ final class ChatbotAnswerController implements Controller
         // Anti-rafale souple : 35 messages par minute et par session, 50 par minute et par IP.
         $now = time();
         $history = $this->session->get('pvs_chat_asks', []);
-        $burst = array_values(array_filter(is_array($history) ? $history : [], static fn (mixed $t): bool => is_int($t) && $t > $now - 60));
+        $burst = array_values(array_filter(is_array($history) ? $history : [], static fn(mixed $t): bool => is_int($t) && $t > $now - 60));
         if (count($burst) >= 35 || !$this->rateLimiter->allow('chatbot-ask', 50, 60)) {
             return $this->fail(429, $lang->pick(
                 'Vous envoyez des messages très vite : patientez quelques secondes avant la prochaine question.',

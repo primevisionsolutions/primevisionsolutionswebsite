@@ -33,8 +33,7 @@ final class QuotePdfController implements Controller
         private readonly RateLimiter $rateLimiter,
         private readonly Clock $clock,
         private readonly Closure $pageLanguage,
-    ) {
-    }
+    ) {}
 
     public function __invoke(Request $request, RouteMatch $route): Response
     {
@@ -56,7 +55,7 @@ final class QuotePdfController implements Controller
         // Anti-abus souple : 25 téléchargements par 10 minutes et par session, 35 par IP.
         $now = $this->clock->now()->getTimestamp();
         $history = $this->session->get('pvs_sim_pdfs', []);
-        $downloads = array_values(array_filter(is_array($history) ? $history : [], static fn (mixed $t): bool => is_int($t) && $t > $now - 600));
+        $downloads = array_values(array_filter(is_array($history) ? $history : [], static fn(mixed $t): bool => is_int($t) && $t > $now - 600));
         if (count($downloads) >= 25 || !$this->rateLimiter->allow('simulateur-pdf', 35, 600)) {
             return FileResponse::text(429, $lang->pick('Trop de téléchargements rapprochés. Patientez un instant.', 'Too many rapid downloads. Please wait a moment.', 'Troppi download ravvicinati. Attendi un istante.'));
         }

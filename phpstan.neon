@@ -16,3 +16,6 @@ parameters:
         - src/Cms/i18n.php
         - src/Cms/site-audit.php
         - src/Cms/simulator.php
+        - src/Cms/pdf-audit.php
+        - src/Cms/pdf-quote.php
+        - src/Cms/chatbot-rag.php

@@ -20,8 +20,7 @@ final class SiteAuditor
         private readonly string $engineFile,
         private readonly string $pdfFile,
         private readonly Closure $catalogFor,
-    ) {
-    }
+    ) {}
 
     /** @return array{ok: bool, error?: string}&array<string, mixed> */
     public function normalizeUrl(string $url, string $lang): array

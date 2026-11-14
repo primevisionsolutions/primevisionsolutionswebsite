@@ -22,8 +22,7 @@ final class Estimator
         private readonly array $tarifs,
         private readonly array $slugs,
         private readonly array $company,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<mixed> $config

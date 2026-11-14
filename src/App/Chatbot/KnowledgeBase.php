@@ -22,8 +22,7 @@ final class KnowledgeBase
         private readonly array $slugs,
         private readonly array $tarifs,
         private readonly array $faq,
-    ) {
-    }
+    ) {}
 
     public function hasService(string $code): bool
     {

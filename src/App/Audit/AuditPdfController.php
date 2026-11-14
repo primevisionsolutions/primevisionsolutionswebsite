@@ -31,8 +31,7 @@ final class AuditPdfController implements Controller
         private readonly Session $session,
         private readonly RateLimiter $rateLimiter,
         private readonly Closure $pageLanguage,
-    ) {
-    }
+    ) {}
 
     public function __invoke(Request $request, RouteMatch $route): Response
     {
