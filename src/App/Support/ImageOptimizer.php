@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use Imagick;
 use Throwable;
 
 require_once \dirname(__DIR__, 2).'/Support/images.php'; // constantes et façades historiques
