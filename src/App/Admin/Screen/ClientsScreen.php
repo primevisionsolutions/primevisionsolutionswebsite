@@ -7,8 +7,8 @@ namespace App\Admin\Screen;
 use App\Admin\AdminScreen;
 use App\Http\Request;
 use App\Http\Response;
-use HttpCache;
 use App\Infrastructure\Security\Security;
+use HttpCache;
 
 /**
  * Administration — Logos clients (/admin/clients.php).
