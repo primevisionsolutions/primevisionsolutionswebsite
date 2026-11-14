@@ -9,12 +9,15 @@ use PHPUnit\Framework\TestCase;
 
 final class AdminScreensTest extends TestCase
 {
-    public function testEveryDeclaredScreenExistsOutsideTheWebRoot(): void
+    public function testEveryScreenHasAControllerAViewAndAnEntryPoint(): void
     {
         $root = dirname(__DIR__, 3);
-        $screens = new AdminScreens($root.'/resources/admin');
+        $screens = new AdminScreens();
         foreach (AdminScreens::SCREENS as $screen) {
-            self::assertNotNull($screens->path($screen), $screen);
+            self::assertNotNull($screens->controller($screen), $screen);
+            if ($screen !== 'logout') {
+                self::assertFileExists($root.'/resources/views/admin/'.$screen.'.php');
+            }
             $stub = (string) file_get_contents($root.'/public/admin/'.$screen.'.php');
             self::assertStringContainsString("\$pvsAdminScreen = '".$screen."';", $stub, 'point d’entrée de '.$screen);
         }
@@ -23,10 +26,10 @@ final class AdminScreensTest extends TestCase
 
     public function testUnknownScreensAreRejected(): void
     {
-        $screens = new AdminScreens(dirname(__DIR__, 3).'/resources/admin');
+        $screens = new AdminScreens();
 
-        self::assertNull($screens->path('../config/app'));
-        self::assertNull($screens->path('inexistant'));
-        self::assertNull($screens->path(''));
+        self::assertNull($screens->controller('../config/app'));
+        self::assertNull($screens->controller('inexistant'));
+        self::assertNull($screens->controller(''));
     }
 }

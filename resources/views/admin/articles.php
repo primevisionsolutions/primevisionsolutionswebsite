@@ -1,258 +1,5 @@
 <?php
-require dirname(__DIR__, 2).'/src/Admin/lib.php'; need_login();
-$all = blog_all(); $today = date('Y-m-d'); $ph = ROOT.'/assets/img/photos'; $errs = [];
-$meAdmin = current_admin();
-
-$activeLangs = pvs_active_languages();
-$multiOn     = count($activeLangs) > 1;
-$editLang    = strtolower(trim((string)($_GET['lang'] ?? $_POST['lang'] ?? 'fr')));
-if (!isset($activeLangs[$editLang])) $editLang = 'fr';
-
-function art_status(array $a, string $today): string {
-  return !empty($a['draft']) ? ($a['_src'] === 'code' ? 'Masqué' : 'Brouillon') : ($a['date'] > $today ? 'Programmé' : 'Publié');
-}
-function set_hidden(string $s, bool $hide): void {
-  $h = cms_json('hidden.json');
-  if (!is_array($h)) $h = [];
-  $h = array_values(array_diff($h, [$s]));
-  if ($hide) $h[] = $s;
-  cms_save('hidden.json', $h);
-
-  $ps = cms_json('published_seeds.json');
-  if (!is_array($ps)) $ps = [];
-  $ps = array_values(array_diff($ps, [$s]));
-  if (!$hide) $ps[] = $s;
-  cms_save('published_seeds.json', $ps);
-}
-function art_cover_url(string $imgKey): string {
-  if ($imgKey === '') return '';
-  foreach (['webp', 'jpg', 'png'] as $ext) {
-    if (is_file(PUBLIC_PATH.'/assets/img/photos/'.$imgKey.'.'.$ext)) {
-      return '/assets/img/photos/'.$imgKey.'.'.$ext;
-    }
-  }
-  return '';
-}
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  if (!csrf_ok()) { flash('Session expirée : réessayez.', 'err'); go('/admin/articles.php'); }
-  $op = p('op'); $s = p('slug');
-
-  if ($op === 'delete' && ok_slug($s) && ($all[$s]['_src'] ?? '') === 'admin') {
-    cms_delete("articles/$s.json");
-    cms_delete("revisions/articles/$s.json");
-    pvs_delete_entity_translations('article', $s);
-    foreach (glob("$ph/blog-$s.*") ?: [] as $o) @unlink($o);
-    set_hidden($s, true); // si un article du code porte la même adresse, il ne réapparaît pas
-    flash('Article supprimé.'); go('/admin/articles.php');
-  }
-
-  if ($op === 'delete_tr' && ok_slug($s) && isset($all[$s]) && $editLang !== 'fr') {
-    pvs_delete_entity_translations('article', $s, $editLang);
-    $hasBuiltin = pvs_builtin_article_translation($s, $editLang) !== null;
-    flash($hasBuiltin
-      ? 'Surcharge '.($activeLangs[$editLang]['label'] ?? strtoupper($editLang)).' supprimée (l’article revient à sa traduction intégrée).'
-      : 'Traduction '.($activeLangs[$editLang]['label'] ?? strtoupper($editLang)).' supprimée (l’article s’affichera en français pour cette langue).');
-    go('/admin/articles.php?a='.urlencode($s).'&lang='.urlencode($editLang));
-  }
-
-  if ($op === 'save_tr' && ok_slug($s) && isset($all[$s]) && $editLang !== 'fr') {
-    $trH1    = pvs_clean_plain_text(p('h1'), false, 140);
-    $trTitle = pvs_clean_plain_text(p('title'), false, 120);
-    $trDesc  = pvs_clean_plain_text(p('desc'), true, 200);
-    $trCat   = pvs_clean_plain_text(p('cat'), false, 60) ?: (string)($all[$s]['cat'] ?? 'Blog');
-    $trAlt   = pvs_clean_plain_text(p('imgAlt'), false, 180);
-    $trKw    = array_values(array_filter(array_map(static fn($w) => pvs_clean_plain_text($w, false, 50), explode(',', p('keywords')))));
-    $trBody  = clean_html((string)($_POST['body'] ?? ''));
-
-    $trPayload = [
-      'h1'       => $trH1,
-      'title'    => $trTitle !== '' ? $trTitle : mb_substr($trH1, 0, 60).' | Prime Vision',
-      'short'    => $trH1,
-      'desc'     => $trDesc,
-      'cat'      => $trCat,
-      'keywords' => $trKw,
-      'imgAlt'   => $trAlt,
-      'body'     => $trBody,
-    ];
-
-    if ($trH1 === '') $errs[] = 'Le titre traduit (H1) est obligatoire.';
-    if ($trDesc === '' || mb_strlen($trDesc) > 200) $errs[] = 'Le résumé traduit est obligatoire (200 caractères maximum).';
-    if ($trBody === '') $errs[] = 'Le contenu traduit de l’article est vide.';
-
-    if (!$errs) {
-      if (pvs_save_entity_translation('article', $s, $editLang, $trPayload)) {
-        flash('Traduction « '.($activeLangs[$editLang]['label'] ?? strtoupper($editLang)).' » enregistrée en base de données.');
-        go('/admin/articles.php?a='.urlencode($s).'&lang='.urlencode($editLang));
-      }
-      $errs[] = 'Impossible d’enregistrer la traduction en base de données.';
-    }
-    $trForm = $trPayload;
-  }
-
-  if ($op === 'save_links' && ok_slug($s) && isset($all[$s])) {
-    $selSvcs = is_array($_POST['linked_services'] ?? null) ? array_map('strval', $_POST['linked_services']) : [];
-    $selRels = is_array($_POST['related_articles'] ?? null) ? array_map('strval', $_POST['related_articles']) : [];
-    $okLinks = pvs_sync_article_links($s, $selSvcs, $selRels);
-    $okAuth  = pvs_save_article_author_meta($s, p('author'), p('reviewed_by'));
-    if ($okLinks && $okAuth) {
-      flash('Maillage interne et signature de l’article enregistrés.');
-      go('/admin/articles.php?a='.urlencode($s));
-    }
-    $errs[] = 'Impossible d’enregistrer le maillage interne ou la signature.';
-  }
-
-  if ($op === 'toggle' && ok_slug($s) && ($all[$s]['_src'] ?? '') === 'code') {
-    set_hidden($s, empty($all[$s]['draft']));
-    flash(empty($all[$s]['draft']) ? 'Article masqué du site.' : 'Article de nouveau visible.'); go('/admin/articles.php');
-  }
-
-  if ($op === 'convert' && ok_slug($s) && ($all[$s]['_src'] ?? '') === 'code') {
-    $a = $all[$s];
-    $n = [
-      'slug'     => $s,
-      'title'    => $a['title'],
-      'h1'       => $a['h1'] ?? $a['title'],
-      'short'    => $a['short'] ?? '',
-      'desc'     => $a['desc'] ?? '',
-      'date'     => $a['date'],
-      'updated'  => $a['updated'] ?? $a['date'],
-      'cat'      => $a['cat'] ?? 'Blog',
-      'keywords' => $a['keywords'] ?? [],
-      'img'      => $a['img'] ?? '',
-      'imgAlt'   => $a['imgAlt'] ?? '',
-      'draft'    => !empty($a['draft']),
-      'body'     => clean_html(blog_html($a, $tarifs, $slugs)),
-    ];
-    if (cms_save("articles/$s.json", $n)) {
-      blog_revision_push($s, $n, 'Conversion depuis le code', $meAdmin);
-      flash('Article converti : vous pouvez maintenant le modifier librement.');
-      go('/admin/articles.php?a='.$s);
-    }
-    flash('Impossible de convertir cet article.', 'err');
-    go('/admin/articles.php?a='.$s);
-  }
-
-  if ($op === 'restore' && ok_slug($s) && ($all[$s]['_src'] ?? '') === 'admin') {
-    $revId = p('rev_id');
-    $rev   = blog_revision_find($s, $revId);
-    if (!$rev) {
-      flash('Version introuvable dans l’historique.', 'err');
-      go('/admin/articles.php?a='.$s);
-    }
-    $currentArt = $all[$s];
-    blog_revision_push($s, $currentArt, 'Avant restauration', $meAdmin);
-
-    $snap = $rev['snapshot'];
-    $imgName = (string)($snap['img'] ?? '');
-    if ($imgName !== '' && art_cover_url($imgName) === '') {
-      $imgName = (string)($currentArt['img'] ?? '');
-    }
-    $restored = [
-      'slug'     => $s,
-      'title'    => (string)($snap['title'] ?? ''),
-      'h1'       => (string)($snap['h1'] ?? ''),
-      'short'    => (string)($snap['short'] ?? ($snap['h1'] ?? '')),
-      'desc'     => (string)($snap['desc'] ?? ''),
-      'cat'      => (string)($snap['cat'] ?? 'Blog'),
-      'date'     => (string)($snap['date'] ?? $today),
-      'updated'  => max($today, (string)($snap['date'] ?? $today)),
-      'keywords' => is_array($snap['keywords'] ?? null) ? array_values($snap['keywords']) : [],
-      'img'      => $imgName,
-      'imgAlt'   => (string)($snap['imgAlt'] ?? ''),
-      'draft'    => !empty($snap['draft']),
-      'body'     => clean_html((string)($snap['body'] ?? '')),
-    ];
-    if (cms_save("articles/$s.json", $restored)) {
-      $revDate = date('d/m/Y à H:i', (int)strtotime((string)($rev['saved_at'] ?? 'now')));
-      blog_revision_push($s, $restored, 'Restauration ('.$revDate.')', $meAdmin);
-      flash('Version du '.$revDate.' restaurée avec succès.');
-      go('/admin/articles.php?a='.$s);
-    }
-    flash('Impossible d’enregistrer la version restaurée.', 'err');
-    go('/admin/articles.php?a='.$s);
-  }
-
-  if ($op === 'save') {
-    $new  = p('is_new') === '1';
-    $old  = (!$new && ($all[$s]['_src'] ?? '') === 'admin') ? $all[$s] : [];
-    $h1   = p('h1');
-    if ($new && $s === '') $s = blog_slug($h1);
-    $body = clean_html((string)($_POST['body'] ?? ''));
-
-    $authorSlug     = pvs_author_clean_slug(p('author'));
-    $reviewedBySlug = pvs_author_clean_slug(p('reviewed_by'));
-    if ($reviewedBySlug !== '' && $reviewedBySlug === $authorSlug) $reviewedBySlug = '';
-
-    $a = [
-      'slug'        => $s,
-      'title'       => p('title') ?: mb_substr($h1, 0, 60).' | Prime Vision',
-      'h1'          => $h1,
-      'short'       => p('short') ?: $h1,
-      'desc'        => p('desc'),
-      'cat'         => p('cat') ?: 'Blog',
-      'date'        => p('date'),
-      'keywords'    => array_values(array_filter(array_map('trim', explode(',', p('keywords'))))),
-      'img'         => $old['img'] ?? '',
-      'imgAlt'      => p('imgAlt'),
-      'author'      => $authorSlug,
-      'reviewed_by' => $reviewedBySlug,
-      'draft'       => p('status') === 'draft',
-      'body'        => $body,
-      '_new'        => $new,
-    ];
-
-    if ($h1 === '') $errs[] = 'Le titre de l’article est obligatoire.';
-    if ($a['desc'] === '' || mb_strlen($a['desc']) > 200) $errs[] = 'Le résumé est obligatoire (200 caractères maximum).';
-    if (mb_strlen($a['title']) > 120) $errs[] = 'Le titre pour Google est trop long (120 caractères maximum).';
-    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $a['date'], $m) || !checkdate((int)$m[2], (int)$m[3], (int)$m[1])) $errs[] = 'La date de publication est invalide.';
-    if (!ok_slug($s)) $errs[] = 'Adresse invalide : lettres minuscules, chiffres et tirets uniquement.';
-    elseif ($new && isset($all[$s])) $errs[] = 'Un article utilise déjà cette adresse.';
-    if ($body === '') $errs[] = 'Le contenu est vide.';
-
-    $up = $_FILES['img'] ?? null;
-    if (!$errs && $up && $up['error'] === UPLOAD_ERR_OK) {
-      $ext = Security::validateUploadedImage((string)$up['tmp_name'], (int)$up['size'], 3 * 1024 * 1024);
-      if (!$ext) $errs[] = 'Image refusée : JPG, PNG ou WebP valide (3 Mo et 8000×8000 px maximum).';
-      else {
-        foreach (glob("$ph/blog-$s.*") ?: [] as $o) @unlink($o);
-        if (move_uploaded_file($up['tmp_name'], "$ph/blog-$s.$ext")) $a['img'] = "blog-$s";
-        else $errs[] = 'Impossible d’enregistrer l’image (droits du dossier assets/img/photos).';
-      }
-    } elseif (!$errs && !empty($_POST['rmimg'])) {
-      foreach (glob("$ph/blog-$s.*") ?: [] as $o) @unlink($o);
-      $a['img'] = '';
-    }
-
-    if (!$errs) {
-      if (!$new && $old && !blog_revisions($s)) {
-        blog_revision_push($s, $old, 'Version initiale archivée', $meAdmin);
-      }
-      $a['updated'] = $new ? $a['date'] : max($today, $a['date']);
-      unset($a['_new']);
-      if (cms_save("articles/$s.json", $a)) {
-        if (!empty($_POST['_has_links_ui'])) {
-          $selSvcs = is_array($_POST['linked_services'] ?? null) ? array_map('strval', $_POST['linked_services']) : [];
-          $selRels = is_array($_POST['related_articles'] ?? null) ? array_map('strval', $_POST['related_articles']) : [];
-          pvs_sync_article_links($s, $selSvcs, $selRels);
-          pvs_save_article_author_meta($s, $authorSlug, $reviewedBySlug);
-        }
-        blog_revision_push($s, $a, $new ? 'Création de l’article' : 'Modification', $meAdmin);
-        flash('Article enregistré.');
-        go('/admin/articles.php?a='.$s);
-      }
-      $errs[] = 'Écriture impossible : vérifiez la base de données ou les droits du dossier storage/data/.';
-    }
-    $form = $a;
-  }
-}
-
-$slug = (string)($_GET['a'] ?? ''); $cur = null;
-if (isset($form)) $cur = $form;
-elseif (isset($_GET['new'])) { $cur = ['slug'=>'', 'title'=>'', 'h1'=>'', 'short'=>'', 'desc'=>'', 'cat'=>'Blog', 'date'=>$today, 'keywords'=>[], 'img'=>'', 'imgAlt'=>'', 'draft'=>true, 'body'=>'', '_new'=>true]; $editLang = 'fr'; }
-elseif ($slug !== '' && isset($all[$slug])) $cur = $all[$slug];
-
-// Cas 1b : Traduction d'un article existant dans une langue secondaire active ($editLang !== 'fr')
+// Administration — Articles du blog. Vue : variables fournies par App\Admin\Screen\ArticlesScreen.
 if ($cur && empty($cur['_new']) && $multiOn && $editLang !== 'fr'):
   $doneLangs = pvs_entity_translated_langs('article', $cur['slug']);
   $savedTr   = pvs_entity_translation('article', $cur['slug'], $editLang);
@@ -267,7 +14,7 @@ if ($cur && empty($cur['_new']) && $multiOn && $editLang !== 'fr'):
   $pvHref    = $isPublic
     ? '/blog/'.$cur['slug'].'?lang='.urlencode($editLang)
     : '/blog/'.$cur['slug'].'?preview='.pvs_preview_token('article', $cur['slug']).'&lang='.urlencode($editLang);
-  $coverUrl  = art_cover_url((string)($cur['img'] ?? ''));
+  $coverUrl  = \App\Admin\Screen\ArticlesScreen::artCoverUrl((string)($cur['img'] ?? ''));
 
   $frHtmlBody = ($cur['_src'] ?? 'admin') === 'code'
     ? clean_html(blog_html($cur, $tarifs, $slugs))
@@ -465,7 +212,7 @@ if ($cur):
   $isNew     = !empty($cur['_new']);
   $isPublic  = !$isNew && empty($cur['draft']) && $cur['date'] <= $today;
   $pvHref    = !$isNew && $cur['slug'] !== '' ? '/blog/'.$cur['slug'].'?preview='.pvs_preview_token('article', $cur['slug']) : '';
-  $coverUrl  = art_cover_url((string)($cur['img'] ?? ''));
+  $coverUrl  = \App\Admin\Screen\ArticlesScreen::artCoverUrl((string)($cur['img'] ?? ''));
   $revisions = !$isNew && $cur['slug'] !== '' ? blog_revisions($cur['slug']) : [];
   $doneLangs = (!$isNew && $multiOn && $cur['slug'] !== '') ? pvs_entity_translated_langs('article', $cur['slug']) : [];
 
@@ -714,7 +461,7 @@ head('Articles', 'articles'); ?>
       <th style="text-align:right">Actions</th>
     </tr>
     <?php foreach ($rows as $a):
-      $stLabel   = art_status($a, $today);
+      $stLabel   = \App\Admin\Screen\ArticlesScreen::artStatus($a, $today);
       $isLive    = empty($a['draft']) && $a['date'] <= $today;
       $rowPvUrl  = '/blog/'.$a['slug'].'?preview='.pvs_preview_token('article', $a['slug']);
       $rowLangs  = $multiOn ? pvs_entity_translated_langs('article', $a['slug']) : [];

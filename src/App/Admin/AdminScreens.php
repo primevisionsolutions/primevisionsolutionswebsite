@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Admin;
 
 /**
- * Écrans de l'administration (/admin/<écran>.php). Leur code est rangé dans resources/admin/, hors de la
- * racine web : seul un écran de cette liste peut être exécuté.
+ * Écrans de l'administration (/admin/<écran>.php) et leur contrôleur App\Admin\Screen\<Écran>Screen.
+ * Seul un écran de cette liste peut être exécuté.
  */
 final class AdminScreens
 {
@@ -16,16 +16,18 @@ final class AdminScreens
         'catalog', 'texts', 'languages', 'maillage', 'contact-requests', 'newsletter',
     ];
 
-    public function __construct(private readonly string $screensPath) {}
-
-    /** Chemin du script de l'écran, ou null si l'écran est inconnu. */
-    public function path(string $screen): ?string
+    /**
+     * Classe du contrôleur de l'écran, ou null si l'écran est inconnu.
+     *
+     * @return class-string<AdminScreen>|null
+     */
+    public function controller(string $screen): ?string
     {
         if (!in_array($screen, self::SCREENS, true)) {
             return null;
         }
-        $file = $this->screensPath.'/'.$screen.'.php';
+        $class = __NAMESPACE__.'\\Screen\\'.str_replace(' ', '', ucwords(str_replace('-', ' ', $screen))).'Screen';
 
-        return is_file($file) ? $file : null;
+        return class_exists($class) && is_subclass_of($class, AdminScreen::class) ? $class : null;
     }
 }
