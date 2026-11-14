@@ -21,7 +21,7 @@ final class EquipeScreen extends AdminScreen
     /** @return Response|array<string, mixed> */
     protected function process(Request $request): Response|array
     {
-        $all      = pvs_authors_all();
+        $all      = \App\Content\Authors::all();
         $today    = date('Y-m-d');
         $photoDir = PUBLIC_PATH.'/assets/img/team';
         $errs     = [];
@@ -37,7 +37,7 @@ final class EquipeScreen extends AdminScreen
 
             if ($op === 'toggle_global') {
                 $show = !empty($_POST['show_authors']);
-                if (pvs_save_trust_settings(['show_authors' => $show])) {
+                if (\App\Cms\TrustSettings::save(['show_authors' => $show])) {
                     flash($show ? 'Affichage public des auteurs et de la section « L’équipe » activé.' : 'Affichage public des auteurs désactivé (mode Organisation actif).');
                     return $this->redirect('/admin/equipe.php');
                 }
@@ -45,11 +45,11 @@ final class EquipeScreen extends AdminScreen
             }
 
             if ($op === 'delete') {
-                $s = pvs_author_clean_slug(p('slug'));
+                $s = \App\Content\Authors::cleanSlug(p('slug'));
                 if ($s !== '' && isset($all[$s])) {
                     self::tmRmPhoto((string) ($all[$s]['photo'] ?? ''), $photoDir);
                     unset($all[$s]);
-                    pvs_authors_save_all($all);
+                    \App\Content\Authors::saveAll($all);
                     flash('Fiche membre supprimée.');
                     return $this->redirect('/admin/equipe.php');
                 }
@@ -57,8 +57,8 @@ final class EquipeScreen extends AdminScreen
 
             if ($op === 'save') {
                 $isNew = p('is_new') === '1';
-                $name  = pvs_clean_plain_text(p('name'), false, 100);
-                $s     = pvs_author_clean_slug(p('slug') !== '' ? p('slug') : blog_slug($name));
+                $name  = \App\I18n\SiteTexts::cleanPlainText(p('name'), false, 100);
+                $s     = \App\Content\Authors::cleanSlug(p('slug') !== '' ? p('slug') : \App\Content\Blog::slug($name));
                 $old   = (!$isNew && isset($all[$s])) ? $all[$s] : [];
 
                 $linkedin = trim(p('linkedin'));
@@ -74,7 +74,7 @@ final class EquipeScreen extends AdminScreen
                     $errs[] = 'Une fiche utilise déjà cette adresse.';
                 }
 
-                $metaTitle = pvs_clean_plain_text(p('meta_title'), false, 60);
+                $metaTitle = \App\I18n\SiteTexts::cleanPlainText(p('meta_title'), false, 60);
                 $photo     = (string) ($old['photo'] ?? '');
 
                 $up = $_FILES['photo'] ?? null;
@@ -91,7 +91,7 @@ final class EquipeScreen extends AdminScreen
                             if ($photo !== '') {
                                 self::tmRmPhoto($photo, $photoDir);
                             }
-                            pvs_optimize_image("$photoDir/$newPhoto", 640, true, true, false);
+                            \App\Support\ImageOptimizer::optimize("$photoDir/$newPhoto", 640, true, true, false);
                             $photo = $newPhoto;
                         } else {
                             $errs[] = 'Impossible d’enregistrer la photo dans public/assets/img/team/.';
@@ -105,12 +105,12 @@ final class EquipeScreen extends AdminScreen
                 $rec = [
                     'slug'         => $s,
                     'name'         => $name,
-                    'role'         => pvs_clean_plain_text(p('role'), false, 120),
-                    'role_en'      => pvs_clean_plain_text(p('role_en'), false, 120),
-                    'role_it'      => pvs_clean_plain_text(p('role_it'), false, 120),
-                    'bio'          => pvs_clean_plain_text(p('bio'), true, 800),
-                    'bio_en'       => pvs_clean_plain_text(p('bio_en'), true, 800),
-                    'bio_it'       => pvs_clean_plain_text(p('bio_it'), true, 800),
+                    'role'         => \App\I18n\SiteTexts::cleanPlainText(p('role'), false, 120),
+                    'role_en'      => \App\I18n\SiteTexts::cleanPlainText(p('role_en'), false, 120),
+                    'role_it'      => \App\I18n\SiteTexts::cleanPlainText(p('role_it'), false, 120),
+                    'bio'          => \App\I18n\SiteTexts::cleanPlainText(p('bio'), true, 800),
+                    'bio_en'       => \App\I18n\SiteTexts::cleanPlainText(p('bio_en'), true, 800),
+                    'bio_it'       => \App\I18n\SiteTexts::cleanPlainText(p('bio_it'), true, 800),
                     'photo'        => $photo,
                     'linkedin'     => $linkedin,
                     'expertise'    => p('expertise'),
@@ -124,24 +124,24 @@ final class EquipeScreen extends AdminScreen
                 ];
 
                 if (!$errs) {
-                    $norm = pvs_author_normalize($rec);
+                    $norm = \App\Content\Authors::normalize($rec);
                     if ($norm !== null) {
                         $all[$s] = $norm;
-                        if (pvs_authors_save_all($all)) {
+                        if (\App\Content\Authors::saveAll($all)) {
                             flash('Fiche auteur / membre enregistrée.');
                             return $this->redirect('/admin/equipe.php?a='.urlencode($s));
                         }
                     }
                     $errs[] = 'Impossible d’enregistrer la fiche en base.';
                 }
-                $form = pvs_author_normalize($rec + ['slug' => $s ?: 'temp', 'name' => $name ?: 'Membre']) ?? $rec;
+                $form = \App\Content\Authors::normalize($rec + ['slug' => $s ?: 'temp', 'name' => $name ?: 'Membre']) ?? $rec;
                 $form['slug'] = $s;
                 $form['name'] = $name;
                 $form['_new'] = $isNew;
             }
         }
 
-        $slug = pvs_author_clean_slug((string) ($_GET['a'] ?? ''));
+        $slug = \App\Content\Authors::cleanSlug((string) ($_GET['a'] ?? ''));
         $cur  = null;
         if (isset($form)) {
             $cur = $form;
@@ -161,12 +161,12 @@ final class EquipeScreen extends AdminScreen
 
     public static function tmRmPhoto(string $f, string $dir): void
     {
-        if (!pvs_author_photo_ok($f)) {
+        if (!\App\Content\Authors::photoOk($f)) {
             return;
         }
         @unlink("$dir/$f");
         $webp = (string) preg_replace('/\.(?:png|jpe?g)$/i', '.webp', $f);
-        if ($webp !== $f && pvs_author_photo_ok($webp)) {
+        if ($webp !== $f && \App\Content\Authors::photoOk($webp)) {
             @unlink("$dir/$webp");
         }
     }

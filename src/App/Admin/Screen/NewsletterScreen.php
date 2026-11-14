@@ -24,7 +24,7 @@ final class NewsletterScreen extends AdminScreen
         // Administration de la newsletter : abonnés, statuts, export CSV des adresses confirmées, suppression.
         require_once SRC_PATH.'/Cms/newsletter.php';
 
-        $ready = nl_ready();
+        $ready = \App\Newsletter\NewsletterModule::ready();
         $rows = [];
         $n = ['all' => 0, 'confirmed' => 0, 'pending' => 0, 'unsubscribed' => 0];
         $err = '';
@@ -40,7 +40,7 @@ final class NewsletterScreen extends AdminScreen
 
         if ($ready) {
             try {
-                $db = cms_db();
+                $db = \App\Cms\CmsStore::database();
                 if (($_GET['export'] ?? '') === '1') { // CSV des abonnés confirmés (séparateur « ; », UTF-8 avec BOM pour Excel)
                     $safe = fn($v) => preg_match('/^[\s\x00-\x1F]*[=+\-@|]/', (string) $v) ? "'".$v : (string) $v; // anti-injection de formules / DDE
                     header('Content-Type: text/csv; charset=utf-8');

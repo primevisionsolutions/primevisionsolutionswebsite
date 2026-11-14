@@ -16,7 +16,7 @@ final class JobOffers
     {
         $this->load();
 
-        return careers_clean_slug($slug);
+        return \App\Careers\CareerStore::cleanSlug($slug);
     }
 
     /**
@@ -28,7 +28,7 @@ final class JobOffers
     {
         $this->load();
 
-        return careers_offer_find($slug, $onlyPublished, $lang);
+        return \App\Careers\CareerStore::offerFind($slug, $onlyPublished, $lang);
     }
 
     /**
@@ -40,7 +40,7 @@ final class JobOffers
     {
         $this->load();
 
-        return careers_offer_raw_find($slug);
+        return \App\Careers\CareerStore::offerRawFind($slug);
     }
 
     /**
@@ -52,7 +52,7 @@ final class JobOffers
     {
         $this->load();
 
-        return careers_offers_published($lang);
+        return \App\Careers\CareerStore::offersPublished($lang);
     }
 
     private function load(): void

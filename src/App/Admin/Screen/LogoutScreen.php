@@ -23,10 +23,10 @@ final class LogoutScreen extends AdminScreen
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_ok()) {
             if (!empty($_SESSION['uid'])) {
-                $u = admin_user_find((int) $_SESSION['uid']);
+                $u = \App\Admin\AdminUsers::find((int) $_SESSION['uid']);
                 if ($u !== null) {
                     $GLOBALS['__adm_user'] = $u;
-                    admin_audit('user.logout', (string) $u['id'], ['email' => $u['email']]);
+                    \App\Admin\AdminUsers::audit('user.logout', (string) $u['id'], ['email' => $u['email']]);
                 }
             }
             $ret = trim((string) ($_POST['return_to'] ?? ''));

@@ -22,13 +22,13 @@ final class ArticlesScreen extends AdminScreen
     protected function process(Request $request): Response|array
     {
         ['slugs' => $slugs, 'tarifs' => $tarifs] = $this->site;
-        $all = blog_all();
+        $all = \App\Content\Blog::all();
         $today = date('Y-m-d');
         $ph = ROOT.'/assets/img/photos';
         $errs = [];
         $meAdmin = current_admin();
 
-        $activeLangs = pvs_active_languages();
+        $activeLangs = \App\I18n\Languages::active();
         $multiOn     = count($activeLangs) > 1;
         $editLang    = strtolower(trim((string) ($_GET['lang'] ?? $_POST['lang'] ?? 'fr')));
         if (!isset($activeLangs[$editLang])) {
@@ -48,9 +48,9 @@ final class ArticlesScreen extends AdminScreen
             $s = p('slug');
 
             if ($op === 'delete' && ok_slug($s) && ($all[$s]['_src'] ?? '') === 'admin') {
-                cms_delete("articles/$s.json");
-                cms_delete("revisions/articles/$s.json");
-                pvs_delete_entity_translations('article', $s);
+                \App\Cms\CmsStore::delete("articles/$s.json");
+                \App\Cms\CmsStore::delete("revisions/articles/$s.json");
+                \App\I18n\ContentTranslations::deleteAll('article', $s);
                 foreach (glob("$ph/blog-$s.*") ?: [] as $o) {
                     @unlink($o);
                 }
@@ -60,8 +60,8 @@ final class ArticlesScreen extends AdminScreen
             }
 
             if ($op === 'delete_tr' && ok_slug($s) && isset($all[$s]) && $editLang !== 'fr') {
-                pvs_delete_entity_translations('article', $s, $editLang);
-                $hasBuiltin = pvs_builtin_article_translation($s, $editLang) !== null;
+                \App\I18n\ContentTranslations::deleteAll('article', $s, $editLang);
+                $hasBuiltin = \App\I18n\ContentTranslations::builtinArticleTranslation($s, $editLang) !== null;
                 flash($hasBuiltin
                   ? 'Surcharge '.($activeLangs[$editLang]['label'] ?? strtoupper($editLang)).' supprimée (l’article revient à sa traduction intégrée).'
                   : 'Traduction '.($activeLangs[$editLang]['label'] ?? strtoupper($editLang)).' supprimée (l’article s’affichera en français pour cette langue).');
@@ -69,12 +69,12 @@ final class ArticlesScreen extends AdminScreen
             }
 
             if ($op === 'save_tr' && ok_slug($s) && isset($all[$s]) && $editLang !== 'fr') {
-                $trH1    = pvs_clean_plain_text(p('h1'), false, 140);
-                $trTitle = pvs_clean_plain_text(p('title'), false, 120);
-                $trDesc  = pvs_clean_plain_text(p('desc'), true, 200);
-                $trCat   = pvs_clean_plain_text(p('cat'), false, 60) ?: (string) ($all[$s]['cat'] ?? 'Blog');
-                $trAlt   = pvs_clean_plain_text(p('imgAlt'), false, 180);
-                $trKw    = array_values(array_filter(array_map(static fn($w) => pvs_clean_plain_text($w, false, 50), explode(',', p('keywords')))));
+                $trH1    = \App\I18n\SiteTexts::cleanPlainText(p('h1'), false, 140);
+                $trTitle = \App\I18n\SiteTexts::cleanPlainText(p('title'), false, 120);
+                $trDesc  = \App\I18n\SiteTexts::cleanPlainText(p('desc'), true, 200);
+                $trCat   = \App\I18n\SiteTexts::cleanPlainText(p('cat'), false, 60) ?: (string) ($all[$s]['cat'] ?? 'Blog');
+                $trAlt   = \App\I18n\SiteTexts::cleanPlainText(p('imgAlt'), false, 180);
+                $trKw    = array_values(array_filter(array_map(static fn($w) => \App\I18n\SiteTexts::cleanPlainText($w, false, 50), explode(',', p('keywords')))));
                 $trBody  = clean_html((string) ($_POST['body'] ?? ''));
 
                 $trPayload = [
@@ -99,7 +99,7 @@ final class ArticlesScreen extends AdminScreen
                 }
 
                 if (!$errs) {
-                    if (pvs_save_entity_translation('article', $s, $editLang, $trPayload)) {
+                    if (\App\I18n\ContentTranslations::save('article', $s, $editLang, $trPayload)) {
                         flash('Traduction « '.($activeLangs[$editLang]['label'] ?? strtoupper($editLang)).' » enregistrée en base de données.');
                         return $this->redirect('/admin/articles.php?a='.urlencode($s).'&lang='.urlencode($editLang));
                     }
@@ -111,8 +111,8 @@ final class ArticlesScreen extends AdminScreen
             if ($op === 'save_links' && ok_slug($s) && isset($all[$s])) {
                 $selSvcs = is_array($_POST['linked_services'] ?? null) ? array_map('strval', $_POST['linked_services']) : [];
                 $selRels = is_array($_POST['related_articles'] ?? null) ? array_map('strval', $_POST['related_articles']) : [];
-                $okLinks = pvs_sync_article_links($s, $selSvcs, $selRels);
-                $okAuth  = pvs_save_article_author_meta($s, p('author'), p('reviewed_by'));
+                $okLinks = \App\Seo\InternalLinks::syncArticleLinks($s, $selSvcs, $selRels);
+                $okAuth  = \App\Content\Authors::saveArticleAuthorMeta($s, p('author'), p('reviewed_by'));
                 if ($okLinks && $okAuth) {
                     flash('Maillage interne et signature de l’article enregistrés.');
                     return $this->redirect('/admin/articles.php?a='.urlencode($s));
@@ -141,10 +141,10 @@ final class ArticlesScreen extends AdminScreen
                     'img'      => $a['img'] ?? '',
                     'imgAlt'   => $a['imgAlt'] ?? '',
                     'draft'    => !empty($a['draft']),
-                    'body'     => clean_html(blog_html($a, $tarifs, $slugs)),
+                    'body'     => clean_html(\App\Content\Blog::html($a, $tarifs, $slugs)),
                 ];
-                if (cms_save("articles/$s.json", $n)) {
-                    blog_revision_push($s, $n, 'Conversion depuis le code', $meAdmin);
+                if (\App\Cms\CmsStore::save("articles/$s.json", $n)) {
+                    \App\Content\Blog::revisionPush($s, $n, 'Conversion depuis le code', $meAdmin);
                     flash('Article converti : vous pouvez maintenant le modifier librement.');
                     return $this->redirect('/admin/articles.php?a='.$s);
                 }
@@ -154,13 +154,13 @@ final class ArticlesScreen extends AdminScreen
 
             if ($op === 'restore' && ok_slug($s) && ($all[$s]['_src'] ?? '') === 'admin') {
                 $revId = p('rev_id');
-                $rev   = blog_revision_find($s, $revId);
+                $rev   = \App\Content\Blog::revisionFind($s, $revId);
                 if (!$rev) {
                     flash('Version introuvable dans l’historique.', 'err');
                     return $this->redirect('/admin/articles.php?a='.$s);
                 }
                 $currentArt = $all[$s];
-                blog_revision_push($s, $currentArt, 'Avant restauration', $meAdmin);
+                \App\Content\Blog::revisionPush($s, $currentArt, 'Avant restauration', $meAdmin);
 
                 $snap = $rev['snapshot'];
                 $imgName = (string) ($snap['img'] ?? '');
@@ -182,9 +182,9 @@ final class ArticlesScreen extends AdminScreen
                     'draft'    => !empty($snap['draft']),
                     'body'     => clean_html((string) ($snap['body'] ?? '')),
                 ];
-                if (cms_save("articles/$s.json", $restored)) {
+                if (\App\Cms\CmsStore::save("articles/$s.json", $restored)) {
                     $revDate = date('d/m/Y à H:i', (int) strtotime((string) ($rev['saved_at'] ?? 'now')));
-                    blog_revision_push($s, $restored, 'Restauration ('.$revDate.')', $meAdmin);
+                    \App\Content\Blog::revisionPush($s, $restored, 'Restauration ('.$revDate.')', $meAdmin);
                     flash('Version du '.$revDate.' restaurée avec succès.');
                     return $this->redirect('/admin/articles.php?a='.$s);
                 }
@@ -197,12 +197,12 @@ final class ArticlesScreen extends AdminScreen
                 $old  = (!$new && ($all[$s]['_src'] ?? '') === 'admin') ? $all[$s] : [];
                 $h1   = p('h1');
                 if ($new && $s === '') {
-                    $s = blog_slug($h1);
+                    $s = \App\Content\Blog::slug($h1);
                 }
                 $body = clean_html((string) ($_POST['body'] ?? ''));
 
-                $authorSlug     = pvs_author_clean_slug(p('author'));
-                $reviewedBySlug = pvs_author_clean_slug(p('reviewed_by'));
+                $authorSlug     = \App\Content\Authors::cleanSlug(p('author'));
+                $reviewedBySlug = \App\Content\Authors::cleanSlug(p('reviewed_by'));
                 if ($reviewedBySlug !== '' && $reviewedBySlug === $authorSlug) {
                     $reviewedBySlug = '';
                 }
@@ -269,19 +269,19 @@ final class ArticlesScreen extends AdminScreen
                 }
 
                 if (!$errs) {
-                    if (!$new && $old && !blog_revisions($s)) {
-                        blog_revision_push($s, $old, 'Version initiale archivée', $meAdmin);
+                    if (!$new && $old && !\App\Content\Blog::revisions($s)) {
+                        \App\Content\Blog::revisionPush($s, $old, 'Version initiale archivée', $meAdmin);
                     }
                     $a['updated'] = $new ? $a['date'] : max($today, $a['date']);
                     unset($a['_new']);
-                    if (cms_save("articles/$s.json", $a)) {
+                    if (\App\Cms\CmsStore::save("articles/$s.json", $a)) {
                         if (!empty($_POST['_has_links_ui'])) {
                             $selSvcs = is_array($_POST['linked_services'] ?? null) ? array_map('strval', $_POST['linked_services']) : [];
                             $selRels = is_array($_POST['related_articles'] ?? null) ? array_map('strval', $_POST['related_articles']) : [];
-                            pvs_sync_article_links($s, $selSvcs, $selRels);
-                            pvs_save_article_author_meta($s, $authorSlug, $reviewedBySlug);
+                            \App\Seo\InternalLinks::syncArticleLinks($s, $selSvcs, $selRels);
+                            \App\Content\Authors::saveArticleAuthorMeta($s, $authorSlug, $reviewedBySlug);
                         }
-                        blog_revision_push($s, $a, $new ? 'Création de l’article' : 'Modification', $meAdmin);
+                        \App\Content\Blog::revisionPush($s, $a, $new ? 'Création de l’article' : 'Modification', $meAdmin);
                         flash('Article enregistré.');
                         return $this->redirect('/admin/articles.php?a='.$s);
                     }
@@ -314,7 +314,7 @@ final class ArticlesScreen extends AdminScreen
 
     public static function setHidden(string $s, bool $hide): void
     {
-        $h = cms_json('hidden.json');
+        $h = \App\Cms\CmsStore::json('hidden.json');
         if (!is_array($h)) {
             $h = [];
         }
@@ -322,9 +322,9 @@ final class ArticlesScreen extends AdminScreen
         if ($hide) {
             $h[] = $s;
         }
-        cms_save('hidden.json', $h);
+        \App\Cms\CmsStore::save('hidden.json', $h);
 
-        $ps = cms_json('published_seeds.json');
+        $ps = \App\Cms\CmsStore::json('published_seeds.json');
         if (!is_array($ps)) {
             $ps = [];
         }
@@ -332,7 +332,7 @@ final class ArticlesScreen extends AdminScreen
         if (!$hide) {
             $ps[] = $s;
         }
-        cms_save('published_seeds.json', $ps);
+        \App\Cms\CmsStore::save('published_seeds.json', $ps);
     }
 
     public static function artCoverUrl(string $imgKey): string

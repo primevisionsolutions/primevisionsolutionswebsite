@@ -11,21 +11,21 @@ final class DatabaseAdminDirectory implements AdminDirectory
 {
     public function isReady(): bool
     {
-        return cms_db_enabled() && admin_users_ready();
+        return \App\Cms\CmsStore::databaseEnabled() && \App\Admin\AdminUsers::ready();
     }
 
     public function activeCount(): int
     {
-        return admin_users_count();
+        return \App\Admin\AdminUsers::count();
     }
 
     public function find(int $id): ?array
     {
-        return admin_user_find($id);
+        return \App\Admin\AdminUsers::find($id);
     }
 
     public function passwordFingerprint(string $passwordHash): string
     {
-        return admin_pw_fingerprint($passwordHash);
+        return \App\Admin\AdminUsers::pwFingerprint($passwordHash);
     }
 }

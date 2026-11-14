@@ -29,7 +29,7 @@ final class IndexScreen extends AdminScreen
         $ucfirst = fn(string $s) => mb_strtoupper(mb_substr($s, 0, 1)).mb_substr($s, 1);
 
         // ---- Articles, pages, réalisations, clients
-        $all = blog_all();
+        $all = \App\Content\Blog::all();
         $n = ['pub' => 0, 'prog' => 0, 'brou' => 0];
         foreach ($all as $a) {
             if (!empty($a['draft'])) {
@@ -43,10 +43,10 @@ final class IndexScreen extends AdminScreen
         $recent = $all;
         uasort($recent, fn($x, $y) => strcmp($y['date'], $x['date']));
         $recent = array_slice($recent, 0, 5, true);
-        $rz = real_all();
+        $rz = \App\Content\Portfolio::all();
         $rzPub = count(array_filter($rz, fn($r) => empty($r['draft'])));
-        $clients = count(cms_clients()['items']);
-        $pages = cms_pages(true);
+        $clients = count(\App\Cms\CmsStore::clients()['items']);
+        $pages = \App\Cms\CmsStore::pages(true);
 
         // ---- Demandes de devis et newsletter (MySQL)
         $labels = ['new' => 'Nouvelle', 'in_progress' => 'En cours', 'quote_sent' => 'Devis envoyé', 'won' => 'Gagnée', 'lost' => 'Perdue', 'spam' => 'Spam', 'closed' => 'Clôturée'];
@@ -58,10 +58,10 @@ final class IndexScreen extends AdminScreen
         $last30 = 0;
         $nl = ['confirmed' => 0, 'pending' => 0, 'unsubscribed' => 0];
         $dbErr = '';
-        $dbOn = cms_db_enabled();
+        $dbOn = \App\Cms\CmsStore::databaseEnabled();
         if ($dbOn) {
             try {
-                $db = cms_db();
+                $db = \App\Cms\CmsStore::database();
                 foreach ($db->query('SELECT status, COUNT(*) c FROM contact_requests GROUP BY status') as $r) {
                     $st[$r['status']] = (int) $r['c'];
                     $total += (int) $r['c'];
@@ -77,7 +77,7 @@ final class IndexScreen extends AdminScreen
                         $last30++;
                     }
                 }
-                if (nl_ready()) {
+                if (\App\Newsletter\NewsletterModule::ready()) {
                     foreach ($db->query('SELECT status, COUNT(*) c FROM newsletter_subscribers GROUP BY status') as $r) {
                         $nl[$r['status']] = (int) $r['c'];
                     }
@@ -92,10 +92,10 @@ final class IndexScreen extends AdminScreen
         $maxW = max(1, ...$weeks);
 
         $me = current_admin();
-        $usersCount = admin_users_count();
+        $usersCount = \App\Admin\AdminUsers::count();
         require_once SRC_PATH.'/Cms/careers.php';
-        $openOffersCount = count(careers_offers_published('fr'));
-        $appCounts       = careers_application_counts();
+        $openOffersCount = count(\App\Careers\CareerStore::offersPublished('fr'));
+        $appCounts       = \App\Careers\CareerStore::applicationCounts();
 
         // ---- Contrôles du site
         $checks = [];
@@ -109,10 +109,10 @@ final class IndexScreen extends AdminScreen
         $checks[] = TURNSTILE_SITE !== '' ? ['ok', 'Anti-spam Cloudflare actif', 'Le formulaire de contact est protégé par Turnstile.'] : ['wn', 'Anti-spam simplifié', 'Renseignez les clés Turnstile dans config/app.php pour une meilleure protection.'];
         $checks[] = PHONE !== '' ? ['ok', 'Téléphone renseigné', PHONE] : ['wn', 'Téléphone non renseigné', 'Il n’apparaît ni dans la barre du haut ni dans le pied de page.'];
         $checks[] = SCHEMA_WITH_ADDRESS ? ['ok', 'Adresse envoyée à Google', ADDR_STREET.', '.ADDR_CITY] : ['wn', 'Adresse non transmise à Google', 'Activez-la dans Coordonnées si le siège est réel et vérifiable.'];
-        $trustDash = pvs_trust_settings();
+        $trustDash = \App\Cms\TrustSettings::all();
         $checks[] = ['ok', 'Confiance & EEAT (Accueil)', 'Bandeau de réassurance : '.($trustDash['show_reassurance'] ? 'activé' : 'désactivé').' · Section « Ils nous font confiance » : '.($trustDash['show_clients'] ? 'activée' : 'désactivée').'.'];
-        $activeLangs = pvs_active_languages();
-        $idxLangsDash = pvs_indexable_languages();
+        $activeLangs = \App\I18n\Languages::active();
+        $idxLangsDash = \App\I18n\Languages::indexable();
         $langNames = implode(', ', array_map(static fn(array $l): string => (string) $l['label'], $activeLangs));
         $idxNames  = implode(', ', array_map(static fn(array $l): string => strtoupper((string) $l['code']), $idxLangsDash));
         $checks[] = ['ok', count($activeLangs) > 1 ? 'Multilingue actif ('.count($activeLangs).' langues · Indexées : '.$idxNames.')' : 'Langue active : Français (indexée)', count($activeLangs) > 1 ? 'Drapeaux visibles : '.$langNames.' · Indexation Google : '.$idxNames.'.' : 'Aucun drapeau affiché tant qu’une seule langue est active (modifiable dans Langues).'];

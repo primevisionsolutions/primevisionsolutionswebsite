@@ -35,7 +35,7 @@ final class ContactRequestsScreen extends AdminScreen
         }
         $self = '/admin/contact-requests.php';
         $qs = http_build_query(array_filter(['s' => $f, 'q' => $q]));
-        $dbReady = cms_db_enabled();
+        $dbReady = \App\Cms\CmsStore::databaseEnabled();
         $rows = [];
         $counts = array_fill_keys(array_keys($labels), 0);
         $err = '';

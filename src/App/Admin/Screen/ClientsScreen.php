@@ -22,10 +22,10 @@ final class ClientsScreen extends AdminScreen
     /** @return Response|array<string, mixed> */
     protected function process(Request $request): Response|array
     {
-        $raw = cms_json('clients.json');
+        $raw = \App\Cms\CmsStore::json('clients.json');
         $items = $raw['items'] ?? [];
         $title = ($raw['title'] ?? '') ?: 'Ils nous font confiance';
-        $trust = pvs_trust_settings();
+        $trust = \App\Cms\TrustSettings::all();
         $dir = ROOT.'/assets/img/clients';
         $errs = [];
 
@@ -42,7 +42,7 @@ final class ClientsScreen extends AdminScreen
             $id = p('id');
             $i = preg_match('/^[a-f0-9]{8}$/', $id) ? self::clIdx($items, $id) : -1;
             if ($op === 'toggles') {
-                $ok = pvs_save_trust_settings([
+                $ok = \App\Cms\TrustSettings::save([
                     'show_clients'     => !empty($_POST['show_clients']),
                     'show_reassurance' => !empty($_POST['show_reassurance']),
                 ]);
@@ -55,8 +55,8 @@ final class ClientsScreen extends AdminScreen
                 $allOk = true;
                 foreach (['fr', 'en', 'it'] as $lc) {
                     $rawVal = (string) ($_POST['reassure_'.$lc] ?? '');
-                    $clean  = pvs_clean_plain_text($rawVal, false, 360);
-                    if (!pvs_save_site_texts($lc, ['home.reassure.text' => $clean])) {
+                    $clean  = \App\I18n\SiteTexts::cleanPlainText($rawVal, false, 360);
+                    if (!\App\I18n\SiteTexts::save($lc, ['home.reassure.text' => $clean])) {
                         $allOk = false;
                     }
                 }
@@ -78,8 +78,8 @@ final class ClientsScreen extends AdminScreen
             } elseif ($op === 'optimize') {
                 // Images déjà en ligne : copies WebP + miniatures OG JPEG 1200x630 (sans supprimer les PNG/JPG originaux)
                 @set_time_limit(120);
-                $a = pvs_optimize_dir($dir, IMG_MAX_LOGO, true, false, false);
-                $b = pvs_optimize_dir(ROOT.'/assets/img/realisations', IMG_MAX_REALISATION, true, false, true);
+                $a = \App\Support\ImageOptimizer::optimizeDirectory($dir, IMG_MAX_LOGO, true, false, false);
+                $b = \App\Support\ImageOptimizer::optimizeDirectory(ROOT.'/assets/img/realisations', IMG_MAX_REALISATION, true, false, true);
                 $ko = static fn(int $n): string => number_format($n / 1024, 0, ',', ' ').' Ko';
                 $skip = $a['skipped'] + $b['skipped'];
                 // Les pages cachées (HttpCache, 300 s) doivent être régénérées pour servir les nouvelles balises <picture>.
@@ -139,7 +139,7 @@ final class ClientsScreen extends AdminScreen
                     self::clRm($dir, $id);
                     if (move_uploaded_file($up['tmp_name'], "$dir/c-$id.$ext")) {
                         $c['logo'] = "c-$id.$ext";
-                        pvs_optimize_image("$dir/c-$id.$ext", IMG_MAX_LOGO);
+                        \App\Support\ImageOptimizer::optimize("$dir/c-$id.$ext", IMG_MAX_LOGO);
                     } else {
                         $errs[] = 'Impossible d’enregistrer le logo (droits du dossier assets/img/clients).';
                     }
@@ -174,9 +174,9 @@ final class ClientsScreen extends AdminScreen
 
     public static function clSave(string $title, array $items): bool
     {
-        $cur = cms_json('clients.json');
-        $enabled = array_key_exists('enabled', $cur) ? (bool) $cur['enabled'] : pvs_trust_settings()['show_clients'];
-        return cms_save('clients.json', ['enabled' => $enabled, 'title' => $title, 'items' => array_values($items)]);
+        $cur = \App\Cms\CmsStore::json('clients.json');
+        $enabled = array_key_exists('enabled', $cur) ? (bool) $cur['enabled'] : \App\Cms\TrustSettings::all()['show_clients'];
+        return \App\Cms\CmsStore::save('clients.json', ['enabled' => $enabled, 'title' => $title, 'items' => array_values($items)]);
     }
 
     public static function clIdx(array $items, string $id): int

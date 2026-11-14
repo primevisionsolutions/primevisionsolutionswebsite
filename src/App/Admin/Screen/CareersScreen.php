@@ -56,12 +56,12 @@ final class CareersScreen extends AdminScreen
         // =========================================================================
         if (isset($_GET['download_cv']) && is_scalar($_GET['download_cv'])) {
             $appId = (int) $_GET['download_cv'];
-            $app   = careers_application_find($appId);
+            $app   = \App\Careers\CareerStore::applicationFind($appId);
             if (!$app) {
                 flash('Candidature introuvable.', 'err');
                 return $this->redirect('/admin/careers.php?tab=applications');
             }
-            $cvPath = careers_cv_path((string) ($app['cv_stored_name'] ?? ''));
+            $cvPath = \App\Careers\CareerStore::cvPath((string) ($app['cv_stored_name'] ?? ''));
             if (!$cvPath || !is_file($cvPath)) {
                 flash('Le fichier CV associé est introuvable sur le serveur.', 'err');
                 return $this->redirect('/admin/careers.php?tab=applications');
@@ -86,7 +86,7 @@ final class CareersScreen extends AdminScreen
         if (isset($_GET['export_csv'])) {
             $fStatus = isset($_GET['s']) && is_scalar($_GET['s']) ? (string) $_GET['s'] : 'all';
             $fOffer  = isset($_GET['offer']) && is_scalar($_GET['offer']) ? (string) $_GET['offer'] : 'all';
-            $apps    = careers_applications_list(['status' => $fStatus, 'offer_slug' => $fOffer]);
+            $apps    = \App\Careers\CareerStore::applicationsList(['status' => $fStatus, 'offer_slug' => $fOffer]);
 
             $csvSafe = static function (string $val): string {
                 $v = str_replace(["\r\n", "\r"], "\n", trim($val));
@@ -139,11 +139,11 @@ final class CareersScreen extends AdminScreen
             $act = (string) ($_POST['action'] ?? '');
 
             if ($act === 'save_offer') {
-                $origSlug = careers_clean_slug((string) ($_POST['orig_slug'] ?? ''));
+                $origSlug = \App\Careers\CareerStore::cleanSlug((string) ($_POST['orig_slug'] ?? ''));
                 $titleIn  = trim((string) ($_POST['title'] ?? ''));
-                $slugIn   = careers_clean_slug((string) ($_POST['slug'] ?? ''));
+                $slugIn   = \App\Careers\CareerStore::cleanSlug((string) ($_POST['slug'] ?? ''));
                 if ($slugIn === '' && $titleIn !== '') {
-                    $slugIn = careers_slugify($titleIn);
+                    $slugIn = \App\Careers\CareerStore::slugify($titleIn);
                 }
 
                 if ($titleIn === '' || $slugIn === '') {
@@ -152,7 +152,7 @@ final class CareersScreen extends AdminScreen
                 }
 
                 // Récupération des traductions existantes + mise à jour éventuelle EN/IT
-                $existing = $origSlug !== '' ? careers_offer_raw_find($origSlug) : careers_offer_raw_find($slugIn);
+                $existing = $origSlug !== '' ? \App\Careers\CareerStore::offerRawFind($origSlug) : \App\Careers\CareerStore::offerRawFind($slugIn);
                 $translations = is_array($existing['translations'] ?? null) ? $existing['translations'] : [];
                 foreach (['en', 'it'] as $trLang) {
                     $trTitle     = trim((string) ($_POST['tr_title_'.$trLang] ?? ''));
@@ -163,9 +163,9 @@ final class CareersScreen extends AdminScreen
                     $trSal       = trim((string) ($_POST['tr_sal_'.$trLang] ?? ''));
                     $trSum       = trim((string) ($_POST['tr_sum_'.$trLang] ?? ''));
                     $trDesc      = clean_html((string) ($_POST['tr_desc_'.$trLang] ?? ''));
-                    $trMiss      = careers_parse_lines((string) ($_POST['tr_miss_'.$trLang] ?? ''));
-                    $trProf      = careers_parse_lines((string) ($_POST['tr_prof_'.$trLang] ?? ''));
-                    $trBen       = careers_parse_lines((string) ($_POST['tr_ben_'.$trLang] ?? ''));
+                    $trMiss      = \App\Careers\CareerStore::parseLines((string) ($_POST['tr_miss_'.$trLang] ?? ''));
+                    $trProf      = \App\Careers\CareerStore::parseLines((string) ($_POST['tr_prof_'.$trLang] ?? ''));
+                    $trBen       = \App\Careers\CareerStore::parseLines((string) ($_POST['tr_ben_'.$trLang] ?? ''));
 
                     if ($trTitle !== '' || $trMetaTitle !== '' || $trSum !== '' || $trDesc !== '' || $trMiss) {
                         $translations[$trLang] = array_merge($translations[$trLang] ?? [], [
@@ -199,16 +199,16 @@ final class CareersScreen extends AdminScreen
                     'skills'        => trim((string) ($_POST['skills'] ?? '')),
                     'summary'       => trim((string) ($_POST['summary'] ?? '')),
                     'description'   => clean_html((string) ($_POST['description'] ?? '')),
-                    'missions'      => careers_parse_lines((string) ($_POST['missions'] ?? '')),
-                    'profile_reqs'  => careers_parse_lines((string) ($_POST['profile_reqs'] ?? '')),
-                    'benefits'      => careers_parse_lines((string) ($_POST['benefits'] ?? '')),
+                    'missions'      => \App\Careers\CareerStore::parseLines((string) ($_POST['missions'] ?? '')),
+                    'profile_reqs'  => \App\Careers\CareerStore::parseLines((string) ($_POST['profile_reqs'] ?? '')),
+                    'benefits'      => \App\Careers\CareerStore::parseLines((string) ($_POST['benefits'] ?? '')),
                     'translations'  => $translations,
                     'is_featured'   => !empty($_POST['is_featured']),
                     'status'        => in_array(($_POST['status'] ?? ''), ['published', 'draft', 'closed'], true) ? (string) $_POST['status'] : 'published',
                     'published_at'  => (string) ($_POST['published_at'] ?? date('Y-m-d')),
                 ];
 
-                if (careers_offer_save($payload, $origSlug)) {
+                if (\App\Careers\CareerStore::offerSave($payload, $origSlug)) {
                     flash('Offre d’emploi « '.$titleIn.' » enregistrée avec succès.');
                     return $this->redirect('/admin/careers.php?tab=offers');
                 } else {
@@ -218,8 +218,8 @@ final class CareersScreen extends AdminScreen
             }
 
             if ($act === 'delete_offer') {
-                $delSlug = careers_clean_slug((string) ($_POST['slug'] ?? ''));
-                if ($delSlug !== '' && careers_offer_delete($delSlug)) {
+                $delSlug = \App\Careers\CareerStore::cleanSlug((string) ($_POST['slug'] ?? ''));
+                if ($delSlug !== '' && \App\Careers\CareerStore::offerDelete($delSlug)) {
                     flash('Offre d’emploi supprimée.');
                 } else {
                     flash('Suppression impossible.', 'err');
@@ -228,7 +228,7 @@ final class CareersScreen extends AdminScreen
             }
 
             if ($act === 'seed_offers') {
-                $added = careers_seed_defaults(false);
+                $added = \App\Careers\CareerStore::seedDefaults(false);
                 flash($added > 0 ? $added.' offre(s) de démonstration ajoutée(s).' : 'Toutes les offres de démonstration sont déjà présentes.');
                 return $this->redirect('/admin/careers.php?tab=offers');
             }
@@ -237,7 +237,7 @@ final class CareersScreen extends AdminScreen
                 $appId  = (int) ($_POST['app_id'] ?? 0);
                 $status = (string) ($_POST['status'] ?? 'new');
                 $notes  = (string) ($_POST['internal_notes'] ?? '');
-                if (careers_application_update($appId, $status, $notes)) {
+                if (\App\Careers\CareerStore::applicationUpdate($appId, $status, $notes)) {
                     flash('Suivi de la candidature mis à jour.');
                 } else {
                     flash('Mise à jour impossible.', 'err');
@@ -249,7 +249,7 @@ final class CareersScreen extends AdminScreen
 
             if ($act === 'delete_application') {
                 $appId = (int) ($_POST['app_id'] ?? 0);
-                if (careers_application_delete($appId)) {
+                if (\App\Careers\CareerStore::applicationDelete($appId)) {
                     flash('Candidature et fichier CV supprimés définitivement (RGPD).');
                 } else {
                     flash('Suppression impossible.', 'err');
@@ -262,16 +262,16 @@ final class CareersScreen extends AdminScreen
         // 4. DONNÉES D'AFFICHAGE
         // =========================================================================
         $tab       = (isset($_GET['tab']) && $_GET['tab'] === 'applications') ? 'applications' : 'offers';
-        $allOffers = careers_offers_raw_all(true);
-        $appCounts = careers_application_counts();
-        $byOffer   = careers_application_counts_by_offer();
+        $allOffers = \App\Careers\CareerStore::offersRawAll(true);
+        $appCounts = \App\Careers\CareerStore::applicationCounts();
+        $byOffer   = \App\Careers\CareerStore::applicationCountsByOffer();
 
-        $editSlug  = isset($_GET['edit']) && is_scalar($_GET['edit']) ? careers_clean_slug((string) $_GET['edit']) : '';
+        $editSlug  = isset($_GET['edit']) && is_scalar($_GET['edit']) ? \App\Careers\CareerStore::cleanSlug((string) $_GET['edit']) : '';
         $isNew     = isset($_GET['new']);
-        $editOffer = $editSlug !== '' ? careers_offer_raw_find($editSlug) : null;
+        $editOffer = $editSlug !== '' ? \App\Careers\CareerStore::offerRawFind($editSlug) : null;
 
         if ($isNew && !$editOffer) {
-            $editOffer = careers_normalize_offer([
+            $editOffer = \App\Careers\CareerStore::normalizeOffer([
                 'slug'          => '',
                 'reference'     => 'PVS-'.strtoupper(substr(bin2hex(random_bytes(2)), 0, 4)),
                 'title'         => '',

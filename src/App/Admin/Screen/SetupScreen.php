@@ -21,19 +21,19 @@ final class SetupScreen extends AdminScreen
     /** @return Response|array<string, mixed> */
     protected function process(Request $request): Response|array
     {
-        if (!cms_db_enabled() || !admin_users_ready()) {
+        if (!\App\Cms\CmsStore::databaseEnabled() || !\App\Admin\AdminUsers::ready()) {
             return $this->redirect('/admin/login.php');
         }
         // Dès qu'au moins un utilisateur existe en base, aucune création publique n'est possible :
         // seuls les utilisateurs connectés peuvent ajouter des comptes depuis /admin/users.php.
-        if (admin_users_count() > 0) {
+        if (\App\Admin\AdminUsers::count() > 0) {
             return $this->redirect('/admin/login.php');
         }
 
-        $legacyAdmin = cms_json('admin.json');
+        $legacyAdmin = \App\Cms\CmsStore::json('admin.json');
         $hasLegacyHash = !empty($legacyAdmin['hash']) && is_string($legacyAdmin['hash']);
 
-        $private = app_config();
+        $private = \App\Support\AppConfig::all();
         $cfgKey = trim((string) ($private['install_key'] ?? ''));
         $kf = STORAGE_PATH.'/data/install-key.txt';
         if ($cfgKey === '' && !$hasLegacyHash) {
@@ -57,7 +57,7 @@ final class SetupScreen extends AdminScreen
                 'first_name' => p('first_name'),
                 'email'      => p('email'),
             ];
-            $att    = array_filter(cms_json('attempts.json'), fn($x) => is_array($x) && (($x['t'] ?? 0) > $now - 900));
+            $att    = array_filter(\App\Cms\CmsStore::json('attempts.json'), fn($x) => is_array($x) && (($x['t'] ?? 0) > $now - 900));
             $curAtt = $att[$ipKey] ?? ['n' => 0, 't' => 0];
 
             if (!csrf_ok()) {
@@ -71,13 +71,13 @@ final class SetupScreen extends AdminScreen
 
                 if (!$keyValid) {
                     $att[$ipKey] = ['n' => (int) ($curAtt['n'] ?? 0) + 1, 't' => $now];
-                    cms_save('attempts.json', $att);
+                    \App\Cms\CmsStore::save('attempts.json', $att);
                     usleep(300000);
                     $errs[] = $hasLegacyHash
                       ? 'Code d’installation ou ancien mot de passe administrateur incorrect.'
                       : 'Code d’installation incorrect.';
                 } else {
-                    $errs = admin_user_validate([
+                    $errs = \App\Admin\AdminUsers::validate([
                         'last_name'        => $vals['last_name'],
                         'first_name'       => $vals['first_name'],
                         'email'            => $vals['email'],
@@ -87,8 +87,8 @@ final class SetupScreen extends AdminScreen
 
                     if (!$errs) {
                         unset($att[$ipKey]);
-                        cms_save('attempts.json', $att);
-                        admin_user_create($vals['first_name'], $vals['last_name'], $vals['email'], (string) $_POST['pw']);
+                        \App\Cms\CmsStore::save('attempts.json', $att);
+                        \App\Admin\AdminUsers::create($vals['first_name'], $vals['last_name'], $vals['email'], (string) $_POST['pw']);
                         if (is_file($kf)) {
                             @unlink($kf);
                         }

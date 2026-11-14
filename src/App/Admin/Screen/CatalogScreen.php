@@ -25,7 +25,7 @@ final class CatalogScreen extends AdminScreen
 
 
         $errs = [];
-        $catalog = $GLOBALS['__pvs_raw_catalog'] ?? cms_json('catalog.json');
+        $catalog = $GLOBALS['__pvs_raw_catalog'] ?? \App\Cms\CmsStore::json('catalog.json');
         if (!$catalog) {
             $catalog = ['services' => $services,'slugs' => $slugs,'tarifs' => $tarifs,'projects' => $projects,'faq' => $faq];
         }
@@ -47,7 +47,7 @@ final class CatalogScreen extends AdminScreen
                 if (!$errs) {
                     $errs = self::catalogCheck($parsed);
                 }
-                if (!$errs && cms_save('catalog.json', $parsed)) {
+                if (!$errs && \App\Cms\CmsStore::save('catalog.json', $parsed)) {
                     $syncFr = [];
                     foreach ($parsed['services'] as $ck => $cs) {
                         $syncFr["cat.svc.$ck.name"] = (string) $cs[0];
@@ -69,7 +69,7 @@ final class CatalogScreen extends AdminScreen
                         $syncFr["cat.faq.$cqi.q"] = (string) $cqa[0];
                         $syncFr["cat.faq.$cqi.a"] = (string) $cqa[1];
                     }
-                    pvs_save_site_texts('fr', $syncFr);
+                    \App\I18n\SiteTexts::save('fr', $syncFr);
                     flash('Catalogue enregistré en base de données.');
                     return $this->redirect('/admin/catalog.php');
                 } elseif (!$errs) {

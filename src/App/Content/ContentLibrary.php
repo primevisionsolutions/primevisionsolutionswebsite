@@ -15,13 +15,13 @@ final class ContentLibrary
     /** @return array<string, array<string, mixed>> articles publiés (traduits), par slug */
     public function publishedArticles(): array
     {
-        return blog_articles();
+        return \App\Content\Blog::published();
     }
 
     /** @return array<string, array<string, mixed>> tous les articles, brouillons compris (non traduits) */
     public function allArticles(): array
     {
-        return blog_all();
+        return \App\Content\Blog::all();
     }
 
     /**
@@ -31,36 +31,36 @@ final class ContentLibrary
      */
     public function localizeArticle(array $article, string $lang): array
     {
-        return blog_localize_article($article, $lang);
+        return \App\I18n\ContentTranslations::localizeArticle($article, $lang);
     }
 
     /** @return array<string, array<string, mixed>> pages libres publiées (ou toutes, brouillons compris) */
     public function pages(bool $withDrafts = false): array
     {
-        return cms_pages($withDrafts);
+        return \App\Cms\CmsStore::pages($withDrafts);
     }
 
     /** @return array<string, mixed>|null textes traduits d'un contenu */
     public function translation(string $type, string $slug, string $lang): ?array
     {
-        return pvs_entity_translation($type, $slug, $lang);
+        return \App\I18n\ContentTranslations::find($type, $slug, $lang);
     }
 
     public function cleanAuthorSlug(string $slug): string
     {
-        return pvs_author_clean_slug($slug);
+        return \App\Content\Authors::cleanSlug($slug);
     }
 
     /** @return array<string, mixed>|null auteur publié (traduit) */
     public function publishedAuthor(string $slug, string $lang): ?array
     {
-        return pvs_author_public_find($slug, $lang);
+        return \App\Content\Authors::publicFind($slug, $lang);
     }
 
     /** @return array<string, array<string, mixed>> tous les auteurs, fiches non publiées comprises */
     public function allAuthors(): array
     {
-        return pvs_authors_all();
+        return \App\Content\Authors::all();
     }
 
     /**
@@ -70,13 +70,13 @@ final class ContentLibrary
      */
     public function localizeAuthor(array $author, string $lang): array
     {
-        return pvs_author_localize($author, $lang);
+        return \App\Content\Authors::localize($author, $lang);
     }
 
     /** @return array<string, array<string, mixed>> réalisations publiées, par slug */
     public function publishedCaseStudies(): array
     {
-        return real_public();
+        return \App\Content\Portfolio::published();
     }
 
     /** @return array<string, array<string, mixed>> fiches détaillées des services (textes édités dans /admin appliqués) */
@@ -85,6 +85,6 @@ final class ContentLibrary
         $svc = [];
         require $this->serviceDetailsFile;
 
-        return pvs_localize_services_detail($svc);
+        return \App\I18n\ContentTranslations::localizeServicesDetail($svc);
     }
 }

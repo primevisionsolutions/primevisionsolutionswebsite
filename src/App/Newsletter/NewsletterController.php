@@ -132,8 +132,8 @@ final class NewsletterController implements Controller
     {
         $view = [
             'nlLang' => ($this->pageLanguage)(),
-            'h1' => t('nl.h1', 'La newsletter Prime Vision'),
-            'lead' => t('nl.lead', 'Conseils web, e-commerce et IA pour votre entreprise : un ou deux e-mails par mois, sans spam.'),
+            'h1' => \App\I18n\SiteTexts::get('nl.h1', 'La newsletter Prime Vision'),
+            'lead' => \App\I18n\SiteTexts::get('nl.lead', 'Conseils web, e-commerce et IA pour votre entreprise : un ou deux e-mails par mois, sans spam.'),
             'state' => null,
             'showForm' => true,
         ];

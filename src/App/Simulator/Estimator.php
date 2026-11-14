@@ -32,7 +32,7 @@ final class Estimator
     {
         require_once $this->engineFile;
 
-        return pvs_sim_compute($config, $this->services, $this->tarifs, $this->slugs);
+        return \App\Simulator\Pricing::compute($config, $this->services, $this->tarifs, $this->slugs);
     }
 
     /**
@@ -44,6 +44,6 @@ final class Estimator
         require_once $this->engineFile;
         require_once $this->pdfFile;
 
-        return pvs_pdf_build_quote($estimate, $client, $this->company, $ref);
+        return \App\Simulator\QuotePdf::build($estimate, $client, $this->company, $ref);
     }
 }

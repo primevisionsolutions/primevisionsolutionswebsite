@@ -59,7 +59,7 @@ final class AuditLeadForm implements LeadForm
 
         $report = is_array($input['report'] ?? null) ? $input['report'] : null;
         $signature = is_scalar($input['sig'] ?? null) ? (string) $input['sig'] : '';
-        if ($report === null || !pvs_audit_verify($report, $signature)) {
+        if ($report === null || !\App\Audit\AuditEngine::verify($report, $signature)) {
             return $ctx->reply(403, ['ok' => false, 'message' => $ctx->t('Rapport d’audit expiré. Veuillez relancer l’analyse.', 'Audit report expired. Please run the scan again.', 'Report di audit scaduto. Riavvia l’analisi.')]);
         }
 
@@ -77,7 +77,7 @@ final class AuditLeadForm implements LeadForm
         $ref = (string) ($report['ref'] ?? ('AUD-'.$ctx->now->format('Ymd')));
         $host = (string) ($report['host'] ?? 'site');
         $score = (int) ($report['score'] ?? 0);
-        $summary = pvs_audit_text_summary($report, $fields->note);
+        $summary = \App\Audit\AuditEngine::textSummary($report, $fields->note);
         $subject = sprintf('Audit Web (%s) — %s (%d/100)', $ref, $host, $score);
         $serviceCode = (string) ($report['recommendations'][0]['service_key'] ?? 'web');
         if (!in_array($serviceCode, self::SERVICE_CODES, true)) {

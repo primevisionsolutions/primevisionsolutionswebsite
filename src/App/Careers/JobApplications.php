@@ -22,7 +22,7 @@ final class JobApplications
     {
         $this->load();
 
-        return careers_validate_cv($file);
+        return \App\Careers\CareerStore::validateCv($file);
     }
 
     /**
@@ -39,14 +39,14 @@ final class JobApplications
         }
         $this->load();
 
-        return careers_store_cv(['tmp' => $tmp, 'ext' => $ext]);
+        return \App\Careers\CareerStore::storeCv(['tmp' => $tmp, 'ext' => $ext]);
     }
 
     public function discardCv(string $storedName): void
     {
         $this->load();
         if (preg_match('/^[A-Za-z0-9._-]+$/', $storedName)) {
-            @unlink(careers_cv_dir().'/'.$storedName);
+            @unlink(\App\Careers\CareerStore::cvDir().'/'.$storedName);
         }
     }
 
@@ -62,7 +62,7 @@ final class JobApplications
     {
         $this->load();
 
-        return careers_submit_application($data, $offer);
+        return \App\Careers\CareerStore::submitApplication($data, $offer);
     }
 
     private function load(): void

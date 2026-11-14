@@ -20,11 +20,11 @@ final class PagesScreen extends AdminScreen
     /** @return Response|array<string, mixed> */
     protected function process(Request $request): Response|array
     {
-        $all = cms_pages(true);
+        $all = \App\Cms\CmsStore::pages(true);
         $today = date('Y-m-d');
         $errs = [];
 
-        $activeLangs = pvs_active_languages();
+        $activeLangs = \App\I18n\Languages::active();
         $multiOn     = count($activeLangs) > 1;
         $editLang    = strtolower(trim((string) ($_GET['lang'] ?? $_POST['lang'] ?? 'fr')));
         if (!isset($activeLangs[$editLang])) {
@@ -39,21 +39,21 @@ final class PagesScreen extends AdminScreen
             $op = p('op');
             $s = p('slug');
             if ($op === 'delete' && ok_slug($s) && isset($all[$s])) {
-                cms_delete("pages/$s.json");
-                pvs_delete_entity_translations('page', $s);
+                \App\Cms\CmsStore::delete("pages/$s.json");
+                \App\I18n\ContentTranslations::deleteAll('page', $s);
                 flash('Page supprimée.');
                 return $this->redirect('/admin/pages.php');
             }
             if ($op === 'delete_tr' && ok_slug($s) && isset($all[$s]) && $editLang !== 'fr') {
-                pvs_delete_entity_translations('page', $s, $editLang);
+                \App\I18n\ContentTranslations::deleteAll('page', $s, $editLang);
                 flash('Traduction '.($activeLangs[$editLang]['label'] ?? strtoupper($editLang)).' supprimée.');
                 return $this->redirect('/admin/pages.php?a='.urlencode($s).'&lang='.urlencode($editLang));
             }
             if ($op === 'save_tr' && ok_slug($s) && isset($all[$s]) && $editLang !== 'fr') {
-                $trH1    = pvs_clean_plain_text(p('h1'), false, 140);
-                $trTitle = pvs_clean_plain_text(p('title'), false, 120);
-                $trDesc  = pvs_clean_plain_text(p('desc'), true, 200);
-                $trNav   = pvs_clean_plain_text(p('nav'), false, 30);
+                $trH1    = \App\I18n\SiteTexts::cleanPlainText(p('h1'), false, 140);
+                $trTitle = \App\I18n\SiteTexts::cleanPlainText(p('title'), false, 120);
+                $trDesc  = \App\I18n\SiteTexts::cleanPlainText(p('desc'), true, 200);
+                $trNav   = \App\I18n\SiteTexts::cleanPlainText(p('nav'), false, 30);
                 $trBody  = clean_html((string) ($_POST['body'] ?? ''));
                 $trPayload = [
                     'h1'    => $trH1,
@@ -69,7 +69,7 @@ final class PagesScreen extends AdminScreen
                     $errs[] = 'Le contenu traduit est vide.';
                 }
                 if (!$errs) {
-                    if (pvs_save_entity_translation('page', $s, $editLang, $trPayload)) {
+                    if (\App\I18n\ContentTranslations::save('page', $s, $editLang, $trPayload)) {
                         flash('Traduction « '.($activeLangs[$editLang]['label'] ?? strtoupper($editLang)).' » enregistrée.');
                         return $this->redirect('/admin/pages.php?a='.urlencode($s).'&lang='.urlencode($editLang));
                     }
@@ -81,7 +81,7 @@ final class PagesScreen extends AdminScreen
                 $new = p('is_new') === '1';
                 $h1 = p('h1');
                 if ($new && $s === '') {
-                    $s = blog_slug($h1);
+                    $s = \App\Content\Blog::slug($h1);
                 }
                 $body = clean_html((string) ($_POST['body'] ?? ''));
                 $a = ['slug' => $s, 'title' => p('title') ?: mb_substr($h1, 0, 60).' | Prime Vision', 'h1' => $h1, 'desc' => p('desc'), 'menu' => !empty($_POST['menu']), 'nav' => p('nav'),
@@ -109,12 +109,12 @@ final class PagesScreen extends AdminScreen
                             }
                         }
                     }
-                    if (cms_save("pages/$s.json", $a)) {
+                    if (\App\Cms\CmsStore::save("pages/$s.json", $a)) {
                         if (!empty($_POST['_has_links_ui'])) {
                             $selSvcs = is_array($_POST['linked_services'] ?? null) ? array_map('strval', $_POST['linked_services']) : [];
                             $selArts = is_array($_POST['linked_articles'] ?? null) ? array_map('strval', $_POST['linked_articles']) : [];
-                            $curPgCfg = pvs_seo_links_live()['page_links'][$s]['examples'] ?? [];
-                            pvs_sync_page_links($s, $selSvcs, $selArts, $curPgCfg);
+                            $curPgCfg = \App\Seo\InternalLinks::live()['page_links'][$s]['examples'] ?? [];
+                            \App\Seo\InternalLinks::syncPageLinks($s, $selSvcs, $selArts, $curPgCfg);
                         }
                         flash('Page enregistrée.');
                         return $this->redirect('/admin/pages.php?a='.$s);

@@ -37,6 +37,6 @@ final class KnowledgeBase
         require_once $this->engineFile;
 
         /** @var array{cards: list<array<string, mixed>>, suggestions: list<array<string, mixed>>}&array<string, mixed> */
-        return pvs_rag_answer($question, $serviceCode, $this->services, $this->slugs, $this->tarifs, $this->faq);
+        return \App\Chatbot\RagEngine::answer($question, $serviceCode, $this->services, $this->slugs, $this->tarifs, $this->faq);
     }
 }

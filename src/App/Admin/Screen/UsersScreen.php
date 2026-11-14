@@ -29,7 +29,7 @@ final class UsersScreen extends AdminScreen
         $formVals = ['last_name' => '', 'first_name' => '', 'email' => ''];
 
         if ($editId > 0) {
-            $editing = admin_user_find($editId);
+            $editing = \App\Admin\AdminUsers::find($editId);
             if ($editing === null) {
                 flash('Ce compte utilisateur est introuvable.', 'err');
                 return $this->redirect('/admin/users.php');
@@ -59,7 +59,7 @@ final class UsersScreen extends AdminScreen
                     'first_name' => p('first_name'),
                     'email'      => p('email'),
                 ];
-                $errs = admin_user_validate([
+                $errs = \App\Admin\AdminUsers::validate([
                     'last_name'        => $formVals['last_name'],
                     'first_name'       => $formVals['first_name'],
                     'email'            => $formVals['email'],
@@ -68,13 +68,13 @@ final class UsersScreen extends AdminScreen
                 ], null, true);
 
                 if (!$errs) {
-                    admin_user_create($formVals['first_name'], $formVals['last_name'], $formVals['email'], (string) $_POST['password']);
+                    \App\Admin\AdminUsers::create($formVals['first_name'], $formVals['last_name'], $formVals['email'], (string) $_POST['password']);
                     flash('Le compte utilisateur a été ajouté avec succès.');
                     return $this->redirect('/admin/users.php');
                 }
             } elseif ($op === 'update') {
                 $targetId = (int) ($_POST['id'] ?? 0);
-                $editing = admin_user_find($targetId);
+                $editing = \App\Admin\AdminUsers::find($targetId);
                 if ($editing === null) {
                     flash('Ce compte utilisateur n’existe plus.', 'err');
                     return $this->redirect('/admin/users.php');
@@ -88,7 +88,7 @@ final class UsersScreen extends AdminScreen
                 ];
                 $pw  = (string) ($_POST['password'] ?? '');
                 $pw2 = (string) ($_POST['password_confirm'] ?? '');
-                $errs = admin_user_validate([
+                $errs = \App\Admin\AdminUsers::validate([
                     'last_name'        => $formVals['last_name'],
                     'first_name'       => $formVals['first_name'],
                     'email'            => $formVals['email'],
@@ -97,21 +97,21 @@ final class UsersScreen extends AdminScreen
                 ], $targetId, false);
 
                 if (!$errs) {
-                    admin_user_update($targetId, $formVals['first_name'], $formVals['last_name'], $formVals['email'], $pw !== '' ? $pw : null);
+                    \App\Admin\AdminUsers::update($targetId, $formVals['first_name'], $formVals['last_name'], $formVals['email'], $pw !== '' ? $pw : null);
                     flash('Les informations du compte ont été mises à jour.');
                     return $this->redirect('/admin/users.php');
                 }
             } elseif ($op === 'delete') {
                 $targetId = (int) ($_POST['id'] ?? 0);
-                $res = admin_user_delete($targetId, $myId);
+                $res = \App\Admin\AdminUsers::delete($targetId, $myId);
                 flash($res['msg'], $res['ok'] ? 'ok' : 'err');
                 return $this->redirect('/admin/users.php');
             }
         }
 
         $q = trim((string) ($_GET['q'] ?? ''));
-        $users = admin_users_all($q);
-        $totalUsers = admin_users_count();
+        $users = \App\Admin\AdminUsers::all($q);
+        $totalUsers = \App\Admin\AdminUsers::count();
 
         $fmtDate = static function (?string $dt, bool $withTime = false): string {
             if (!$dt) {

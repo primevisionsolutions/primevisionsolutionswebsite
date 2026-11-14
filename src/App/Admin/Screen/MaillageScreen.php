@@ -21,10 +21,10 @@ final class MaillageScreen extends AdminScreen
     protected function process(Request $request): Response|array
     {
         ['services' => $services] = $this->site;
-        $allArticles = blog_all();
-        $allReals    = real_all();
-        $allPages    = cms_pages(true);
-        $allTools    = pvs_interactive_tools('fr');
+        $allArticles = \App\Content\Blog::all();
+        $allReals    = \App\Content\Portfolio::all();
+        $allPages    = \App\Cms\CmsStore::pages(true);
+        $allTools    = \App\Seo\InternalLinks::interactiveTools('fr');
         $today       = date('Y-m-d');
         $errs        = [];
 
@@ -37,7 +37,7 @@ final class MaillageScreen extends AdminScreen
 
             if ($op === 'toggle_global') {
                 $show = !empty($_POST['show_related_links']);
-                if (pvs_save_trust_settings(['show_related_links' => $show])) {
+                if (\App\Cms\TrustSettings::save(['show_related_links' => $show])) {
                     flash($show ? 'Blocs de maillage interne activés sur le site.' : 'Blocs de maillage interne désactivés sur le site.');
                     return $this->redirect('/admin/maillage.php');
                 }
@@ -47,12 +47,12 @@ final class MaillageScreen extends AdminScreen
             if ($op === 'save_service') {
                 $sk = p('service_key');
                 if (isset($services[$sk])) {
-                    $cfg = pvs_seo_links_live();
+                    $cfg = \App\Seo\InternalLinks::live();
                     $postedArts = is_array($_POST['articles'] ?? null) ? array_map('strval', $_POST['articles']) : [];
                     $postedExs  = is_array($_POST['examples'] ?? null) ? array_map('strval', $_POST['examples']) : [];
                     $cfg['service_articles'][$sk] = array_values(array_filter($postedArts, static fn(string $a): bool => isset($allArticles[$a]) || preg_match('/^[a-z0-9-]+$/', $a)));
-                    $cfg['service_examples'][$sk] = pvs_norm_str_list($postedExs, '/^(?:real:[a-z0-9-]+|tool:\/[a-z0-9-]+|page:[a-z0-9-]+)$/');
-                    if (pvs_save_seo_links($cfg)) {
+                    $cfg['service_examples'][$sk] = \App\Seo\InternalLinks::normStrList($postedExs, '/^(?:real:[a-z0-9-]+|tool:\/[a-z0-9-]+|page:[a-z0-9-]+)$/');
+                    if (\App\Seo\InternalLinks::saveSeoLinks($cfg)) {
                         flash('Maillage bidirectionnel du service « '.$services[$sk][0].' » enregistré.');
                         return $this->redirect('/admin/maillage.php#svc-'.urlencode($sk));
                     }
@@ -61,8 +61,8 @@ final class MaillageScreen extends AdminScreen
             }
         }
 
-        $trust = pvs_trust_settings();
-        $cfg   = pvs_seo_links_live();
+        $trust = \App\Cms\TrustSettings::all();
+        $cfg   = \App\Seo\InternalLinks::live();
 
         return get_defined_vars();
     }

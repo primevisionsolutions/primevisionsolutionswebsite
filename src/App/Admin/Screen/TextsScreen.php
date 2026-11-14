@@ -22,20 +22,20 @@ final class TextsScreen extends AdminScreen
     {
         // Initialise les textes par défaut manquants en base (sans écraser les modifications de l'admin)
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            pvs_seed_default_texts('fr');
+            \App\I18n\SiteTexts::seedDefaults('fr');
         }
 
-        $activeLangs = pvs_active_languages();
+        $activeLangs = \App\I18n\Languages::active();
         $editLang = strtolower(trim((string) ($_GET['lang'] ?? $_POST['lang'] ?? 'fr')));
         if (!isset($activeLangs[$editLang])) {
             $editLang = 'fr';
         }
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST' && $editLang !== 'fr') {
-            pvs_seed_default_texts($editLang);
+            \App\I18n\SiteTexts::seedDefaults($editLang);
         }
 
-        $reg = pvs_texts_registry();
+        $reg = \App\I18n\SiteTexts::registry();
         $regSections = $reg['sections'] ?? [];
 
         $allTabs = ['catalog' => 'Prix & Catalogue des offres'];
@@ -56,10 +56,10 @@ final class TextsScreen extends AdminScreen
         $svcRaw = [];
         require CONTENT_PATH.'/services-content.php'; // remplit $svc
         $svcRaw = $svc;
-        $svcEnRaw = $editLang !== 'fr' ? pvs_builtin_services_detail($editLang) : [];
+        $svcEnRaw = $editLang !== 'fr' ? \App\I18n\ContentTranslations::builtinServicesDetail($editLang) : [];
 
-        $frDb   = pvs_db_texts_for_lang('fr');
-        $langDb = $editLang === 'fr' ? $frDb : pvs_db_texts_for_lang($editLang);
+        $frDb   = \App\I18n\SiteTexts::storedTexts('fr');
+        $langDb = $editLang === 'fr' ? $frDb : \App\I18n\SiteTexts::storedTexts($editLang);
 
         // Récupération de la valeur de référence française et de la valeur en cours d'édition
         $catEnDefs = $reg['catalog_defaults'][$editLang] ?? [];
@@ -109,7 +109,7 @@ final class TextsScreen extends AdminScreen
                     if ($editLang === 'fr') {
                         $origCat = require CONFIG_PATH.'/catalog.php';
                         $origCat['projects'] = $rawCat['projects'] ?? [];
-                        cms_save('catalog.json', $origCat);
+                        \App\Cms\CmsStore::save('catalog.json', $origCat);
                         $GLOBALS['__pvs_raw_catalog'] = $origCat;
                     }
                 } elseif ($section === 'svc_details') {
@@ -147,8 +147,8 @@ final class TextsScreen extends AdminScreen
                     }
                 }
                 if ($clear) {
-                    pvs_save_site_texts($editLang, $clear);
-                    pvs_seed_default_texts($editLang);
+                    \App\I18n\SiteTexts::save($editLang, $clear);
+                    \App\I18n\SiteTexts::seedDefaults($editLang);
                 }
                 flash('Section « '.$allTabs[$section].' » réinitialisée aux valeurs par défaut ('.strtoupper($editLang).').');
                 return $this->redirect('/admin/texts.php?section='.urlencode($section).'&lang='.urlencode($editLang));
@@ -165,8 +165,8 @@ final class TextsScreen extends AdminScreen
                 $inFaq  = is_array($_POST['faq'] ?? null) ? $_POST['faq'] : [];
 
                 foreach ($catUpdated['services'] as $c => $s) {
-                    $nm = pvs_clean_plain_text((string) ($inSvc[$c]['name'] ?? ''), false, 80);
-                    $ds = pvs_clean_plain_text((string) ($inSvc[$c]['desc'] ?? ''), false, 300);
+                    $nm = \App\I18n\SiteTexts::cleanPlainText((string) ($inSvc[$c]['name'] ?? ''), false, 80);
+                    $ds = \App\I18n\SiteTexts::cleanPlainText((string) ($inSvc[$c]['desc'] ?? ''), false, 300);
                     if ($nm !== '' || $editLang !== 'fr') {
                         $toSave["cat.svc.$c.name"] = $nm;
                     }
@@ -182,7 +182,7 @@ final class TextsScreen extends AdminScreen
                         }
                     }
                     foreach ($s[2] as $pi => $oldPt) {
-                        $pt = pvs_clean_plain_text((string) ($inSvc[$c]['pt'][$pi] ?? ''), false, 140);
+                        $pt = \App\I18n\SiteTexts::cleanPlainText((string) ($inSvc[$c]['pt'][$pi] ?? ''), false, 140);
                         if ($pt !== '' || $editLang !== 'fr') {
                             $toSave["cat.svc.$c.pt.$pi"] = $pt;
                         }
@@ -194,7 +194,7 @@ final class TextsScreen extends AdminScreen
 
                 foreach ($catUpdated['tarifs'] as $c => [$unit, $offers]) {
                     if ($unit !== '') {
-                        $uVal = pvs_clean_plain_text((string) ($inTrf[$c]['unit'] ?? ''), false, 24);
+                        $uVal = \App\I18n\SiteTexts::cleanPlainText((string) ($inTrf[$c]['unit'] ?? ''), false, 24);
                         if ($editLang !== 'fr') {
                             $toSave["cat.trf.$c.unit"] = $uVal;
                         }
@@ -207,8 +207,8 @@ final class TextsScreen extends AdminScreen
                                 $catUpdated['tarifs'][$c][1][$oi][1] = min(1000000, max(0, (int) $digits));
                             }
                         }
-                        $oName  = pvs_clean_plain_text((string) ($inTrf[$c][$oi]['name'] ?? ''), false, 60);
-                        $oDelay = pvs_clean_plain_text((string) ($inTrf[$c][$oi]['delay'] ?? ''), false, 50);
+                        $oName  = \App\I18n\SiteTexts::cleanPlainText((string) ($inTrf[$c][$oi]['name'] ?? ''), false, 60);
+                        $oDelay = \App\I18n\SiteTexts::cleanPlainText((string) ($inTrf[$c][$oi]['delay'] ?? ''), false, 50);
                         if ($oName !== '' || $editLang !== 'fr') {
                             $toSave["cat.trf.$c.$oi.name"] = $oName;
                         }
@@ -220,7 +220,7 @@ final class TextsScreen extends AdminScreen
                             $catUpdated['tarifs'][$c][1][$oi][2] = $oDelay;
                         }
                         foreach ($o[3] as $fi => $oldFt) {
-                            $ft = pvs_clean_plain_text((string) ($inTrf[$c][$oi]['ft'][$fi] ?? ''), false, 140);
+                            $ft = \App\I18n\SiteTexts::cleanPlainText((string) ($inTrf[$c][$oi]['ft'][$fi] ?? ''), false, 140);
                             if ($ft !== '' || $editLang !== 'fr') {
                                 $toSave["cat.trf.$c.$oi.ft.$fi"] = $ft;
                             }
@@ -232,8 +232,8 @@ final class TextsScreen extends AdminScreen
                 }
 
                 foreach ($catUpdated['faq'] as $qi => $qa) {
-                    $fq = pvs_clean_plain_text((string) ($inFaq[$qi]['q'] ?? ''), false, 220);
-                    $fa = pvs_clean_plain_text((string) ($inFaq[$qi]['a'] ?? ''), true, 700);
+                    $fq = \App\I18n\SiteTexts::cleanPlainText((string) ($inFaq[$qi]['q'] ?? ''), false, 220);
+                    $fa = \App\I18n\SiteTexts::cleanPlainText((string) ($inFaq[$qi]['a'] ?? ''), true, 700);
                     if ($fq !== '' || $editLang !== 'fr') {
                         $toSave["cat.faq.$qi.q"] = $fq;
                     }
@@ -250,8 +250,8 @@ final class TextsScreen extends AdminScreen
                     }
                 }
 
-                cms_save('catalog.json', $catUpdated);
-                pvs_save_site_texts($editLang, $toSave);
+                \App\Cms\CmsStore::save('catalog.json', $catUpdated);
+                \App\I18n\SiteTexts::save($editLang, $toSave);
                 flash('Prix HT et textes du catalogue enregistrés en base de données ('.strtoupper($editLang).').');
                 return $this->redirect('/admin/texts.php?section=catalog&lang='.urlencode($editLang));
             }
@@ -262,45 +262,45 @@ final class TextsScreen extends AdminScreen
                     $src = is_array($inSvcd[$c] ?? null) ? $inSvcd[$c] : [];
                     foreach (['title' => 120, 'desc' => 300, 'h1' => 160, 'h2' => 200, 'imgAlt' => 180] as $f => $mx) {
                         if (array_key_exists($f, $src)) {
-                            $toSave["svcd.$c.$f"] = pvs_clean_plain_text((string) $src[$f], false, $mx);
+                            $toSave["svcd.$c.$f"] = \App\I18n\SiteTexts::cleanPlainText((string) $src[$f], false, $mx);
                         }
                     }
                     foreach (($sc['intro'] ?? []) as $i => $_) {
                         if (isset($src['intro'][$i])) {
-                            $toSave["svcd.$c.intro.$i"] = pvs_clean_plain_text((string) $src['intro'][$i], true, 1200);
+                            $toSave["svcd.$c.intro.$i"] = \App\I18n\SiteTexts::cleanPlainText((string) $src['intro'][$i], true, 1200);
                         }
                     }
                     foreach (($sc['who'] ?? []) as $i => $_) {
                         if (isset($src['who'][$i])) {
-                            $toSave["svcd.$c.who.$i"] = pvs_clean_plain_text((string) $src['who'][$i], false, 350);
+                            $toSave["svcd.$c.who.$i"] = \App\I18n\SiteTexts::cleanPlainText((string) $src['who'][$i], false, 350);
                         }
                     }
                     foreach (($sc['inc'] ?? []) as $i => $_) {
                         if (isset($src['inc'][$i]['t'])) {
-                            $toSave["svcd.$c.inc.$i.t"] = pvs_clean_plain_text((string) $src['inc'][$i]['t'], false, 140);
+                            $toSave["svcd.$c.inc.$i.t"] = \App\I18n\SiteTexts::cleanPlainText((string) $src['inc'][$i]['t'], false, 140);
                         }
                         if (isset($src['inc'][$i]['d'])) {
-                            $toSave["svcd.$c.inc.$i.d"] = pvs_clean_plain_text((string) $src['inc'][$i]['d'], true, 500);
+                            $toSave["svcd.$c.inc.$i.d"] = \App\I18n\SiteTexts::cleanPlainText((string) $src['inc'][$i]['d'], true, 500);
                         }
                     }
                     foreach (($sc['how'] ?? []) as $i => $_) {
                         if (isset($src['how'][$i]['t'])) {
-                            $toSave["svcd.$c.how.$i.t"] = pvs_clean_plain_text((string) $src['how'][$i]['t'], false, 140);
+                            $toSave["svcd.$c.how.$i.t"] = \App\I18n\SiteTexts::cleanPlainText((string) $src['how'][$i]['t'], false, 140);
                         }
                         if (isset($src['how'][$i]['d'])) {
-                            $toSave["svcd.$c.how.$i.d"] = pvs_clean_plain_text((string) $src['how'][$i]['d'], true, 500);
+                            $toSave["svcd.$c.how.$i.d"] = \App\I18n\SiteTexts::cleanPlainText((string) $src['how'][$i]['d'], true, 500);
                         }
                     }
                     foreach (($sc['faq'] ?? []) as $i => $_) {
                         if (isset($src['faq'][$i]['q'])) {
-                            $toSave["svcd.$c.faq.$i.q"] = pvs_clean_plain_text((string) $src['faq'][$i]['q'], false, 240);
+                            $toSave["svcd.$c.faq.$i.q"] = \App\I18n\SiteTexts::cleanPlainText((string) $src['faq'][$i]['q'], false, 240);
                         }
                         if (isset($src['faq'][$i]['a'])) {
-                            $toSave["svcd.$c.faq.$i.a"] = pvs_clean_plain_text((string) $src['faq'][$i]['a'], true, 900);
+                            $toSave["svcd.$c.faq.$i.a"] = \App\I18n\SiteTexts::cleanPlainText((string) $src['faq'][$i]['a'], true, 900);
                         }
                     }
                 }
-                pvs_save_site_texts($editLang, $toSave);
+                \App\I18n\SiteTexts::save($editLang, $toSave);
                 flash('Fiches détaillées des 8 services enregistrées en base de données ('.strtoupper($editLang).').');
                 return $this->redirect('/admin/texts.php?section=svc_details&lang='.urlencode($editLang));
             }
@@ -317,14 +317,14 @@ final class TextsScreen extends AdminScreen
                         }
                         $multi = in_array($fmeta['type'] ?? 'line', ['area', 'textarea'], true);
                         $maxLen = max(20, (int) ($fmeta['max'] ?? ($multi ? 2500 : 500)));
-                        $clean = pvs_clean_plain_text((string) $inTxt[$fk], $multi, $maxLen);
+                        $clean = \App\I18n\SiteTexts::cleanPlainText((string) $inTxt[$fk], $multi, $maxLen);
                         if ($editLang === 'fr' && $clean === '' && !empty($fmeta['fr'])) {
                             $clean = (string) $fmeta['fr'];
                         }
                         $toSave[$fk] = $clean;
                     }
                 }
-                pvs_save_site_texts($editLang, $toSave);
+                \App\I18n\SiteTexts::save($editLang, $toSave);
                 flash('Textes de la section « '.$allTabs[$section].' » enregistrés en base de données ('.strtoupper($editLang).').');
                 return $this->redirect('/admin/texts.php?section='.urlencode($section).'&lang='.urlencode($editLang));
             }

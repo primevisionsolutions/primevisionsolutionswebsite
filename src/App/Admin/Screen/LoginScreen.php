@@ -20,18 +20,18 @@ final class LoginScreen extends AdminScreen
     /** @return Response|array<string, mixed> */
     protected function process(Request $request): Response|array
     {
-        $dbReady = cms_db_enabled() && admin_users_ready();
+        $dbReady = \App\Cms\CmsStore::databaseEnabled() && \App\Admin\AdminUsers::ready();
         $logLang = admin_public_lang();
         $L = static fn(string $fr, string $en, string $it): string => match ($logLang) {
             'en' => $en, 'it' => $it, default => $fr
         };
 
         if ($dbReady) {
-            if (admin_users_count() === 0) {
+            if (\App\Admin\AdminUsers::count() === 0) {
                 return $this->redirect('/admin/setup.php');
             }
             if (!empty($_SESSION['ok']) && !empty($_SESSION['uid'])) {
-                $existing = admin_user_find((int) $_SESSION['uid']);
+                $existing = \App\Admin\AdminUsers::find((int) $_SESSION['uid']);
                 if ($existing !== null && $existing['is_active']) {
                     return $this->redirect('/admin/index.php');
                 }
@@ -51,17 +51,17 @@ final class LoginScreen extends AdminScreen
         // Connexion validée (mot de passe + éventuel code 2FA) : ouverture de la session d'administration.
         $completeLogin = static function (array $user, array &$att) use ($ipKey, $acctKey, $now): never {
             unset($att[$ipKey], $att[$acctKey($user['email'])]);
-            cms_save('attempts.json', $att);
+            \App\Cms\CmsStore::save('attempts.json', $att);
             session_regenerate_id(true);
             unset($_SESSION['2fa_uid'], $_SESSION['2fa_at']);
             $_SESSION['ok']        = 1;
             $_SESSION['uid']       = $user['id'];
-            $_SESSION['pwh']       = admin_pw_fingerprint($user['password_hash']);
+            $_SESSION['pwh']       = \App\Admin\AdminUsers::pwFingerprint($user['password_hash']);
             $_SESSION['last_seen'] = $now;
             $_SESSION['regen_at']  = $now;
             unset($_SESSION['csrf']);
             $GLOBALS['__adm_user'] = $user;
-            admin_audit('user.login', (string) $user['id'], ['email' => $user['email'], '2fa' => $user['totp_enabled']]);
+            \App\Admin\AdminUsers::audit('user.login', (string) $user['id'], ['email' => $user['email'], '2fa' => $user['totp_enabled']]);
             flash('Bienvenue, '.($user['first_name'] !== '' ? $user['first_name'] : $user['full_name']).' !');
             go('/admin/index.php');
         };
@@ -70,7 +70,7 @@ final class LoginScreen extends AdminScreen
                 $cur = $att[$k] ?? ['n' => 0, 't' => 0];
                 $att[$k] = ['n' => (int) ($cur['n'] ?? 0) + 1, 't' => $now];
             }
-            cms_save('attempts.json', $att);
+            \App\Cms\CmsStore::save('attempts.json', $att);
             usleep(random_int(250000, 450000));
         };
 
@@ -81,7 +81,7 @@ final class LoginScreen extends AdminScreen
             $pendingUid = 0;
             $err = $L('Le délai de saisie du code a expiré. Reconnectez-vous.', 'The code entry time expired. Please sign in again.', 'Il tempo per inserire il codice è scaduto. Accedi di nuovo.');
         }
-        $pendingUser = $pendingUid > 0 && $dbReady ? admin_user_find($pendingUid) : null;
+        $pendingUser = $pendingUid > 0 && $dbReady ? \App\Admin\AdminUsers::find($pendingUid) : null;
         if ($pendingUid > 0 && ($pendingUser === null || !$pendingUser['is_active'] || !$pendingUser['totp_enabled'])) {
             unset($_SESSION['2fa_uid'], $_SESSION['2fa_at']);
             $pendingUser = null;
@@ -92,7 +92,7 @@ final class LoginScreen extends AdminScreen
         }
 
         if ($dbReady && $_SERVER['REQUEST_METHOD'] === 'POST') {
-            $att = array_filter(cms_json('attempts.json'), fn($x) => is_array($x) && (($x['t'] ?? 0) > $now - 900));
+            $att = array_filter(\App\Cms\CmsStore::json('attempts.json'), fn($x) => is_array($x) && (($x['t'] ?? 0) > $now - 900));
             $ipBlocked = (int) ($att[$ipKey]['n'] ?? 0) >= LOGIN_MAX_PER_IP;
 
             if (!csrf_ok()) {
@@ -103,9 +103,9 @@ final class LoginScreen extends AdminScreen
                 if ($ipBlocked || (int) ($att[$acct]['n'] ?? 0) >= LOGIN_MAX_PER_ACCOUNT) {
                     $err = $L('Trop d’essais infructueux. Réessayez dans 15 minutes.', 'Too many failed attempts. Please try again in 15 minutes.', 'Troppi tentativi falliti. Riprova tra 15 minuti.');
                 } else {
-                    $step = totp_verify($pendingUser['totp_secret'], (string) ($_POST['code'] ?? ''), $pendingUser['totp_last_step']);
+                    $step = \App\Admin\Totp::verify($pendingUser['totp_secret'], (string) ($_POST['code'] ?? ''), $pendingUser['totp_last_step']);
                     if ($step !== null) {
-                        admin_user_totp_used($pendingUser['id'], $step);
+                        \App\Admin\AdminUsers::totpUsed($pendingUser['id'], $step);
                         $completeLogin($pendingUser, $att);
                     }
                     $recordFailure($att, [$ipKey, $acct]);
@@ -117,11 +117,11 @@ final class LoginScreen extends AdminScreen
                 $acct = $acctKey($emailVal);
                 if ($ipBlocked || (int) ($att[$acct]['n'] ?? 0) >= LOGIN_MAX_PER_ACCOUNT) {
                     $err = $L('Trop d’essais infructueux. Réessayez dans 15 minutes.', 'Too many failed attempts. Please try again in 15 minutes.', 'Troppi tentativi falliti. Riprova tra 15 minuti.');
-                } elseif (TURNSTILE_SITE !== '' && !turnstile_verify((string) ($_POST['cf-turnstile-response'] ?? ''))) {
+                } elseif (TURNSTILE_SITE !== '' && !\App\Infrastructure\Security\Turnstile::verify((string) ($_POST['cf-turnstile-response'] ?? ''))) {
                     $err = $L('Vérification anti-robot échouée. Réessayez.', 'Anti-bot check failed. Please try again.', 'Verifica anti-robot non riuscita. Riprova.');
                 } else {
                     $pw = (string) ($_POST['pw'] ?? '');
-                    $user = ($emailVal !== '' && $pw !== '') ? admin_user_authenticate($emailVal, $pw) : null;
+                    $user = ($emailVal !== '' && $pw !== '') ? \App\Admin\AdminUsers::authenticate($emailVal, $pw) : null;
                     if ($user !== null && $user['totp_enabled']) {
                         session_regenerate_id(true);
                         $_SESSION['2fa_uid'] = $user['id'];

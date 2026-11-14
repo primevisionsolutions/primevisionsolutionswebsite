@@ -23,7 +23,7 @@ final class RealisationsScreen extends AdminScreen
     {
         ['services' => $services] = $this->site;
         // Administration des réalisations : liste, ajout, modification, suppression.
-        $all = real_all();
+        $all = \App\Content\Portfolio::all();
         $today = date('Y-m-d');
         $dir = PUBLIC_PATH.'/assets/img/realisations';
         $errs = [];
@@ -52,13 +52,13 @@ final class RealisationsScreen extends AdminScreen
                 if (!in_array($pLang, ['fr', 'en', 'it'], true)) {
                     $pLang = 'fr';
                 }
-                $okToggle = pvs_save_trust_settings([
+                $okToggle = \App\Cms\TrustSettings::save([
                     'show_prototype_notice' => !empty($_POST['show_prototype_notice']),
                 ]);
-                $okTexts = pvs_save_site_texts($pLang, [
-                    'rzp.h1'           => pvs_clean_plain_text((string) ($_POST['rzp_h1'] ?? ''), false, 160),
-                    'rzp.lead'         => pvs_clean_plain_text((string) ($_POST['rzp_lead'] ?? ''), true, 280),
-                    'rzd.proto_notice' => pvs_clean_plain_text((string) ($_POST['rzd_proto_notice'] ?? ''), true, 360),
+                $okTexts = \App\I18n\SiteTexts::save($pLang, [
+                    'rzp.h1'           => \App\I18n\SiteTexts::cleanPlainText((string) ($_POST['rzp_h1'] ?? ''), false, 160),
+                    'rzp.lead'         => \App\I18n\SiteTexts::cleanPlainText((string) ($_POST['rzp_lead'] ?? ''), true, 280),
+                    'rzd.proto_notice' => \App\I18n\SiteTexts::cleanPlainText((string) ($_POST['rzd_proto_notice'] ?? ''), true, 360),
                 ]);
                 if ($okToggle && $okTexts) {
                     flash('Réglages Prototype et textes ('.strtoupper($pLang).') enregistrés.');
@@ -72,7 +72,7 @@ final class RealisationsScreen extends AdminScreen
                 foreach (array_merge([$all[$s]['cover'], $all[$s]['logo'] ?? ''], (array) $all[$s]['gallery']) as $f) {
                     self::rzRm((string) $f, $dir);
                 }
-                cms_delete("realisations/$s.json");
+                \App\Cms\CmsStore::delete("realisations/$s.json");
                 flash('Réalisation supprimée.');
                 return $this->redirect('/admin/realisations.php');
             }
@@ -86,13 +86,13 @@ final class RealisationsScreen extends AdminScreen
                 $new = p('is_new') === '1';
                 $h1 = p('h1');
                 if ($new && $s === '') {
-                    $s = blog_slug($h1);
+                    $s = \App\Content\Blog::slug($h1);
                 }
                 $old = (!$new && isset($all[$s])) ? $all[$s] : [];
                 $projType = p('project_type') === 'prototype' ? 'prototype' : 'client';
 
                 if ($eLang !== 'fr' && !$new && isset($all[$s])) {
-                    $oldTr = pvs_entity_translation('realisation', $s, $eLang) ?? [];
+                    $oldTr = \App\I18n\ContentTranslations::find('realisation', $s, $eLang) ?? [];
                     $trPayload = $oldTr + [
                         'title'            => '',
                         'sector'           => '',
@@ -110,15 +110,15 @@ final class RealisationsScreen extends AdminScreen
                     $trPayload['summary']          = p('summary');
                     $trPayload['results']          = self::rzLines((string) ($_POST['results'] ?? ''));
                     $trPayload['body']             = clean_html((string) ($_POST['body'] ?? ''));
-                    $trPayload['meta_title']       = pvs_clean_plain_text((string) ($_POST['meta_title'] ?? ''), false, 100);
-                    $trPayload['meta_description'] = pvs_clean_plain_text((string) ($_POST['meta_description'] ?? ''), true, 220);
+                    $trPayload['meta_title']       = \App\I18n\SiteTexts::cleanPlainText((string) ($_POST['meta_title'] ?? ''), false, 100);
+                    $trPayload['meta_description'] = \App\I18n\SiteTexts::cleanPlainText((string) ($_POST['meta_description'] ?? ''), true, 220);
                     $postedAlts = is_array($_POST['alt_img'] ?? null) ? $_POST['alt_img'] : [];
                     $cleanAlts = is_array($oldTr['img_alts'] ?? null) ? $oldTr['img_alts'] : [];
                     foreach ($postedAlts as $af => $av) {
-                        if (!is_string($af) || (!real_img_ok($af) && !preg_match('/^#\d{1,2}$/', $af))) {
+                        if (!is_string($af) || (!\App\Content\Portfolio::imgOk($af) && !preg_match('/^#\d{1,2}$/', $af))) {
                             continue;
                         }
-                        $cv = pvs_clean_plain_text((string) $av, false, 180);
+                        $cv = \App\I18n\SiteTexts::cleanPlainText((string) $av, false, 180);
                         if ($cv === '') {
                             unset($cleanAlts[$af]);
                         } else {
@@ -147,8 +147,8 @@ final class RealisationsScreen extends AdminScreen
                         $baseRec = $all[$s];
                         $baseRec['type']       = $projType;
                         $baseRec['updated_at'] = $today;
-                        cms_save("realisations/$s.json", $baseRec);
-                        if (pvs_save_entity_translation('realisation', $s, $eLang, $trPayload)) {
+                        \App\Cms\CmsStore::save("realisations/$s.json", $baseRec);
+                        if (\App\I18n\ContentTranslations::save('realisation', $s, $eLang, $trPayload)) {
                             flash('Traduction ('.strtoupper($eLang).') enregistrée.');
                             return $this->redirect('/admin/realisations.php?a='.urlencode($s).'&lang='.urlencode($eLang));
                         }
@@ -156,22 +156,22 @@ final class RealisationsScreen extends AdminScreen
                     }
                     $form = array_merge($all[$s], $trPayload, ['type' => $projType, '_new' => false, '_lang' => $eLang]);
                 } else {
-                    $metaTitleIn = pvs_clean_plain_text((string) ($_POST['meta_title'] ?? ''), false, 100);
-                    $metaDescIn  = pvs_clean_plain_text((string) ($_POST['meta_description'] ?? ''), true, 220);
+                    $metaTitleIn = \App\I18n\SiteTexts::cleanPlainText((string) ($_POST['meta_title'] ?? ''), false, 100);
+                    $metaDescIn  = \App\I18n\SiteTexts::cleanPlainText((string) ($_POST['meta_description'] ?? ''), true, 220);
                     $postedAlts  = is_array($_POST['alt_img'] ?? null) ? $_POST['alt_img'] : [];
                     $cleanAlts   = is_array($old['img_alts'] ?? null) ? $old['img_alts'] : [];
                     foreach ($postedAlts as $af => $av) {
-                        if (!is_string($af) || (!real_img_ok($af) && !preg_match('/^#\d{1,2}$/', $af))) {
+                        if (!is_string($af) || (!\App\Content\Portfolio::imgOk($af) && !preg_match('/^#\d{1,2}$/', $af))) {
                             continue;
                         }
-                        $cv = pvs_clean_plain_text((string) $av, false, 180);
+                        $cv = \App\I18n\SiteTexts::cleanPlainText((string) $av, false, 180);
                         if ($cv === '') {
                             unset($cleanAlts[$af]);
                         } else {
                             $cleanAlts[$af] = $cv;
                         }
                     }
-                    $newCoverAlt = pvs_clean_plain_text((string) ($_POST['alt_cover_new'] ?? ''), false, 180);
+                    $newCoverAlt = \App\I18n\SiteTexts::cleanPlainText((string) ($_POST['alt_cover_new'] ?? ''), false, 180);
                     $r = ['slug' => $s, 'title' => $h1, 'service' => p('service'), 'type' => $projType, 'client' => p('client'), 'sector' => p('sector'), 'year' => p('year'), 'duration' => p('duration'),
                         'summary' => p('summary'), 'url' => p('url'), 'date' => p('date'), 'draft' => p('status') === 'draft',
                         'results' => self::rzLines((string) ($_POST['results'] ?? '')), 'tech' => array_values(array_filter(array_map('trim', explode(',', p('tech'))))),
@@ -287,10 +287,10 @@ final class RealisationsScreen extends AdminScreen
                         }
                         if (!$errs) {
                             $r['updated_at'] = $new ? ($r['date'] ?: $today) : $today;
-                            if (cms_save("realisations/$s.json", $r)) {
+                            if (\App\Cms\CmsStore::save("realisations/$s.json", $r)) {
                                 if (!empty($_POST['_has_links_ui'])) {
                                     $selSvcs = is_array($_POST['linked_services'] ?? null) ? array_map('strval', $_POST['linked_services']) : [$r['service']];
-                                    pvs_sync_realisation_links($s, $selSvcs);
+                                    \App\Seo\InternalLinks::syncRealisationLinks($s, $selSvcs);
                                 }
                                 flash('Réalisation enregistrée.');
                                 return $this->redirect('/admin/realisations.php?a='.$s);
@@ -318,7 +318,7 @@ final class RealisationsScreen extends AdminScreen
         } elseif ($slug !== '' && isset($all[$slug])) {
             $cur = $all[$slug];
             if ($editLang !== 'fr') {
-                $tr = pvs_entity_translation('realisation', $slug, $editLang) ?? [];
+                $tr = \App\I18n\ContentTranslations::find('realisation', $slug, $editLang) ?? [];
                 foreach (['title','sector','duration','summary','body','meta_title','meta_description'] as $fk) {
                     if (isset($tr[$fk]) && is_string($tr[$fk]) && $tr[$fk] !== '') {
                         $cur[$fk] = $tr[$fk];
@@ -359,18 +359,18 @@ final class RealisationsScreen extends AdminScreen
         if (!move_uploaded_file($f['tmp'], "$dir/$name")) {
             return null;
         }
-        pvs_optimize_image("$dir/$name", IMG_MAX_REALISATION, true, true, $withOg);
+        \App\Support\ImageOptimizer::optimize("$dir/$name", IMG_MAX_REALISATION, true, true, $withOg);
         return $name;
     }
 
     public static function rzRm(string $f, string $dir): void
     {
-        if (!real_img_ok($f)) {
+        if (!\App\Content\Portfolio::imgOk($f)) {
             return;
         }
         @unlink("$dir/$f");
         $webp = (string) preg_replace('/\.(?:png|jpe?g)$/i', '.webp', $f);
-        if ($webp !== $f && real_img_ok($webp)) {
+        if ($webp !== $f && \App\Content\Portfolio::imgOk($webp)) {
             @unlink("$dir/$webp");
         }
         $og = (string) preg_replace('/\.(?:png|jpe?g|webp)$/i', '-og.jpg', $f);

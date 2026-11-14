@@ -22,8 +22,8 @@ final class SettingsScreen extends AdminScreen
     {
         ['social' => $social] = $this->site;
         $errs = [];
-        $rawSettings = cms_json('settings.json');
-        $trustInit = pvs_trust_settings();
+        $rawSettings = \App\Cms\CmsStore::json('settings.json');
+        $trustInit = \App\Cms\TrustSettings::all();
         $v = $rawSettings + [
             'email' => MAIL, 'phone' => PHONE, 'street' => ADDR_STREET, 'city' => ADDR_CITY,
             'facebook' => $social['facebook'][1], 'instagram' => $social['instagram'][1], 'linkedin' => $social['linkedin'][1],
@@ -84,7 +84,7 @@ final class SettingsScreen extends AdminScreen
                     }
                 }
                 if (!$errs) {
-                    if (cms_save('settings.json', $v) && pvs_save_trust_settings(['show_clients' => $v['show_clients'], 'show_reassurance' => $v['show_reassurance'], 'show_prototype_notice' => $v['show_prototype_notice'], 'enable_public_cache' => $v['enable_public_cache'], 'show_seo_editorial_blocks' => $v['show_seo_editorial_blocks']])) {
+                    if (\App\Cms\CmsStore::save('settings.json', $v) && \App\Cms\TrustSettings::save(['show_clients' => $v['show_clients'], 'show_reassurance' => $v['show_reassurance'], 'show_prototype_notice' => $v['show_prototype_notice'], 'enable_public_cache' => $v['enable_public_cache'], 'show_seo_editorial_blocks' => $v['show_seo_editorial_blocks']])) {
                         flash('Coordonnées et réglages de transparence enregistrés : ils sont mis à jour sur tout le site.');
                         return $this->redirect('/admin/settings.php');
                     }
@@ -102,7 +102,7 @@ final class SettingsScreen extends AdminScreen
                 } elseif ($new !== (string) ($_POST['new2'] ?? '')) {
                     $errs[] = 'Les deux nouveaux mots de passe sont différents.';
                 } else {
-                    admin_user_update((int) $me['id'], $me['first_name'], $me['last_name'], $me['email'], $new);
+                    \App\Admin\AdminUsers::update((int) $me['id'], $me['first_name'], $me['last_name'], $me['email'], $new);
                     session_regenerate_id(true);
                     flash('Votre mot de passe a été modifié.');
                     return $this->redirect('/admin/settings.php');

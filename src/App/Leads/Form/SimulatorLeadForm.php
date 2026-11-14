@@ -72,14 +72,14 @@ final class SimulatorLeadForm implements LeadForm
 
         require_once $this->simulatorLibrary;
         $config = is_array($input['config'] ?? null) ? $input['config'] : [];
-        $calc = pvs_sim_compute($config, $this->services, $this->tarifs, $this->slugs);
+        $calc = \App\Simulator\Pricing::compute($config, $this->services, $this->tarifs, $this->slugs);
 
         $rawRef = Text::line($input['ref'] ?? '');
         $ref = preg_match('/^EST-\d{8}-[A-Z0-9]{4}$/', $rawRef)
             ? $rawRef
             : 'EST-'.$ctx->now->format('Ymd').'-'.strtoupper(substr(bin2hex(random_bytes(2)), 0, 4));
 
-        $summary = pvs_sim_text_summary($calc, $ref, $fields->note);
+        $summary = \App\Simulator\Pricing::textSummary($calc, $ref, $fields->note);
         $subject = 'Estimation simulateur ('.$ref.') : '.$calc['service_label'];
 
         $storedInDb = false;

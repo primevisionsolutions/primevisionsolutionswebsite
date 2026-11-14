@@ -20,13 +20,13 @@ final class LanguagesScreen extends AdminScreen
     /** @return Response|array<string, mixed> */
     protected function process(Request $request): Response|array
     {
-        $avail = pvs_available_languages();
-        $configured = pvs_languages();
+        $avail = \App\I18n\Languages::available();
+        $configured = \App\I18n\Languages::all();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            pvs_seed_default_texts('fr');
+            \App\I18n\SiteTexts::seedDefaults('fr');
             foreach ($configured as $lc => $_) {
                 if ($lc !== 'fr') {
-                    pvs_seed_default_texts((string) $lc);
+                    \App\I18n\SiteTexts::seedDefaults((string) $lc);
                 }
             }
         }
@@ -46,10 +46,10 @@ final class LanguagesScreen extends AdminScreen
                 }
                 $activateNow  = !empty($_POST['activate_now']);
                 $indexableNow = !empty($_POST['indexable_now']);
-                if (pvs_add_language($code, $activateNow, $indexableNow)) {
-                    pvs_seed_default_texts($code);
-                    if ($code !== 'en' && empty(pvs_db_texts_for_lang('en'))) {
-                        pvs_seed_default_texts('en');
+                if (\App\I18n\Languages::addLanguage($code, $activateNow, $indexableNow)) {
+                    \App\I18n\SiteTexts::seedDefaults($code);
+                    if ($code !== 'en' && empty(\App\I18n\SiteTexts::storedTexts('en'))) {
+                        \App\I18n\SiteTexts::seedDefaults('en');
                     }
                     $lbl = $avail[$code]['label'];
                     flash($activateNow
@@ -67,11 +67,11 @@ final class LanguagesScreen extends AdminScreen
                     return $this->redirect('/admin/languages.php');
                 }
                 $nextState = empty($configured[$code]['is_active']);
-                pvs_toggle_language($code, $nextState);
+                \App\I18n\Languages::toggleLanguage($code, $nextState);
                 if ($nextState) {
-                    pvs_seed_default_texts($code);
-                    if ($code !== 'en' && empty(pvs_db_texts_for_lang('en'))) {
-                        pvs_seed_default_texts('en');
+                    \App\I18n\SiteTexts::seedDefaults($code);
+                    if ($code !== 'en' && empty(\App\I18n\SiteTexts::storedTexts('en'))) {
+                        \App\I18n\SiteTexts::seedDefaults('en');
                     }
                 }
                 $lbl = $configured[$code]['label'];
@@ -87,7 +87,7 @@ final class LanguagesScreen extends AdminScreen
                     return $this->redirect('/admin/languages.php');
                 }
                 $nextIdx = empty($configured[$code]['is_indexable']);
-                if (pvs_toggle_language_indexing($code, $nextIdx)) {
+                if (\App\I18n\Languages::toggleLanguageIndexing($code, $nextIdx)) {
                     $lbl = $configured[$code]['label'];
                     flash($nextIdx
                       ? 'Indexation Google activée pour la version '.strtoupper($code).' (« '.$lbl.' ») : URLs ajoutées à /sitemap.xml et balises hreflang activées.'
@@ -106,7 +106,7 @@ final class LanguagesScreen extends AdminScreen
                         continue;
                     }
                     $wantIdx = in_array($lc, $posted, true);
-                    if (!pvs_toggle_language_indexing($lc, $wantIdx)) {
+                    if (!\App\I18n\Languages::toggleLanguageIndexing($lc, $wantIdx)) {
                         $okAll = false;
                     }
                 }
@@ -125,15 +125,15 @@ final class LanguagesScreen extends AdminScreen
                     return $this->redirect('/admin/languages.php');
                 }
                 $lbl = $configured[$code]['label'];
-                pvs_delete_language($code);
+                \App\I18n\Languages::deleteLanguage($code);
                 flash('Langue « '.$lbl.' » retirée de la liste des langues configurées.');
                 return $this->redirect('/admin/languages.php');
             }
         }
 
-        $configured = pvs_languages();
-        $active     = pvs_active_languages();
-        $indexable  = pvs_indexable_languages();
+        $configured = \App\I18n\Languages::all();
+        $active     = \App\I18n\Languages::active();
+        $indexable  = \App\I18n\Languages::indexable();
         $multiOn    = count($active) > 1;
         $secondaryLangs = array_filter($configured, static fn(array $l): bool => empty($l['is_default']) && ($l['code'] ?? '') !== 'fr');
 
@@ -146,7 +146,7 @@ final class LanguagesScreen extends AdminScreen
         }
 
         // Compteurs de couverture (textes enregistrés en base + articles traduits)
-        $articlesList = blog_all();
+        $articlesList = \App\Content\Blog::all();
         $artTotal = count($articlesList);
         $artTranslatedCount = [];
         foreach ($articlesList as $sl => $artItem) {
@@ -154,7 +154,7 @@ final class LanguagesScreen extends AdminScreen
             if ($sl === '') {
                 continue;
             }
-            foreach (pvs_entity_translated_langs('article', $sl) as $lc) {
+            foreach (\App\I18n\ContentTranslations::translatedLanguages('article', $sl) as $lc) {
                 $artTranslatedCount[$lc] = ($artTranslatedCount[$lc] ?? 0) + 1;
             }
         }

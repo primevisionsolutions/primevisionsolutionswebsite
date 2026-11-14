@@ -27,14 +27,14 @@ final class SiteAuditor
     {
         $this->load();
 
-        return pvs_audit_normalize_url($url, $lang);
+        return \App\Audit\AuditEngine::normalizeUrl($url, $lang);
     }
 
     public function allowScan(string $clientIp): bool
     {
         $this->load();
 
-        return pvs_audit_rate_allow($clientIp, 15, 300);
+        return \App\Audit\AuditEngine::rateAllow($clientIp, 15, 300);
     }
 
     /** @return array{ok: bool, report?: array<string, mixed>, sig?: string, cached?: bool, error?: string}&array<string, mixed> */
@@ -51,7 +51,7 @@ final class SiteAuditor
     {
         $this->load();
 
-        return pvs_audit_verify($report, $signature);
+        return \App\Audit\AuditEngine::verify($report, $signature);
     }
 
     /**
@@ -63,7 +63,7 @@ final class SiteAuditor
         $this->load();
         require_once $this->pdfFile;
 
-        return pvs_pdf_build_audit($report, $client);
+        return \App\Audit\AuditPdf::build($report, $client);
     }
 
     private function load(): void
