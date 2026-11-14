@@ -7,7 +7,7 @@ namespace App\Admin\Screen;
 use App\Admin\AdminScreen;
 use App\Http\Request;
 use App\Http\Response;
-use Security;
+use App\Infrastructure\Security\Security;
 
 /**
  * Administration — Articles du blog (/admin/articles.php).

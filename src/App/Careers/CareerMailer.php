@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Careers;
 
-use Security;
+use App\Infrastructure\Security\Security;
 
 require_once \dirname(__DIR__, 2).'/Cms/careers.php'; // constantes et façades historiques
 

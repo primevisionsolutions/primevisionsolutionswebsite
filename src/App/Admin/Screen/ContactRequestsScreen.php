@@ -7,7 +7,7 @@ namespace App\Admin\Screen;
 use App\Admin\AdminScreen;
 use App\Http\Request;
 use App\Http\Response;
-use Database;
+use App\Infrastructure\Database\Database;
 use Throwable;
 
 /**

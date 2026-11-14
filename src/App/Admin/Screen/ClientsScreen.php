@@ -8,7 +8,7 @@ use App\Admin\AdminScreen;
 use App\Http\Request;
 use App\Http\Response;
 use HttpCache;
-use Security;
+use App\Infrastructure\Security\Security;
 
 /**
  * Administration — Logos clients (/admin/clients.php).

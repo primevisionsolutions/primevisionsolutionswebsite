@@ -2,7 +2,7 @@
 
 namespace App\Cms;
 
-use Database;
+use App\Infrastructure\Database\Database;
 use HttpCache;
 use PDO;
 use Throwable;

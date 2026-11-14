@@ -7,7 +7,7 @@ namespace App\Admin\Screen;
 use App\Admin\AdminScreen;
 use App\Http\Request;
 use App\Http\Response;
-use Security;
+use App\Infrastructure\Security\Security;
 
 /**
  * Administration — Création du premier compte (/admin/setup.php).

@@ -2,7 +2,7 @@
 
 namespace App\Http\Session;
 
-use Security;
+use App\Infrastructure\Security\Security;
 
 require_once \dirname(__DIR__, 3).'/Core/session.php'; // constantes et façades historiques
 
