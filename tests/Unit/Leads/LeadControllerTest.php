@@ -7,7 +7,7 @@ namespace App\Tests\Unit\Leads;
 use App\Http\Request;
 use App\Http\Response;
 use App\Http\RouteMatch;
-use App\Http\Session\Session;
+use App\Http\Session\ArraySession;
 use App\Infrastructure\Mail\InMemoryMailer;
 use App\Infrastructure\Security\RateLimiter;
 use App\Leads\ContactRequestRepository;
@@ -219,23 +219,5 @@ final class LeadControllerTest extends TestCase
         $form = new WorkshopLeadForm($this->repository(), new LeadNotifier($this->mailer));
 
         self::assertSame(400, $this->call($form, ['csrf' => 'jeton', 'source' => 'autre'])->status());
-    }
-}
-
-final class ArraySession implements Session
-{
-    /** @var array<string, mixed> */
-    private array $data = [];
-
-    public function start(): void {}
-
-    public function get(string $key, mixed $default = null): mixed
-    {
-        return $this->data[$key] ?? $default;
-    }
-
-    public function set(string $key, mixed $value): void
-    {
-        $this->data[$key] = $value;
     }
 }

@@ -15,4 +15,9 @@ interface Session
     public function get(string $key, mixed $default = null): mixed;
 
     public function set(string $key, mixed $value): void;
+
+    public function remove(string $key): void;
+
+    /** Lit une valeur puis la supprime (message « flash » affiché une seule fois). */
+    public function pull(string $key, mixed $default = null): mixed;
 }

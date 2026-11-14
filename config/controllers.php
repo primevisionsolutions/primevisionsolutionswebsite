@@ -1,6 +1,6 @@
 <?php
-// Pages migrées vers l'architecture de la version 2 : nom de page (voir config/routes.php) => service du conteneur.
-// Une page absente de cette liste est encore servie par son script historique pages/<page>.php.
+// Pages dotées d'un contrôleur dédié : nom de page (voir config/routes.php) => service du conteneur.
+// Une page absente de cette liste est affichée par App\Http\Controller\PageController (vue resources/views/pages/<page>.php).
 return [
   'chatbot-lead'    => 'lead.chatbot',
   'simulateur-lead' => 'lead.simulator',
@@ -11,4 +11,5 @@ return [
   'audit-run'       => App\Audit\AuditRunController::class,
   'audit-pdf'       => App\Audit\AuditPdfController::class,
   'simulateur-pdf'  => App\Simulator\QuotePdfController::class,
+  'contact'         => App\Contact\ContactController::class,
 ];

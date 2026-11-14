@@ -1,108 +1,10 @@
 <?php
 // Page « Demander un devis » : formulaire de qualification en 3 étapes (service, projet, coordonnées).
-// Fonctionnement conservé : jeton de session, honeypot, Turnstile ou calcul anti-robot, enregistrement MySQL, e-mail.
+// Vue seulement : le traitement (jeton, piège, limitation, validation, anti-robot, enregistrement, e-mail,
+// redirection vers /contact?envoye=1) est fait par App\Contact\ContactController, qui fournit :
+//   $v (valeurs du formulaire), $err (erreurs), $ok (confirmation ou null), $sent, $qa/$qb (addition anti-robot),
+//   $csrfToken, $types, $budgets, $delais, $htSfx (questions de qualification).
 // Sans JavaScript, les 3 étapes restent affichées ensemble : le formulaire fonctionne comme avant.
-// Après envoi : redirection (POST/redirect/GET) vers /contact?envoye=1 pour éviter les doubles envois.
-
-pvs_session_start();
-if (empty($_SESSION['t'])) $_SESSION['t'] = bin2hex(random_bytes(16));
-
-// Options de qualification (stockées dans le message : aucune modification du schéma SQL).
-$htSfx   = t('ct.s1.ht', 'HT');
-$types   = ['new'=>t('ct.qt.new'), 'refonte'=>t('ct.qt.refonte'), 'evol'=>t('ct.qt.evol'), 'nsp'=>t('ct.qt.nsp')];
-$budgets = ['s'=>t('ct.qb.lt').' '.euro(1500).' '.$htSfx, 'm'=>euro(1500).' '.t('ct.qb.to').' '.euro(4000).' '.$htSfx, 'l'=>euro(4000).' '.t('ct.qb.to').' '.euro(10000).' '.$htSfx, 'xl'=>t('ct.qb.gt').' '.euro(10000).' '.$htSfx, 'nsp'=>t('ct.qb.nsp')];
-$delais  = ['asap'=>t('ct.qd.asap'), 'court'=>t('ct.qd.court'), 'long'=>t('ct.qd.long'), 'flex'=>t('ct.qd.flex')];
-$defaults = ['type'=>'nsp', 'budget'=>'nsp', 'delai'=>'flex'];
-
-$post = fn(string $k): string => isset($_POST[$k]) && is_scalar($_POST[$k]) ? (string)$_POST[$k] : '';
-$qget = fn(string $k): string => isset($_GET[$k]) && is_scalar($_GET[$k]) ? (string)$_GET[$k] : '';
-$one  = fn(string $s): string => trim((string)preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $s));
-
-$v = ['nom'=>'','email'=>'','tel'=>'','entreprise'=>'','service'=>'','message'=>'','site'=>'','offre'=>''] + $defaults;
-$g = $qget('service');
-if (isset($services[$g]) || $g === 'autre') $v['service'] = $g;
-if ($qget('offre') !== '') $v['offre'] = mb_substr(trim(strip_tags($one($qget('offre')))), 0, 60);
-if (isset($budgets[$qget('budget')])) $v['budget'] = $qget('budget');
-if (isset($delais[$qget('delai')]))   $v['delai']  = $qget('delai');
-if ($qget('msg') !== '' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-  $v['message'] = mb_substr(trim((string)preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', str_replace("\r\n", "\n", $qget('msg')))), 0, 1500);
-}
-$err = []; $ok = null;
-$go = function (): never { header('Location: '.PVS_BASE.'/contact?envoye=1', true, 303); exit; };
-
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-  foreach (['nom','email','tel','entreprise','service','site','offre'] as $k) $v[$k] = $one($post($k));
-  $v['message'] = trim((string)preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', str_replace("\r\n", "\n", $post('message'))));
-  $v['offre'] = mb_substr(trim(strip_tags($v['offre'])), 0, 60);
-  foreach (['type'=>$types, 'budget'=>$budgets, 'delai'=>$delais] as $k => $opts) { $x = $post($k); $v[$k] = isset($opts[$x]) ? $x : $defaults[$k]; }
-  if ($v['site'] !== '' && !preg_match('#^https?://#i', $v['site'])) $v['site'] = 'https://'.$v['site'];
-
-  if (!hash_equals((string)$_SESSION['t'], $post('t'))) $err['form'] = t('ct.e.session', 'Votre session a expiré. Rechargez la page puis renvoyez le message.');
-  elseif (!empty($_POST['website'])) { $_SESSION['ct_ok'] = ['svc'=>'', 'email'=>'', 'mail'=>true]; $go(); } // robot : on ignore silencieusement
-  elseif (!Security::rateLimit('contact-form', 6, 600)) $err['form'] = t('ct.e.rate', 'Trop de demandes envoyées récemment. Veuillez patienter quelques minutes avant de réessayer.');
-  else {
-    if ($v['nom'] === '') $err['nom'] = t('ct.e.nom');
-    elseif (mb_strlen($v['nom']) > 190) $err['nom'] = t('ct.e.nom');
-    if (mb_strlen($v['email']) > 254 || !filter_var($v['email'], FILTER_VALIDATE_EMAIL)) $err['email'] = t('ct.e.email');
-    if ($v['tel'] !== '' && !preg_match('/^[0-9 +().\-]{6,25}$/', $v['tel'])) $err['tel'] = t('ct.e.tel');
-    if (mb_strlen($v['entreprise']) > 190) $err['entreprise'] = '190 max';
-    if (!isset($services[$v['service']]) && $v['service'] !== 'autre') $err['service'] = t('ct.e.service');
-    if (mb_strlen($v['message']) < 10) $err['message'] = t('ct.e.msg_min');
-    elseif (mb_strlen($v['message']) > 3000) $err['message'] = t('ct.e.msg_max');
-    if ($v['site'] !== '' && (mb_strlen($v['site']) > 200 || !preg_match('#^https?://[^\s/]+\.[^\s/]{2,}(/\S*)?$#i', $v['site']))) $err['site'] = t('ct.e.site');
-    if (empty($_POST['consent'])) $err['consent'] = t('ct.e.consent');
-    if (TURNSTILE_SITE !== '') {
-      if (!turnstile_verify($post('cf-turnstile-response'))) $err['captcha'] = t('ct.e.captcha');
-    } else {
-      $ans = trim($post('captcha'));
-      if (!isset($_SESSION['ca']) || !ctype_digit($ans) || (int)$ans !== (int)$_SESSION['ca']) $err['captcha'] = t('ct.e.captcha');
-      unset($_SESSION['ca']); // défi à usage unique
-    }
-
-    if (!$err) {
-      $svc = $services[$v['service']][0] ?? 'Autre';
-      $qual = [
-        'Type de projet : '.$types[$v['type']],
-        'Budget indicatif : '.$budgets[$v['budget']],
-        'Délai souhaité : '.$delais[$v['delai']],
-      ];
-      if ($v['site'] !== '')  $qual[] = 'Site actuel : '.$v['site'];
-      if ($v['offre'] !== '') $qual[] = 'Offre qui m’intéresse : '.$v['offre'];
-      $dbMessage = $v['message']."\n\n---\n".implode("\n", $qual);
-      $safeFrom  = Security::cleanEmailHeader(MAIL);
-      $safeReply = Security::cleanEmailHeader($v['email']);
-      $body = "Nom : {$v['nom']}\nE-mail : {$safeReply}\nTéléphone : {$v['tel']}\nEntreprise : {$v['entreprise']}\nService : $svc\n".implode("\n", $qual)."\n\n".$v['message'];
-      $headers = "From: ".$safeFrom."\r\nReply-To: {$safeReply}\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8";
-      $subject = mb_encode_mimeheader(Security::cleanEmailHeader("Demande de devis : $svc"), 'UTF-8');
-      $dbOn = function_exists('cms_db_enabled') && cms_db_enabled(); $stored = true;
-      if ($dbOn) {
-        try {
-          $db = Database::connection();
-          $stmt = $db->prepare('INSERT INTO contact_requests (name,email,phone,company,subject,message,service_code,status,consent_at) VALUES (:name,:email,:phone,:company,:subject,:message,:service,:status,NOW())');
-          $stmt->execute(['name'=>$v['nom'],'email'=>$v['email'],'phone'=>$v['tel'] ?: null,'company'=>$v['entreprise'] ?: null,'subject'=>'Demande de devis : '.$svc,'message'=>$dbMessage,'service'=>$v['service'],'status'=>'new']);
-        } catch (Throwable $e) { error_log('Contact request DB insert failed: '.$e->getMessage()); $stored = false; }
-      }
-      if (!$stored) $err['form'] = t('ct.e.db', 'Votre demande n’a pas pu être enregistrée. Réessayez dans quelques instants ou écrivez-nous directement.') . ' (' . MAIL . ')';
-      else {
-        $mailSent = @mail(MAIL, $subject, $body, $headers);
-        if (!$mailSent) error_log('Contact request: mail() failed.');
-        if (!$dbOn && !$mailSent) $err['form'] = t('ct.e.db', 'L’envoi a échoué. Écrivez-nous directement.') . ' (' . MAIL . ')';
-        else {
-          $_SESSION['t'] = bin2hex(random_bytes(16));
-          $_SESSION['ct_ok'] = ['svc'=>$svc, 'email'=>$v['email'], 'mail'=>$mailSent];
-          $go();
-        }
-      }
-    }
-  }
-}
-
-// Confirmation affichée une seule fois après la redirection.
-if (!empty($_GET['envoye']) && !empty($_SESSION['ct_ok'])) { $ok = $_SESSION['ct_ok']; unset($_SESSION['ct_ok']); }
-$sent = $ok !== null;
-
-// Question de calcul (utilisée seulement si Turnstile n'est pas configuré), renouvelée à chaque affichage.
-if (!$sent && TURNSTILE_SITE === '') { $qa = random_int(2, 9); $qb = random_int(2, 9); $_SESSION['ca'] = $qa + $qb; }
 
 $page  = 'contact';
 $title = t('ct.seo.title');
@@ -193,7 +95,7 @@ include TEMPLATES_PATH.'/header.php'; ?>
       <?php foreach ($err as $k => $m): ?><li><?= isset($anchor[$k]) ? '<a href="#'.e($anchor[$k]).'">'.e($m).'</a>' : e($m) ?></li><?php endforeach; ?></ul></div>
 
     <form id="ct-form" class="ct-form" method="post" action="/contact" novalidate>
-      <input type="hidden" name="t" value="<?= e($_SESSION['t']) ?>">
+      <input type="hidden" name="t" value="<?= e($csrfToken) ?>">
       <input type="hidden" name="offre" value="<?= e($v['offre']) ?>">
       <?php if ($v['offre'] !== ''): ?><p class="ct-offer"><svg class="ct-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l4 4 10-10"/></svg><?= e(t('ct.offer_sel')) ?> <b><?= e($v['offre']) ?></b></p><?php endif; ?>
 

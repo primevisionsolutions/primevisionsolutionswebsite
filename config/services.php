@@ -8,9 +8,14 @@ use App\Audit\AuditRunController;
 use App\Audit\SiteAuditor;
 use App\Chatbot\ChatbotAnswerController;
 use App\Chatbot\KnowledgeBase;
+use App\Contact\ContactController;
+use App\Contact\QuoteOptions;
+use App\Contact\QuoteRequestForm;
+use App\Contact\QuoteRequestService;
 use App\Container\Container;
 use App\Http\Cache\PageCache;
 use App\Http\Controller\PageController;
+use App\View\PageResponder;
 use App\View\ViewRenderer;
 use App\Http\Router;
 use App\Http\Session\NativeSession;
@@ -18,6 +23,7 @@ use App\Http\Session\Session;
 use App\Infrastructure\Mail\Mailer;
 use App\Infrastructure\Mail\NativeMailer;
 use App\Infrastructure\Security\FileRateLimiter;
+use App\Infrastructure\Security\HumanVerification;
 use App\Infrastructure\Security\RateLimiter;
 use App\Leads\ContactRequestRepository;
 use App\Leads\Form\AuditLeadForm;
@@ -33,6 +39,7 @@ use App\Simulator\Estimator;
 use App\Simulator\QuotePdfController;
 use App\Support\Clock;
 use App\Support\SystemClock;
+use App\Support\Translator;
 
 return static function (Container $c, array $ctx): void {
   // ---- Noyau HTTP
@@ -42,10 +49,11 @@ return static function (Container $c, array $ctx): void {
 
   // ---- Vues : données communes transmises explicitement à toutes les vues (plus de portée globale)
   $c->set(ViewRenderer::class, static fn(): ViewRenderer => new ViewRenderer(VIEWS_PATH, $ctx));
-  $c->set(PageController::class, static fn(Container $c): PageController => new PageController(
+  $c->set(PageResponder::class, static fn(Container $c): PageResponder => new PageResponder(
     $c->get(PageCache::class),
     $c->get(ViewRenderer::class),
   ));
+  $c->set(PageController::class, static fn(Container $c): PageController => new PageController($c->get(PageResponder::class)));
 
   // ---- Infrastructure
   $c->set(Clock::class, static fn(): Clock => new SystemClock());
@@ -54,6 +62,32 @@ return static function (Container $c, array $ctx): void {
   $c->set('mail.recipient', static fn(): string => defined('MAIL') && MAIL !== '' ? (string)MAIL : 'contact@primevisionsolutions.fr');
   $c->set('site.email', static fn(): string => (string)MAIL);
   $c->set('lang.current', static fn(): Closure => static fn(): string => pvs_current_lang());
+  $c->set(Translator::class, static fn(): Translator => new Translator(static fn(string $key, ?string $fallback): string => t($key, $fallback)));
+  $c->set(HumanVerification::class, static fn(Container $c): HumanVerification => new HumanVerification(
+    $c->get(Session::class),
+    TURNSTILE_SITE,
+    static fn(string $token): bool => turnstile_verify($token),
+  ));
+
+  // ---- Demande de devis (/contact)
+  $c->set(QuoteOptions::class, static fn(Container $c): QuoteOptions => QuoteOptions::fromTranslator($c->get(Translator::class)));
+  $c->set(QuoteRequestForm::class, static fn(Container $c): QuoteRequestForm => new QuoteRequestForm(
+    $c->get(QuoteOptions::class), $ctx['services'], $c->get(Translator::class),
+  ));
+  $c->set(QuoteRequestService::class, static fn(Container $c): QuoteRequestService => new QuoteRequestService(
+    $c->get(ContactRequestRepository::class), $c->get(Mailer::class), $c->get(QuoteOptions::class), $ctx['services'], (string)MAIL,
+  ));
+  $c->set(ContactController::class, static fn(Container $c): ContactController => new ContactController(
+    $c->get(QuoteRequestForm::class),
+    $c->get(QuoteRequestService::class),
+    $c->get(Session::class),
+    $c->get(RateLimiter::class),
+    $c->get(HumanVerification::class),
+    $c->get(Translator::class),
+    $c->get(PageResponder::class),
+    (string)MAIL,
+    PVS_BASE,
+  ));
 
   // ---- Leads (formulaires de contact JSON)
   $c->set(ContactRequestRepository::class, static fn(): ContactRequestRepository => new ContactRequestRepository(

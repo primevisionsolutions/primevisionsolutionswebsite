@@ -30,4 +30,17 @@ final class NativeSession implements Session
     {
         $_SESSION[$key] = $value;
     }
+
+    public function remove(string $key): void
+    {
+        unset($_SESSION[$key]);
+    }
+
+    public function pull(string $key, mixed $default = null): mixed
+    {
+        $value = $_SESSION[$key] ?? $default;
+        unset($_SESSION[$key]);
+
+        return $value;
+    }
 }

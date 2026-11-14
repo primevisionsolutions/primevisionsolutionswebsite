@@ -24,6 +24,14 @@ final class Text
         return mb_strlen($text, 'UTF-8') > $maxLength ? mb_substr($text, 0, $maxLength, 'UTF-8').'…' : $text;
     }
 
+    /** Texte libre (message) : fins de ligne normalisées, caractères de contrôle supprimés, sans limite de longueur. */
+    public static function body(mixed $value): string
+    {
+        $text = str_replace("\r\n", "\n", is_scalar($value) ? (string) $value : '');
+
+        return trim((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $text));
+    }
+
     /** Une ligne bornée à $max caractères. */
     public static function short(mixed $value, int $max): string
     {
@@ -44,5 +52,11 @@ final class Text
     public static function headerSafe(string $value): string
     {
         return trim((string) preg_replace('/[\r\n\x00-\x1F\x7F]+/', '', $value));
+    }
+
+    /** Montant entier en euros au format français (espace fine insécable entre les milliers) : « 1 500 € ». */
+    public static function euro(int $amount): string
+    {
+        return number_format($amount, 0, ',', "\u{202F}").' €';
     }
 }

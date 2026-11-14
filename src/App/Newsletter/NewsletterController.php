@@ -148,8 +148,7 @@ final class NewsletterController implements Controller
             }
             $view = [...$view, ...$this->actionOutcome($action, $done, $lang)];
         } elseif (!empty($this->session->get('nl_flash'))) {
-            $view['state'] = $this->session->get('nl_flash');
-            unset($_SESSION['nl_flash']);
+            $view['state'] = $this->session->pull('nl_flash');
         }
 
         foreach (self::BASE_HEADERS as $name => $value) {
