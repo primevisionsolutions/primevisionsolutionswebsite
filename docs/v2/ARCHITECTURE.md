@@ -3,88 +3,91 @@
 ## Principes
 
 1. **Mêmes fonctionnalités, même design.** Seuls la structure et le code changent.
-   Chaque modification est validée par le **filet de non-régression** : 185 cas HTTP (pages FR/EN/IT,
-   redirections, erreurs, formulaires, parcours complets) doivent produire exactement le même résultat
-   que la version 1, avec et sans base de données.
-2. **Migration progressive (« strangler fig »).** Le noyau de la v2 reçoit toutes les requêtes ;
-   une page non encore migrée est servie par son script historique. Le site n'est jamais cassé.
-3. **SOLID et injection de dépendances.** Une classe = une responsabilité ; les dépendances
-   (base, e-mail, session, horloge…) sont des interfaces fournies par le conteneur, remplaçables dans les tests.
-4. **Aucune dépendance d'exécution.** Composer ne sert qu'aux outils de développement ;
+   Chaque modification est validée par le **filet de non-régression** : 232 cas HTTP (pages FR/EN/IT,
+   redirections, erreurs, aperçus, filtres, formulaires et parcours complets) doivent produire exactement le
+   même résultat que la version 1, sans base, avec SQLite et avec MySQL (administration connectée comprise).
+2. **Un seul point d'entrée par espace.** Site public : `public/index.php` → noyau v2. Administration :
+   `public/admin/<écran>.php` ne contient que le nom de l'écran et inclut `src/Admin/front.php`.
+   Aucun code applicatif dans la racine web.
+3. **Contrôleurs minces, vues sans logique.** Le contrôleur lit la requête, appelle les services et transmet
+   des variables à la vue ; la vue (`resources/views/`) ne fait que de l'affichage (plus de `$_POST`,
+   `$_SESSION`, `header()`, `exit` ni de 404 dans les vues).
+4. **SOLID et injection de dépendances.** Une classe = une responsabilité ; les dépendances
+   (base, e-mail, session, horloge, limiteur…) sont des interfaces fournies par le conteneur, remplaçables dans les tests.
+5. **Aucune dépendance d'exécution.** Composer ne sert qu'aux outils de développement ;
    l'hébergement n'a pas besoin de `vendor/` (chargeur PSR-4 de repli dans `src/bootstrap.php`).
 
 ## Structure
 
 ```
 config/
-  routes.php          chemins statiques → nom de page
-  controllers.php     pages migrées → service contrôleur (v2)
-  services.php        déclaration des services (injection de dépendances)
+  routes.php            chemins statiques → nom de page
+  controllers.php       pages ayant un contrôleur dédié → service du conteneur
+  services.php          déclaration des services (injection de dépendances)
 src/
-  App/                CODE VERSION 2 (namespace App\, PSR-4, PHPStan niveau 8)
-    Kernel.php        noyau HTTP : méthode → route → contrôleur v2 ou page historique
-    Application.php   assemblage conteneur + noyau
-    Container/        conteneur d'injection de dépendances
-    Http/             Request, Response, Router, RouteMatch, LegacyPage, Controller, Session/
-    Infrastructure/   Database/SchemaGuard, Mail/ (Mailer, NativeMailer…), Security/RateLimiter
-    Leads/            formulaires de lead : LeadController (pipeline commun) + Form/ (un par formulaire)
-    Support/          Lang, Text, Clock
-  Core/ Cms/ Support/ Admin/   CODE HISTORIQUE (migré module par module)
-pages/ templates/     pages et gabarits historiques (vues)
-public/               racine web : index.php (contrôleur frontal), assets, admin
-tests/
-  Unit/               tests PHPUnit de la v2
-  Snapshot/           filet de non-régression (cases.json + références v1)
+  App/                  CODE VERSION 2 (namespace App\, PSR-4, PHPStan niveau 8, PER-CS)
+    Kernel.php          noyau HTTP : méthode → route → contrôleur (dédié ou PageController)
+    Http/               Request, Response, Router, Cache/PageCache, Session/, PayloadReader, FileResponse
+    View/               ViewRenderer (portée isolée), PageResponder (rendu + cache)
+    Infrastructure/     Database/SchemaGuard, Mail/, Security/ (RateLimiter, CsrfTokens, HumanVerification)
+    Leads/              4 formulaires de lead JSON (pipeline commun LeadController)
+    Contact/            demande de devis /contact
+    Careers/            liste des offres, fiche offre et candidature (CV)
+    Content/            articles, pages libres, équipe, réalisations, fiches services (+ aperçus)
+    Newsletter/ Chatbot/ Audit/ Simulator/   endpoints JSON et PDF
+    Seo/                sitemap XML
+    Admin/              écrans autorisés, contrôle d'accès (AdminGuard), cookie de session
+    Support/            Lang, Text, Clock, Translator, HtmlSanitizer
+  Core/ Cms/ Support/   bibliothèques historiques (accès aux données), appelées via des adaptateurs v2
+  Admin/                lib.php (gabarit et aides de l'administration), front.php (point d'entrée)
+resources/
+  views/pages/          vues des pages publiques
+  views/partials/       gabarits (en-tête, pied de page, widgets)
+  admin/                écrans de l'administration (hors racine web)
+public/                 index.php, assets, admin/*.php (points d'entrée d'une ligne)
+tests/Unit/             tests PHPUnit
+tests/Snapshot/         filet de non-régression (cases.json + références v1)
 ```
 
-## Cycle d'une requête
+## Cycle d'une requête publique
 
 ```
 public/index.php → src/bootstrap.php → Application::kernel() → Kernel::handle(Request)
    ├─ méthode non autorisée → 405
-   ├─ Router::match() → redirection 301
-   ├─ page présente dans config/controllers.php → contrôleur v2 → Response::send()
-   └─ sinon → LegacyPage : cache HTTP, puis pages/<page>.php (portée globale)
+   ├─ Router::match() → redirection 301, ou page + paramètres
+   ├─ page déclarée dans config/controllers.php → contrôleur dédié (ex. ContactController)
+   └─ sinon → PageController : réponse en cache, ou rendu de resources/views/pages/<page>.php
+Réponse : PageCache décide (cache public 5 min + ETag/304, ou no-store) → Response::send()
 ```
 
-## Ajouter ou migrer une page
+## Ajouter une page ou un formulaire
 
-1. Écrire le contrôleur dans `src/App/<Module>/` (implémente `App\Http\Controller\Controller`).
+1. Écrire le contrôleur dans `src/App/<Module>/` (implémente `App\Http\Controller\Controller`) ;
+   pour afficher une page, utiliser `PageResponder::respond($request, $route, [variables])`.
 2. Le déclarer dans `config/services.php`, puis associer la page dans `config/controllers.php`.
-3. Supprimer le script `pages/<page>.php` devenu inutile.
-4. Lancer `composer check` (style, PHPStan, PHPUnit, non-régression) : tout doit être vert.
-
-Exemple réel : les 4 formulaires de lead (`App\Leads`). Les étapes communes (méthode, jeton CSRF,
-champ piège, limitation) sont dans `LeadController` ; chaque formulaire ne décrit que ses règles
-(`LeadPolicy`) et son traitement (`LeadForm::handle`). Ajouter un formulaire = une classe de plus.
+3. La vue `resources/views/pages/<page>.php` ne contient que l'affichage.
+4. Lancer `composer check` : tout doit être vert.
 
 ## Commandes
 
 | Commande | Rôle |
 |---|---|
 | `composer install` | outils de développement (PHPUnit, PHPStan, PHP-CS-Fixer) |
-| `composer test` | tests unitaires |
-| `composer stan` | analyse statique (niveau 8) |
-| `composer cs` / `composer cs:fix` | contrôle / correction du style (PER-CS 2.0) |
-| `tests/Snapshot/run.sh verify` | non-régression sans base de données |
-| `SNAP_DB=sqlite tests/Snapshot/run.sh verify` | non-régression avec base SQLite |
-| `composer check` | tout à la fois (exécuté aussi par la CI sur chaque push hors `main`) |
+| `composer test` / `composer stan` / `composer cs` | tests unitaires / analyse statique / style |
+| `tests/Snapshot/run.sh verify . 8400` | non-régression sans base de données |
+| `SNAP_DB=sqlite tests/Snapshot/run.sh verify . 8401` | non-régression avec SQLite |
+| `tests/Snapshot/rebaseline.sh` | régénère cas et références **depuis la version 1** |
+| `composer check` | tout à la fois (exécuté aussi par la CI, avec la parité MySQL) |
 
-Les références du filet ne doivent être réenregistrées **que depuis la version 1** (`run.sh record`
-sur une copie de `main`) : elles décrivent le comportement à conserver.
-
-## Avancement de la migration
+## Avancement
 
 | Module | État |
 |---|---|
-| Noyau HTTP (Kernel, routeur, requête/réponse, conteneur) | ✅ v2 |
-| Vérification des tables (plus de CREATE/ALTER à chaque requête) | ✅ v2 (SchemaGuard) |
-| Lectures CMS mémorisées par requête | ✅ |
-| Envoi d'e-mails (Mailer) | ✅ v2 (utilisé par les leads) |
-| Formulaires de lead : chatbot, simulateur, ateliers, audit | ✅ v2 (App\Leads) |
-| Formulaire de devis /contact, newsletter | ⏳ à migrer (réutilisera Leads + Mailer) |
-| Chatbot (questions), audit (analyse, PDF), simulateur (PDF) | ⏳ |
-| Carrières (offres, candidatures, CV) | ⏳ |
-| Pages de contenu (accueil, services, blog, réalisations…) et gabarits | ⏳ |
-| Traductions (146 `match(lang)` vers `t()`) | ⏳ |
-| Administration (/admin) | ⏳ |
+| Noyau HTTP, conteneur, routeur, cache de pages | ✅ v2 |
+| Vues et gabarits (`resources/views`) sans logique HTTP | ✅ v2 |
+| Formulaires : leads (4), devis /contact, newsletter, candidatures | ✅ v2 |
+| Assistant, audit (analyse + PDF), devis PDF du simulateur | ✅ v2 |
+| Pages de détail (articles, pages libres, équipe, réalisations, services), carrières, sitemap | ✅ v2 |
+| Administration : point d'entrée unique, écrans hors racine web, contrôle d'accès, nettoyage HTML | ✅ v2 |
+| Administration : traitement des formulaires de chaque écran | ⏳ scripts historiques (resources/admin) |
+| Bibliothèques d'accès aux données (src/Cms, src/Core) | ⏳ appelées via adaptateurs v2 |
