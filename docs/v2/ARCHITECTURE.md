@@ -36,14 +36,16 @@ src/
     Content/            articles, pages libres, équipe, réalisations, fiches services (+ aperçus)
     Newsletter/ Chatbot/ Audit/ Simulator/   endpoints JSON et PDF
     Seo/                sitemap XML
-    Admin/              écrans autorisés, contrôle d'accès (AdminGuard), cookie de session
-    Support/            Lang, Text, Clock, Translator, HtmlSanitizer
-  Core/ Cms/ Support/   bibliothèques historiques (accès aux données), appelées via des adaptateurs v2
+    Admin/              AdminScreen (base des écrans), Screen/ (19 contrôleurs), AdminGuard, AdminUsers, Totp
+    Cms/ I18n/          stockage CMS (MySQL ou JSON), réglages, langues, textes du site, traductions
+    Support/            Lang, Text, Clock, Translator, HtmlSanitizer, Format, AppConfig, ImageOptimizer
+  Core/ Cms/ Support/   façades historiques : fonctions d'une ligne (@deprecated) qui appellent les classes
+                        App\… — gardées pour les vues (aides t(), e(), icon()…) et les scripts
   Admin/                lib.php (gabarit et aides de l'administration), front.php (point d'entrée)
 resources/
   views/pages/          vues des pages publiques
   views/partials/       gabarits (en-tête, pied de page, widgets)
-  admin/                écrans de l'administration (hors racine web)
+  views/admin/          vues des écrans d'administration
 public/                 index.php, assets, admin/*.php (points d'entrée d'une ligne)
 tests/Unit/             tests PHPUnit
 tests/Snapshot/         filet de non-régression (cases.json + références v1)
@@ -88,6 +90,14 @@ Réponse : PageCache décide (cache public 5 min + ETag/304, ou no-store) → Re
 | Formulaires : leads (4), devis /contact, newsletter, candidatures | ✅ v2 |
 | Assistant, audit (analyse + PDF), devis PDF du simulateur | ✅ v2 |
 | Pages de détail (articles, pages libres, équipe, réalisations, services), carrières, sitemap | ✅ v2 |
-| Administration : point d'entrée unique, écrans hors racine web, contrôle d'accès, nettoyage HTML | ✅ v2 |
-| Administration : traitement des formulaires de chaque écran | ⏳ scripts historiques (resources/admin) |
-| Bibliothèques d'accès aux données (src/Cms, src/Core) | ⏳ appelées via adaptateurs v2 |
+| Administration : point d'entrée unique, 19 écrans en contrôleur + vue, contrôle d'accès, nettoyage HTML | ✅ v2 |
+| Bibliothèques (CMS, langues, contenus, carrières, audit, simulateur, assistant, images, comptes, 2FA) | ✅ classes App\… ; anciennes fonctions = façades |
+| Security et Database | ✅ App\Infrastructure (alias de compatibilité) |
+
+## Dette technique restante (suivie, sans effet sur le fonctionnement)
+
+- **Typage** : le code repris tel quel garde 144 remarques PHPStan recensées dans `phpstan-baseline.neon`
+  (régénérée par la CI). 14 classes sans `declare(strict_types=1)` (coercition de types d'origine conservée)
+  sont exclues du contrôle de style jusqu'à leur typage strict.
+- **Écrans d'administration** : le traitement est dans les contrôleurs mais lit encore `$_POST`/`$_GET`
+  directement ; les grosses méthodes (articles, offres, textes) gagneraient à être découpées en services.

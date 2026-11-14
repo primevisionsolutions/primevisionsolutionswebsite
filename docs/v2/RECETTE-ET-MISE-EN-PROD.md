@@ -17,7 +17,15 @@ site, contenu des PDF, téléversement d'images, double authentification (code �
   pouvait être mise en cache public 5 minutes avec sa barre d'outils (nom, e-mail, jeton). En v2, la présence
   du cookie d'administration désactive toujours le cache public.
 - **Audit gratuit dans une autre langue que celle de la page** : le catalogue utilisé pour le rapport est celui
-  de la langue du rapport (appel inversé corrigé).
+  de la langue du rapport (appel inversé corrigé, ainsi qu'un second appel inversé dans le moteur d'audit).
+
+## Points à tester en priorité dans l'administration
+
+La CI couvre l'affichage des 16 écrans, une écriture (logos clients), l'édition d'un article et d'une page et
+l'export CSV. Le traitement de chaque écran ayant été déplacé dans un contrôleur, tester à la main au moins un
+enregistrement par écran : article (création, traduction, publication), page, réalisation (avec image), membre
+de l'équipe, offre d'emploi et statut d'une candidature, catalogue, textes, langues, maillage, demande de devis
+(statut), newsletter (export), réglages, comptes (création, désactivation), double authentification, déconnexion.
 
 ## Recette manuelle (30 à 45 minutes)
 
