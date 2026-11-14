@@ -85,7 +85,7 @@ jobs:
           extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo, pdo_mysql, zip
           coverage: none
       - name: Outil de comparaison identique des deux côtés
-        run: mkdir -p v1/tests/Snapshot && cp tests/Snapshot/snapshot.php tests/Snapshot/run.sh tests/Snapshot/cases.json v1/tests/Snapshot/
+        run: mkdir -p v1/tests/Snapshot && cp -r tests/Snapshot/snapshot.php tests/Snapshot/run.sh tests/Snapshot/cases.json tests/Snapshot/fixtures v1/tests/Snapshot/
       - name: Enregistrement du comportement de la v1 (MySQL)
         run: SNAP_DB=mysql v1/tests/Snapshot/run.sh record v1 8301
       - name: Contrôle de la référence (connexion admin et envois réellement aboutis)
