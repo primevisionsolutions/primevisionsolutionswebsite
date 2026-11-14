@@ -38,8 +38,7 @@ final class NewsletterSubscriptions
         private readonly string $siteEmail,
         private readonly string $siteUrl,
         private readonly string $schemaSource,
-    ) {
-    }
+    ) {}
 
     /** La table existe (créée au premier usage) et la base répond. */
     public function isReady(): bool

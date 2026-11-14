@@ -36,8 +36,7 @@ final class NewsletterController implements Controller
         private readonly Closure $pageLanguage,
         private readonly string $siteEmail,
         private readonly string $basePath,
-    ) {
-    }
+    ) {}
 
     public function __invoke(Request $request, RouteMatch $route): Response
     {
@@ -61,10 +60,10 @@ final class NewsletterController implements Controller
     private function subscribe(Request $request, Lang $lang): Response
     {
         $wantsJson = stripos($request->header('Accept'), 'application/json') !== false;
-        $respond = fn (bool $ok, string $message, int $status = 200): Response => $wantsJson
+        $respond = fn(bool $ok, string $message, int $status = 200): Response => $wantsJson
             ? $this->json(['ok' => $ok, 'message' => $message], $status)
             : $this->flashAndRedirect($ok, $message);
-        $field = static fn (string $key): string => trim($request->post($key));
+        $field = static fn(string $key): string => trim($request->post($key));
         $thanks = $lang->pick(
             'Merci ! Si cette adresse est valide, vous allez recevoir un e-mail pour confirmer votre inscription. Pensez à vérifier vos courriers indésirables.',
             'Thank you! If this address is valid, we just sent you a confirmation email. Remember to check your spam folder.',
@@ -85,7 +84,7 @@ final class NewsletterController implements Controller
 
         $now = time();
         $history = $this->session->get('nl_hits', []);
-        $hits = array_values(array_filter((array) $history, static fn (mixed $t): bool => is_int($t) && $t > $now - 3600));
+        $hits = array_values(array_filter((array) $history, static fn(mixed $t): bool => is_int($t) && $t > $now - 3600));
         if (count($hits) >= 5 || !$this->rateLimiter->allow('newsletter-sub', 8, 3600)) {
             return $respond(false, $lang->pick('Trop de tentatives. Réessayez dans un moment.', 'Too many attempts. Please try again in a moment.', 'Troppi tentativi. Riprova tra qualche istante.'), 429);
         }

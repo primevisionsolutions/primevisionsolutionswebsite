@@ -3,6 +3,8 @@
 // $ctx contient les données préparées par src/bootstrap.php : catalogue localisé (services, tarifs, slugs,
 // projects, faq), coordonnées (siteDefaults, siteCfg, social), langue (pvsLang) et configuration privée.
 
+use App\Chatbot\ChatbotAnswerController;
+use App\Chatbot\KnowledgeBase;
 use App\Container\Container;
 use App\Http\Cache\PageCache;
 use App\Http\Controller\PageController;
@@ -91,6 +93,19 @@ return static function (Container $c, array $ctx): void {
     $c->get(PageCache::class),
     $c->get('lang.current'),
     $c->get('site.email'),
+    PVS_BASE,
+  ));
+
+  // ---- Assistant (chatbot)
+  $c->set(KnowledgeBase::class, static fn(): KnowledgeBase => new KnowledgeBase(
+    SRC_PATH.'/Cms/chatbot-rag.php', $ctx['services'], $ctx['slugs'], $ctx['tarifs'], $ctx['faq'],
+  ));
+  $c->set(ChatbotAnswerController::class, static fn(Container $c): ChatbotAnswerController => new ChatbotAnswerController(
+    $c->get(KnowledgeBase::class),
+    $c->get(Session::class),
+    $c->get(RateLimiter::class),
+    static fn(int $maxBytes, int $maxDepth): ?array => Security::readJsonBody($maxBytes, $maxDepth),
+    $c->get('lang.current'),
     PVS_BASE,
   ));
 };

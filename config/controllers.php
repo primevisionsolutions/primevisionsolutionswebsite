@@ -7,4 +7,5 @@ return [
   'atelier-lead'    => 'lead.workshop',
   'audit-lead'      => 'lead.audit',
   'newsletter'      => App\Newsletter\NewsletterController::class,
+  'chatbot-ask'     => App\Chatbot\ChatbotAnswerController::class,
 ];
