@@ -22,6 +22,8 @@ use App\Leads\Form\WorkshopLeadForm;
 use App\Leads\LeadController;
 use App\Leads\LeadForm;
 use App\Leads\LeadNotifier;
+use App\Newsletter\NewsletterController;
+use App\Newsletter\NewsletterSubscriptions;
 use App\Support\Clock;
 use App\Support\SystemClock;
 
@@ -43,6 +45,8 @@ return static function (Container $c, array $ctx): void {
   $c->set(RateLimiter::class, static fn(): RateLimiter => new FileRateLimiter());
   $c->set(Mailer::class, static fn(): Mailer => new NativeMailer());
   $c->set('mail.recipient', static fn(): string => defined('MAIL') && MAIL !== '' ? (string)MAIL : 'contact@primevisionsolutions.fr');
+  $c->set('site.email', static fn(): string => (string)MAIL);
+  $c->set('lang.current', static fn(): Closure => static fn(): string => pvs_current_lang());
 
   // ---- Leads (formulaires de contact JSON)
   $c->set(ContactRequestRepository::class, static fn(): ContactRequestRepository => new ContactRequestRepository(
@@ -73,4 +77,20 @@ return static function (Container $c, array $ctx): void {
   $c->set('lead.audit', static fn(Container $c) => $leadController($c, new AuditLeadForm(
     $c->get(ContactRequestRepository::class), $c->get(LeadNotifier::class), SRC_PATH.'/Cms/site-audit.php',
   )));
+
+  // ---- Newsletter
+  $c->set(NewsletterSubscriptions::class, static function (): NewsletterSubscriptions {
+    require_once SRC_PATH.'/Cms/newsletter.php';
+    return nl_service();
+  });
+  $c->set(NewsletterController::class, static fn(Container $c): NewsletterController => new NewsletterController(
+    $c->get(NewsletterSubscriptions::class),
+    $c->get(Session::class),
+    $c->get(RateLimiter::class),
+    $c->get(ViewRenderer::class),
+    $c->get(PageCache::class),
+    $c->get('lang.current'),
+    $c->get('site.email'),
+    PVS_BASE,
+  ));
 };

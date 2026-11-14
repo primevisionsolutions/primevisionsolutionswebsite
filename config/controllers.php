@@ -6,4 +6,5 @@ return [
   'simulateur-lead' => 'lead.simulator',
   'atelier-lead'    => 'lead.workshop',
   'audit-lead'      => 'lead.audit',
+  'newsletter'      => App\Newsletter\NewsletterController::class,
 ];

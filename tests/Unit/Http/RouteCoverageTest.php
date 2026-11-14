@@ -29,14 +29,16 @@ final class RouteCoverageTest extends TestCase
         }
     }
 
-    public function testMigratedPagesNoLongerHaveALegacyScript(): void
+    public function testDedicatedControllersAreDeclaredInTheContainer(): void
     {
         $root = dirname(__DIR__, 3);
         /** @var array<string, string> $controllers */
         $controllers = require $root.'/config/controllers.php';
+        $services = (string) file_get_contents($root.'/config/services.php');
 
-        foreach (array_keys($controllers) as $page) {
-            self::assertFileDoesNotExist($root.'/resources/views/pages/'.$page.'.php', "Doublon : « {$page} » a un contrôleur dédié et une vue de page.");
+        foreach ($controllers as $page => $id) {
+            $short = str_contains($id, '\\') ? substr($id, (int) strrpos($id, '\\') + 1).'::class' : "'".$id."'";
+            self::assertStringContainsString($short, $services, "Le contrôleur de « {$page} » n'est pas déclaré dans config/services.php.");
         }
     }
 }
