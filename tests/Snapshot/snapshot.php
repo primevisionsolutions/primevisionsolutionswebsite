@@ -120,7 +120,11 @@ function snap_normalize(string $s): string
         '/PHPSESSID=[A-Za-z0-9,-]+/'                         => 'PHPSESSID=SID',
         '/pvs_auth=[A-Za-z0-9,-]+/'                          => 'pvs_auth=SID',
         '/(data-csrf=")[^"]*"/'                              => '$1TOKEN"',
-        '/\b(EST|AUD|CAND|PVS|STY|IA|MOB)-\d{8}-[A-Z0-9]{4,8}\b/' => '$1-YYYYMMDD-REF',
+        '/(EST|AUD|CAND|PVS|STY|IA|MOB)-\d{8}-[A-Z0-9]{4,8}\b/'   => '$1-YYYYMMDD-REF',
+        // Double authentification : clé secrète et QR code générés aléatoirement à chaque affichage.
+        '/secret=[A-Z2-7]{16,}/'                              => 'secret=TOTP',
+        '/(?:[A-Z2-7]{4} ){3,}[A-Z2-7]{4}/'                   => 'TOTP',
+        '/<svg[^>]*aria-label="QR code[^>]*>.*?<\/svg>/s'      => '<svg>QR</svg>',
         '/("next_csrf"\s*:\s*")[a-f0-9]+"/'                   => '$1TOKEN"',
         // Dates relatives au jour d'exécution (offres d'emploi) : neutralisées pour que la référence reste valable.
         '/("(?:datePosted|validThrough)"\s*:\s*")[^"]*"/'      => '$1DATE"',
