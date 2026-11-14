@@ -1,330 +1,321 @@
-STATUS 404
+STATUS 200
 content-type: text/html; charset=UTF-8
-x-frame-options: SAMEORIGIN
+cache-control: no-store, no-cache, must-revalidate
+x-robots-tag: noindex, nofollow
+x-frame-options: DENY
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 permissions-policy: camera=(), microphone=(), geolocation=(), payment=()
+set-cookie-names: pvs_auth
 
-<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cette page est introuvable (404) | Prime Vision Solutions</title>
-<meta name="description" content="Le lien suivi est peut-être ancien ou incomplet. Poursuivez votre visite vers nos pages principales :">
-<meta name="robots" content="noindex,follow">
-<meta property="og:locale" content="fr_FR">
-<meta property="og:site_name" content="Prime Vision Solutions">
-<meta property="og:title" content="Cette page est introuvable (404) | Prime Vision Solutions">
-<meta property="og:description" content="Le lien suivi est peut-être ancien ou incomplet. Poursuivez votre visite vers nos pages principales :">
-<meta property="og:image" content="https://primevisionsolutions.fr/assets/img/og-image.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Prime Vision Solutions : agence digitale pour TPE et PME — sites web, applications sur mesure et chatbots IA.">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Cette page est introuvable (404) | Prime Vision Solutions">
-<meta name="twitter:description" content="Le lien suivi est peut-être ancien ou incomplet. Poursuivez votre visite vers nos pages principales :">
-<meta name="twitter:image" content="https://primevisionsolutions.fr/assets/img/og-image.png">
-<meta name="twitter:image:alt" content="Prime Vision Solutions : agence digitale pour TPE et PME — sites web, applications sur mesure et chatbots IA.">
-<meta name="color-scheme" content="light dark">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="icon" href="/assets/img/icon-192.png" sizes="192x192" type="image/png">
-<link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#F3F6FC" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#050B1E" media="(prefers-color-scheme: dark)">
-<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/public-sans-latin-wght-normal.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2" crossorigin>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
+<title>Connexion · Administration</title>
 <link rel="stylesheet" href="/assets/css/fonts.css?v=V">
-<link rel="stylesheet" href="/assets/css/style.css?v=V">
-<link rel="stylesheet" href="/assets/css/footer.css?v=V">
-<link rel="stylesheet" href="/assets/css/newsletter.css?v=V">
-<script src="/assets/js/head-init.js?v=V"></script>
-</head>
-<body>
-<a class="skip" href="#main">Aller au contenu</a>
-<div class="topbar">
-  <div class="wrap topbar-in">
-        <ul class="tb-contact">
-                  <li class="tb-mail"><a class="tb-link" href="mailto:contact@primevisionsolutions.fr"><span class="tb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="sr">Adresse e-mail : </span><span>contact@primevisionsolutions.fr</span></a></li>
-          </ul>
-        <div class="tb-right">
-            <ul class="tb-social" aria-label="Réseaux sociaux">
-                <li><a class="tb-s tb-s-facebook" href="https://www.facebook.com/primevisionsolutions.fr" target="_blank" rel="noopener noreferrer" aria-label="Facebook (nouvel onglet)" title="Facebook"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.2C16.7 2.15 15.8 2 14.7 2 12.4 2 10.8 3.4 10.8 6v2.5H8V12h2.8v10H14V12h2.6l.4-3.5z"/></svg></a></li>
-                <li><a class="tb-s tb-s-instagram" href="https://www.instagram.com/prime_vision_solutions" target="_blank" rel="noopener noreferrer" aria-label="Instagram (nouvel onglet)" title="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.2"/></svg></a></li>
-                <li><a class="tb-s tb-s-linkedin" href="https://www.linkedin.com/company/prime-vision-solutions-france" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (nouvel onglet)" title="LinkedIn"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5.2 8.8H2.2V21h3zM3.7 3a1.8 1.8 0 100 3.6A1.8 1.8 0 003.7 3zM21.8 14.1c0-3.3-1.8-5.5-4.7-5.5-1.4 0-2.5.8-3 1.6V8.8h-3V21h3v-6.6c0-1.7.9-2.8 2.3-2.8 1.3 0 2 .9 2 2.8V21h3.4z"/></svg></a></li>
-              </ul>
-      <span class="tb-sep" aria-hidden="true"></span>
-                        <a class="tb-login" href="/admin" rel="nofollow">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span>Se connecter</span>
-      </a>
-          </div>
-  </div>
+<script nonce="NONCE">try{var __t=localStorage.getItem('pvs-admin-theme');document.documentElement.dataset.theme=__t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<style>:root{--bg:#F5F7FC;--surface:#fff;--surface2:#F8FAFE;--ink:#0B1530;--mut:#5F6B88;--line:#E4E9F4;--ac:#0B5CFF;--ac2:#00B8FF;--on:#fff;--soft:#EAF1FF;
+--danger:#B42318;--dsoft:#FDECEA;--ok:#0E7A4B;--osoft:#E4F6EC;--warn:#A15C07;--wsoft:#FEF1DC;--info:#0B5CFF;--isoft:#EAF1FF;
+--sh:0 1px 2px rgba(11,21,48,.04),0 10px 28px -16px rgba(11,21,48,.18);--r:16px;--side:268px;color-scheme:light}
+:root[data-theme=dark]{--bg:#070D1F;--surface:#0E1731;--surface2:#0B1329;--ink:#EEF2FC;--mut:#9DAACB;--line:#1E2B50;--ac:#5B9BFF;--ac2:#00B8FF;--on:#06122E;--soft:#12224C;
+--danger:#FF9A94;--dsoft:#3A1A20;--ok:#5EE1A0;--osoft:#0F2E24;--warn:#F6B25B;--wsoft:#3A2A10;--info:#8DB8FF;--isoft:#12224C;
+--sh:0 1px 2px rgba(0,0,0,.3),0 14px 34px -16px rgba(0,0,0,.7);color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--ac)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 55%,transparent);outline-offset:2px;border-radius:8px}
+h1,h2,h3{font-family:"Bricolage Grotesque","Public Sans",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.15;margin:0}
+.i{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Structure ---------- */
+.app{min-height:100vh}
+.mw{margin-left:var(--side);min-width:0;min-height:100vh;display:flex;flex-direction:column}
+.side{position:fixed;inset:0 auto 0 0;width:var(--side);z-index:60;display:flex;flex-direction:column;padding:1.1rem .85rem 1rem;overflow-y:auto;color:#B9C5E4;background:linear-gradient(185deg,#0A1638 0%,#050B1E 70%);border-right:1px solid #16224A;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.brand{display:flex;align-items:center;gap:.75rem;padding:.35rem .6rem 1.1rem;color:#fff;text-decoration:none}
+.brand img{height:34px;width:auto}
+.brand b{display:block;font:700 1.02rem/1.15 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+.brand small{display:block;color:#7F8EB8;font-size:.78rem;margin-top:.1rem}
+.gh{margin:1.15rem .75rem .35rem;font-size:.8rem;font-weight:600;color:#6F7FA8}
+.nl{position:relative;display:flex;align-items:center;gap:.75rem;width:100%;padding:.58rem .75rem;border-radius:11px;color:#C4CFEA;text-decoration:none;background:none;border:0;font:inherit;font-weight:500;text-align:left;cursor:pointer;transition:background .2s,color .2s}
+.nl:hover{background:rgba(255,255,255,.07);color:#fff}
+.nl.on{color:#fff;background:linear-gradient(90deg,rgba(11,92,255,.42),rgba(11,92,255,.12));box-shadow:inset 3px 0 0 #5B9BFF}
+.nl .i{color:#7FA8FF}.nl.on .i{color:#fff}
+.nl .bd{margin-left:auto;min-width:1.35rem;padding:.05rem .45rem;border-radius:99px;background:#E5484D;color:#fff;font-size:.74rem;font-weight:700;text-align:center}
+.side form{margin:0}
+.side .foot{margin-top:auto;padding-top:1rem;border-top:1px solid #16224A}
+.scrim{position:fixed;inset:0;z-index:55;background:rgba(3,7,20,.6);backdrop-filter:blur(2px)}
+
+.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:.7rem;padding:.7rem 2rem;background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.crumb{display:flex;align-items:center;gap:.5rem;color:var(--mut);font-size:.9rem;min-width:0}
+.crumb b{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb i{font-style:normal;opacity:.5}
+.sp{flex:1}
+.ib{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:border-color .2s,color .2s}
+.ib:hover{border-color:var(--ac);color:var(--ac)}
+#menu{display:none}
+.kbd-btn{display:inline-flex;align-items:center;gap:.6rem;height:40px;padding:0 .8rem 0 .9rem;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--mut);font:inherit;font-size:.9rem;cursor:pointer;min-width:15rem;transition:border-color .2s}
+.kbd-btn:hover{border-color:var(--ac)}
+.kbd-btn kbd{margin-left:auto;padding:.05rem .45rem;border-radius:6px;border:1px solid var(--line);background:var(--surface2);font:inherit;font-size:.78rem}
+#theme .sun{display:none}:root[data-theme=dark] #theme .sun{display:block}:root[data-theme=dark] #theme .moon{display:none}
+.vis{display:inline-flex;align-items:center;gap:.5rem;height:40px;padding:0 .95rem;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:.9rem;text-decoration:none;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.vis:hover{border-color:var(--ac);color:var(--ac)}
+.top form{margin:0;display:inline-flex}
+.vis.out-top:hover{border-color:var(--danger);color:var(--danger);background:var(--dsoft)}
+.usr-chip{display:inline-flex;align-items:center;gap:.55rem;height:40px;padding:0 .75rem 0 .38rem;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-size:.86rem;font-weight:600;max-width:14rem;transition:border-color .2s,color .2s}
+.usr-chip:hover{border-color:var(--ac);color:var(--ac)}
+.usr-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.usr-av{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font:700 .76rem/1 "Bricolage Grotesque",sans-serif;letter-spacing:.02em;flex:none}
+.side-usr{display:flex;align-items:center;gap:.65rem;padding:.55rem .65rem;margin-bottom:.35rem;border-radius:11px;background:rgba(255,255,255,.05);color:#fff;text-decoration:none;min-width:0}
+.side-usr:hover{background:rgba(255,255,255,.09);color:#fff}
+.side-usr div{min-width:0;flex:1}
+.side-usr b{display:block;font-size:.86rem;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-usr small{display:block;font-size:.75rem;color:#8CA0CE;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u-cell{display:flex;align-items:center;gap:.75rem}
+.u-cell .usr-av{width:36px;height:36px;font-size:.84rem}
+.u-cell b{display:block;color:var(--ink);font-weight:600}
+.u-cell small{display:block;font-size:.82rem;color:var(--mut)}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:4.6rem}
+.pw-tog{position:absolute;right:.45rem;top:50%;translate:0 -50%;border:1px solid var(--line);background:var(--surface2);color:var(--mut);border-radius:8px;padding:.22rem .55rem;font:600 .76rem/1.2 inherit;cursor:pointer}
+.pw-tog:hover{border-color:var(--ac);color:var(--ac)}
+
+main{width:100%;max-width:1260px;margin:0 auto;padding:1.9rem 2rem 2rem;flex:1}
+.ph{margin:0 0 1.5rem}
+.ph h1{font-size:clamp(1.55rem,2.6vw,2rem)}
+.ph p{margin:.35rem 0 0;color:var(--mut);max-width:60ch}
+.pf{padding:1rem 2rem 1.6rem;color:var(--mut);font-size:.85rem;text-align:center}
+
+/* ---------- Cartes, titres ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:1.4rem;margin-bottom:1.2rem;box-shadow:var(--sh);overflow-x:auto}
+.card>h2,.card>.ch{font-size:1.08rem;margin:0 0 .9rem}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.ch h2{font-size:1.08rem}.ch a{font-size:.88rem;font-weight:600;text-decoration:none}.ch a:hover{text-decoration:underline}
+small,.mut{color:var(--mut);font-weight:400}
+.mut{margin:0 0 .9rem}
+code{padding:.1rem .4rem;border-radius:6px;background:var(--soft);color:var(--ink);font-size:.88em}
+
+/* ---------- Boutons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.58rem 1.1rem;border:1px solid transparent;border-radius:11px;background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 62%,var(--ac2)));color:var(--on);font:inherit;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;box-shadow:0 10px 20px -12px var(--ac);transition:transform .2s,filter .2s,border-color .2s,color .2s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.btn:active{transform:none}
+.btn.alt{background:var(--surface);color:var(--ink);border-color:var(--line);box-shadow:none}
+.btn.alt:hover{border-color:var(--ac);color:var(--ac);filter:none}
+.btn.red{background:#C0262D;color:#fff;box-shadow:0 10px 20px -12px #C0262D}
+.btn.sm{padding:.3rem .75rem;font-size:.85rem;border-radius:9px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;filter:none}
+.btn .i{width:1.05rem;height:1.05rem}
+
+/* ---------- Tableaux ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:.92rem}
+th{padding:.7rem .95rem;text-align:left;font-size:.83rem;font-weight:600;color:var(--mut);background:var(--surface2);border-bottom:1px solid var(--line);white-space:nowrap}
+tr:first-child th:first-child{border-top-left-radius:10px}tr:first-child th:last-child{border-top-right-radius:10px}
+td{padding:.85rem .95rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}
+tr:last-child>td{border-bottom:0}
+tr:hover>td{background:var(--surface2)}
+td a{font-weight:600;text-decoration:none}td a:hover{text-decoration:underline}
+td .btn{text-decoration:none}
+td.bar{display:table-cell;margin:0;white-space:nowrap;text-align:right}
+td.bar form,td.bar>a{display:inline-block;margin-left:.3rem;vertical-align:middle}
+td form{display:inline}
+td details summary{cursor:pointer;color:var(--ac);font-weight:600;font-size:.86rem}
+td details[open] summary{margin-bottom:.4rem}
+td img.lg{display:block}
+.tsearch{position:relative;margin:0 0 .8rem;max-width:22rem}
+.tsearch .i{position:absolute;left:.8rem;top:50%;translate:0 -50%;color:var(--mut)}
+.tsearch input{padding-left:2.4rem}
+.empty-row td{padding:2rem;text-align:center;color:var(--mut)}
+
+/* ---------- Étiquettes d'état ---------- */
+.tag{display:inline-flex;align-items:center;gap:.4rem;padding:.14rem .7rem;border-radius:99px;font-size:.8rem;font-weight:600;white-space:nowrap;background:color-mix(in srgb,var(--mut) 14%,transparent);color:var(--mut)}
+.tag::before{content:"";width:.42rem;height:.42rem;border-radius:50%;background:currentColor}
+.t-ok{background:var(--osoft);color:var(--ok)}.t-warn{background:var(--wsoft);color:var(--warn)}.t-info{background:var(--isoft);color:var(--info)}.t-bad{background:var(--dsoft);color:var(--danger)}
+
+/* ---------- Formulaires ---------- */
+label{display:block;margin:1.05rem 0 .35rem;font-size:.9rem;font-weight:600}
+.card>label:first-child,.card>form>label:first-child,.row>div>label:first-child{margin-top:0}
+label:has(>input:not([type=checkbox]):not([type=radio]),>select,>textarea){margin-bottom:0}
+label>input:not([type=checkbox]):not([type=radio]),label>select,label>textarea{margin-top:.35rem}
+label>.ref-fr+input,label>.ref-fr+select,label>.ref-fr+textarea{margin-top:0}
+label small{font-size:.84rem}
+label:has(>input[type=checkbox]){display:flex;align-items:center;gap:.6rem;font-weight:500}
+input,select,textarea{width:100%;padding:.65rem .85rem;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font:inherit;transition:border-color .2s,box-shadow .2s,background .2s}
+input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--ac) 45%,var(--line))}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 18%,transparent)}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--mut) 70%,transparent)}
+input[readonly]{background:var(--surface2);color:var(--mut)}
+input[type=checkbox]{width:1.1rem;height:1.1rem;padding:0;margin:0;accent-color:var(--ac);flex:none}
+input[type=file]{padding:.5rem;background:var(--surface2);border-style:dashed;cursor:pointer}
+input[type=file]::file-selector-button{margin-right:.8rem;padding:.35rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+select{appearance:none;padding-right:2.4rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A96B4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center;background-size:1.1rem}
+textarea{resize:vertical;min-height:5.5rem;line-height:1.5}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.95rem 1.2rem;margin-top:1.05rem;align-items:end}
+.row:has(>.offer-box){align-items:stretch}
+.row>div{min-width:0}
+:is(.card,form,div)>.row:first-child,:is(h2,h3,h4,.mut,label)+.row,form>input[type=hidden]+.row,form>input[type=hidden]+input[type=hidden]+.row,form>input[type=hidden]+input[type=hidden]+input[type=hidden]+.row,form>input[type=hidden]+input[type=hidden]+input[type=hidden]+input[type=hidden]+.row{margin-top:0}
+.bar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:1.2rem}.bar form{margin:0;display:inline}
+form.card>.bar,form>.bar:last-child{padding-top:1.2rem;border-top:1px solid var(--line)}
+.cc{margin-top:.25rem;font-size:.8rem;color:var(--mut);text-align:right}
+.pv{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0 0}.pv img{max-height:84px;max-width:140px;border-radius:10px;border:1px solid var(--line)}
+.lg{max-height:42px;max-width:130px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px;vertical-align:middle}
+.thumb{max-width:240px;border-radius:12px;border:1px solid var(--line);display:block;margin:.5rem 0}
+h2+form,h2+.mut{margin-top:0}
+
+/* ---------- Éditeur ---------- */
+.tb{display:flex;gap:.3rem;flex-wrap:wrap;margin:.35rem 0;padding:.4rem;border:1px solid var(--line);border-bottom:0;border-radius:11px 11px 0 0;background:var(--surface2)}
+.tb button{padding:.3rem .65rem;border:1px solid transparent;background:none;border-radius:8px;color:var(--ink);cursor:pointer;font:inherit;font-size:.86rem;font-weight:500;transition:background .15s,border-color .15s}
+.tb button:hover{background:var(--surface);border-color:var(--line);color:var(--ac)}
+#ed{min-height:360px;border:1px solid var(--line);border-radius:0 0 11px 11px;padding:1rem 1.2rem;background:var(--surface);overflow:auto;line-height:1.7}
+#ed:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 18%,transparent)}
+#ed h2{font-size:1.4rem;margin:1rem 0 .4rem}#ed h3{font-size:1.15rem;margin:.9rem 0 .3rem}#ed img{max-width:100%;border-radius:8px}
+#ed blockquote{margin:1rem 0;padding:.4rem 1rem;border-left:3px solid var(--ac);color:var(--mut)}
+#src{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem;border-radius:0 0 11px 11px}
+
+/* ---------- Messages ---------- */
+.fl{display:flex;gap:.6rem;align-items:flex-start;padding:.8rem 1rem;border-radius:12px;margin:0 0 1rem;background:var(--osoft);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 30%,transparent);font-weight:500}
+.fl.err{background:var(--dsoft);color:var(--danger);border-color:color-mix(in srgb,var(--danger) 30%,transparent)}
+.toasts{position:fixed;top:1rem;right:1rem;z-index:120;display:grid;gap:.6rem;width:min(26rem,calc(100vw - 2rem))}
+.toast{display:flex;align-items:flex-start;gap:.7rem;padding:.85rem .9rem .85rem 1rem;border-radius:14px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--ok);box-shadow:var(--sh),0 24px 44px -22px rgba(0,0,0,.4);animation:tin .4s cubic-bezier(.2,.7,.2,1)}
+.toast.err{border-left-color:#E5484D}.toast .i{margin-top:.15rem;color:var(--ok)}.toast.err .i{color:#E5484D}
+.toast p{margin:0;flex:1;font-weight:500}.toast button{border:0;background:none;color:var(--mut);cursor:pointer;font-size:1.3rem;line-height:1;padding:0 .2rem}
+.toast.out{opacity:0;transform:translateX(12px);transition:opacity .4s,transform .4s}
+@keyframes tin{from{opacity:0;transform:translateY(-10px)}}
+
+/* ---------- Tableau de bord ---------- */
+.hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;margin-bottom:1.2rem;padding:1.7rem 1.9rem;border-radius:20px;color:#fff;background:radial-gradient(60% 140% at 100% 0%,rgba(0,184,255,.35),transparent 60%),linear-gradient(135deg,#0B5CFF,#102A74 55%,#050B1E)}
+.hero h2{font-size:clamp(1.4rem,2.4vw,1.85rem);color:#fff}
+.hero p{margin:.4rem 0 0;color:#CFDBFF;max-width:46ch}
+.hero .bar{margin:0}
+.hero .btn{background:#fff;color:#0A2A7A;box-shadow:none}.hero .btn.alt{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-bottom:1.2rem}
+.stats .card{margin:0;padding:1.1rem 1.2rem;color:var(--mut)}
+.stats .card b{display:block;font:700 1.9rem/1.1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;color:var(--ink)}
+a.kpi{display:grid;grid-template-columns:auto 1fr;column-gap:.9rem;align-items:center;text-decoration:none;color:var(--mut);transition:transform .25s,border-color .25s}
+a.kpi:hover{transform:translateY(-3px);border-color:var(--ac)}
+.kpi-ic{grid-row:span 2;display:grid;place-items:center;width:2.8rem;height:2.8rem;border-radius:13px;background:var(--soft);color:var(--ac)}
+.kpi-ic .i{width:1.3rem;height:1.3rem}
+a.kpi small{font-size:.86rem}
+.kpi.hot{border-color:color-mix(in srgb,#E5484D 55%,var(--line))}.kpi.hot .kpi-ic{background:var(--dsoft);color:#E5484D}
+.g2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1.2rem;align-items:start}
+.g2>div>.card:last-child{margin-bottom:0}
+.spark{display:flex;align-items:flex-end;gap:.5rem;height:7rem;margin:.4rem 0 .5rem}
+.spark i{flex:1;min-height:4px;border-radius:7px 7px 3px 3px;background:color-mix(in srgb,var(--ac) 28%,transparent);transition:background .2s}
+.spark i:last-child{background:linear-gradient(180deg,var(--ac),var(--ac2))}
+.spark i:hover{background:var(--ac)}
+.sparkl{display:flex;justify-content:space-between;color:var(--mut);font-size:.8rem}
+.big{display:flex;align-items:baseline;gap:.6rem;margin:0 0 .3rem}.big b{font:700 2.2rem/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em}.big span{color:var(--mut);font-size:.9rem}
+.pipe{display:grid;gap:.75rem;margin:0;padding:0;list-style:none}
+.pipe li{display:grid;grid-template-columns:7.5rem 1fr 2rem;align-items:center;gap:.7rem;font-size:.9rem}
+.pipe span.l{color:var(--ink);font-weight:500}.pipe b{text-align:right}
+.pipe .tr{height:8px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
+.pipe .tr i{display:block;height:100%;border-radius:8px;background:var(--ac)}
+.pipe .w i{background:#E8A33D}.pipe .g i{background:#1DB76F}.pipe .b i{background:#E5484D}
+.hl{display:grid;gap:.2rem;margin:0;padding:0;list-style:none}
+.hl li{display:flex;gap:.75rem;align-items:flex-start;padding:.6rem .1rem;border-bottom:1px solid var(--line)}.hl li:last-child{border-bottom:0}
+.hl .i{margin-top:.2rem}.hl .ok .i{color:var(--ok)}.hl .wn .i{color:var(--warn)}.hl .er .i{color:var(--danger)}
+.hl b{display:block;font-weight:600}.hl span{color:var(--mut);font-size:.88rem}
+.ql{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.ql a{display:flex;align-items:center;gap:.6rem;padding:.7rem .8rem;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:600;font-size:.9rem;text-decoration:none;transition:border-color .2s,color .2s}
+.ql a:hover{border-color:var(--ac);color:var(--ac)}.ql .i{color:var(--ac)}
+.seg{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}
+.seg a{display:inline-flex;gap:.45rem;align-items:center;padding:.4rem .9rem;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:.88rem;font-weight:600;text-decoration:none;transition:border-color .2s}
+.seg a:hover{border-color:var(--ac)}.seg a.on{background:var(--ac);border-color:var(--ac);color:var(--on)}.seg b{font-weight:600;opacity:.65}
+.dd{max-width:42rem}.dd .msg{margin:.2rem 0 .8rem;padding:.8rem 1rem;border-radius:12px;background:var(--surface2);border:1px solid var(--line);white-space:normal;line-height:1.6}
+.dd form{display:grid;gap:.5rem;margin-top:.4rem}.dd label{margin:.4rem 0 .2rem}
+.pre{color:var(--mut);font-size:.88rem;max-width:34rem;white-space:normal}
+
+/* ---------- Connexion ---------- */
+body.l{display:grid;place-items:center;min-height:100vh;padding:1.5rem;background:radial-gradient(60rem 30rem at 15% -10%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 60%),radial-gradient(50rem 30rem at 100% 110%,color-mix(in srgb,var(--ac2) 18%,transparent),transparent 60%),var(--bg)}
+.login{width:min(26rem,100%);padding:0;margin:0;max-width:26rem}
+.lb{display:grid;justify-items:center;gap:.5rem;margin-bottom:1.4rem;text-align:center}.lb img{height:52px;width:auto}.lb b{font:700 1.2rem "Bricolage Grotesque",sans-serif}.lb small{font-size:.9rem}
+.login h1{font-size:1.25rem;margin:0 0 1rem;text-align:center}
+.login .card{padding:1.7rem;box-shadow:var(--sh),0 40px 80px -40px rgba(11,92,255,.5)}
+.login .btn{width:100%}.login form>.bar{display:block;border:0;padding:0}
+
+/* ---------- Palette de commandes ---------- */
+.pal{margin:12vh auto 0;width:min(34rem,calc(100vw - 2rem));padding:0;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 40px 90px -30px rgba(0,0,0,.6)}
+.pal::backdrop{background:rgba(3,7,20,.55);backdrop-filter:blur(3px)}
+.pal input{border:0;border-bottom:1px solid var(--line);border-radius:18px 18px 0 0;padding:1rem 1.2rem;font-size:1rem}.pal input:focus{box-shadow:none}
+.pal ul{list-style:none;margin:0;padding:.4rem;max-height:20rem;overflow:auto}
+.pal li a{display:flex;align-items:center;gap:.7rem;padding:.65rem .8rem;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500}
+.pal li a:hover,.pal li a.sel{background:var(--soft);color:var(--ac)}.pal li small{margin-left:auto}
+.pal p{margin:0;padding:1.2rem;text-align:center;color:var(--mut)}
+
+/* ---------- Adaptatif ---------- */
+@media(max-width:1180px){.g2{grid-template-columns:1fr}.kbd-btn{min-width:0}.kbd-btn span,.kbd-btn kbd{display:none}.kbd-btn{width:40px;padding:0;justify-content:center}.usr-chip span{display:none}.usr-chip{padding:0 .35rem}}
+@media(max-width:900px){
+  .mw{margin-left:0}.side{transform:translateX(-100%)}.side.open{transform:none;box-shadow:0 0 60px rgba(0,0,0,.5)}
+  #menu{display:inline-grid}.top{padding:.6rem 1rem}main{padding:1.3rem 1rem 1.5rem}.vis span{display:none}.vis{width:40px;padding:0;justify-content:center}
+}
+@media(max-width:700px){.row{grid-template-columns:1fr}.ql{grid-template-columns:1fr}.pipe li{grid-template-columns:6rem 1fr 1.6rem}.hero{padding:1.3rem}.card{padding:1.1rem}}
+/* ---------- Onglets multilingues & Éditeur des textes du site ---------- */
+.lang-tabs{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;padding:.65rem .8rem;margin:0 0 1.1rem;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
+.lang-tab{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .85rem;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--mut);font-size:.86rem;font-weight:600;text-decoration:none;transition:all .16s ease}
+.lang-tab:hover{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.lang-tab.on{background:var(--surface);color:var(--ac);border-color:var(--ac);box-shadow:0 2px 10px -4px rgba(11,92,255,.25)}
+.lang-tab .ldot{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.lang-tab .ldot.ok{background:var(--ok)}
+.lang-tabs .lang-manage{margin-left:auto;font-size:.8rem;color:var(--mut);text-decoration:none;display:inline-flex;align-items:center;gap:.3rem;padding:.35rem .6rem;border-radius:8px}
+.lang-tabs .lang-manage:hover{color:var(--ac);background:var(--soft)}
+.sec-pills{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}
+.sec-pill{display:inline-flex;align-items:center;gap:.4rem;padding:.48rem .85rem;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--mut);font-size:.83rem;font-weight:600;text-decoration:none;transition:all .15s}
+.sec-pill:hover{border-color:var(--ac);color:var(--ink)}
+.sec-pill.on{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.ref-fr{display:block;margin:.22rem 0 .55rem;padding:.35rem .6rem;border-left:2px solid var(--ac);background:var(--surface2);border-radius:0 8px 8px 0;font-size:.79rem;color:var(--mut)}
+.txt-grp{padding:1.1rem;border-radius:12px;border:1px solid var(--line);background:var(--surface2);margin:0 0 1rem}
+.txt-grp h3{margin:0 0 .85rem;font-size:.98rem;color:var(--ink)}
+.offer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.85rem;margin-top:.75rem}
+.offer-box{padding:.9rem;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.offer-box h4{margin:0 0 .6rem;font-size:.9rem;display:flex;align-items:center;justify-content:space-between;gap:.4rem}</style></head><body class="l">
+<main class="login"><div class="lb"><img src="/assets/img/logo-mark.png" alt=""><b>Prime Vision Solutions</b><small>Espace d’administration</small></div>
+<div class="ph"><h1>Connexion</h1></div>
+<div class="card">
+  <h2>Base de données requise</h2>
+  <p class="mut" style="margin-top:.5rem">Les comptes utilisateurs sont enregistrés dans la base MySQL (table <code>admin_users</code>). Configurez la connexion dans <code>config/app.local.php</code> à partir de <code>config/app.example.php</code> pour activer la connexion.</p>
+  <p style="text-align:center;margin:1rem 0 0"><a href="/">← Retour au site</a></p>
 </div>
-<header class="top"><div class="wrap bar">
-  <a class="brand" href="/" aria-label="Prime Vision Solutions"><picture class="pic-c"><source srcset="/assets/img/logo-mark-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp"><source srcset="/assets/img/logo-mark-dark.png" media="(prefers-color-scheme: dark)"><source srcset="/assets/img/logo-mark.webp" type="image/webp"><img src="/assets/img/logo-mark.png" alt="" width="556" height="368" decoding="async" fetchpriority="high"></picture><span>Prime Vision Solutions</span></a>
-  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-ico" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></button>
-    <nav id="nav" aria-label="Navigation">
-          <a class="nav-l" href="/">Accueil</a>
-          <a class="nav-l" href="/about">À propos</a>
-          <div class="nav-item has-sub">
-        <a class="nav-l" href="/services">Services</a>
-        <button type="button" class="sub-btn" aria-expanded="false" aria-controls="sub-services"><span class="sr">Services</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
-        <ul class="sub" id="sub-services">
-                    <li><a href="/creation-site-web"><span class="sub-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span>Sites web</span></a></li>
-                    <li><a href="/application-sur-mesure"><span class="sub-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span>Applications sur mesure</span></a></li>
-                    <li><a href="/creation-boutique-en-ligne"><span class="sub-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h3l2 11h10l2-8H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg></span><span>Boutiques en ligne</span></a></li>
-                    <li><a href="/developpement-application-mobile-ios-android"><span class="sub-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M12 18.5h.01"/></svg></span><span>Applications mobiles iOS &amp; Android</span></a></li>
-                    <li><a href="/chatbot-ia-et-automatisation"><span class="sub-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></span><span>Assistants IA et automatisation</span></a></li>
-                    <li><a href="/analyse-ingenierie-donnees-data-science"><span class="sub-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12v7c0 1.66 3.58 3 8 3s8-1.34 8-3v-7"/></svg></span><span>Data Science &amp; Ingénierie des données</span></a></li>
-                    <li><a href="/design-ui-ux"><span class="sub-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span>Design d’interface</span></a></li>
-                    <li><a href="/maintenance-site-web"><span class="sub-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span>Maintenance et évolution</span></a></li>
-                  </ul>
-      </div>
-          <a class="nav-l" href="/realisations">Réalisations</a>
-          <a class="nav-l" href="/tarifs">Tarifs</a>
-          <a class="nav-l" href="/blog">Blog</a>
-          <a class="nav-l" href="/carrieres">Carrières</a>
-        <a class="btn hdr-cta" href="/contact"><span>Demander un devis</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-  </nav>
-</div></header>
-<main id="main"><section class="band dark center" style="padding-bottom:4rem"><span class="orb o1" data-par="-.08"></span><span class="orb o2" data-par=".06"></span>
-  <div class="wrap" style="position:relative">
-    <p class="rz-kicker" data-r style="justify-content:center">Erreur 404</p>
-    <h1 class="post-h1" data-r style="--i:1">Cette page est introuvable</h1>
-    <p class="lead" data-r style="--i:2">Le lien suivi est peut-être ancien ou incomplet. Poursuivez votre visite vers nos pages principales :</p>
-    <div class="actions" data-r style="--i:3">
-      <a class="btn" href="/">Retour à l’accueil</a>
-      <a class="btn alt" href="/services">Services</a>
-      <a class="btn alt" href="/tarifs">Tarifs</a>
-      <a class="btn alt" href="/realisations">Réalisations</a>
-      <a class="btn alt" href="/contact">Demander un devis</a>
-    </div>
-  </div>
-</section>
-</main>
-<footer class="ft">
-    <div class="wrap ft-news">
-    <div class="ft-news-in">
-      <div class="ft-news-t">
-        <h2 class="nl-h" id="fh-news">Restez informé</h2>
-        <p>Conseils web, e-commerce, automatisation et IA pour votre entreprise : un ou deux e-mails par mois, sans spam.</p>
-      </div>
-      <form class="nl-form" method="post" action="/newsletter" data-nl novalidate data-err-mail="Indiquez une adresse e-mail valide, par exemple nom@entreprise.fr." data-err-consent="Cochez la case pour confirmer votre accord." data-sending="Envoi en cours…" data-err-gen="Une erreur est survenue. Réessayez." data-err-net="Impossible d’envoyer la demande. Vérifiez votre connexion."><input type="hidden" name="t" value="TOKEN"><input type="hidden" name="src" value="footer"><div class="nl-row"><label class="sr" for="nl-e-footer">Adresse e-mail</label><input id="nl-e-footer" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="Votre adresse e-mail professionnelle" required><button class="btn nl-btn" type="submit">S’inscrire</button></div><label class="nl-consent"><input type="checkbox" name="consent" value="1" required><span>J’accepte de recevoir la newsletter de Prime Vision Solutions. Je peux me désinscrire à tout moment. <a href="/confidentialite#newsletter">Politique de confidentialité</a></span></label><div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div><p class="nl-status" role="status" aria-live="polite"></p></form>    </div>
-  </div>
-    <div class="wrap ft-grid">
-    <div class="ft-brand">
-      <a class="ft-logo" href="/" aria-label="Prime Vision Solutions"><picture class="pic-c"><source srcset="/assets/img/logo-full.webp" type="image/webp"><img src="/assets/img/logo-full.png" alt="Prime Vision Solutions" width="900" height="495" loading="lazy" decoding="async"></picture></a>
-      <p>Création de sites internet, applications web &amp; mobiles (iOS/Android), Data Science &amp; BI, boutiques en ligne, chatbots IA et maintenance pour les TPE et PME.</p>
-            <ul class="ft-social" aria-label="Réseaux sociaux">
-                <li><a class="ft-s ft-s-facebook" href="https://www.facebook.com/primevisionsolutions.fr" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.2C16.7 2.15 15.8 2 14.7 2 12.4 2 10.8 3.4 10.8 6v2.5H8V12h2.8v10H14V12h2.6l.4-3.5z"/></svg></a></li>
-                <li><a class="ft-s ft-s-instagram" href="https://www.instagram.com/prime_vision_solutions" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.2"/></svg></a></li>
-                <li><a class="ft-s ft-s-linkedin" href="https://www.linkedin.com/company/prime-vision-solutions-france" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5.2 8.8H2.2V21h3zM3.7 3a1.8 1.8 0 100 3.6A1.8 1.8 0 003.7 3zM21.8 14.1c0-3.3-1.8-5.5-4.7-5.5-1.4 0-2.5.8-3 1.6V8.8h-3V21h3v-6.6c0-1.7.9-2.8 2.3-2.8 1.3 0 2 .9 2 2.8V21h3.4z"/></svg></a></li>
-              </ul>
-          </div>
-
-    <nav class="ft-col ft-nav" aria-labelledby="fh-nav">
-      <h2 class="ft-h" id="fh-nav">Navigation</h2>
-      <ul class="ft-list">
-        <li><a href="/">Accueil</a></li>
-        <li><a href="/services">Services</a></li>
-        <li><a href="/tarifs">Tarifs</a></li>
-        <li><a href="/simulateur">Simulateur de budget</a></li>
-        <li><a href="/audit-gratuit">Audit gratuit de site</a></li>
-        <li><a href="/demo-ia">Démo Chatbot Métier</a></li>
-        <li><a href="/configurateur-style">Configurateur de Style</a></li>
-        <li><a href="/simulateur-mobile">Simulateur d’App Mobile</a></li>
-        <li><a href="/realisations">Réalisations</a></li>
-        <li><a href="/blog">Blog</a></li>
-        <li><a href="/about">À propos</a></li>
-        <li><a href="/contact">Contact</a></li>
-        <li><a href="/admin" rel="nofollow">Se connecter</a></li>
-      </ul>
-    </nav>
-
-        <nav class="ft-col ft-svc" aria-labelledby="fh-svc">
-      <h2 class="ft-h" id="fh-svc">Services</h2>
-      <ul class="ft-list">
-        <li><a href="/creation-site-web">Sites web</a></li><li><a href="/application-sur-mesure">Applications sur mesure</a></li><li><a href="/creation-boutique-en-ligne">Boutiques en ligne</a></li><li><a href="/developpement-application-mobile-ios-android">Applications mobiles iOS &amp; Android</a></li><li><a href="/chatbot-ia-et-automatisation">Assistants IA et automatisation</a></li><li><a href="/analyse-ingenierie-donnees-data-science">Data Science &amp; Ingénierie des données</a></li><li><a href="/design-ui-ux">Design d’interface</a></li><li><a href="/maintenance-site-web">Maintenance et évolution</a></li>      </ul>
-    </nav>
-    
-    <div class="ft-col ft-contact" aria-labelledby="fh-contact">
-      <h2 class="ft-h" id="fh-contact">Contact</h2>
-      <address>
-        <a class="ft-line" href="https://www.google.com/maps/search/?api=1&amp;query=25+rue+de+Ponthieu%2C+75008+Paris%2C+France" target="_blank" rel="noopener noreferrer">
-          <span class="ft-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 21s7-6.1 7-11.5A7 7 0 005 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
-          <span class="ft-txt">25 rue de Ponthieu<br>75008 Paris, France</span>
-        </a>
-        <a class="ft-line" href="mailto:contact@primevisionsolutions.fr">
-          <span class="ft-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
-          <span class="ft-txt"><span class="sr">Adresse e-mail : </span>contact@primevisionsolutions.fr</span>
-        </a>
-              </address>
-      <a class="ft-cta" href="/contact"><span>Demander un devis</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    </div>
-  </div>
-
-  <div class="ft-bar">
-    <div class="wrap ft-bar-in">
-      <p>© 2026 Prime Vision Solutions. Tous droits réservés.</p>
-      <nav class="ft-legal" aria-label="Informations légales"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Politique de confidentialité</a><button type="button" class="ft-link" data-cookie-settings>Informations cookies</button></nav>
-      <a class="ft-top" href="#main" aria-label="Haut de page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
-    </div>
-  </div>
-</footer>
-<div class="pvs-fab-dock" data-sim-fab role="region" aria-label="Outils interactifs gratuits">
-    <a class="pvs-sim-fab pvs-sim-fab--audit" href="/audit-gratuit" aria-label="Audit gratuit de site">
-    <span class="pvs-sim-fab-rim" aria-hidden="true"></span>
-    <span class="pvs-sim-fab-ic" aria-hidden="true">
-      <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M21 12h-3M12 21v-3M3 12h3"/></svg>
-    </span>
-    <span class="pvs-sim-fab-txt">
-      <strong>Audit gratuit de site</strong>
-      <small>Score /100, SEO &amp; PDF</small>
-    </span>
-    <span class="pvs-sim-fab-arr" aria-hidden="true">
-      <svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-    </span>
-  </a>
-      <a class="pvs-sim-fab pvs-sim-fab--sim" href="/simulateur" aria-label="Simuler mon budget">
-    <span class="pvs-sim-fab-rim" aria-hidden="true"></span>
-    <span class="pvs-sim-fab-ic" aria-hidden="true">
-      <svg viewBox="0 0 24 24" focusable="false"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>
-    </span>
-    <span class="pvs-sim-fab-txt">
-      <strong>Simuler mon budget</strong>
-      <small>Temps réel &amp; PDF gratuit</small>
-    </span>
-    <span class="pvs-sim-fab-arr" aria-hidden="true">
-      <svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-    </span>
-  </a>
-  </div>
-<aside class="pvs-chat" id="pvs-chat" data-pvs-chatbot data-endpoint="/chatbot-lead" data-csrf="TOKEN" aria-label="Assistant Prime Vision Solutions">
-  <div class="pvs-chat-teaser" data-chat-teaser hidden>
-    <button type="button" class="pvs-chat-teaser-body" data-chat-teaser-open>
-      <span class="pvs-chat-teaser-dot" aria-hidden="true"></span>
-      <span><strong>Assistant IA &amp; Guidé</strong> · Tarifs, délais, conseils</span>
-    </button>
-    <button type="button" class="pvs-chat-teaser-dismiss" data-chat-teaser-close aria-label="Masquer l’aperçu">×</button>
-  </div>
-
-  <button type="button" class="pvs-chat-toggle" data-chat-toggle aria-expanded="false" aria-controls="pvs-chat-panel" aria-label="Ouvrir l’assistant Prime Vision Solutions">
-    <span class="pvs-chat-aura" aria-hidden="true"></span>
-    <picture class="pic-c"><source srcset="/assets/img/logo-mark.webp" type="image/webp"><img src="/assets/img/logo-mark.png" alt="" width="556" height="368" decoding="async" class="pvs-chat-launcher-logo"></picture>
-    <span class="pvs-chat-toggle-close-ico" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </span>
-    <span class="pvs-chat-notice" data-chat-notice aria-label="1 nouveau message">1</span>
-    <span class="pvs-chat-online" aria-hidden="true"></span>
-  </button>
-
-  <section class="pvs-chat-panel" id="pvs-chat-panel" data-chat-panel hidden aria-label="Conversation avec l’assistant Prime Vision Solutions">
-    <header class="pvs-chat-head">
-      <div class="pvs-chat-avatar-wrap">
-        <picture class="pic-c"><source srcset="/assets/img/logo-mark.webp" type="image/webp"><img src="/assets/img/logo-mark.png" alt="" width="556" height="368" loading="lazy" decoding="async" class="pvs-chat-avatar"></picture>
-        <span class="pvs-chat-avatar-status" aria-hidden="true"></span>
-      </div>
-      <div class="pvs-chat-heading">
-        <div class="pvs-chat-title-row">
-          <strong>Prime Vision Solutions</strong>
-          <span class="pvs-chat-ai-pill">IA + Guidé</span>
-        </div>
-        <small>Réponses instantanées · Offres, tarifs &amp; conseils</small>
-      </div>
-      <div class="pvs-chat-head-btns">
-        <button type="button" class="pvs-chat-icon-btn pvs-chat-reset" data-chat-reset title="Recommencer la discussion" aria-label="Recommencer la discussion">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-        </button>
-        <button type="button" class="pvs-chat-icon-btn pvs-chat-close" data-chat-close title="Fermer" aria-label="Fermer l’assistant">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-      </div>
-    </header>
-
-    <div class="pvs-chat-messages" id="pvs-chat-messages" data-chat-messages aria-live="polite" aria-relevant="additions text"></div>
-    <div class="pvs-chat-actions" id="pvs-chat-actions" data-chat-actions role="group" aria-label="Suggestions rapides"></div>
-
-    <form class="pvs-chat-lead" id="pvs-chat-lead" data-chat-form hidden novalidate>
-      <div class="pvs-chat-lead-top">
-        <strong data-chat-form-title>Être rappelé par un expert</strong>
-        <button type="button" class="pvs-chat-lead-back" data-chat-form-cancel>← Discussion</button>
-      </div>
-      <p class="pvs-chat-form-intro" data-chat-form-intro>Laissez vos coordonnées : réponse sous 24 h ouvrées, sans engagement.</p>
-      <input type="hidden" name="service" value="" data-chat-service-input>
-      <label class="pvs-chat-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-      <div class="pvs-chat-lead-grid">
-        <label>Nom complet *
-          <input type="text" name="name" required maxlength="190" autocomplete="name" placeholder="Ex. Claire Martin">
-        </label>
-        <label>Téléphone *
-          <input type="tel" name="phone" required maxlength="50" autocomplete="tel" placeholder="Ex. 06 12 34 56 78">
-        </label>
-      </div>
-      <label>Adresse e-mail *
-        <input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="vous@entreprise.fr">
-      </label>
-      <label class="pvs-chat-consent">
-        <input type="checkbox" name="consent" value="1" required>
-        <span>J’accepte d’être recontacté au sujet de ma demande (<a href="/confidentialite" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a>).</span>
-      </label>
-      <button type="submit" class="pvs-chat-submit" data-chat-submit>
-        <span>Demander mon rappel gratuit</span>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </button>
-      <p class="pvs-chat-form-status" id="pvs-chat-form-status" data-chat-status role="status" aria-live="polite"></p>
-    </form>
-
-    <form class="pvs-chat-composer" data-chat-composer novalidate>
-      <label class="sr-only" for="pvs-chat-q">Posez votre question (tarifs, délais, SEO…)</label>
-      <input
-        id="pvs-chat-q"
-        type="text"
-        class="pvs-chat-input"
-        data-chat-input
-        maxlength="400"
-        autocomplete="off"
-        placeholder="Posez votre question (tarifs, délais, SEO…)"
-      >
-      <button type="submit" class="pvs-chat-send" data-chat-send aria-label="Envoyer ma question">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-      </button>
-    </form>
-
-    <footer class="pvs-chat-foot">
-      <span class="pvs-chat-foot-spark" aria-hidden="true">✦</span>
-      Assistant hybride Prime Vision · Gratuit &amp; ancré sur nos offres    </footer>
-  </section>
-  <script type="application/json" data-chat-catalog>{"web":{"code":"web","name":"Sites web","short":"Un site qui présente votre activité et déclenche des demandes de contact.","features":["Design sur mesure, pensé pour le mobile","Textes rédigés avec vous","Référencement de base (SEO)","Formulaire de contact et statistiques"],"delay":"1 à 2 semaines","slug":"/creation-site-web","offers":[{"name":"Essentiel","price":"790 € HT","delay":"1 à 2 semaines","desc":"Site d’une page, adapté au mobile · Formulaire de contact · Mise en ligne et nom de domaine"},{"name":"Professionnel","price":"1 490 € HT","delay":"3 à 4 semaines","desc":"Jusqu’à 6 pages sur mesure · Rédaction accompagnée et SEO de base · Statistiques de visites"},{"name":"Sur mesure","price":"2 900 € HT","delay":"5 à 8 semaines","desc":"Fonctionnalités spécifiques · Blog ou espace client · Optimisation avancée des performances"}]},"app":{"code":"app","name":"Applications sur mesure","short":"Un outil à votre image pour remplacer tableurs et tâches manuelles.","features":["Applications métiers et espaces clients","Tableaux de bord","Comptes et droits d’accès","Connexion à vos outils existants"],"delay":"3 à 5 semaines","slug":"/application-sur-mesure","offers":[{"name":"Prototype","price":"2 900 € HT","delay":"3 à 5 semaines","desc":"Cadrage et maquettes cliquables · Premier module fonctionnel · Code source livré"},{"name":"Application","price":"7 900 € HT","delay":"2 à 4 mois","desc":"Application complète · Comptes et droits utilisateurs · Tableau de bord"},{"name":"Plateforme","price":"14 900 € HT","delay":"4 à 6 mois","desc":"Architecture évolutive · Intégrations avec vos outils · Formation de vos équipes"}]},"shop":{"code":"shop","name":"Boutiques en ligne","short":"Un parcours d’achat simple, du catalogue au paiement.","features":["Catalogue et fiches produits","Paiement en ligne sécurisé","Livraisons et codes promo","Gestion des commandes"],"delay":"3 à 4 semaines","slug":"/creation-boutique-en-ligne","offers":[{"name":"Démarrage","price":"1 900 € HT","delay":"3 à 4 semaines","desc":"Jusqu’à 50 produits · Paiement en ligne sécurisé · Gestion des commandes"},{"name":"Complète","price":"3 900 € HT","delay":"5 à 7 semaines","desc":"Catalogue illimité · Livraisons et codes promo · E-mails de commande"},{"name":"Avancée","price":"6 900 € HT","delay":"8 à 12 semaines","desc":"Connexion à votre logiciel de gestion · Parcours de commande sur mesure · Suivi des performances"}]},"mobile":{"code":"mobile","name":"Applications mobiles iOS \u0026 Android","short":"Des applications mobiles fluides (iOS, Android et cross-plateforme) publiées sur les stores.","features":["Développement iOS, Android \u0026 cross-plateforme","Notifications push et mode hors-ligne","API sécurisée et espace d’administration","Publication App Store \u0026 Google Play accompagnée"],"delay":"4 à 6 semaines","slug":"/developpement-application-mobile-ios-android","offers":[{"name":"MVP Cross-plateforme","price":"3 900 € HT","delay":"4 à 6 semaines","desc":"Socle unique iOS \u0026 Android (Flutter / React Native) · Jusqu’à 8 écrans clés, comptes et authentification · Accompagnement publication App Store \u0026 Google Play"},{"name":"Application Complète","price":"7 900 € HT","delay":"2 à 3 mois","desc":"Parcours iOS \u0026 Android complet, push \u0026 mode hors-ligne · API métier sécurisée et back-office d’administration · Caméra, géolocalisation, QR code ou paiement mobile"},{"name":"Écosystème Natif / Avancé","price":"14 900 € HT","delay":"3 à 5 mois","desc":"Architecture haute performance (Swift/Kotlin ou hybride) · Synchronisation temps réel, ERP/CRM, IoT ou IA embarquée · Tests automatisés et accompagnement post-lancement"}]},"ai":{"code":"ai","name":"Assistants IA et automatisation","short":"Des assistants qui répondent à vos clients et des tâches qui se font toutes seules.","features":["Chatbot pour votre site","Assistant connecté à vos documents","Automatisation de tâches répétitives","Transmission à un humain si besoin"],"delay":"1 à 2 semaines","slug":"/chatbot-ia-et-automatisation","offers":[{"name":"Chatbot","price":"990 € HT","delay":"1 à 2 semaines","desc":"Réponses à vos questions fréquentes · Intégré à votre site · Historique des conversations"},{"name":"Assistant connecté","price":"2 490 € HT","delay":"3 à 5 semaines","desc":"Connecté à vos documents et outils · Prise de rendez-vous et demandes de devis · Passage de relais à un humain"},{"name":"Automatisation","price":"1 500 € HT","delay":"2 à 6 semaines","desc":"Tâches répétitives automatisées · Connexion entre vos logiciels · Suivi et alertes"}]},"data":{"code":"data","name":"Data Science \u0026 Ingénierie des données","short":"Analyse, intégration multi-sources, pipelines de données et modèles prédictifs pour piloter votre activité.","features":["Tableaux de bord décisionnels (BI) temps réel","Intégration \u0026 pipelines de données (ETL / API)","Entrepôt de données centralisé et gouvernance","Data Science, prévisions et Machine Learning"],"delay":"2 à 3 semaines","slug":"/analyse-ingenierie-donnees-data-science","offers":[{"name":"Audit Data \u0026 BI","price":"1 900 € HT","delay":"2 à 3 semaines","desc":"Audit, nettoyage et structuration de vos données · Connexion de 1 à 3 sources (CRM, ERP, e-commerce) · Tableau de bord décisionnel interactif (KPIs temps réel)"},{"name":"Ingénierie \u0026 ETL","price":"4 500 € HT","delay":"4 à 6 semaines","desc":"Pipelines ETL automatisés et réconciliation multi-sources · Entrepôt de données centralisé (Data Warehouse SQL/Cloud) · Contrôle qualité, conformité RGPD et alertes d’anomalies"},{"name":"Data Science \u0026 IA","price":"8 900 € HT","delay":"6 à 10 semaines","desc":"Modèles prédictifs sur mesure (ventes, stocks, scoring) · Mise en production API connectée à vos outils métiers · Documentation complète et transfert de compétences"}]},"ux":{"code":"ux","name":"Design d’interface","short":"Des écrans clairs, validés sur maquette avant d’écrire une ligne de code.","features":["Audit de votre existant","Maquettes et prototypes cliquables","Charte graphique digitale","Bibliothèque de composants"],"delay":"1 semaine","slug":"/design-ui-ux","offers":[{"name":"Audit","price":"690 € HT","delay":"1 semaine","desc":"Analyse de votre site ou application · Liste d’améliorations classées · Restitution commentée"},{"name":"Maquettes","price":"1 900 € HT","delay":"2 à 4 semaines","desc":"Parcours et maquettes mobile et ordinateur · Prototype cliquable · Charte graphique de base"},{"name":"Design system","price":"3 900 € HT","delay":"4 à 6 semaines","desc":"Bibliothèque de composants · Documentation pour les développeurs · Accompagnement à l’intégration"}]},"maint":{"code":"maint","name":"Maintenance et évolution","short":"Un suivi régulier pour garder vos outils rapides, sûrs et à jour.","features":["Mises à jour et sécurité","Sauvegardes","Surveillance de disponibilité","Modifications et évolutions"],"delay":"","slug":"/maintenance-site-web","offers":[{"name":"Essentiel","price":"49 € HT/mois","delay":"","desc":"Mises à jour de sécurité · Sauvegardes · Surveillance de disponibilité"},{"name":"Équilibre","price":"99 € HT/mois","delay":"","desc":"Tout l’offre Essentiel · 2 h de modifications par mois · Rapport mensuel"},{"name":"Premium","price":"199 € HT/mois","delay":"","desc":"Tout l’offre Équilibre · 5 h de modifications par mois · Intervention prioritaire"}]}}</script>
-  <script type="application/json" data-chat-i18n>{"viewCard":"Consulter →","typingAria":"L’assistant prépare sa réponse","budgetLbl":"Quel budget prévoir ?","budgetQ":"Quels sont vos tarifs et quel budget prévoir ?","expertLbl":"Être rappelé par un expert","svcNotePrefix":"Service consulté : ","avgDelay":"Délai moyen","fromPrefix":"Dès ","offersIntro1":"Voici nos formules indicatives pour **","offersIntro2":"** (devis détaillé gratuit sous 48 h) :","customQuoteNote":"Chaque projet est chiffré sur mesure après un premier échange gratuit de 30 minutes.","catSource":"Catalogue \u0026 Tarifs","leadForSvc":"Être rappelé pour ce service","delivLbl":"Quels livrables sont inclus ?","delivQ":"Que comprennent vos offres pour ","viewSvcPage":"Voir la page dédiée","allSvcs":"Tous les services","allSvcsUser":"Voir tous les services","chooseDomain":"Bien sûr ! Choisissez un domaine ci-dessous ou posez-moi directement votre question :","leadTitleSvc":"Rappel expert · ","leadIntroSvc1":"Laissez vos coordonnées : un expert Prime Vision Solutions vous rappelle sous 24 h ouvrées au sujet de « ","leadIntroSvc2":" ».","leadTitleGen":"Être rappelé par un expert","leadIntroGen":"Laissez vos coordonnées : réponse sous 24 h ouvrées, sans engagement.","browseSvcs":"Parcourir nos services","callMeBack":"Être rappelé","viewPage":"Consulter la page","learnMore":"En savoir plus","pkgsWord":"Formules","localCat":"Catalogue local","offlineMsg":"La connexion semble momentanément interrompue, mais vous pouvez parcourir nos services ci-dessous ou demander à être rappelé par un expert.","searching":"Recherche dans nos offres \u0026 guides…","howCanHelp":"Comment puis-je vous aider ?","hello1":"Bonjour 👋 Je suis l’assistant hybride **Prime Vision Solutions**.","hello2":"**Choisissez un service** ci-dessous ou **posez librement votre question** (tarifs, délais, SEO, budget, méthode…) :","closeAria":"Fermer l’assistant Prime Vision Solutions","openAria":"Ouvrir l’assistant Prime Vision Solutions","errFields":"Merci de renseigner votre nom, votre téléphone et votre e-mail.","errConsent":"Merci de cocher la case d’accord pour être recontacté.","sending":"Envoi en cours…","errSend":"L’envoi n’a pas abouti. Réessayez dans un instant.","savedOk":"Votre demande est bien enregistrée !","confSource":"Confirmation de rendez-vous","nextStepLbl":"Comment se passe le 1er échange ?","nextStepQ":"Comment se passe votre méthode de travail et le cadrage ?","browseOther":"Parcourir d’autres services","errNet":"Connexion indisponible. Vérifiez votre accès internet puis réessayez."}</script>
-</aside>
-<script src="/assets/js/chatbot.js?v=V" defer></script>
-<div class="ck" id="ck" role="dialog" aria-labelledby="ck-title" aria-describedby="ck-desc" hidden>
-  <div class="ck-in">
-    <h2 class="ck-title" id="ck-title">Information sur les cookies</h2>
-    <p class="ck-desc" id="ck-desc">Ce site dépose uniquement des cookies techniques strictement nécessaires à son fonctionnement et à la sécurité de ses formulaires. Aucun cookie de mesure d’audience ni traceur publicitaire n’est utilisé. <a href="/confidentialite#cookies">En savoir plus</a></p>
-
-    <div class="ck-prefs" id="ck-prefs" hidden>
-      <div class="ck-row">
-        <div>
-          <strong>Cookies techniques nécessaires</strong>
-          <p>Indispensables au fonctionnement du site, à la protection des formulaires, au choix de langue et à la mémorisation de la fermeture de ce message.</p>
-        </div>
-        <span class="ck-always">Toujours actifs</span>
-      </div>
-    </div>
-
-    <div class="ck-btns">
-      <button type="button" class="btn" data-ck="close">J’ai compris</button>
-      <button type="button" class="btn alt" data-ck="custom" id="ck-custom" aria-expanded="false" aria-controls="ck-prefs" data-show="Voir le détail" data-hide="Masquer le détail">Voir le détail</button>
-    </div>
-  </div>
-</div>
-<script src="/assets/js/consent.js?v=V" defer></script>
-<script src="/assets/js/newsletter.js?v=V" defer></script>
-<script src="/assets/js/main.js?v=V" defer></script>
+</main><script nonce="NONCE">
+(()=>{
+const $=(s,r=document)=>[...r.querySelectorAll(s)],root=document.documentElement;
+// Thème clair / sombre
+const th=document.getElementById('theme');
+th&&th.addEventListener('click',()=>{const t=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('pvs-admin-theme',t)}catch(e){}});
+// Menu mobile
+const side=document.getElementById('side'),mb=document.getElementById('menu'),sc=document.querySelector('.scrim');
+if(side&&mb){const tog=o=>{side.classList.toggle('open',o);sc.hidden=!o;mb.setAttribute('aria-expanded',String(o))};
+  mb.addEventListener('click',()=>tog(!side.classList.contains('open')));sc.addEventListener('click',()=>tog(false));
+  addEventListener('keydown',e=>{if(e.key==='Escape')tog(false)})}
+// Notifications
+$('.toast').forEach(t=>{const x=()=>{t.classList.add('out');setTimeout(()=>t.remove(),400)};setTimeout(x,5500);t.querySelector('button').onclick=x});
+// Étiquettes d'état : couleur selon le libellé
+const C={ok:['publié','publiée','confirmé','gagnée','actif'],warn:['brouillon','masqué','en attente','en cours'],info:['programmé','nouvelle','devis envoyé','code'],bad:['perdue','spam','désinscrit']};
+$('.tag').forEach(t=>{if(/\bt-/.test(t.className))return;const s=t.textContent.trim().toLowerCase();for(const k in C)if(C[k].includes(s)){t.classList.add('t-'+k);break}});
+// Filtre instantané sur les longs tableaux
+$('main table').forEach(tb=>{const rows=$('tr',tb).filter(r=>r.querySelector('td'));if(rows.length<8||tb.dataset.nofilter!==undefined)return;
+  const w=document.createElement('div');w.className='tsearch';w.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Filtrer ce tableau…" aria-label="Filtrer ce tableau">';
+  tb.before(w);const inp=w.querySelector('input');
+  inp.addEventListener('input',()=>{const q=inp.value.trim().toLowerCase();rows.forEach(r=>r.hidden=q&&!r.textContent.toLowerCase().includes(q))})});
+// Compteur de caractères (hors champs équipés du compteur SEO enrichi)
+$('textarea[maxlength]:not([data-no-cc])').forEach(t=>{const c=document.createElement('div');c.className='cc';t.after(c);const u=()=>c.textContent=t.value.length+' / '+t.maxLength;t.addEventListener('input',u);u()});
+// Afficher / masquer les champs mot de passe
+$('.pw-tog').forEach(b=>b.addEventListener('click',()=>{const i=b.parentElement.querySelector('input');if(!i)return;const s=i.type==='password',lg=root.lang||'fr';i.type=s?'text':'password';b.textContent=s?(lg==='en'?'Hide':(lg==='it'?'Nascondi':'Masquer')):(lg==='en'?'Show':(lg==='it'?'Mostra':'Afficher'))}));
+// Aperçu des images avant envoi
+$('input[type=file][accept*=image]').forEach(i=>{const b=document.createElement('div');b.className='pv';i.after(b);
+  i.addEventListener('change',()=>{b.replaceChildren(...[...i.files].slice(0,12).map(f=>{const m=document.createElement('img');m.src=URL.createObjectURL(f);m.alt='';return m}))})});
+// Palette « Aller à… » (Ctrl/⌘ + K)
+const items=[{"l":"Tableau de bord","u":"/admin/index.php","g":"Pilotage"},{"l":"Demandes de devis","u":"/admin/contact-requests.php","g":"Pilotage"},{"l":"Carrières \u0026 RH","u":"/admin/careers.php","g":"Pilotage"},{"l":"Newsletter","u":"/admin/newsletter.php","g":"Pilotage"},{"l":"Textes \u0026 prix du site","u":"/admin/texts.php","g":"Contenu"},{"l":"Articles","u":"/admin/articles.php","g":"Contenu"},{"l":"Équipe \u0026 auteurs","u":"/admin/equipe.php","g":"Contenu"},{"l":"Réalisations","u":"/admin/realisations.php","g":"Contenu"},{"l":"Pages","u":"/admin/pages.php","g":"Contenu"},{"l":"Maillage interne","u":"/admin/maillage.php","g":"Contenu"},{"l":"Logos clients","u":"/admin/clients.php","g":"Contenu"},{"l":"Langues (Multilingue)","u":"/admin/languages.php","g":"Configuration"},{"l":"Comptes utilisateurs","u":"/admin/users.php","g":"Configuration"},{"l":"Services et tarifs","u":"/admin/catalog.php","g":"Configuration"},{"l":"Coordonnées et accès","u":"/admin/settings.php","g":"Configuration"},{"l":"Double authentification","u":"/admin/security.php","g":"Configuration"},{"l":"Nouvelle offre d’emploi","u":"/admin/careers.php?tab=offers\u0026new=1","g":"Créer"},{"l":"Consulter les candidatures RH","u":"/admin/careers.php?tab=applications","g":"Créer"},{"l":"Modifier les textes et prix du site","u":"/admin/texts.php","g":"Créer"},{"l":"Gérer les langues (Multilingue)","u":"/admin/languages.php","g":"Créer"},{"l":"Ajouter un utilisateur","u":"/admin/users.php?new=1","g":"Créer"},{"l":"Nouvel article","u":"/admin/articles.php?new=1","g":"Créer"},{"l":"Nouvelle page","u":"/admin/pages.php?new=1","g":"Créer"},{"l":"Nouvelle réalisation","u":"/admin/realisations.php?new=1","g":"Créer"},{"l":"Ajouter un logo client","u":"/admin/clients.php?new=1","g":"Créer"},{"l":"Voir le site","u":"/","g":"Site"}];const open=document.getElementById('open-pal');
+if(open&&items.length&&window.HTMLDialogElement){const d=document.createElement('dialog');d.className='pal';d.setAttribute('aria-label','Aller à');
+  d.innerHTML='<input type="search" placeholder="Aller à une page ou créer…" aria-label="Rechercher"><ul></ul>';document.body.append(d);
+  const inp=d.querySelector('input'),ul=d.querySelector('ul');let sel=0,cur=[];
+  const draw=()=>{const q=inp.value.trim().toLowerCase();cur=items.filter(x=>!q||(x.l+' '+x.g).toLowerCase().includes(q));sel=Math.min(sel,Math.max(0,cur.length-1));
+    if(!cur.length){const p=document.createElement('p');p.textContent='Aucun résultat.';ul.replaceChildren(p);return}
+    ul.replaceChildren(...cur.map((x,i)=>{const li=document.createElement('li'),a=document.createElement('a'),sm=document.createElement('small');
+      a.href=x.u;if(i===sel)a.className='sel';sm.textContent=x.g;a.append(document.createTextNode(x.l),sm);li.appendChild(a);return li}))};
+  const show=()=>{inp.value='';sel=0;draw();d.showModal();inp.focus()};
+  open.addEventListener('click',show);
+  addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();d.open?d.close():show()}});
+  inp.addEventListener('input',()=>{sel=0;draw()});
+  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(cur.length-1,sel+1);draw()}else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,sel-1);draw()}else if(e.key==='Enter'&&cur[sel]){location.href=cur[sel].u}});
+  d.addEventListener('click',e=>{if(e.target===d)d.close()})}
+})();
+</script>
 </body></html>

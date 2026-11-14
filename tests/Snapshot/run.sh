@@ -31,7 +31,15 @@ if [ "${SNAP_DB:-}" = "mysql" ]; then
   printf "<?php return ['db' => ['host' => '127.0.0.1', 'port' => 3306, 'name' => '%s', 'user' => 'root', 'password' => 'root'], 'install_key' => 'test'];\n" "$DBN" > "$WORK/config/app.local.php"
 fi
 DOCROOT="$WORK/public"
-ROUTER="$WORK/public/index.php"
+# Routeur de test reproduisant Apache : un fichier existant de public/ (dont /admin/*.php) est servi directement,
+# tout le reste passe par le contrôleur frontal.
+ROUTER="$WORK/snap-router.php"
+cat > "$ROUTER" <<'PHP'
+<?php
+$p = rawurldecode((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
+if ($p !== '/' && !str_contains($p, '..') && is_file(__DIR__.'/public'.$p)) return false;
+require __DIR__.'/public/index.php';
+PHP
 php -S "127.0.0.1:${PORT}" -t "$DOCROOT" "$ROUTER" >"$WORK/server.log" 2>&1 &
 PID=$!
 for _ in $(seq 1 50); do curl -s -o /dev/null "http://127.0.0.1:${PORT}/robots.txt" && break; sleep 0.1; done
