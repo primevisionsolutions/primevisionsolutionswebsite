@@ -266,6 +266,8 @@ foreach ($cases as $name => $case) {
     $actual = snap_render(snap_fetch($base, $case));
     $file = snap_file($dir, $name);
     $fail += snap_check($mode, $file, $name, $actual);
+    // Les demandes sont triées par date de création (à la seconde) dans l'administration : on espace les envois aboutis.
+    if (str_contains($name, 'parcours-valide')) usleep(1100000);
 }
 if (getenv('SNAP_DB') === 'mysql') {
     $jar = snap_admin_login($base);
