@@ -46,14 +46,20 @@ final class Database
     public static function config(?string $key = null, mixed $default = null): mixed
     {
         self::configured();
-        if (self::$config === null) return $key === null ? [] : $default;
+        if (self::$config === null) {
+            return $key === null ? [] : $default;
+        }
         return $key === null ? self::$config : (self::$config[$key] ?? $default);
     }
 
     public static function connection(): PDO
     {
-        if (self::$connection instanceof PDO) return self::$connection;
-        if (!self::configured()) throw new RuntimeException('Base de données non configurée. Complétez config/app.php.');
+        if (self::$connection instanceof PDO) {
+            return self::$connection;
+        }
+        if (!self::configured()) {
+            throw new RuntimeException('Base de données non configurée. Complétez config/app.php.');
+        }
         $db = (array) (self::$config['db'] ?? []);
         $opts = [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
