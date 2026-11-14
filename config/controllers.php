@@ -13,6 +13,7 @@ return [
   'simulateur-pdf'  => App\Simulator\QuotePdfController::class,
   'contact'         => App\Contact\ContactController::class,
   'carriere'        => App\Careers\JobOfferController::class,
+  'carrieres'       => App\Careers\JobBoardController::class,
   'sitemap'         => App\Seo\SitemapController::class,
   'article'         => App\Content\ArticleController::class,
   'page'            => App\Content\CmsPageController::class,

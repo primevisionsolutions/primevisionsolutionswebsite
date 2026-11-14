@@ -1,8 +1,5 @@
 <?php
-pvs_session_start();
-if (empty($_SESSION['pvs_sim_csrf'])) {
-  $_SESSION['pvs_sim_csrf'] = bin2hex(random_bytes(32));
-}
+$simCsrf = $csrf->token('pvs_sim_csrf'); // jeton de session du simulateur (App\Infrastructure\Security\CsrfTokens)
 require_once SRC_PATH.'/Cms/simulator.php';
 
 $simLang    = pvs_current_lang();
@@ -21,7 +18,7 @@ $simHeadingTag = $simHeadingTag ?? 'h2';
 $htWord  = $LS('HT', 'ex-VAT', 'IVA escl.');
 $ttcWord = $LS('TTC', 'incl. VAT', 'IVA incl.');
 ?>
-<section class="sim-sec" id="simulateur" data-pvs-simulator data-endpoint="/simulateur-lead" data-csrf="<?= e($_SESSION['pvs_sim_csrf']) ?>" data-ref="<?= e($simInitRef) ?>">
+<section class="sim-sec" id="simulateur" data-pvs-simulator data-endpoint="/simulateur-lead" data-csrf="<?= e($simCsrf) ?>" data-ref="<?= e($simInitRef) ?>">
   <div class="sim-ambient" aria-hidden="true">
     <span class="sim-glow g1"></span>
     <span class="sim-glow g2"></span>
@@ -352,7 +349,7 @@ $ttcWord = $LS('TTC', 'incl. VAT', 'IVA incl.');
 
             <!-- Formulaire natif invisible pour le téléchargement direct du binaire PDF -->
             <form method="post" action="/simulateur-pdf" class="sim-hp" data-sim-pdf-form>
-              <input type="hidden" name="csrf" value="<?= e($_SESSION['pvs_sim_csrf']) ?>" data-sim-pdf-csrf>
+              <input type="hidden" name="csrf" value="<?= e($simCsrf) ?>" data-sim-pdf-csrf>
               <input type="hidden" name="payload" value="" data-sim-pdf-payload>
             </form>
           </div>

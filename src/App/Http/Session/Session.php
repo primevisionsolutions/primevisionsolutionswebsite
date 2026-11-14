@@ -12,6 +12,9 @@ interface Session
     /** Démarre la session (cookie durci) si nécessaire. */
     public function start(): void;
 
+    /** Une session est-elle déjà ouverte pour cette requête ? */
+    public function isActive(): bool;
+
     public function get(string $key, mixed $default = null): mixed;
 
     public function set(string $key, mixed $value): void;

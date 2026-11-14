@@ -12,9 +12,17 @@ final class ArraySession implements Session
     /**
      * @param array<string, mixed> $data
      */
-    public function __construct(private array $data = []) {}
+    public function __construct(private array $data = [], private bool $active = false) {}
 
-    public function start(): void {}
+    public function start(): void
+    {
+        $this->active = true;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->active;
+    }
 
     public function get(string $key, mixed $default = null): mixed
     {

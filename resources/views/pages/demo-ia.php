@@ -1,11 +1,7 @@
 <?php
 declare(strict_types=1);
 
-pvs_session_start();
-if (empty($_SESSION['pvs_atelier_csrf']) || !is_string($_SESSION['pvs_atelier_csrf'])) {
-  $_SESSION['pvs_atelier_csrf'] = bin2hex(random_bytes(32));
-}
-$atelierCsrf = $_SESSION['pvs_atelier_csrf'];
+$atelierCsrf = $csrf->token('pvs_atelier_csrf'); // jeton de session de l'outil (App\Infrastructure\Security\CsrfTokens)
 $diaLang     = pvs_current_lang();
 if (!in_array($diaLang, ['en', 'it'], true)) $diaLang = 'fr';
 $diaL = static fn(string $fr, string $en, string $it): string => match ($diaLang) {

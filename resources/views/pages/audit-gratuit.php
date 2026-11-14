@@ -1,11 +1,7 @@
 <?php
 declare(strict_types=1);
 
-pvs_session_start();
-if (empty($_SESSION['pvs_audit_csrf']) || !is_string($_SESSION['pvs_audit_csrf'])) {
-  $_SESSION['pvs_audit_csrf'] = bin2hex(random_bytes(32));
-}
-$auditCsrf = $_SESSION['pvs_audit_csrf'];
+$auditCsrf = $csrf->token('pvs_audit_csrf'); // jeton de session de l'outil (App\Infrastructure\Security\CsrfTokens)
 $audLang   = pvs_current_lang();
 if (!in_array($audLang, ['en', 'it'], true)) $audLang = 'fr';
 $audL = static fn(string $fr, string $en, string $it): string => match ($audLang) {

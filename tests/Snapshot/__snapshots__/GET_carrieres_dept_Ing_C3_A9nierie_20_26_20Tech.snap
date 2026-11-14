@@ -1,0 +1,1010 @@
+STATUS 200
+content-type: text/html; charset=UTF-8
+cache-control: no-store
+x-frame-options: SAMEORIGIN
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=()
+
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carrières &amp; Offres d’emploi à Paris | Prime Vision Solutions</title>
+<meta name="description" content="Rejoignez Prime Vision Solutions à Paris 8e (35h, télétravail possible, rémunération selon expérience) : développeurs Java/Angular, PHP/Symfony, chefs…">
+<link rel="canonical" href="https://primevisionsolutions.fr/carrieres"><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Prime Vision Solutions">
+<meta property="og:url" content="https://primevisionsolutions.fr/carrieres"><meta property="og:title" content="Carrières &amp; Offres d’emploi à Paris | Prime Vision Solutions">
+<meta property="og:description" content="Rejoignez Prime Vision Solutions à Paris 8e (35h, télétravail possible, rémunération selon expérience) : développeurs Java/Angular, PHP/Symfony, chefs…">
+<meta property="og:image" content="https://primevisionsolutions.fr/assets/img/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Prime Vision Solutions : agence digitale pour TPE et PME — sites web, applications sur mesure et chatbots IA.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Carrières &amp; Offres d’emploi à Paris | Prime Vision Solutions">
+<meta name="twitter:description" content="Rejoignez Prime Vision Solutions à Paris 8e (35h, télétravail possible, rémunération selon expérience) : développeurs Java/Angular, PHP/Symfony, chefs…">
+<meta name="twitter:image" content="https://primevisionsolutions.fr/assets/img/og-image.png">
+<meta name="twitter:image:alt" content="Prime Vision Solutions : agence digitale pour TPE et PME — sites web, applications sur mesure et chatbots IA.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Organization","ProfessionalService"],"@id":"https://primevisionsolutions.fr/#organization","name":"Prime Vision Solutions","legalName":"PRIME VISION SOLUTIONS","url":"https://primevisionsolutions.fr/","logo":{"@type":"ImageObject","@id":"https://primevisionsolutions.fr/#logo","url":"https://primevisionsolutions.fr/assets/img/logo-full.png","width":900,"height":495},"image":"https://primevisionsolutions.fr/assets/img/og-image.png","email":"contact@primevisionsolutions.fr","description":"Agence digitale à Paris accompagnant les TPE, PME et indépendants partout en France : création de sites internet professionnels, boutiques en ligne, applications web sur mesure, chatbots IA, automatisation métier et maintenance DevOps.","vatID":"FR53130493273","identifier":{"@type":"PropertyValue","propertyID":"SIRET","value":"13049327300010"},"areaServed":{"@type":"Country","name":"France"},"knowsLanguage":["fr-FR"],"knowsAbout":["Création de site internet professionnel","Création de boutique en ligne e-commerce","Développement d’application web sur mesure","Développement d’application mobile iOS et Android","Chatbot IA pour entreprise","Data Science, Business Intelligence et ETL","Automatisation des processus métiers","Design UX/UI","Services DevOps et maintenance de site web"],"contactPoint":{"@type":"ContactPoint","contactType":"sales","email":"contact@primevisionsolutions.fr","availableLanguage":["fr"]},"sameAs":["https://www.facebook.com/primevisionsolutions.fr","https://www.instagram.com/prime_vision_solutions","https://www.linkedin.com/company/prime-vision-solutions-france"],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Services","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Sites web","description":"Un site qui présente votre activité et déclenche des demandes de contact.","url":"https://primevisionsolutions.fr/creation-site-web"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Applications sur mesure","description":"Un outil à votre image pour remplacer tableurs et tâches manuelles.","url":"https://primevisionsolutions.fr/application-sur-mesure"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Boutiques en ligne","description":"Un parcours d’achat simple, du catalogue au paiement.","url":"https://primevisionsolutions.fr/creation-boutique-en-ligne"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Applications mobiles iOS \u0026 Android","description":"Des applications mobiles fluides (iOS, Android et cross-plateforme) publiées sur les stores.","url":"https://primevisionsolutions.fr/developpement-application-mobile-ios-android"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Assistants IA et automatisation","description":"Des assistants qui répondent à vos clients et des tâches qui se font toutes seules.","url":"https://primevisionsolutions.fr/chatbot-ia-et-automatisation"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Data Science \u0026 Ingénierie des données","description":"Analyse, intégration multi-sources, pipelines de données et modèles prédictifs pour piloter votre activité.","url":"https://primevisionsolutions.fr/analyse-ingenierie-donnees-data-science"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Design d’interface","description":"Des écrans clairs, validés sur maquette avant d’écrire une ligne de code.","url":"https://primevisionsolutions.fr/design-ui-ux"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Maintenance et évolution","description":"Un suivi régulier pour garder vos outils rapides, sûrs et à jour.","url":"https://primevisionsolutions.fr/maintenance-site-web"}}]},"address":{"@type":"PostalAddress","streetAddress":"25 rue de Ponthieu","postalCode":"75008","addressLocality":"Paris","addressCountry":"FR"},"hasMap":"https://www.google.com/maps/search/?api=1\u0026query=25%20rue%20de%20Ponthieu%2C%2075008%20Paris%2C%20France"},{"@type":"WebSite","@id":"https://primevisionsolutions.fr/#website","url":"https://primevisionsolutions.fr/","name":"Prime Vision Solutions","inLanguage":"fr-FR","publisher":{"@id":"https://primevisionsolutions.fr/#organization"}},{"@type":"WebPage","@id":"https://primevisionsolutions.fr/carrieres#webpage","name":"Carrières \u0026 Offres d’emploi à Paris | Prime Vision Solutions","url":"https://primevisionsolutions.fr/carrieres","description":"Rejoignez Prime Vision Solutions à Paris 8e (35h, télétravail possible, rémunération selon expérience) : développeurs Java/Angular, PHP/Symfony, chefs…","inLanguage":"fr-FR","isPartOf":{"@id":"https://primevisionsolutions.fr/#website"},"about":{"@id":"https://primevisionsolutions.fr/#organization"},"publisher":{"@id":"https://primevisionsolutions.fr/#organization"},"breadcrumb":{"@id":"https://primevisionsolutions.fr/carrieres#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://primevisionsolutions.fr/carrieres#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://primevisionsolutions.fr/"},{"@type":"ListItem","position":2,"name":"Carrières","item":"https://primevisionsolutions.fr/carrieres"}]},{"@type":"ItemList","@id":"https://primevisionsolutions.fr/carrieres#jobs","name":"Nos postes actuellement ouverts","numberOfItems":7,"itemListElement":[{"@type":"ListItem","position":1,"name":"Designer UI/UX \u0026 Product Designer (H/F)","url":"https://primevisionsolutions.fr/carrieres/designer-ui-ux-product"},{"@type":"ListItem","position":2,"name":"Développeur Senior PHP / Symfony (H/F)","url":"https://primevisionsolutions.fr/carrieres/developpeur-senior-php-symfony"},{"@type":"ListItem","position":3,"name":"Développeur Full Stack Java / Angular (H/F)","url":"https://primevisionsolutions.fr/carrieres/developpeur-full-stack-java-angular"},{"@type":"ListItem","position":4,"name":"Ingénieur Data \u0026 Automatisation IA (H/F)","url":"https://primevisionsolutions.fr/carrieres/data-engineer-ia-automatisation"},{"@type":"ListItem","position":5,"name":"Téléconseiller / Chargé de Relation Client B2B (H/F)","url":"https://primevisionsolutions.fr/carrieres/teleconseiller-relation-client"},{"@type":"ListItem","position":6,"name":"Commercial B2B — Solutions Digitales (H/F)","url":"https://primevisionsolutions.fr/carrieres/commercial-b2b-solutions-digitales"},{"@type":"ListItem","position":7,"name":"Chef de Projet Digital \u0026 Technique (H/F)","url":"https://primevisionsolutions.fr/carrieres/chef-de-projet-digital"}]}]}</script><meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/img/icon-192.png" sizes="192x192" type="image/png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#F3F6FC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#050B1E" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/public-sans-latin-wght-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/fonts.css?v=V">
+<link rel="stylesheet" href="/assets/css/style.css?v=V">
+<link rel="stylesheet" href="/assets/css/careers.css?v=V">
+<link rel="stylesheet" href="/assets/css/footer.css?v=V">
+<link rel="stylesheet" href="/assets/css/newsletter.css?v=V">
+<script src="/assets/js/head-init.js?v=V"></script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="topbar">
+  <div class="wrap topbar-in">
+        <ul class="tb-contact">
+                  <li class="tb-mail"><a class="tb-link" href="mailto:contact@primevisionsolutions.fr"><span class="tb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="sr">Adresse e-mail : </span><span>contact@primevisionsolutions.fr</span></a></li>
+          </ul>
+        <div class="tb-right">
+            <ul class="tb-social" aria-label="Réseaux sociaux">
+                <li><a class="tb-s tb-s-facebook" href="https://www.facebook.com/primevisionsolutions.fr" target="_blank" rel="noopener noreferrer" aria-label="Facebook (nouvel onglet)" title="Facebook"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.2C16.7 2.15 15.8 2 14.7 2 12.4 2 10.8 3.4 10.8 6v2.5H8V12h2.8v10H14V12h2.6l.4-3.5z"/></svg></a></li>
+                <li><a class="tb-s tb-s-instagram" href="https://www.instagram.com/prime_vision_solutions" target="_blank" rel="noopener noreferrer" aria-label="Instagram (nouvel onglet)" title="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.2"/></svg></a></li>
+                <li><a class="tb-s tb-s-linkedin" href="https://www.linkedin.com/company/prime-vision-solutions-france" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (nouvel onglet)" title="LinkedIn"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5.2 8.8H2.2V21h3zM3.7 3a1.8 1.8 0 100 3.6A1.8 1.8 0 003.7 3zM21.8 14.1c0-3.3-1.8-5.5-4.7-5.5-1.4 0-2.5.8-3 1.6V8.8h-3V21h3v-6.6c0-1.7.9-2.8 2.3-2.8 1.3 0 2 .9 2 2.8V21h3.4z"/></svg></a></li>
+              </ul>
+      <span class="tb-sep" aria-hidden="true"></span>
+                        <a class="tb-login" href="/admin" rel="nofollow">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Se connecter</span>
+      </a>
+          </div>
+  </div>
+</div>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="/" aria-label="Prime Vision Solutions"><picture class="pic-c"><source srcset="/assets/img/logo-mark-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp"><source srcset="/assets/img/logo-mark-dark.png" media="(prefers-color-scheme: dark)"><source srcset="/assets/img/logo-mark.webp" type="image/webp"><img src="/assets/img/logo-mark.png" alt="" width="556" height="368" decoding="async" fetchpriority="high"></picture><span>Prime Vision Solutions</span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-ico" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></button>
+    <nav id="nav" aria-label="Navigation">
+          <a class="nav-l" href="/">Accueil</a>
+          <a class="nav-l" href="/about">À propos</a>
+          <div class="nav-item has-sub">
+        <a class="nav-l" href="/services">Services</a>
+        <button type="button" class="sub-btn" aria-expanded="false" aria-controls="sub-services"><span class="sr">Services</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+        <ul class="sub" id="sub-services">
+                    <li><a href="/creation-site-web"><span class="sub-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span>Sites web</span></a></li>
+                    <li><a href="/application-sur-mesure"><span class="sub-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span>Applications sur mesure</span></a></li>
+                    <li><a href="/creation-boutique-en-ligne"><span class="sub-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h3l2 11h10l2-8H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg></span><span>Boutiques en ligne</span></a></li>
+                    <li><a href="/developpement-application-mobile-ios-android"><span class="sub-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M12 18.5h.01"/></svg></span><span>Applications mobiles iOS &amp; Android</span></a></li>
+                    <li><a href="/chatbot-ia-et-automatisation"><span class="sub-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></span><span>Assistants IA et automatisation</span></a></li>
+                    <li><a href="/analyse-ingenierie-donnees-data-science"><span class="sub-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12v7c0 1.66 3.58 3 8 3s8-1.34 8-3v-7"/></svg></span><span>Data Science &amp; Ingénierie des données</span></a></li>
+                    <li><a href="/design-ui-ux"><span class="sub-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span>Design d’interface</span></a></li>
+                    <li><a href="/maintenance-site-web"><span class="sub-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span>Maintenance et évolution</span></a></li>
+                  </ul>
+      </div>
+          <a class="nav-l" href="/realisations">Réalisations</a>
+          <a class="nav-l" href="/tarifs">Tarifs</a>
+          <a class="nav-l" href="/blog">Blog</a>
+          <a class="nav-l" href="/carrieres" aria-current="page">Carrières</a>
+        <a class="btn hdr-cta" href="/contact"><span>Demander un devis</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </nav>
+</div></header>
+<main id="main">
+<!-- HERO CARRIÈRES -->
+<section class="car-hero">
+  <div class="wrap car-hero-in">
+    <div class="car-kicker">
+      <span class="car-kicker-dot" aria-hidden="true"></span>
+      <span>Carrières &amp; Recrutement · Paris 8e &amp; Hybride · 7 postes ouverts</span>
+    </div>
+    <h1>Construisons ensemble des outils numériques qui comptent</h1>
+    <p class="lead">Ingénieurs, designers, chefs de projet et talents commerciaux : rejoignez une équipe à taille humaine basée à Paris, attachée à l’excellence technique comme à l’équilibre de vie (35h, télétravail possible).</p>
+    <div class="actions" style="justify-content:center">
+      <a class="btn" href="#offres">Découvrir nos offres ouvertes ↓</a>
+    </div>
+    <ul class="car-hero-pills">
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.4-7-11a7 7 0 1 1 14 0c0 5.6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <span>Paris 8e (Champs-Élysées)</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Télétravail possible</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Rythme équilibré 35h</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></svg>
+        <span>Rémunération selon expérience</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- POURQUOI NOUS REJOINDRE -->
+<section class="band">
+  <div class="wrap">
+    <div class="car-sec-head" data-r>
+      <h2>Un cadre pensé pour donner le meilleur de soi</h2>
+      <p>Pas de réunions interminables ni de surmenage : des projets concrets, des technologies modernes et une confiance mutuelle au quotidien.</p>
+    </div>
+    <div class="car-why-grid">
+      <article class="car-why-card" data-r style="--i:0">
+        <div class="car-why-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </div>
+        <h3>Équilibre 35h &amp; Télétravail</h3>
+        <p>Des semaines structurées sur 35h avec télétravail hybride possible et horaires souples depuis nos bureaux parisiens.</p>
+      </article>
+      <article class="car-why-card" data-r style="--i:1">
+        <div class="car-why-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3>Projets variés à fort impact</h3>
+        <p>Applications sur mesure, e-commerce, mobile iOS/Android, Data &amp; IA : vous voyez concrètement le fruit de votre travail chez nos clients.</p>
+      </article>
+      <article class="car-why-card" data-r style="--i:2">
+        <div class="car-why-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+        </div>
+        <h3>Exigence &amp; progression</h3>
+        <p>Revues de code bienveillantes, Design Systems propres, matériel neuf au choix et budget dédié à la veille.</p>
+      </article>
+      <article class="car-why-card" data-r style="--i:3">
+        <div class="car-why-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>
+        </div>
+        <h3>Rémunération juste &amp; évolutive</h3>
+        <p>Rémunération valorisant réellement votre expérience, mutuelle santé, titres-restaurant et remboursement transports.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ESPACE OFFRES D'EMPLOI : FILTRES À GAUCHE + OFFRES À DROITE (aligné sur /realisations et /blog) -->
+<section class="band car-jobs-band" id="offres">
+  <div class="wrap">
+    <div class="car-sec-head" data-r>
+      <h2>Nos postes actuellement ouverts</h2>
+    </div>
+
+    <div class="car-layout">
+      <!-- COLONNE GAUCHE : BARRE LATÉRALE DE FILTRES STICKY -->
+      <aside class="car-side" aria-label="Pôles &amp; métiers">
+        <form class="car-panel" method="get" action="/carrieres#offres" role="search">
+          
+          <label class="car-search">
+            <span class="sr">Rechercher un poste, une compétence (Java, Symfony, Design, Commercial…)</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="carSearchInput" name="q" value=""
+                   placeholder="Rechercher un poste, une compétence (Java, Symfony, Design, Commercial…)" autocomplete="off">
+            <button type="button" class="car-clear" id="carSearchClear" hidden aria-label="Réinitialiser les filtres">×</button>
+          </label>
+
+                    <p class="car-side-h" id="carDeptHead">Pôles &amp; métiers</p>
+          <div class="car-cats" role="group" aria-labelledby="carDeptHead">
+                        <a href="/carrieres#offres"
+               data-car-dept="all"
+               class="car-cat"
+               aria-pressed="false">
+              <span class="car-cat-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
+              <span class="car-cat-lab">Tous les pôles</span>
+              <span class="car-cat-n">7</span>
+            </a>
+                        <a href="/carrieres?dept=Design%20%26%20Produit#offres"
+               data-car-dept="Design &amp; Produit"
+               class="car-cat"
+               aria-pressed="false">
+              <span class="car-cat-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+              <span class="car-cat-lab">Design &amp; Produit</span>
+              <span class="car-cat-n">1</span>
+            </a>
+                        <a href="/carrieres?dept=Ing%C3%A9nierie%20%26%20Tech#offres"
+               data-car-dept="Ingénierie &amp; Tech"
+               class="car-cat is-active"
+               aria-pressed="true">
+              <span class="car-cat-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
+              <span class="car-cat-lab">Ingénierie &amp; Tech</span>
+              <span class="car-cat-n">2</span>
+            </a>
+                        <a href="/carrieres?dept=Data%20%26%20IA#offres"
+               data-car-dept="Data &amp; IA"
+               class="car-cat"
+               aria-pressed="false">
+              <span class="car-cat-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
+              <span class="car-cat-lab">Data &amp; IA</span>
+              <span class="car-cat-n">1</span>
+            </a>
+                        <a href="/carrieres?dept=Relation%20Client#offres"
+               data-car-dept="Relation Client"
+               class="car-cat"
+               aria-pressed="false">
+              <span class="car-cat-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+              <span class="car-cat-lab">Relation Client</span>
+              <span class="car-cat-n">1</span>
+            </a>
+                        <a href="/carrieres?dept=Commercial%20%26%20Croissance#offres"
+               data-car-dept="Commercial &amp; Croissance"
+               class="car-cat"
+               aria-pressed="false">
+              <span class="car-cat-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
+              <span class="car-cat-lab">Commercial &amp; Croissance</span>
+              <span class="car-cat-n">1</span>
+            </a>
+                        <a href="/carrieres?dept=Gestion%20de%20projet#offres"
+               data-car-dept="Gestion de projet"
+               class="car-cat"
+               aria-pressed="false">
+              <span class="car-cat-ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
+              <span class="car-cat-lab">Gestion de projet</span>
+              <span class="car-cat-n">1</span>
+            </a>
+                      </div>
+          
+                    <p class="car-side-h" id="carSkillHead">Compétences &amp; outils</p>
+          <div class="car-skills" role="group" aria-labelledby="carSkillHead">
+                        <a href="/carrieres?skill=Figma#offres"
+               data-car-skill="figma"
+               class="car-skill"
+               aria-pressed="false">Figma</a>
+                        <a href="/carrieres?skill=PHP%208.3#offres"
+               data-car-skill="php 8.3"
+               class="car-skill"
+               aria-pressed="false">PHP 8.3</a>
+                        <a href="/carrieres?skill=Java%2017%2F21#offres"
+               data-car-skill="java 17/21"
+               class="car-skill"
+               aria-pressed="false">Java 17/21</a>
+                        <a href="/carrieres?skill=Python#offres"
+               data-car-skill="python"
+               class="car-skill"
+               aria-pressed="false">Python</a>
+                        <a href="/carrieres?skill=Accueil%20t%C3%A9l%C3%A9phonique%20B2B#offres"
+               data-car-skill="accueil téléphonique b2b"
+               class="car-skill"
+               aria-pressed="false">Accueil téléphonique B2B</a>
+                        <a href="/carrieres?skill=Vente%20conseil%20B2B#offres"
+               data-car-skill="vente conseil b2b"
+               class="car-skill"
+               aria-pressed="false">Vente conseil B2B</a>
+                        <a href="/carrieres?skill=Pilotage%20Agile%20%2F%20Scrum#offres"
+               data-car-skill="pilotage agile / scrum"
+               class="car-skill"
+               aria-pressed="false">Pilotage Agile / Scrum</a>
+                        <a href="/carrieres?skill=Design%20System#offres"
+               data-car-skill="design system"
+               class="car-skill"
+               aria-pressed="false">Design System</a>
+                        <a href="/carrieres?skill=Symfony%206%2F7#offres"
+               data-car-skill="symfony 6/7"
+               class="car-skill"
+               aria-pressed="false">Symfony 6/7</a>
+                        <a href="/carrieres?skill=Spring%20Boot#offres"
+               data-car-skill="spring boot"
+               class="car-skill"
+               aria-pressed="false">Spring Boot</a>
+                        <a href="/carrieres?skill=SQL#offres"
+               data-car-skill="sql"
+               class="car-skill"
+               aria-pressed="false">SQL</a>
+                        <a href="/carrieres?skill=Qualification%20de%20besoins#offres"
+               data-car-skill="qualification de besoins"
+               class="car-skill"
+               aria-pressed="false">Qualification de besoins</a>
+                        <a href="/carrieres?skill=Qualification%20TPE%2FPME#offres"
+               data-car-skill="qualification tpe/pme"
+               class="car-skill"
+               aria-pressed="false">Qualification TPE/PME</a>
+                        <a href="/carrieres?skill=Cadrage%20fonctionnel#offres"
+               data-car-skill="cadrage fonctionnel"
+               class="car-skill"
+               aria-pressed="false">Cadrage fonctionnel</a>
+                        <a href="/carrieres?skill=Prototypage%20interactif#offres"
+               data-car-skill="prototypage interactif"
+               class="car-skill"
+               aria-pressed="false">Prototypage interactif</a>
+                        <a href="/carrieres?skill=Doctrine#offres"
+               data-car-skill="doctrine"
+               class="car-skill"
+               aria-pressed="false">Doctrine</a>
+                        <a href="/carrieres?skill=Angular%2017%2B#offres"
+               data-car-skill="angular 17+"
+               class="car-skill"
+               aria-pressed="false">Angular 17+</a>
+                        <a href="/carrieres?skill=Pipelines%20ETL#offres"
+               data-car-skill="pipelines etl"
+               class="car-skill"
+               aria-pressed="false">Pipelines ETL</a>
+                        <a href="/carrieres?skill=Prise%20de%20RDV#offres"
+               data-car-skill="prise de rdv"
+               class="car-skill"
+               aria-pressed="false">Prise de RDV</a>
+                        <a href="/carrieres?skill=Propositions%20commerciales#offres"
+               data-car-skill="propositions commerciales"
+               class="car-skill"
+               aria-pressed="false">Propositions commerciales</a>
+                        <a href="/carrieres?skill=Recette%20QA#offres"
+               data-car-skill="recette qa"
+               class="car-skill"
+               aria-pressed="false">Recette QA</a>
+                      </div>
+          
+          <a href="/carrieres#offres" class="btn alt car-reset" data-car-reset >Réinitialiser les filtres</a>
+        </form>
+
+        <div class="car-side-cta">
+          <h3>Nos bureaux à Paris 8e</h3>
+          <p>25 rue de Ponthieu, à deux pas des Champs-Élysées : rythme équilibré sur 35h, télétravail hybride et équipe à taille humaine.</p>
+          <a class="btn" href="/about">Découvrir l’agence</a>
+        </div>
+      </aside>
+
+      <!-- COLONNE DROITE : COMPTEUR & CARTES D'OFFRES D'EMPLOI -->
+      <div class="car-main">
+        <div class="car-bar">
+          <p class="car-count-bar" role="status" aria-live="polite">
+            <span class="car-count-dot" aria-hidden="true"></span>
+            <span id="carVisibleCount">2 postes ouverts</span>
+          </p>
+          <a href="/carrieres#offres" class="car-bar-reset" data-car-reset >Réinitialiser les filtres</a>
+        </div>
+
+        <div class="car-list" id="carJobsList">
+                    <article class="car-card is-featured"
+                   data-car-card
+                   data-dept="Design &amp; Produit"
+                   data-skills="|figma|design system|prototypage interactif|ux research|mobile-first|accessibilité rgaa/wcag|"
+                   data-search="Designer UI/UX &amp; Product Designer (H/F) Design &amp; Produit Figma, Design System, Prototypage interactif, UX Research, Mobile-First, Accessibilité RGAA/WCAG Imaginez des identités digitales élégantes, des parcours utilisateurs limpides et des Design Systems modulaires sur Figma pour le web et le mobile. Paris (75008) CDI Télétravail possible (2 à 3 j/sem.) PVS-UX-01"
+                   hidden>
+            <div class="car-card-body">
+              <div class="car-card-top">
+                                <span class="car-badge car-badge-feat">★ À la une</span>
+                                <span class="car-badge">Design &amp; Produit</span>
+                                <span class="car-ref">Réf. PVS-UX-01</span>
+                              </div>
+
+              <h3><a href="/carrieres/designer-ui-ux-product">Designer UI/UX &amp; Product Designer (H/F)</a></h3>
+
+              <ul class="car-meta">
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.4-7-11a7 7 0 1 1 14 0c0 5.6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  <span>Paris (75008)</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  <span>CDI</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <span>35h / semaine</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                  <span>Télétravail possible (2 à 3 j/sem.)</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></svg>
+                  <span>Selon l’expérience</span>
+                </li>
+              </ul>
+
+                            <p class="car-summary">Imaginez des identités digitales élégantes, des parcours utilisateurs limpides et des Design Systems modulaires sur Figma pour le web et le mobile.</p>
+              
+                            <ul class="car-tags" aria-label="Compétences clés">
+                                <li>Figma</li>
+                                <li>Design System</li>
+                                <li>Prototypage interactif</li>
+                                <li>UX Research</li>
+                                <li>Mobile-First</li>
+                                <li>Accessibilité RGAA/WCAG</li>
+                              </ul>
+                          </div>
+
+            <div class="car-card-actions">
+              <a class="btn" href="/carrieres/designer-ui-ux-product#postuler">Postuler →</a>
+              <a class="btn alt" href="/carrieres/designer-ui-ux-product">Voir le détail</a>
+            </div>
+          </article>
+                    <article class="car-card is-featured"
+                   data-car-card
+                   data-dept="Ingénierie &amp; Tech"
+                   data-skills="|php 8.3|symfony 6/7|doctrine|api platform|mysql|redis|architecture hexagonale|phpunit|"
+                   data-search="Développeur Senior PHP / Symfony (H/F) Ingénierie &amp; Tech PHP 8.3, Symfony 6/7, Doctrine, API Platform, MySQL, Redis, Architecture Hexagonale, PHPUnit Pilotez l’architecture back-end de nos plateformes web, e-commerce sur mesure et API métiers sous PHP 8.3 et Symfony. Paris (75008) CDI Télétravail possible (2 à 3 j/sem.) PVS-TECH-02"
+                   >
+            <div class="car-card-body">
+              <div class="car-card-top">
+                                <span class="car-badge car-badge-feat">★ À la une</span>
+                                <span class="car-badge">Ingénierie &amp; Tech</span>
+                                <span class="car-ref">Réf. PVS-TECH-02</span>
+                              </div>
+
+              <h3><a href="/carrieres/developpeur-senior-php-symfony">Développeur Senior PHP / Symfony (H/F)</a></h3>
+
+              <ul class="car-meta">
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.4-7-11a7 7 0 1 1 14 0c0 5.6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  <span>Paris (75008)</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  <span>CDI</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <span>35h / semaine</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                  <span>Télétravail possible (2 à 3 j/sem.)</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></svg>
+                  <span>Selon l’expérience</span>
+                </li>
+              </ul>
+
+                            <p class="car-summary">Pilotez l’architecture back-end de nos plateformes web, e-commerce sur mesure et API métiers sous PHP 8.3 et Symfony.</p>
+              
+                            <ul class="car-tags" aria-label="Compétences clés">
+                                <li>PHP 8.3</li>
+                                <li>Symfony 6/7</li>
+                                <li>Doctrine</li>
+                                <li>API Platform</li>
+                                <li>MySQL</li>
+                                <li>Redis</li>
+                                <li>Architecture Hexagonale</li>
+                              </ul>
+                          </div>
+
+            <div class="car-card-actions">
+              <a class="btn" href="/carrieres/developpeur-senior-php-symfony#postuler">Postuler →</a>
+              <a class="btn alt" href="/carrieres/developpeur-senior-php-symfony">Voir le détail</a>
+            </div>
+          </article>
+                    <article class="car-card is-featured"
+                   data-car-card
+                   data-dept="Ingénierie &amp; Tech"
+                   data-skills="|java 17/21|spring boot|angular 17+|typescript|rest api|postgresql|docker|git|"
+                   data-search="Développeur Full Stack Java / Angular (H/F) Ingénierie &amp; Tech Java 17/21, Spring Boot, Angular 17+, TypeScript, REST API, PostgreSQL, Docker, Git Concevez et faites évoluer des applications métiers critiques et portails clients performants en Java / Spring Boot et Angular pour nos clients PME et ETI. Paris (75008) CDI Télétravail possible (2 à 3 j/sem.) PVS-TECH-01"
+                   >
+            <div class="car-card-body">
+              <div class="car-card-top">
+                                <span class="car-badge car-badge-feat">★ À la une</span>
+                                <span class="car-badge">Ingénierie &amp; Tech</span>
+                                <span class="car-ref">Réf. PVS-TECH-01</span>
+                              </div>
+
+              <h3><a href="/carrieres/developpeur-full-stack-java-angular">Développeur Full Stack Java / Angular (H/F)</a></h3>
+
+              <ul class="car-meta">
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.4-7-11a7 7 0 1 1 14 0c0 5.6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  <span>Paris (75008)</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  <span>CDI</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <span>35h / semaine</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                  <span>Télétravail possible (2 à 3 j/sem.)</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></svg>
+                  <span>Selon l’expérience</span>
+                </li>
+              </ul>
+
+                            <p class="car-summary">Concevez et faites évoluer des applications métiers critiques et portails clients performants en Java / Spring Boot et Angular pour nos clients PME et ETI.</p>
+              
+                            <ul class="car-tags" aria-label="Compétences clés">
+                                <li>Java 17/21</li>
+                                <li>Spring Boot</li>
+                                <li>Angular 17+</li>
+                                <li>TypeScript</li>
+                                <li>REST API</li>
+                                <li>PostgreSQL</li>
+                                <li>Docker</li>
+                              </ul>
+                          </div>
+
+            <div class="car-card-actions">
+              <a class="btn" href="/carrieres/developpeur-full-stack-java-angular#postuler">Postuler →</a>
+              <a class="btn alt" href="/carrieres/developpeur-full-stack-java-angular">Voir le détail</a>
+            </div>
+          </article>
+                    <article class="car-card"
+                   data-car-card
+                   data-dept="Data &amp; IA"
+                   data-skills="|python|sql|pipelines etl|rag / llm|api rest|tableaux de bord bi|docker|souveraineté rgpd|"
+                   data-search="Ingénieur Data &amp; Automatisation IA (H/F) Data &amp; IA Python, SQL, Pipelines ETL, RAG / LLM, API REST, Tableaux de bord BI, Docker, Souveraineté RGPD Déployez des pipelines de données fiables, des tableaux de bord décisionnels et des assistants IA / RAG conformes au RGPD pour les PME. Paris (75008) CDI Télétravail possible (2 à 3 j/sem.) PVS-DATA-01"
+                   hidden>
+            <div class="car-card-body">
+              <div class="car-card-top">
+                                <span class="car-badge">Data &amp; IA</span>
+                                <span class="car-ref">Réf. PVS-DATA-01</span>
+                              </div>
+
+              <h3><a href="/carrieres/data-engineer-ia-automatisation">Ingénieur Data &amp; Automatisation IA (H/F)</a></h3>
+
+              <ul class="car-meta">
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.4-7-11a7 7 0 1 1 14 0c0 5.6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  <span>Paris (75008)</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  <span>CDI</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <span>35h / semaine</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                  <span>Télétravail possible (2 à 3 j/sem.)</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></svg>
+                  <span>Selon l’expérience</span>
+                </li>
+              </ul>
+
+                            <p class="car-summary">Déployez des pipelines de données fiables, des tableaux de bord décisionnels et des assistants IA / RAG conformes au RGPD pour les PME.</p>
+              
+                            <ul class="car-tags" aria-label="Compétences clés">
+                                <li>Python</li>
+                                <li>SQL</li>
+                                <li>Pipelines ETL</li>
+                                <li>RAG / LLM</li>
+                                <li>API REST</li>
+                                <li>Tableaux de bord BI</li>
+                                <li>Docker</li>
+                              </ul>
+                          </div>
+
+            <div class="car-card-actions">
+              <a class="btn" href="/carrieres/data-engineer-ia-automatisation#postuler">Postuler →</a>
+              <a class="btn alt" href="/carrieres/data-engineer-ia-automatisation">Voir le détail</a>
+            </div>
+          </article>
+                    <article class="car-card"
+                   data-car-card
+                   data-dept="Relation Client"
+                   data-skills="|accueil téléphonique b2b|qualification de besoins|prise de rdv|support niveau 1|crm|élocution soignée|"
+                   data-search="Téléconseiller / Chargé de Relation Client B2B (H/F) Relation Client Accueil téléphonique B2B, Qualification de besoins, Prise de RDV, Support niveau 1, CRM, Élocution soignée Assurez le premier contact chaleureux avec nos prospects et clients professionnels, qualifiez leurs projets et planifiez les rendez-vous experts. Paris (75008) CDI Télétravail possible après intégration PVS-CRC-01"
+                   hidden>
+            <div class="car-card-body">
+              <div class="car-card-top">
+                                <span class="car-badge">Relation Client</span>
+                                <span class="car-ref">Réf. PVS-CRC-01</span>
+                              </div>
+
+              <h3><a href="/carrieres/teleconseiller-relation-client">Téléconseiller / Chargé de Relation Client B2B (H/F)</a></h3>
+
+              <ul class="car-meta">
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.4-7-11a7 7 0 1 1 14 0c0 5.6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  <span>Paris (75008)</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  <span>CDI</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <span>35h / semaine</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                  <span>Télétravail possible après intégration</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></svg>
+                  <span>Selon l’expérience + primes</span>
+                </li>
+              </ul>
+
+                            <p class="car-summary">Assurez le premier contact chaleureux avec nos prospects et clients professionnels, qualifiez leurs projets et planifiez les rendez-vous experts.</p>
+              
+                            <ul class="car-tags" aria-label="Compétences clés">
+                                <li>Accueil téléphonique B2B</li>
+                                <li>Qualification de besoins</li>
+                                <li>Prise de RDV</li>
+                                <li>Support niveau 1</li>
+                                <li>CRM</li>
+                                <li>Élocution soignée</li>
+                              </ul>
+                          </div>
+
+            <div class="car-card-actions">
+              <a class="btn" href="/carrieres/teleconseiller-relation-client#postuler">Postuler →</a>
+              <a class="btn alt" href="/carrieres/teleconseiller-relation-client">Voir le détail</a>
+            </div>
+          </article>
+                    <article class="car-card"
+                   data-car-card
+                   data-dept="Commercial &amp; Croissance"
+                   data-skills="|vente conseil b2b|qualification tpe/pme|propositions commerciales|crm|négociation|digital &amp; ia|"
+                   data-search="Commercial B2B — Solutions Digitales (H/F) Commercial &amp; Croissance Vente conseil B2B, Qualification TPE/PME, Propositions commerciales, CRM, Négociation, Digital &amp; IA Accompagnez les dirigeants de TPE et PME dans la concrétisation de leurs projets web, e-commerce, applicatifs et IA avec une approche 100 % conseil. Paris (75008) CDI Télétravail possible PVS-SALES-01"
+                   hidden>
+            <div class="car-card-body">
+              <div class="car-card-top">
+                                <span class="car-badge">Commercial &amp; Croissance</span>
+                                <span class="car-ref">Réf. PVS-SALES-01</span>
+                              </div>
+
+              <h3><a href="/carrieres/commercial-b2b-solutions-digitales">Commercial B2B — Solutions Digitales (H/F)</a></h3>
+
+              <ul class="car-meta">
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.4-7-11a7 7 0 1 1 14 0c0 5.6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  <span>Paris (75008)</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  <span>CDI</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <span>35h / semaine</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                  <span>Télétravail possible</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></svg>
+                  <span>Selon l’expérience (fixe + variable déplafonné)</span>
+                </li>
+              </ul>
+
+                            <p class="car-summary">Accompagnez les dirigeants de TPE et PME dans la concrétisation de leurs projets web, e-commerce, applicatifs et IA avec une approche 100 % conseil.</p>
+              
+                            <ul class="car-tags" aria-label="Compétences clés">
+                                <li>Vente conseil B2B</li>
+                                <li>Qualification TPE/PME</li>
+                                <li>Propositions commerciales</li>
+                                <li>CRM</li>
+                                <li>Négociation</li>
+                                <li>Digital &amp; IA</li>
+                              </ul>
+                          </div>
+
+            <div class="car-card-actions">
+              <a class="btn" href="/carrieres/commercial-b2b-solutions-digitales#postuler">Postuler →</a>
+              <a class="btn alt" href="/carrieres/commercial-b2b-solutions-digitales">Voir le détail</a>
+            </div>
+          </article>
+                    <article class="car-card"
+                   data-car-card
+                   data-dept="Gestion de projet"
+                   data-skills="|pilotage agile / scrum|cadrage fonctionnel|recette qa|ux/ui|seo|relation client|notion / jira|"
+                   data-search="Chef de Projet Digital &amp; Technique (H/F) Gestion de projet Pilotage Agile / Scrum, Cadrage fonctionnel, Recette QA, UX/UI, SEO, Relation client, Notion / Jira Orchestrez de A à Z nos projets de sites web, applications métiers et solutions IA en garantissant qualité, délais et satisfaction client. Paris (75008) CDI Télétravail possible (hybride) PVS-PM-01"
+                   hidden>
+            <div class="car-card-body">
+              <div class="car-card-top">
+                                <span class="car-badge">Gestion de projet</span>
+                                <span class="car-ref">Réf. PVS-PM-01</span>
+                              </div>
+
+              <h3><a href="/carrieres/chef-de-projet-digital">Chef de Projet Digital &amp; Technique (H/F)</a></h3>
+
+              <ul class="car-meta">
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.4-7-11a7 7 0 1 1 14 0c0 5.6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  <span>Paris (75008)</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  <span>CDI</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <span>35h / semaine</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                  <span>Télétravail possible (hybride)</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></svg>
+                  <span>Selon l’expérience</span>
+                </li>
+              </ul>
+
+                            <p class="car-summary">Orchestrez de A à Z nos projets de sites web, applications métiers et solutions IA en garantissant qualité, délais et satisfaction client.</p>
+              
+                            <ul class="car-tags" aria-label="Compétences clés">
+                                <li>Pilotage Agile / Scrum</li>
+                                <li>Cadrage fonctionnel</li>
+                                <li>Recette QA</li>
+                                <li>UX/UI</li>
+                                <li>SEO</li>
+                                <li>Relation client</li>
+                                <li>Notion / Jira</li>
+                              </ul>
+                          </div>
+
+            <div class="car-card-actions">
+              <a class="btn" href="/carrieres/chef-de-projet-digital#postuler">Postuler →</a>
+              <a class="btn alt" href="/carrieres/chef-de-projet-digital">Voir le détail</a>
+            </div>
+          </article>
+                  </div>
+
+        <div class="car-empty" id="carEmptyState" hidden>
+          <p>Aucune offre ne correspond à ce filtre pour le moment.</p>
+          <a href="/carrieres#offres" class="btn" data-car-reset>Réinitialiser les filtres</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESSUS DE RECRUTEMENT -->
+<section class="band">
+  <div class="wrap">
+    <div class="car-sec-head" data-r>
+      <h2>Un recrutement simple, humain et rapide</h2>
+    </div>
+    <div class="car-steps-grid">
+      <div class="car-step" data-r style="--i:0">
+        <span class="car-step-num">1</span>
+        <h3>Candidature en 2 minutes</h3>
+        <p>Déposez vos coordonnées et votre CV directement sur l’offre choisie. Vous recevez une confirmation immédiate par e-mail.</p>
+      </div>
+      <div class="car-step" data-r style="--i:1">
+        <span class="car-step-num">2</span>
+        <h3>Échange découverte (20 min)</h3>
+        <p>Un premier appel téléphonique ou visio pour faire connaissance, comprendre vos attentes et présenter le poste en toute transparence.</p>
+      </div>
+      <div class="car-step" data-r style="--i:2">
+        <span class="car-step-num">3</span>
+        <h3>Rencontre métier &amp; équipe</h3>
+        <p>Échange approfondi autour de cas concrets avec le responsable du pôle, dans nos locaux à Paris 8e ou en visioconférence.</p>
+      </div>
+      <div class="car-step" data-r style="--i:3">
+        <span class="car-step-num">4</span>
+        <h3>Proposition &amp; intégration</h3>
+        <p>Proposition écrite claire sous 48h et parcours d’accueil personnalisé avec équipement prêt dès votre premier jour.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="pvs-careers-i18n">{"countOne":"{n} poste ouvert","countMany":"{n} postes ouverts"}</script>
+<script src="/assets/js/careers.js?v=V" defer></script>
+</main>
+<footer class="ft">
+    <div class="wrap ft-news">
+    <div class="ft-news-in">
+      <div class="ft-news-t">
+        <h2 class="nl-h" id="fh-news">Restez informé</h2>
+        <p>Conseils web, e-commerce, automatisation et IA pour votre entreprise : un ou deux e-mails par mois, sans spam.</p>
+      </div>
+      <form class="nl-form" method="post" action="/newsletter" data-nl novalidate data-err-mail="Indiquez une adresse e-mail valide, par exemple nom@entreprise.fr." data-err-consent="Cochez la case pour confirmer votre accord." data-sending="Envoi en cours…" data-err-gen="Une erreur est survenue. Réessayez." data-err-net="Impossible d’envoyer la demande. Vérifiez votre connexion."><input type="hidden" name="t" value="TOKEN"><input type="hidden" name="src" value="footer"><div class="nl-row"><label class="sr" for="nl-e-footer">Adresse e-mail</label><input id="nl-e-footer" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="Votre adresse e-mail professionnelle" required><button class="btn nl-btn" type="submit">S’inscrire</button></div><label class="nl-consent"><input type="checkbox" name="consent" value="1" required><span>J’accepte de recevoir la newsletter de Prime Vision Solutions. Je peux me désinscrire à tout moment. <a href="/confidentialite#newsletter">Politique de confidentialité</a></span></label><div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div><p class="nl-status" role="status" aria-live="polite"></p></form>    </div>
+  </div>
+    <div class="wrap ft-grid">
+    <div class="ft-brand">
+      <a class="ft-logo" href="/" aria-label="Prime Vision Solutions"><picture class="pic-c"><source srcset="/assets/img/logo-full.webp" type="image/webp"><img src="/assets/img/logo-full.png" alt="Prime Vision Solutions" width="900" height="495" loading="lazy" decoding="async"></picture></a>
+      <p>Création de sites internet, applications web &amp; mobiles (iOS/Android), Data Science &amp; BI, boutiques en ligne, chatbots IA et maintenance pour les TPE et PME.</p>
+            <ul class="ft-social" aria-label="Réseaux sociaux">
+                <li><a class="ft-s ft-s-facebook" href="https://www.facebook.com/primevisionsolutions.fr" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.2C16.7 2.15 15.8 2 14.7 2 12.4 2 10.8 3.4 10.8 6v2.5H8V12h2.8v10H14V12h2.6l.4-3.5z"/></svg></a></li>
+                <li><a class="ft-s ft-s-instagram" href="https://www.instagram.com/prime_vision_solutions" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.2"/></svg></a></li>
+                <li><a class="ft-s ft-s-linkedin" href="https://www.linkedin.com/company/prime-vision-solutions-france" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5.2 8.8H2.2V21h3zM3.7 3a1.8 1.8 0 100 3.6A1.8 1.8 0 003.7 3zM21.8 14.1c0-3.3-1.8-5.5-4.7-5.5-1.4 0-2.5.8-3 1.6V8.8h-3V21h3v-6.6c0-1.7.9-2.8 2.3-2.8 1.3 0 2 .9 2 2.8V21h3.4z"/></svg></a></li>
+              </ul>
+          </div>
+
+    <nav class="ft-col ft-nav" aria-labelledby="fh-nav">
+      <h2 class="ft-h" id="fh-nav">Navigation</h2>
+      <ul class="ft-list">
+        <li><a href="/">Accueil</a></li>
+        <li><a href="/services">Services</a></li>
+        <li><a href="/tarifs">Tarifs</a></li>
+        <li><a href="/simulateur">Simulateur de budget</a></li>
+        <li><a href="/audit-gratuit">Audit gratuit de site</a></li>
+        <li><a href="/demo-ia">Démo Chatbot Métier</a></li>
+        <li><a href="/configurateur-style">Configurateur de Style</a></li>
+        <li><a href="/simulateur-mobile">Simulateur d’App Mobile</a></li>
+        <li><a href="/realisations">Réalisations</a></li>
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="/about">À propos</a></li>
+        <li><a href="/contact">Contact</a></li>
+        <li><a href="/admin" rel="nofollow">Se connecter</a></li>
+      </ul>
+    </nav>
+
+        <nav class="ft-col ft-svc" aria-labelledby="fh-svc">
+      <h2 class="ft-h" id="fh-svc">Services</h2>
+      <ul class="ft-list">
+        <li><a href="/creation-site-web">Sites web</a></li><li><a href="/application-sur-mesure">Applications sur mesure</a></li><li><a href="/creation-boutique-en-ligne">Boutiques en ligne</a></li><li><a href="/developpement-application-mobile-ios-android">Applications mobiles iOS &amp; Android</a></li><li><a href="/chatbot-ia-et-automatisation">Assistants IA et automatisation</a></li><li><a href="/analyse-ingenierie-donnees-data-science">Data Science &amp; Ingénierie des données</a></li><li><a href="/design-ui-ux">Design d’interface</a></li><li><a href="/maintenance-site-web">Maintenance et évolution</a></li>      </ul>
+    </nav>
+    
+    <div class="ft-col ft-contact" aria-labelledby="fh-contact">
+      <h2 class="ft-h" id="fh-contact">Contact</h2>
+      <address>
+        <a class="ft-line" href="https://www.google.com/maps/search/?api=1&amp;query=25+rue+de+Ponthieu%2C+75008+Paris%2C+France" target="_blank" rel="noopener noreferrer">
+          <span class="ft-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 21s7-6.1 7-11.5A7 7 0 005 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+          <span class="ft-txt">25 rue de Ponthieu<br>75008 Paris, France</span>
+        </a>
+        <a class="ft-line" href="mailto:contact@primevisionsolutions.fr">
+          <span class="ft-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+          <span class="ft-txt"><span class="sr">Adresse e-mail : </span>contact@primevisionsolutions.fr</span>
+        </a>
+              </address>
+      <a class="ft-cta" href="/contact"><span>Demander un devis</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+
+  <div class="ft-bar">
+    <div class="wrap ft-bar-in">
+      <p>© 2026 Prime Vision Solutions. Tous droits réservés.</p>
+      <nav class="ft-legal" aria-label="Informations légales"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Politique de confidentialité</a><button type="button" class="ft-link" data-cookie-settings>Informations cookies</button></nav>
+      <a class="ft-top" href="#main" aria-label="Haut de page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+    </div>
+  </div>
+</footer>
+<div class="pvs-fab-dock" data-sim-fab role="region" aria-label="Outils interactifs gratuits">
+    <a class="pvs-sim-fab pvs-sim-fab--audit" href="/audit-gratuit" aria-label="Audit gratuit de site">
+    <span class="pvs-sim-fab-rim" aria-hidden="true"></span>
+    <span class="pvs-sim-fab-ic" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M21 12h-3M12 21v-3M3 12h3"/></svg>
+    </span>
+    <span class="pvs-sim-fab-txt">
+      <strong>Audit gratuit de site</strong>
+      <small>Score /100, SEO &amp; PDF</small>
+    </span>
+    <span class="pvs-sim-fab-arr" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </span>
+  </a>
+      <a class="pvs-sim-fab pvs-sim-fab--sim" href="/simulateur" aria-label="Simuler mon budget">
+    <span class="pvs-sim-fab-rim" aria-hidden="true"></span>
+    <span class="pvs-sim-fab-ic" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>
+    </span>
+    <span class="pvs-sim-fab-txt">
+      <strong>Simuler mon budget</strong>
+      <small>Temps réel &amp; PDF gratuit</small>
+    </span>
+    <span class="pvs-sim-fab-arr" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </span>
+  </a>
+  </div>
+<aside class="pvs-chat" id="pvs-chat" data-pvs-chatbot data-endpoint="/chatbot-lead" data-csrf="TOKEN" aria-label="Assistant Prime Vision Solutions">
+  <div class="pvs-chat-teaser" data-chat-teaser hidden>
+    <button type="button" class="pvs-chat-teaser-body" data-chat-teaser-open>
+      <span class="pvs-chat-teaser-dot" aria-hidden="true"></span>
+      <span><strong>Assistant IA &amp; Guidé</strong> · Tarifs, délais, conseils</span>
+    </button>
+    <button type="button" class="pvs-chat-teaser-dismiss" data-chat-teaser-close aria-label="Masquer l’aperçu">×</button>
+  </div>
+
+  <button type="button" class="pvs-chat-toggle" data-chat-toggle aria-expanded="false" aria-controls="pvs-chat-panel" aria-label="Ouvrir l’assistant Prime Vision Solutions">
+    <span class="pvs-chat-aura" aria-hidden="true"></span>
+    <picture class="pic-c"><source srcset="/assets/img/logo-mark.webp" type="image/webp"><img src="/assets/img/logo-mark.png" alt="" width="556" height="368" decoding="async" class="pvs-chat-launcher-logo"></picture>
+    <span class="pvs-chat-toggle-close-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </span>
+    <span class="pvs-chat-notice" data-chat-notice aria-label="1 nouveau message">1</span>
+    <span class="pvs-chat-online" aria-hidden="true"></span>
+  </button>
+
+  <section class="pvs-chat-panel" id="pvs-chat-panel" data-chat-panel hidden aria-label="Conversation avec l’assistant Prime Vision Solutions">
+    <header class="pvs-chat-head">
+      <div class="pvs-chat-avatar-wrap">
+        <picture class="pic-c"><source srcset="/assets/img/logo-mark.webp" type="image/webp"><img src="/assets/img/logo-mark.png" alt="" width="556" height="368" loading="lazy" decoding="async" class="pvs-chat-avatar"></picture>
+        <span class="pvs-chat-avatar-status" aria-hidden="true"></span>
+      </div>
+      <div class="pvs-chat-heading">
+        <div class="pvs-chat-title-row">
+          <strong>Prime Vision Solutions</strong>
+          <span class="pvs-chat-ai-pill">IA + Guidé</span>
+        </div>
+        <small>Réponses instantanées · Offres, tarifs &amp; conseils</small>
+      </div>
+      <div class="pvs-chat-head-btns">
+        <button type="button" class="pvs-chat-icon-btn pvs-chat-reset" data-chat-reset title="Recommencer la discussion" aria-label="Recommencer la discussion">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button type="button" class="pvs-chat-icon-btn pvs-chat-close" data-chat-close title="Fermer" aria-label="Fermer l’assistant">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="pvs-chat-messages" id="pvs-chat-messages" data-chat-messages aria-live="polite" aria-relevant="additions text"></div>
+    <div class="pvs-chat-actions" id="pvs-chat-actions" data-chat-actions role="group" aria-label="Suggestions rapides"></div>
+
+    <form class="pvs-chat-lead" id="pvs-chat-lead" data-chat-form hidden novalidate>
+      <div class="pvs-chat-lead-top">
+        <strong data-chat-form-title>Être rappelé par un expert</strong>
+        <button type="button" class="pvs-chat-lead-back" data-chat-form-cancel>← Discussion</button>
+      </div>
+      <p class="pvs-chat-form-intro" data-chat-form-intro>Laissez vos coordonnées : réponse sous 24 h ouvrées, sans engagement.</p>
+      <input type="hidden" name="service" value="" data-chat-service-input>
+      <label class="pvs-chat-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="pvs-chat-lead-grid">
+        <label>Nom complet *
+          <input type="text" name="name" required maxlength="190" autocomplete="name" placeholder="Ex. Claire Martin">
+        </label>
+        <label>Téléphone *
+          <input type="tel" name="phone" required maxlength="50" autocomplete="tel" placeholder="Ex. 06 12 34 56 78">
+        </label>
+      </div>
+      <label>Adresse e-mail *
+        <input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="vous@entreprise.fr">
+      </label>
+      <label class="pvs-chat-consent">
+        <input type="checkbox" name="consent" value="1" required>
+        <span>J’accepte d’être recontacté au sujet de ma demande (<a href="/confidentialite" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a>).</span>
+      </label>
+      <button type="submit" class="pvs-chat-submit" data-chat-submit>
+        <span>Demander mon rappel gratuit</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <p class="pvs-chat-form-status" id="pvs-chat-form-status" data-chat-status role="status" aria-live="polite"></p>
+    </form>
+
+    <form class="pvs-chat-composer" data-chat-composer novalidate>
+      <label class="sr-only" for="pvs-chat-q">Posez votre question (tarifs, délais, SEO…)</label>
+      <input
+        id="pvs-chat-q"
+        type="text"
+        class="pvs-chat-input"
+        data-chat-input
+        maxlength="400"
+        autocomplete="off"
+        placeholder="Posez votre question (tarifs, délais, SEO…)"
+      >
+      <button type="submit" class="pvs-chat-send" data-chat-send aria-label="Envoyer ma question">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+    </form>
+
+    <footer class="pvs-chat-foot">
+      <span class="pvs-chat-foot-spark" aria-hidden="true">✦</span>
+      Assistant hybride Prime Vision · Gratuit &amp; ancré sur nos offres    </footer>
+  </section>
+  <script type="application/json" data-chat-catalog>{"web":{"code":"web","name":"Sites web","short":"Un site qui présente votre activité et déclenche des demandes de contact.","features":["Design sur mesure, pensé pour le mobile","Textes rédigés avec vous","Référencement de base (SEO)","Formulaire de contact et statistiques"],"delay":"1 à 2 semaines","slug":"/creation-site-web","offers":[{"name":"Essentiel","price":"790 € HT","delay":"1 à 2 semaines","desc":"Site d’une page, adapté au mobile · Formulaire de contact · Mise en ligne et nom de domaine"},{"name":"Professionnel","price":"1 490 € HT","delay":"3 à 4 semaines","desc":"Jusqu’à 6 pages sur mesure · Rédaction accompagnée et SEO de base · Statistiques de visites"},{"name":"Sur mesure","price":"2 900 € HT","delay":"5 à 8 semaines","desc":"Fonctionnalités spécifiques · Blog ou espace client · Optimisation avancée des performances"}]},"app":{"code":"app","name":"Applications sur mesure","short":"Un outil à votre image pour remplacer tableurs et tâches manuelles.","features":["Applications métiers et espaces clients","Tableaux de bord","Comptes et droits d’accès","Connexion à vos outils existants"],"delay":"3 à 5 semaines","slug":"/application-sur-mesure","offers":[{"name":"Prototype","price":"2 900 € HT","delay":"3 à 5 semaines","desc":"Cadrage et maquettes cliquables · Premier module fonctionnel · Code source livré"},{"name":"Application","price":"7 900 € HT","delay":"2 à 4 mois","desc":"Application complète · Comptes et droits utilisateurs · Tableau de bord"},{"name":"Plateforme","price":"14 900 € HT","delay":"4 à 6 mois","desc":"Architecture évolutive · Intégrations avec vos outils · Formation de vos équipes"}]},"shop":{"code":"shop","name":"Boutiques en ligne","short":"Un parcours d’achat simple, du catalogue au paiement.","features":["Catalogue et fiches produits","Paiement en ligne sécurisé","Livraisons et codes promo","Gestion des commandes"],"delay":"3 à 4 semaines","slug":"/creation-boutique-en-ligne","offers":[{"name":"Démarrage","price":"1 900 € HT","delay":"3 à 4 semaines","desc":"Jusqu’à 50 produits · Paiement en ligne sécurisé · Gestion des commandes"},{"name":"Complète","price":"3 900 € HT","delay":"5 à 7 semaines","desc":"Catalogue illimité · Livraisons et codes promo · E-mails de commande"},{"name":"Avancée","price":"6 900 € HT","delay":"8 à 12 semaines","desc":"Connexion à votre logiciel de gestion · Parcours de commande sur mesure · Suivi des performances"}]},"mobile":{"code":"mobile","name":"Applications mobiles iOS \u0026 Android","short":"Des applications mobiles fluides (iOS, Android et cross-plateforme) publiées sur les stores.","features":["Développement iOS, Android \u0026 cross-plateforme","Notifications push et mode hors-ligne","API sécurisée et espace d’administration","Publication App Store \u0026 Google Play accompagnée"],"delay":"4 à 6 semaines","slug":"/developpement-application-mobile-ios-android","offers":[{"name":"MVP Cross-plateforme","price":"3 900 € HT","delay":"4 à 6 semaines","desc":"Socle unique iOS \u0026 Android (Flutter / React Native) · Jusqu’à 8 écrans clés, comptes et authentification · Accompagnement publication App Store \u0026 Google Play"},{"name":"Application Complète","price":"7 900 € HT","delay":"2 à 3 mois","desc":"Parcours iOS \u0026 Android complet, push \u0026 mode hors-ligne · API métier sécurisée et back-office d’administration · Caméra, géolocalisation, QR code ou paiement mobile"},{"name":"Écosystème Natif / Avancé","price":"14 900 € HT","delay":"3 à 5 mois","desc":"Architecture haute performance (Swift/Kotlin ou hybride) · Synchronisation temps réel, ERP/CRM, IoT ou IA embarquée · Tests automatisés et accompagnement post-lancement"}]},"ai":{"code":"ai","name":"Assistants IA et automatisation","short":"Des assistants qui répondent à vos clients et des tâches qui se font toutes seules.","features":["Chatbot pour votre site","Assistant connecté à vos documents","Automatisation de tâches répétitives","Transmission à un humain si besoin"],"delay":"1 à 2 semaines","slug":"/chatbot-ia-et-automatisation","offers":[{"name":"Chatbot","price":"990 € HT","delay":"1 à 2 semaines","desc":"Réponses à vos questions fréquentes · Intégré à votre site · Historique des conversations"},{"name":"Assistant connecté","price":"2 490 € HT","delay":"3 à 5 semaines","desc":"Connecté à vos documents et outils · Prise de rendez-vous et demandes de devis · Passage de relais à un humain"},{"name":"Automatisation","price":"1 500 € HT","delay":"2 à 6 semaines","desc":"Tâches répétitives automatisées · Connexion entre vos logiciels · Suivi et alertes"}]},"data":{"code":"data","name":"Data Science \u0026 Ingénierie des données","short":"Analyse, intégration multi-sources, pipelines de données et modèles prédictifs pour piloter votre activité.","features":["Tableaux de bord décisionnels (BI) temps réel","Intégration \u0026 pipelines de données (ETL / API)","Entrepôt de données centralisé et gouvernance","Data Science, prévisions et Machine Learning"],"delay":"2 à 3 semaines","slug":"/analyse-ingenierie-donnees-data-science","offers":[{"name":"Audit Data \u0026 BI","price":"1 900 € HT","delay":"2 à 3 semaines","desc":"Audit, nettoyage et structuration de vos données · Connexion de 1 à 3 sources (CRM, ERP, e-commerce) · Tableau de bord décisionnel interactif (KPIs temps réel)"},{"name":"Ingénierie \u0026 ETL","price":"4 500 € HT","delay":"4 à 6 semaines","desc":"Pipelines ETL automatisés et réconciliation multi-sources · Entrepôt de données centralisé (Data Warehouse SQL/Cloud) · Contrôle qualité, conformité RGPD et alertes d’anomalies"},{"name":"Data Science \u0026 IA","price":"8 900 € HT","delay":"6 à 10 semaines","desc":"Modèles prédictifs sur mesure (ventes, stocks, scoring) · Mise en production API connectée à vos outils métiers · Documentation complète et transfert de compétences"}]},"ux":{"code":"ux","name":"Design d’interface","short":"Des écrans clairs, validés sur maquette avant d’écrire une ligne de code.","features":["Audit de votre existant","Maquettes et prototypes cliquables","Charte graphique digitale","Bibliothèque de composants"],"delay":"1 semaine","slug":"/design-ui-ux","offers":[{"name":"Audit","price":"690 € HT","delay":"1 semaine","desc":"Analyse de votre site ou application · Liste d’améliorations classées · Restitution commentée"},{"name":"Maquettes","price":"1 900 € HT","delay":"2 à 4 semaines","desc":"Parcours et maquettes mobile et ordinateur · Prototype cliquable · Charte graphique de base"},{"name":"Design system","price":"3 900 € HT","delay":"4 à 6 semaines","desc":"Bibliothèque de composants · Documentation pour les développeurs · Accompagnement à l’intégration"}]},"maint":{"code":"maint","name":"Maintenance et évolution","short":"Un suivi régulier pour garder vos outils rapides, sûrs et à jour.","features":["Mises à jour et sécurité","Sauvegardes","Surveillance de disponibilité","Modifications et évolutions"],"delay":"","slug":"/maintenance-site-web","offers":[{"name":"Essentiel","price":"49 € HT/mois","delay":"","desc":"Mises à jour de sécurité · Sauvegardes · Surveillance de disponibilité"},{"name":"Équilibre","price":"99 € HT/mois","delay":"","desc":"Tout l’offre Essentiel · 2 h de modifications par mois · Rapport mensuel"},{"name":"Premium","price":"199 € HT/mois","delay":"","desc":"Tout l’offre Équilibre · 5 h de modifications par mois · Intervention prioritaire"}]}}</script>
+  <script type="application/json" data-chat-i18n>{"viewCard":"Consulter →","typingAria":"L’assistant prépare sa réponse","budgetLbl":"Quel budget prévoir ?","budgetQ":"Quels sont vos tarifs et quel budget prévoir ?","expertLbl":"Être rappelé par un expert","svcNotePrefix":"Service consulté : ","avgDelay":"Délai moyen","fromPrefix":"Dès ","offersIntro1":"Voici nos formules indicatives pour **","offersIntro2":"** (devis détaillé gratuit sous 48 h) :","customQuoteNote":"Chaque projet est chiffré sur mesure après un premier échange gratuit de 30 minutes.","catSource":"Catalogue \u0026 Tarifs","leadForSvc":"Être rappelé pour ce service","delivLbl":"Quels livrables sont inclus ?","delivQ":"Que comprennent vos offres pour ","viewSvcPage":"Voir la page dédiée","allSvcs":"Tous les services","allSvcsUser":"Voir tous les services","chooseDomain":"Bien sûr ! Choisissez un domaine ci-dessous ou posez-moi directement votre question :","leadTitleSvc":"Rappel expert · ","leadIntroSvc1":"Laissez vos coordonnées : un expert Prime Vision Solutions vous rappelle sous 24 h ouvrées au sujet de « ","leadIntroSvc2":" ».","leadTitleGen":"Être rappelé par un expert","leadIntroGen":"Laissez vos coordonnées : réponse sous 24 h ouvrées, sans engagement.","browseSvcs":"Parcourir nos services","callMeBack":"Être rappelé","viewPage":"Consulter la page","learnMore":"En savoir plus","pkgsWord":"Formules","localCat":"Catalogue local","offlineMsg":"La connexion semble momentanément interrompue, mais vous pouvez parcourir nos services ci-dessous ou demander à être rappelé par un expert.","searching":"Recherche dans nos offres \u0026 guides…","howCanHelp":"Comment puis-je vous aider ?","hello1":"Bonjour 👋 Je suis l’assistant hybride **Prime Vision Solutions**.","hello2":"**Choisissez un service** ci-dessous ou **posez librement votre question** (tarifs, délais, SEO, budget, méthode…) :","closeAria":"Fermer l’assistant Prime Vision Solutions","openAria":"Ouvrir l’assistant Prime Vision Solutions","errFields":"Merci de renseigner votre nom, votre téléphone et votre e-mail.","errConsent":"Merci de cocher la case d’accord pour être recontacté.","sending":"Envoi en cours…","errSend":"L’envoi n’a pas abouti. Réessayez dans un instant.","savedOk":"Votre demande est bien enregistrée !","confSource":"Confirmation de rendez-vous","nextStepLbl":"Comment se passe le 1er échange ?","nextStepQ":"Comment se passe votre méthode de travail et le cadrage ?","browseOther":"Parcourir d’autres services","errNet":"Connexion indisponible. Vérifiez votre accès internet puis réessayez."}</script>
+</aside>
+<script src="/assets/js/chatbot.js?v=V" defer></script>
+<div class="ck" id="ck" role="dialog" aria-labelledby="ck-title" aria-describedby="ck-desc" hidden>
+  <div class="ck-in">
+    <h2 class="ck-title" id="ck-title">Information sur les cookies</h2>
+    <p class="ck-desc" id="ck-desc">Ce site dépose uniquement des cookies techniques strictement nécessaires à son fonctionnement et à la sécurité de ses formulaires. Aucun cookie de mesure d’audience ni traceur publicitaire n’est utilisé. <a href="/confidentialite#cookies">En savoir plus</a></p>
+
+    <div class="ck-prefs" id="ck-prefs" hidden>
+      <div class="ck-row">
+        <div>
+          <strong>Cookies techniques nécessaires</strong>
+          <p>Indispensables au fonctionnement du site, à la protection des formulaires, au choix de langue et à la mémorisation de la fermeture de ce message.</p>
+        </div>
+        <span class="ck-always">Toujours actifs</span>
+      </div>
+    </div>
+
+    <div class="ck-btns">
+      <button type="button" class="btn" data-ck="close">J’ai compris</button>
+      <button type="button" class="btn alt" data-ck="custom" id="ck-custom" aria-expanded="false" aria-controls="ck-prefs" data-show="Voir le détail" data-hide="Masquer le détail">Voir le détail</button>
+    </div>
+  </div>
+</div>
+<script src="/assets/js/consent.js?v=V" defer></script>
+<script src="/assets/js/newsletter.js?v=V" defer></script>
+<script src="/assets/js/main.js?v=V" defer></script>
+</body></html>

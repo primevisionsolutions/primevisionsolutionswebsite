@@ -7,6 +7,7 @@ use App\Audit\AuditPdfController;
 use App\Audit\AuditRunController;
 use App\Audit\SiteAuditor;
 use App\Careers\JobApplications;
+use App\Careers\JobBoardController;
 use App\Careers\JobOfferController;
 use App\Careers\JobOffers;
 use App\Chatbot\ChatbotAnswerController;
@@ -32,6 +33,7 @@ use App\Http\Session\NativeSession;
 use App\Http\Session\Session;
 use App\Infrastructure\Mail\Mailer;
 use App\Infrastructure\Mail\NativeMailer;
+use App\Infrastructure\Security\CsrfTokens;
 use App\Infrastructure\Security\FileRateLimiter;
 use App\Infrastructure\Security\HumanVerification;
 use App\Infrastructure\Security\RateLimiter;
@@ -60,7 +62,10 @@ return static function (Container $c, array $ctx): void {
   $c->set(PageCache::class, static fn(): PageCache => HttpCache::instance());
 
   // ---- Vues : données communes transmises explicitement à toutes les vues (plus de portée globale)
-  $c->set(ViewRenderer::class, static fn(): ViewRenderer => new ViewRenderer(VIEWS_PATH, $ctx));
+  $c->set(CsrfTokens::class, static fn(Container $c): CsrfTokens => new CsrfTokens($c->get(Session::class)));
+  $c->set(ViewRenderer::class, static fn(Container $c): ViewRenderer => new ViewRenderer(VIEWS_PATH, $ctx + [
+    'csrf' => $c->get(CsrfTokens::class), // jetons anti-CSRF des outils et widgets
+  ]));
   $c->set(PageResponder::class, static fn(Container $c): PageResponder => new PageResponder(
     $c->get(PageCache::class),
     $c->get(ViewRenderer::class),
@@ -176,6 +181,9 @@ return static function (Container $c, array $ctx): void {
   // ---- Carrières (offres et candidatures)
   $c->set(JobOffers::class, static fn(): JobOffers => new JobOffers(SRC_PATH.'/Cms/careers.php'));
   $c->set(JobApplications::class, static fn(): JobApplications => new JobApplications(SRC_PATH.'/Cms/careers.php'));
+  $c->set(JobBoardController::class, static fn(Container $c): JobBoardController => new JobBoardController(
+    $c->get(JobOffers::class), $c->get(PageResponder::class), $c->get('lang.current'),
+  ));
   $c->set(JobOfferController::class, static fn(Container $c): JobOfferController => new JobOfferController(
     $c->get(JobOffers::class),
     $c->get(JobApplications::class),

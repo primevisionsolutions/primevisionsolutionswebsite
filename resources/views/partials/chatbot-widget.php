@@ -1,9 +1,6 @@
 <?php
-$chatCsrf = '';
-if (session_status() === PHP_SESSION_ACTIVE) {
-  if (empty($_SESSION['pvs_chat_csrf'])) $_SESSION['pvs_chat_csrf'] = bin2hex(random_bytes(32));
-  $chatCsrf = (string)$_SESSION['pvs_chat_csrf'];
-}
+// Jeton seulement si la page a déjà ouvert une session (sinon il est demandé à /chatbot-ask?a=csrf).
+$chatCsrf = $csrf->tokenIfSessionActive('pvs_chat_csrf');
 
 $chatLang = pvs_current_lang();
 $chatHtSfx = t('ct.s1.ht', match ($chatLang) { 'en' => 'ex-VAT', 'it' => 'IVA escl.', default => 'HT' });

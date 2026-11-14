@@ -208,6 +208,8 @@ function snap_discover(string $base): array
     // Aperçus (paramètre preview) : jeton invalide => 404 ; contenu publié => en-têtes noindex / no-store.
     foreach (['/blog/inexistant?preview=0123abcd', '/blog/prix-site-internet-tpe-pme?preview=1', '/page-inexistante?preview=0123abcd',
               '/equipe/inconnu?preview=0123abcd', '/carrieres/inexistante?preview=1', '/realisations/inexistante?preview=1'] as $p) $add($p);
+    // Filtres de la liste des offres (côté serveur).
+    foreach (['/carrieres?skill=php', '/carrieres?q=data', '/carrieres?dept=Ing%C3%A9nierie%20%26%20Tech', '/carrieres?dept=all&skill=angular&q=paris', '/carrieres?q=introuvable'] as $p) $add($p);
     $add('/', ['name' => 'accept-language-en', 'headers' => ['Accept-Language' => 'en-US']]);
     $add('/services', ['name' => 'cookie-lang-en', 'cookies' => 'pv_lang=en']);
     foreach (['/chatbot-ask', '/chatbot-lead', '/simulateur-lead', '/audit-lead', '/atelier-lead', '/audit-run', '/audit-pdf', '/simulateur-pdf', '/newsletter'] as $p) {

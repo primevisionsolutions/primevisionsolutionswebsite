@@ -43,6 +43,18 @@ final class JobOffers
         return careers_offer_raw_find($slug);
     }
 
+    /**
+     * Offres publiées, traduites dans la langue demandée.
+     *
+     * @return array<array-key, array<string, mixed>>
+     */
+    public function published(string $lang): array
+    {
+        $this->load();
+
+        return careers_offers_published($lang);
+    }
+
     private function load(): void
     {
         require_once $this->libraryFile;

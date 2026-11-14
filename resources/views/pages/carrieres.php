@@ -1,53 +1,9 @@
 <?php
 declare(strict_types=1);
 
-require_once SRC_PATH.'/Cms/careers.php';
-
-$curLang = pvs_current_lang();
-$allJobs = careers_offers_published($curLang);
-
-// Filtres serveur (fonctionnent également sans JavaScript)
-$filterDept  = isset($_GET['dept']) && is_scalar($_GET['dept']) ? trim((string)$_GET['dept']) : 'all';
-$filterSkill = isset($_GET['skill']) && is_scalar($_GET['skill']) ? mb_strtolower(trim((string)$_GET['skill']), 'UTF-8') : '';
-$filterQ     = isset($_GET['q']) && is_scalar($_GET['q']) ? trim((string)$_GET['q']) : '';
-
-// Pôles & compteurs + Compétences clés extraites des offres publiées
-$departments = [];
-$skillsFreq  = [];
-$skillsLabel = [];
-
-foreach ($allJobs as $jb) {
-  $d = trim((string)($jb['department'] ?? ''));
-  if ($d !== '') {
-    $departments[$d] = ($departments[$d] ?? 0) + 1;
-  }
-  foreach (($jb['skills_list'] ?? []) as $skRaw) {
-    $skClean = trim((string)$skRaw);
-    if ($skClean === '') continue;
-    $skKey = mb_strtolower($skClean, 'UTF-8');
-    $skillsFreq[$skKey] = ($skillsFreq[$skKey] ?? 0) + 1;
-    $skillsLabel[$skKey] ??= $skClean;
-  }
-}
-
-// Sélection équilibrée des compétences clés : jusqu'à 3 compétences phares par offre (max 21 tags variés)
-$topSkills = [];
-for ($pass = 0; $pass < 3 && count($topSkills) < 21; $pass++) {
-  foreach ($allJobs as $jb) {
-    $list = $jb['skills_list'] ?? [];
-    if (!isset($list[$pass])) continue;
-    $skClean = trim((string)$list[$pass]);
-    if ($skClean === '') continue;
-    $skKey = mb_strtolower($skClean, 'UTF-8');
-    if (!isset($topSkills[$skKey])) {
-      $topSkills[$skKey] = $skillsFreq[$skKey] ?? 1;
-      if (count($topSkills) >= 21) break 2;
-    }
-  }
-}
-if ($filterSkill !== '' && isset($skillsLabel[$filterSkill]) && !isset($topSkills[$filterSkill])) {
-  $topSkills[$filterSkill] = $skillsFreq[$filterSkill] ?? 1;
-}
+// Page « Carrières ». Vue seulement : App\Careers\JobBoardController fournit $allJobs, $filteredJobs, les filtres
+// ($filterDept, $filterSkill, $filterQ, $hasActiveFilter), $departments, $topSkills, $skillsLabel, $skillsFreq,
+// $totalOpen, $visibleN et $curLang.
 
 // Icône métier automatique selon le nom du pôle (FR / EN / IT)
 $deptIcon = static function (string $deptName): string {
@@ -59,39 +15,6 @@ $deptIcon = static function (string $deptName): string {
   if (preg_match('/client|conseil|customer|support/u', $low)) return 'message';
   return 'spark';
 };
-
-$filteredJobs = array_values(array_filter($allJobs, static function (array $jb) use ($filterDept, $filterSkill, $filterQ): bool {
-  if ($filterDept !== '' && $filterDept !== 'all' && ($jb['department'] ?? '') !== $filterDept) {
-    return false;
-  }
-  if ($filterSkill !== '') {
-    $matchedSkill = false;
-    foreach (($jb['skills_list'] ?? []) as $s) {
-      $sLow = mb_strtolower(trim((string)$s), 'UTF-8');
-      if ($sLow === $filterSkill || str_contains($sLow, $filterSkill)) {
-        $matchedSkill = true;
-        break;
-      }
-    }
-    if (!$matchedSkill) {
-      return false;
-    }
-  }
-  if ($filterQ !== '') {
-    $hay = mb_strtolower(implode(' ', [
-      $jb['title'] ?? '', $jb['department'] ?? '', $jb['skills'] ?? '',
-      $jb['summary'] ?? '', $jb['location'] ?? '', $jb['contract_type'] ?? '',
-    ]), 'UTF-8');
-    if (!str_contains($hay, mb_strtolower($filterQ, 'UTF-8'))) {
-      return false;
-    }
-  }
-  return true;
-}));
-
-$hasActiveFilter = ($filterDept !== '' && $filterDept !== 'all') || $filterSkill !== '' || $filterQ !== '';
-$totalOpen = count($allJobs);
-$visibleN  = count($filteredJobs);
 
 $countOneLbl  = match ($curLang) { 'en' => '{n} open role', 'it' => '{n} posizione aperta', default => '{n} poste ouvert' };
 $countManyLbl = match ($curLang) { 'en' => '{n} open roles', 'it' => '{n} posizioni aperte', default => '{n} postes ouverts' };

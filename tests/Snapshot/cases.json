@@ -242,11 +242,26 @@
     "GET /carrieres/teleconseiller-relation-client?lang=it": {
         "path": "/carrieres/teleconseiller-relation-client?lang=it"
     },
+    "GET /carrieres?dept=Ing%C3%A9nierie%20%26%20Tech": {
+        "path": "/carrieres?dept=Ing%C3%A9nierie%20%26%20Tech"
+    },
+    "GET /carrieres?dept=all&skill=angular&q=paris": {
+        "path": "/carrieres?dept=all&skill=angular&q=paris"
+    },
     "GET /carrieres?lang=en": {
         "path": "/carrieres?lang=en"
     },
     "GET /carrieres?lang=it": {
         "path": "/carrieres?lang=it"
+    },
+    "GET /carrieres?q=data": {
+        "path": "/carrieres?q=data"
+    },
+    "GET /carrieres?q=introuvable": {
+        "path": "/carrieres?q=introuvable"
+    },
+    "GET /carrieres?skill=php": {
+        "path": "/carrieres?skill=php"
     },
     "GET /chatbot-ask": {
         "path": "/chatbot-ask"
