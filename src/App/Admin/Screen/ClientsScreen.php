@@ -2,6 +2,8 @@
 
 namespace App\Admin\Screen;
 
+use HttpCache;
+use Security;
 use App\Admin\AdminScreen;
 use App\Http\Request;
 use App\Http\Response;
