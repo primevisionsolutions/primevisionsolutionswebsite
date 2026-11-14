@@ -10,6 +10,14 @@ parameters:
     paths:
         - src/App
         - tests/Unit
+    dynamicConstantNames:
+        - PVS_BASE
+        - SCHEMA_WITH_ADDRESS
+        - TURNSTILE_SITE
+        - TURNSTILE_SECRET
+        - MAIL
+        - SITE
+        - PHONE
     bootstrapFiles:
         - tests/phpstan-bootstrap.php
     scanFiles:
@@ -29,6 +37,7 @@ parameters:
         - src/Cms/blog-data.php
         - src/Cms/authors.php
         - src/Cms/realisations.php
+        - src/Cms/internal-links.php
         - src/Admin/users.php
         - src/Admin/lib.php
         - src/Admin/totp.php
