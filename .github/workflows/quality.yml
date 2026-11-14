@@ -36,7 +36,10 @@ jobs:
       - name: Référence PHPStan à jour (artefact « phpstan-baseline »)
         if: ${{ !cancelled() }}
         run: |
+          cp phpstan-baseline.neon "$RUNNER_TEMP/baseline.neon"
+          printf 'parameters:\n    ignoreErrors: []\n' > phpstan-baseline.neon
           vendor/bin/phpstan analyse --memory-limit=1G --no-progress --generate-baseline=phpstan-baseline.generated.neon --allow-empty-baseline > /dev/null 2>&1 || true
+          cp "$RUNNER_TEMP/baseline.neon" phpstan-baseline.neon
           [ -f phpstan-baseline.generated.neon ] && echo "BASELINE-B64:$(gzip -9c phpstan-baseline.generated.neon | base64 -w 0)" || true
 
       - name: Publication de la référence PHPStan
