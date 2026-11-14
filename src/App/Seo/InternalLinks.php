@@ -63,7 +63,7 @@ final class InternalLinks
                     'en' => 'Simulate my budget', 'it' => 'Simula il budget', default => 'Simuler mon budget'
                 },
                 'icon'    => 'bolt',
-        ],
+            ],
             '/simulateur-mobile' => [
                 'path'    => '/simulateur-mobile',
                 'badge'   => match ($lg) {
@@ -83,7 +83,7 @@ final class InternalLinks
                     'en' => 'Launch mobile simulator', 'it' => 'Avvia il simulatore mobile', default => 'Ouvrir le simulateur mobile'
                 },
                 'icon'    => 'smartphone',
-        ],
+            ],
             '/demo-ia' => [
                 'path'    => '/demo-ia',
                 'badge'   => match ($lg) {
@@ -103,7 +103,7 @@ final class InternalLinks
                     'en' => 'Try the AI demo', 'it' => 'Prova la demo IA', default => 'Tester la démo IA'
                 },
                 'icon'    => 'spark',
-        ],
+            ],
             '/audit-gratuit' => [
                 'path'    => '/audit-gratuit',
                 'badge'   => match ($lg) {
@@ -123,7 +123,7 @@ final class InternalLinks
                     'en' => 'Audit a website', 'it' => 'Analizza un sito', default => 'Lancer un audit gratuit'
                 },
                 'icon'    => 'shield',
-        ],
+            ],
         ];
     }
 

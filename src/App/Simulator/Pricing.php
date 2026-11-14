@@ -134,7 +134,7 @@ final class Pricing
                     ['id' => 't2', 'name' => $L('Multi-gammes', 'Multi-range', 'Multi-gamma'),                       'sub' => $L('Variantes avancées, filtres & B2B', 'Advanced variants, filters & B2B', 'Varianti avanzate, filtri e B2B'),     'min' => self::round10(($shop1 + $shop2) / 2), 'max' => self::round10(($shop1 + $shop2) / 2 * 1.2), 'w_min' => 6, 'w_max' => 9],
                     ['id' => 't3', 'name' => $tarifs['shop'][1][2][0] ?? $L('Avancée', 'Advanced', 'Avanzato'),      'sub' => $L('Parcours sur mesure & flux gestion', 'Custom checkout flows & ERP sync', 'Checkout su misura e integrazione ERP'),    'min' => $shop2,                                 'max' => self::round10($shop2 * 1.25), 'w_min' => 8, 'w_max' => 12],
                 ],
-        ],
+            ],
             'app' => [
                 'code'        => 'app',
                 'icon'        => 'bolt',
@@ -161,7 +161,7 @@ final class Pricing
                     ['id' => 't2', 'name' => $L('Portail avancé', 'Advanced Portal', 'Portale avanzato'),               'sub' => $L('Multi-profils, exports & workflows', 'Multi-role portals, exports & workflows', 'Multi-ruolo, esportazioni e workflow'), 'min' => self::round10(($app1 + $app2) / 2), 'max' => self::round10(($app1 + $app2) / 2 * 1.2), 'w_min' => 12, 'w_max' => 18],
                     ['id' => 't3', 'name' => $tarifs['app'][1][2][0] ?? $L('Plateforme', 'Platform', 'Piattaforma'),     'sub' => $L('Architecture évolutive & API', 'Scalable architecture & REST APIs', 'Architettura scalabile e API REST'),         'min' => $app2,                                'max' => self::round10($app2 * 1.25), 'w_min' => 16, 'w_max' => 24],
                 ],
-        ],
+            ],
             'mobile' => [
                 'code'        => 'mobile',
                 'icon'        => 'smartphone',
@@ -188,7 +188,7 @@ final class Pricing
                     ['id' => 't2', 'name' => $L('App Métier / SaaS Mobile', 'Business / SaaS Mobile App', 'App Gestionale / SaaS Mobile'),              'sub' => $L('Multi-rôles, synchro avancée & analytics', 'Multi-role, advanced sync & analytics', 'Multi-ruolo, sincronizzazione avanzata e analytics'),       'min' => self::round10(($mob1 + $mob2) / 2), 'max' => self::round10(($mob1 + $mob2) / 2 * 1.2), 'w_min' => 11, 'w_max' => 16],
                     ['id' => 't3', 'name' => $tarifs['mobile'][1][2][0] ?? $L('Écosystème Natif / Avancé', 'Native / Enterprise', 'Ecosistema Nativo / Enterprise'),'sub' => $L('Haute performance, temps réel, ERP/IoT', 'High performance, real-time, ERP/IoT', 'Alte prestazioni, tempo reale, ERP/IoT'),         'min' => $mob2,                                'max' => self::round10($mob2 * 1.24), 'w_min' => 14, 'w_max' => 20],
                 ],
-        ],
+            ],
             'data' => [
                 'code'        => 'data',
                 'icon'        => 'database',
@@ -215,7 +215,7 @@ final class Pricing
                     ['id' => 't2', 'name' => $L('Plateforme BI & Gouvernance', 'BI & Governance Platform', 'Piattaforma BI & Governance'),      'sub' => $L('Multi-entités, alertes & reporting automatisé', 'Multi-entity BI, alerts & automated reports', 'BI multi-sede, avvisi e reportistica automatica'),'min' => self::round10(($data1 + $data2) / 2), 'max' => self::round10(($data1 + $data2) / 2 * 1.2), 'w_min' => 5, 'w_max' => 8],
                     ['id' => 't3', 'name' => $tarifs['data'][1][2][0] ?? $L('Data Science & IA', 'Data Science & AI', 'Data Science & IA'),     'sub' => $L('Modèles prédictifs ML & API en production', 'Predictive ML models & production API', 'Modelli predittivi ML e API in produzione'),        'min' => $data2,                                 'max' => self::round10($data2 * 1.24), 'w_min' => 6, 'w_max' => 10],
                 ],
-        ],
+            ],
             'ai' => [
                 'code'        => 'ai',
                 'icon'        => 'spark',
@@ -242,7 +242,7 @@ final class Pricing
                     ['id' => 't2', 'name' => $tarifs['ai'][1][1][0] ?? $L('Assistant connecté', 'Connected AI Assistant', 'Assistente IA connesso'),'sub' => $L('Connecté à vos documents (RAG) & RDV', 'RAG knowledge base + calendar booking', 'Base documentale RAG + agenda appuntamenti'),'min' => $aiHigh,                     'max' => self::round10($aiHigh * 1.24), 'w_min' => 3, 'w_max' => 5],
                     ['id' => 't3', 'name' => $L('Écosystème IA sur mesure', 'Custom AI Ecosystem', 'Ecosistema IA su misura'), 'sub' => $L('Assistant RAG + automatisations CRM', 'RAG assistant + full CRM automations', 'Assistente RAG + automazioni CRM complete'),'min' => self::round10($aiHigh * 1.55), 'max' => self::round10($aiHigh * 1.9), 'w_min' => 5, 'w_max' => 8],
                 ],
-        ],
+            ],
             'ux' => [
                 'code'        => 'ux',
                 'icon'        => 'user',
@@ -268,7 +268,7 @@ final class Pricing
                     ['id' => 't1', 'name' => $tarifs['ux'][1][1][0] ?? $L('Maquettes', 'UI Mockups', 'Mockup UI'),      'sub' => $L('Parcours complets & prototype Figma', 'Complete journeys & Figma prototype', 'Percorsi completi e prototipo Figma'),     'min' => $ux1, 'max' => self::round10($ux1 * 1.24), 'w_min' => 2, 'w_max' => 4],
                     ['id' => 't2', 'name' => $tarifs['ux'][1][2][0] ?? 'Design system',                                 'sub' => $L('Bibliothèque complète & documentation', 'Full component library & developer specs', 'Libreria componenti completa e specifiche'),'min' => $ux2, 'max' => self::round10($ux2 * 1.24), 'w_min' => 4, 'w_max' => 6],
                 ],
-        ],
+            ],
         ];
 
         $options = [

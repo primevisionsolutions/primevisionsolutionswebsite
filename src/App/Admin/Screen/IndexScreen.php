@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Admin\Screen;
 
-use Throwable;
 use App\Admin\AdminScreen;
 use App\Http\Request;
 use App\Http\Response;
+use Throwable;
 
 /**
  * Administration — Tableau de bord (/admin/index.php).

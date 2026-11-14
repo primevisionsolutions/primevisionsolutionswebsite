@@ -29,3 +29,10 @@ parameters:
         - src/Cms/authors.php
         - src/Cms/realisations.php
         - src/Admin/users.php
+        - src/Admin/lib.php
+        - src/Admin/totp.php
+        - src/Support/images.php
+        - src/Support/qrcode.php
+        - src/Cms/newsletter.php
+        - src/Cms/pdf-audit.php
+        - src/Cms/pdf-quote.php
