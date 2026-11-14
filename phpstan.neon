@@ -1,6 +1,7 @@
-# Analyse statique : le code de la version 2 (src/App) est analysé au niveau 8 (le plus strict avant « max »).
-# Le code historique n'est pas analysé : il est seulement « scanné » pour que PHPStan connaisse les
-# fonctions et classes encore utilisées par la version 2. Il rejoindra le périmètre au fil de sa migration.
+# Analyse statique : tout src/App est analysé au niveau 8 (le plus strict avant « max »).
+# phpstan-baseline.neon recense la dette de typage du code historique repris tel quel (bibliothèques et écrans
+# d'administration) ; elle doit diminuer à chaque modification. Les fichiers de façades historiques sont seulement
+# « scannés » pour que PHPStan connaisse les fonctions encore appelées.
 includes:
     - phpstan-baseline.neon
 
@@ -34,5 +35,3 @@ parameters:
         - src/Support/images.php
         - src/Support/qrcode.php
         - src/Cms/newsletter.php
-        - src/Cms/pdf-audit.php
-        - src/Cms/pdf-quote.php
