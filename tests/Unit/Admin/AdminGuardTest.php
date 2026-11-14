@@ -51,7 +51,9 @@ final class AdminGuardTest extends TestCase
             }
         };
 
-        return new AdminGuard($directory, $session, function (): void { $this->regenerations++; }, $clock);
+        return new AdminGuard($directory, $session, function (): void {
+            $this->regenerations++;
+        }, $clock);
     }
 
     /** @return array<int, array<string, mixed>> */
