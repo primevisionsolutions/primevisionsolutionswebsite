@@ -30,7 +30,7 @@ function csrf_ok(): bool {
   $given    = (string)($_POST['csrf'] ?? '');
   return $expected !== '' && $given !== '' && hash_equals($expected, $given);
 }
-function go(string $u): void { header('Location: '.(strpos($u, '/') === 0 ? PVS_BASE : '').$u); exit; }
+function go(string $u): never { header('Location: '.(strpos($u, '/') === 0 ? PVS_BASE : '').$u); exit; }
 function flash(?string $m = null, string $t = 'ok') {
   if ($m !== null) { $_SESSION['fl'] = [$m, $t]; return null; }
   $f = $_SESSION['fl'] ?? null; unset($_SESSION['fl']); return $f;
