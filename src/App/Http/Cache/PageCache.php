@@ -113,8 +113,11 @@ final class PageCache
 
     /**
      * Réponse finale d'une page rendue : mise en cache si elle est publique, sinon « no-store ».
+     *
+     * @param array<string, string> $headers en-têtes propres à la réponse (ex. Content-Type d'un flux XML) ;
+     *                                       ils s'ajoutent à ceux déjà émis par les vues avec header()
      */
-    public function store(Request $request, string $page, string $body): Response
+    public function store(Request $request, string $page, string $body, array $headers = []): Response
     {
         $status = $this->state->status();
         if ($this->state->headersSent()) {
@@ -123,7 +126,10 @@ final class PageCache
 
         if (!$this->isPublicCacheable($request, $page)) {
             $response = Response::passthrough($body, $status);
-            if ($status === 200 && !$this->hasHeader('cache-control')) {
+            foreach ($headers as $name => $value) {
+                $response->setHeader($name, $value);
+            }
+            if ($status === 200 && !$this->hasHeader('cache-control') && !self::has($headers, 'Cache-Control')) {
                 $response->setHeader('Cache-Control', 'no-store');
             }
 
@@ -142,6 +148,14 @@ final class PageCache
                 $robots = trim(substr($header, 13));
             }
         }
+        foreach ($headers as $name => $value) {
+            if (strcasecmp($name, 'Content-Type') === 0) {
+                $contentType = $value;
+            }
+            if (strcasecmp($name, 'X-Robots-Tag') === 0) {
+                $robots = $value;
+            }
+        }
         $this->write($request, [
             'etag' => $etag,
             'last_mod_ts' => $lastModified,
@@ -150,7 +164,19 @@ final class PageCache
             'body' => $body,
         ]);
 
-        return $this->cacheableResponse($request, $body, $etag, $lastModified, []);
+        return $this->cacheableResponse($request, $body, $etag, $lastModified, $headers);
+    }
+
+    /** @param array<string, string> $headers */
+    private static function has(array $headers, string $name): bool
+    {
+        foreach (array_keys($headers) as $key) {
+            if (strcasecmp($key, $name) === 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function isRequestEligible(Request $request, string $page = ''): bool

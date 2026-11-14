@@ -38,6 +38,8 @@ use App\Leads\LeadForm;
 use App\Leads\LeadNotifier;
 use App\Newsletter\NewsletterController;
 use App\Newsletter\NewsletterSubscriptions;
+use App\Seo\SitemapController;
+use App\Seo\SitemapGenerator;
 use App\Simulator\Estimator;
 use App\Simulator\QuotePdfController;
 use App\Support\Clock;
@@ -90,6 +92,27 @@ return static function (Container $c, array $ctx): void {
     $c->get(PageResponder::class),
     (string)MAIL,
     PVS_BASE,
+  ));
+
+  // ---- Référencement : sitemap XML
+  $c->set(SitemapGenerator::class, static fn(): SitemapGenerator => new SitemapGenerator(
+    $ctx['slugs'],
+    is_file(CONFIG_PATH.'/sitemap-dates.php') ? (array)(require CONFIG_PATH.'/sitemap-dates.php') : [],
+    static function (): array {
+      require_once SRC_PATH.'/Cms/careers.php';
+      return [
+        'blog' => blog_articles(),
+        'reals' => real_public(),
+        'jobs' => careers_offers_published('fr'),
+        'pages' => cms_pages(),
+        'authors' => pvs_authors_published('fr'),
+      ];
+    },
+    static fn(): array => pvs_indexable_languages(),
+    static fn(string $url, string $lang): string => pvs_canonical_for_lang($url, $lang),
+  ));
+  $c->set(SitemapController::class, static fn(Container $c): SitemapController => new SitemapController(
+    $c->get(SitemapGenerator::class), $c->get(PageCache::class),
   ));
 
   // ---- Leads (formulaires de contact JSON)

@@ -13,4 +13,5 @@ return [
   'simulateur-pdf'  => App\Simulator\QuotePdfController::class,
   'contact'         => App\Contact\ContactController::class,
   'carriere'        => App\Careers\JobOfferController::class,
+  'sitemap'         => App\Seo\SitemapController::class,
 ];
