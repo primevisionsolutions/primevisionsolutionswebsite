@@ -1,6 +1,9 @@
 # Analyse statique : le code de la version 2 (src/App) est analysé au niveau 8 (le plus strict avant « max »).
 # Le code historique n'est pas analysé : il est seulement « scanné » pour que PHPStan connaisse les
 # fonctions et classes encore utilisées par la version 2. Il rejoindra le périmètre au fil de sa migration.
+includes:
+    - phpstan-baseline.neon
+
 parameters:
     level: 8
     paths:
@@ -10,6 +13,8 @@ parameters:
         - tests/phpstan-bootstrap.php
     scanFiles:
         - src/Core/Security.php
+        - src/Core/base.php
+        - src/Support/helpers.php
         - src/Core/Database.php
         - src/Core/session.php
         - src/Cms/cms.php

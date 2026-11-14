@@ -1,0 +1,3 @@
+# Dette de typage du code historique repris tel quel dans src/App (régénérée par la CI, artefact « phpstan-baseline »).
+parameters:
+    ignoreErrors: []

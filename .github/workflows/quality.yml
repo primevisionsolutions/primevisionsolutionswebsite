@@ -33,6 +33,18 @@ jobs:
         if: ${{ !cancelled() }}
         run: composer cs
 
+      - name: Référence PHPStan à jour (artefact « phpstan-baseline »)
+        if: ${{ !cancelled() }}
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress --generate-baseline=phpstan-baseline.generated.neon --allow-empty-baseline || true
+
+      - name: Publication de la référence PHPStan
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: phpstan-baseline
+          path: phpstan-baseline.generated.neon
+          if-no-files-found: ignore
+
       - name: Analyse statique (PHPStan)
         if: ${{ !cancelled() }}
         run: composer stan
