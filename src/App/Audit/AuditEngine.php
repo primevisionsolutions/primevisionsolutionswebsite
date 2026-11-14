@@ -512,7 +512,7 @@ final class AuditEngine
             $tarifs   = $tarifs ?: ($fallback['tarifs']   ?? []);
             $slugs    = $slugs ?: ($fallback['slugs']    ?? []);
             if ($lg !== 'fr' && function_exists('pvs_localized_catalog')) {
-                $loc = \App\I18n\ContentTranslations::localizedCatalog($lg, $services, $tarifs);
+                $loc = \App\I18n\ContentTranslations::localizedCatalog(['services' => $services, 'tarifs' => $tarifs] + $fallback, $lg); // arguments inversés en v1
                 $services = $loc['services'];
                 $tarifs   = $loc['tarifs'];
             }

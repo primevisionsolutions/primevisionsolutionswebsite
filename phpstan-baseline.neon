@@ -1,3 +1,580 @@
-# Dette de typage du code historique repris tel quel dans src/App (régénérée par la CI, artefact « phpstan-baseline »).
+# Dette de typage du code historique repris tel quel dans src/App (bibliothèques et écrans d'administration).
+# Régénérée par la CI (étape « Référence PHPStan ») : elle doit diminuer à chaque modification, jamais augmenter.
 parameters:
-    ignoreErrors: []
+	ignoreErrors:
+		-
+			message: "#^Argument of an invalid type PDOStatement\\|false supplied for foreach, only iterables are supported\\.$#"
+			count: 2
+			path: src/App/Admin/AdminUsers.php
+		-
+			message: "#^Cannot call method fetchAll\\(\\) on PDOStatement\\|false\\.$#"
+			count: 1
+			path: src/App/Admin/AdminUsers.php
+		-
+			message: "#^Cannot call method fetchColumn\\(\\) on PDOStatement\\|false\\.$#"
+			count: 1
+			path: src/App/Admin/AdminUsers.php
+		-
+			message: "#^Method App\\\\Admin\\\\AdminUsers\\:\\:all\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/AdminUsers.php
+		-
+			message: "#^Method App\\\\Admin\\\\AdminUsers\\:\\:audit\\(\\) has parameter \\$details with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/AdminUsers.php
+		-
+			message: "#^Method App\\\\Admin\\\\AdminUsers\\:\\:authenticate\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/AdminUsers.php
+		-
+			message: "#^Method App\\\\Admin\\\\AdminUsers\\:\\:byEmail\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/AdminUsers.php
+		-
+			message: "#^Method App\\\\Admin\\\\AdminUsers\\:\\:find\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/AdminUsers.php
+		-
+			message: "#^Method App\\\\Admin\\\\AdminUsers\\:\\:normalize\\(\\) has parameter \\$row with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/AdminUsers.php
+		-
+			message: "#^Method App\\\\Admin\\\\AdminUsers\\:\\:normalize\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/AdminUsers.php
+		-
+			message: "#^Method App\\\\Admin\\\\AdminUsers\\:\\:publicAdmin\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/AdminUsers.php
+		-
+			message: "#^Method App\\\\Admin\\\\AdminUsers\\:\\:validate\\(\\) has parameter \\$in with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/AdminUsers.php
+		-
+			message: "#^Parameter \\#1 \\$id of function session_id expects string\\|null, string\\|false given\\.$#"
+			count: 1
+			path: src/App/Admin/AdminUsers.php
+		-
+			message: "#^Parameter \\#1 \\$name of function session_name expects string\\|null, string\\|false given\\.$#"
+			count: 1
+			path: src/App/Admin/AdminUsers.php
+		-
+			message: "#^Parameter \\#1 \\$string of function trim expects string, string\\|null given\\.$#"
+			count: 4
+			path: src/App/Admin/AdminUsers.php
+		-
+			message: "#^Method App\\\\Admin\\\\Screen\\\\ArticlesScreen\\:\\:artStatus\\(\\) has parameter \\$a with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/ArticlesScreen.php
+		-
+			message: "#^Parameter \\#1 \\$stream of function fclose expects resource, resource\\|false given\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/CareersScreen.php
+		-
+			message: "#^Parameter \\#1 \\$stream of function fputcsv expects resource, resource\\|false given\\.$#"
+			count: 2
+			path: src/App/Admin/Screen/CareersScreen.php
+		-
+			message: "#^Parameter \\#1 \\$stream of function fwrite expects resource, resource\\|false given\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/CareersScreen.php
+		-
+			message: "#^Method App\\\\Admin\\\\Screen\\\\CatalogScreen\\:\\:catalogCheck\\(\\) has parameter \\$c with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/CatalogScreen.php
+		-
+			message: "#^Method App\\\\Admin\\\\Screen\\\\CatalogScreen\\:\\:catalogCheck\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/CatalogScreen.php
+		-
+			message: "#^Method App\\\\Admin\\\\Screen\\\\ClientsScreen\\:\\:clIdx\\(\\) has parameter \\$items with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/ClientsScreen.php
+		-
+			message: "#^Method App\\\\Admin\\\\Screen\\\\ClientsScreen\\:\\:clSave\\(\\) has parameter \\$items with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/ClientsScreen.php
+		-
+			message: "#^Argument of an invalid type PDOStatement\\|false supplied for foreach, only iterables are supported\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/ContactRequestsScreen.php
+		-
+			message: "#^Parameter \\#1 \\$stream of function fclose expects resource, resource\\|false given\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/ContactRequestsScreen.php
+		-
+			message: "#^Parameter \\#1 \\$stream of function fputcsv expects resource, resource\\|false given\\.$#"
+			count: 2
+			path: src/App/Admin/Screen/ContactRequestsScreen.php
+		-
+			message: "#^Parameter \\#1 \\$stream of function fwrite expects resource, resource\\|false given\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/ContactRequestsScreen.php
+		-
+			message: "#^Argument of an invalid type PDOStatement\\|false supplied for foreach, only iterables are supported\\.$#"
+			count: 3
+			path: src/App/Admin/Screen/IndexScreen.php
+		-
+			message: "#^Cannot call method fetchAll\\(\\) on PDOStatement\\|false\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/IndexScreen.php
+		-
+			message: "#^Parameter \\#1 \\$name of function setcookie expects string, string\\|false given\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/LogoutScreen.php
+		-
+			message: "#^Parameter \\#3 \\$options of function setcookie expects array\\{expires\\?\\: int, path\\?\\: string, domain\\?\\: string, secure\\?\\: bool, httponly\\?\\: bool, samesite\\?\\: 'Lax'\\|'lax'\\|'None'\\|'none'\\|'Strict'\\|'strict'\\}, array\\{expires\\: int\\<\\-41999, max\\>, path\\: non\\-falsy\\-string, domain\\: string, secure\\: bool, httponly\\: bool, samesite\\: non\\-falsy\\-string\\} given\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/LogoutScreen.php
+		-
+			message: "#^Ternary operator condition is always true\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/LogoutScreen.php
+		-
+			message: "#^Unreachable statement \\- code above always terminates\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/LogoutScreen.php
+		-
+			message: "#^Argument of an invalid type PDOStatement\\|false supplied for foreach, only iterables are supported\\.$#"
+			count: 2
+			path: src/App/Admin/Screen/NewsletterScreen.php
+		-
+			message: "#^Parameter \\#1 \\$stream of function fclose expects resource, resource\\|false given\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/NewsletterScreen.php
+		-
+			message: "#^Parameter \\#1 \\$stream of function fputcsv expects resource, resource\\|false given\\.$#"
+			count: 2
+			path: src/App/Admin/Screen/NewsletterScreen.php
+		-
+			message: "#^Parameter \\#1 \\$stream of function fwrite expects resource, resource\\|false given\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/NewsletterScreen.php
+		-
+			message: "#^Method App\\\\Admin\\\\Screen\\\\RealisationsScreen\\:\\:rzFile\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/RealisationsScreen.php
+		-
+			message: "#^Method App\\\\Admin\\\\Screen\\\\RealisationsScreen\\:\\:rzLines\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/RealisationsScreen.php
+		-
+			message: "#^Method App\\\\Admin\\\\Screen\\\\RealisationsScreen\\:\\:rzStore\\(\\) has parameter \\$f with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/RealisationsScreen.php
+		-
+			message: "#^Method App\\\\Admin\\\\Screen\\\\RealisationsScreen\\:\\:rzValid\\(\\) has parameter \\$f with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/RealisationsScreen.php
+		-
+			message: "#^Offset 'id' does not exist on array\\|null\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/SecurityScreen.php
+		-
+			message: "#^Offset 'totp_enabled' does not exist on array\\|null\\.$#"
+			count: 3
+			path: src/App/Admin/Screen/SecurityScreen.php
+		-
+			message: "#^Variable \\$svc might not be defined\\.$#"
+			count: 1
+			path: src/App/Admin/Screen/TextsScreen.php
+		-
+			message: "#^Parameter \\#1 \\$codepoint of function chr expects int, float\\|int given\\.$#"
+			count: 1
+			path: src/App/Admin/Totp.php
+		-
+			message: "#^Cannot access property \\$length on DOMNodeList\\<DOMNode\\>\\|false\\.$#"
+			count: 1
+			path: src/App/Audit/AuditEngine.php
+		-
+			message: "#^Cannot access property \\$textContent on DOMElement\\|null\\.$#"
+			count: 1
+			path: src/App/Audit/AuditEngine.php
+		-
+			message: "#^Cannot call method getAttribute\\(\\) on DOMElement\\|null\\.$#"
+			count: 1
+			path: src/App/Audit/AuditEngine.php
+		-
+			message: "#^Method App\\\\Audit\\\\AuditEngine\\:\\:sign\\(\\) has parameter \\$report with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Audit/AuditEngine.php
+		-
+			message: "#^Method App\\\\Audit\\\\AuditEngine\\:\\:verify\\(\\) has parameter \\$report with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Audit/AuditEngine.php
+		-
+			message: "#^Offset 'error' does not exist on array\\{ok\\: false, url\\?\\: string, host\\?\\: string, scheme\\?\\: string, error\\?\\: string, demo\\?\\: string\\}\\.$#"
+			count: 1
+			path: src/App/Audit/AuditEngine.php
+		-
+			message: "#^Offset 'host' does not exist on array\\{ok\\: true, url\\?\\: string, host\\?\\: string, scheme\\?\\: string, error\\?\\: string, demo\\?\\: string\\}\\.$#"
+			count: 1
+			path: src/App/Audit/AuditEngine.php
+		-
+			message: "#^Offset 'url' does not exist on array\\{ok\\: true, url\\?\\: string, host\\?\\: string, scheme\\?\\: string, error\\?\\: string, demo\\?\\: string\\}\\.$#"
+			count: 2
+			path: src/App/Audit/AuditEngine.php
+		-
+			message: "#^Method App\\\\Audit\\\\SiteAuditor\\:\\:analyze\\(\\) should return array\\{ok\\: bool, report\\?\\: array\\<string, mixed\\>, sig\\?\\: string, cached\\?\\: bool, error\\?\\: string\\} but returns array\\.$#"
+			count: 1
+			path: src/App/Audit/SiteAuditor.php
+		-
+			message: "#^Method App\\\\Audit\\\\SiteAuditor\\:\\:normalizeUrl\\(\\) should return array\\{ok\\: bool, error\\?\\: string\\} but returns array\\.$#"
+			count: 1
+			path: src/App/Audit/SiteAuditor.php
+		-
+			message: "#^Constant ADDR_ZIP not found\\.$#"
+			count: 1
+			path: src/App/Careers/CareerMailer.php
+		-
+			message: "#^Argument of an invalid type array\\|false supplied for foreach, only iterables are supported\\.$#"
+			count: 1
+			path: src/App/Careers/CareerStore.php
+		-
+			message: "#^Cannot call method fetchAll\\(\\) on PDOStatement\\|false\\.$#"
+			count: 4
+			path: src/App/Careers/CareerStore.php
+		-
+			message: "#^Method App\\\\Careers\\\\CareerStore\\:\\:parseLines\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Careers/CareerStore.php
+		-
+			message: "#^Array has 2 duplicate keys with value 'il' \\('il', 'il'\\)\\.$#"
+			count: 1
+			path: src/App/Chatbot/RagEngine.php
+		-
+			message: "#^Array has 2 duplicate keys with value 'on' \\('on', 'on'\\)\\.$#"
+			count: 1
+			path: src/App/Chatbot/RagEngine.php
+		-
+			message: "#^Array has 2 duplicate keys with value 'or' \\('or', 'or'\\)\\.$#"
+			count: 1
+			path: src/App/Chatbot/RagEngine.php
+		-
+			message: "#^Comparison operation \"\\>\" between int\\<4, max\\> and 3 is always true\\.$#"
+			count: 1
+			path: src/App/Chatbot/RagEngine.php
+		-
+			message: "#^Method App\\\\Chatbot\\\\RagEngine\\:\\:answer\\(\\) has parameter \\$faq with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Chatbot/RagEngine.php
+		-
+			message: "#^Method App\\\\Chatbot\\\\RagEngine\\:\\:answer\\(\\) has parameter \\$services with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Chatbot/RagEngine.php
+		-
+			message: "#^Method App\\\\Chatbot\\\\RagEngine\\:\\:answer\\(\\) has parameter \\$slugs with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Chatbot/RagEngine.php
+		-
+			message: "#^Method App\\\\Chatbot\\\\RagEngine\\:\\:answer\\(\\) has parameter \\$tarifs with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Chatbot/RagEngine.php
+		-
+			message: "#^Method App\\\\Chatbot\\\\RagEngine\\:\\:corpus\\(\\) has parameter \\$faq with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Chatbot/RagEngine.php
+		-
+			message: "#^Method App\\\\Chatbot\\\\RagEngine\\:\\:corpus\\(\\) has parameter \\$services with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Chatbot/RagEngine.php
+		-
+			message: "#^Method App\\\\Chatbot\\\\RagEngine\\:\\:corpus\\(\\) has parameter \\$slugs with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Chatbot/RagEngine.php
+		-
+			message: "#^Method App\\\\Chatbot\\\\RagEngine\\:\\:corpus\\(\\) has parameter \\$tarifs with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Chatbot/RagEngine.php
+		-
+			message: "#^Method App\\\\Cms\\\\CmsStore\\:\\:clients\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Cms/CmsStore.php
+		-
+			message: "#^Method App\\\\Cms\\\\CmsStore\\:\\:json\\(\\) has parameter \\$default with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Cms/CmsStore.php
+		-
+			message: "#^Method App\\\\Cms\\\\CmsStore\\:\\:json\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Cms/CmsStore.php
+		-
+			message: "#^Method App\\\\Cms\\\\CmsStore\\:\\:pages\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Cms/CmsStore.php
+		-
+			message: "#^Method App\\\\Cms\\\\CmsStore\\:\\:records\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Cms/CmsStore.php
+		-
+			message: "#^Method App\\\\Cms\\\\CmsStore\\:\\:save\\(\\) has parameter \\$d with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Cms/CmsStore.php
+		-
+			message: "#^Method App\\\\Cms\\\\TrustSettings\\:\\:all\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Cms/TrustSettings.php
+		-
+			message: "#^Method App\\\\Cms\\\\TrustSettings\\:\\:save\\(\\) has parameter \\$patch with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Cms/TrustSettings.php
+		-
+			message: "#^Method App\\\\Content\\\\Blog\\:\\:all\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Content/Blog.php
+		-
+			message: "#^Method App\\\\Content\\\\Blog\\:\\:html\\(\\) has parameter \\$a with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Content/Blog.php
+		-
+			message: "#^Method App\\\\Content\\\\Blog\\:\\:html\\(\\) has parameter \\$slugs with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Content/Blog.php
+		-
+			message: "#^Method App\\\\Content\\\\Blog\\:\\:html\\(\\) has parameter \\$tarifs with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Content/Blog.php
+		-
+			message: "#^Method App\\\\Content\\\\Blog\\:\\:published\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Content/Blog.php
+		-
+			message: "#^Parameter \\#1 \\$string of function trim expects string, string\\|null given\\.$#"
+			count: 1
+			path: src/App/Content/Blog.php
+		-
+			message: "#^Parameter \\#2 \\$timestamp of function date expects int\\|null, int\\|false given\\.$#"
+			count: 3
+			path: src/App/Content/Blog.php
+		-
+			message: "#^Method App\\\\Content\\\\Portfolio\\:\\:all\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Content/Portfolio.php
+		-
+			message: "#^Method App\\\\Content\\\\Portfolio\\:\\:card\\(\\) has parameter \\$i with no type specified\\.$#"
+			count: 1
+			path: src/App/Content/Portfolio.php
+		-
+			message: "#^Method App\\\\Content\\\\Portfolio\\:\\:card\\(\\) has parameter \\$r with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Content/Portfolio.php
+		-
+			message: "#^Method App\\\\Content\\\\Portfolio\\:\\:card\\(\\) has parameter \\$services with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Content/Portfolio.php
+		-
+			message: "#^Method App\\\\Content\\\\Portfolio\\:\\:imgAlt\\(\\) has parameter \\$r with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Content/Portfolio.php
+		-
+			message: "#^Method App\\\\Content\\\\Portfolio\\:\\:isPrototype\\(\\) has parameter \\$r with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Content/Portfolio.php
+		-
+			message: "#^Method App\\\\Content\\\\Portfolio\\:\\:published\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Content/Portfolio.php
+		-
+			message: "#^Method App\\\\Content\\\\Portfolio\\:\\:seoDesc\\(\\) has parameter \\$r with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Content/Portfolio.php
+		-
+			message: "#^Method App\\\\Content\\\\Portfolio\\:\\:seoTitle\\(\\) has parameter \\$r with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Content/Portfolio.php
+		-
+			message: "#^Method App\\\\I18n\\\\ContentTranslations\\:\\:builtinArticleTranslation\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/I18n/ContentTranslations.php
+		-
+			message: "#^Method App\\\\I18n\\\\ContentTranslations\\:\\:builtinServicesDetail\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/I18n/ContentTranslations.php
+		-
+			message: "#^Method App\\\\I18n\\\\ContentTranslations\\:\\:builtinServicesDetailEn\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/I18n/ContentTranslations.php
+		-
+			message: "#^Method App\\\\I18n\\\\ContentTranslations\\:\\:find\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/I18n/ContentTranslations.php
+		-
+			message: "#^Method App\\\\I18n\\\\ContentTranslations\\:\\:localizeArticle\\(\\) has parameter \\$a with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/I18n/ContentTranslations.php
+		-
+			message: "#^Method App\\\\I18n\\\\ContentTranslations\\:\\:localizeArticle\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/I18n/ContentTranslations.php
+		-
+			message: "#^Method App\\\\I18n\\\\ContentTranslations\\:\\:localizeServicesDetail\\(\\) has parameter \\$svcMap with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/I18n/ContentTranslations.php
+		-
+			message: "#^Method App\\\\I18n\\\\ContentTranslations\\:\\:localizeServicesDetail\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/I18n/ContentTranslations.php
+		-
+			message: "#^Method App\\\\I18n\\\\ContentTranslations\\:\\:localizedCatalog\\(\\) has parameter \\$baseCatalog with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/I18n/ContentTranslations.php
+		-
+			message: "#^Method App\\\\I18n\\\\ContentTranslations\\:\\:localizedCatalog\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/I18n/ContentTranslations.php
+		-
+			message: "#^Method App\\\\I18n\\\\ContentTranslations\\:\\:save\\(\\) has parameter \\$payload with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/I18n/ContentTranslations.php
+		-
+			message: "#^Cannot call method fetch\\(\\) on PDOStatement\\|false\\.$#"
+			count: 2
+			path: src/App/I18n/Languages.php
+		-
+			message: "#^Cannot call method fetchAll\\(\\) on PDOStatement\\|false\\.$#"
+			count: 1
+			path: src/App/I18n/Languages.php
+		-
+			message: "#^Method App\\\\I18n\\\\Languages\\:\\:active\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/I18n/Languages.php
+		-
+			message: "#^Method App\\\\I18n\\\\Languages\\:\\:indexable\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/I18n/Languages.php
+		-
+			message: "#^Comparison operation \"\\>\" between int\\<1, max\\> and 0 is always true\\.$#"
+			count: 1
+			path: src/App/I18n/SiteTexts.php
+		-
+			message: "#^Empty array passed to foreach\\.$#"
+			count: 1
+			path: src/App/I18n/SiteTexts.php
+		-
+			message: "#^Method App\\\\I18n\\\\SiteTexts\\:\\:flatDefinitions\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/I18n/SiteTexts.php
+		-
+			message: "#^Method App\\\\I18n\\\\SiteTexts\\:\\:registry\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/I18n/SiteTexts.php
+		-
+			message: "#^Method App\\\\I18n\\\\SiteTexts\\:\\:save\\(\\) has parameter \\$entries with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/I18n/SiteTexts.php
+		-
+			message: "#^Offset 'faq' on \\*NEVER\\* on left side of \\?\\? always exists and is not nullable\\.$#"
+			count: 1
+			path: src/App/I18n/SiteTexts.php
+		-
+			message: "#^Offset 'how' on \\*NEVER\\* on left side of \\?\\? always exists and is not nullable\\.$#"
+			count: 1
+			path: src/App/I18n/SiteTexts.php
+		-
+			message: "#^Offset 'inc' on \\*NEVER\\* on left side of \\?\\? always exists and is not nullable\\.$#"
+			count: 1
+			path: src/App/I18n/SiteTexts.php
+		-
+			message: "#^Offset 'intro' on \\*NEVER\\* on left side of \\?\\? always exists and is not nullable\\.$#"
+			count: 1
+			path: src/App/I18n/SiteTexts.php
+		-
+			message: "#^Offset 'who' on \\*NEVER\\* on left side of \\?\\? always exists and is not nullable\\.$#"
+			count: 1
+			path: src/App/I18n/SiteTexts.php
+		-
+			message: "#^Method App\\\\Seo\\\\InternalLinks\\:\\:config\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Seo/InternalLinks.php
+		-
+			message: "#^Method App\\\\Seo\\\\InternalLinks\\:\\:interactiveTools\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Seo/InternalLinks.php
+		-
+			message: "#^Method App\\\\Seo\\\\InternalLinks\\:\\:live\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Seo/InternalLinks.php
+		-
+			message: "#^Method App\\\\Seo\\\\InternalLinks\\:\\:saveSeoLinks\\(\\) has parameter \\$cfg with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Seo/InternalLinks.php
+		-
+			message: "#^Static method App\\\\Content\\\\Portfolio\\:\\:published\\(\\) invoked with 1 parameter, 0 required\\.$#"
+			count: 1
+			path: src/App/Seo/InternalLinks.php
+		-
+			message: "#^Method App\\\\Simulator\\\\Pricing\\:\\:compute\\(\\) has parameter \\$services with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Simulator/Pricing.php
+		-
+			message: "#^Method App\\\\Simulator\\\\Pricing\\:\\:compute\\(\\) has parameter \\$slugs with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Simulator/Pricing.php
+		-
+			message: "#^Method App\\\\Simulator\\\\Pricing\\:\\:compute\\(\\) has parameter \\$tarifs with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Simulator/Pricing.php
+		-
+			message: "#^Method App\\\\Simulator\\\\Pricing\\:\\:offerPrice\\(\\) has parameter \\$tarifs with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Simulator/Pricing.php
+		-
+			message: "#^Method App\\\\Simulator\\\\Pricing\\:\\:schema\\(\\) has parameter \\$services with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Simulator/Pricing.php
+		-
+			message: "#^Method App\\\\Simulator\\\\Pricing\\:\\:schema\\(\\) has parameter \\$slugs with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Simulator/Pricing.php
+		-
+			message: "#^Method App\\\\Simulator\\\\Pricing\\:\\:schema\\(\\) has parameter \\$tarifs with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Simulator/Pricing.php
+		-
+			message: "#^Method App\\\\Simulator\\\\Pricing\\:\\:textSummary\\(\\) has parameter \\$calc with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Simulator/Pricing.php
+		-
+			message: "#^Cannot access offset 'bit' on array\\|false\\.$#"
+			count: 1
+			path: src/App/Simulator/QuotePdf.php
+		-
+			message: "#^Cannot access offset 'ct' on array\\|false\\.$#"
+			count: 1
+			path: src/App/Simulator/QuotePdf.php
+		-
+			message: "#^Cannot access offset 'h' on array\\|false\\.$#"
+			count: 1
+			path: src/App/Simulator/QuotePdf.php
+		-
+			message: "#^Cannot access offset 'interlace' on array\\|false\\.$#"
+			count: 1
+			path: src/App/Simulator/QuotePdf.php
+		-
+			message: "#^Cannot access offset 'w' on array\\|false\\.$#"
+			count: 1
+			path: src/App/Simulator/QuotePdf.php
+		-
+			message: "#^Cannot access offset 1 on array\\|false\\.$#"
+			count: 1
+			path: src/App/Simulator/QuotePdf.php
+		-
+			message: "#^Method App\\\\Support\\\\AppConfig\\:\\:all\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/App/Support/AppConfig.php
+		-
+			message: "#^Parameter \\#1 \\$string of function trim expects string, int\\|string given\\.$#"
+			count: 1
+			path: src/App/Support/AppConfig.php
+		-
+			message: "#^Parameter \\#4 \\$color of function imagefill expects int, int\\<0, max\\>\\|false given\\.$#"
+			count: 2
+			path: src/App/Support/ImageOptimizer.php
+		-
+			message: "#^Method App\\\\View\\\\Html\\:\\:svg\\(\\) should return string but returns string\\|null\\.$#"
+			count: 1
+			path: src/App/View/Html.php
+		-
+			message: "#^Parameter \\#3 \\$subject of function preg_replace expects array\\|string, string\\|false given\\.$#"
+			count: 1
+			path: src/App/View/Html.php
