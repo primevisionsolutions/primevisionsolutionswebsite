@@ -22,7 +22,7 @@ RewriteCond %{THE_REQUEST} ^[A-Z]+\s([^\s?]*?)/admin/?[\s?] [NC]
 RewriteRule ^admin/?$ %1/admin/index.php [R=302,L,NE]
 
 # Interdit tout accès HTTP direct aux répertoires internes hors /public
-RewriteRule ^(?:config|content|database|docs|scripts|src|storage|templates|\.git)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:config|content|database|docs|resources|scripts|src|storage|templates|tests|vendor|\.git)(?:/|$) - [F,L,NC]
 RewriteRule ^migrate\.php$ - [F,L,NC]
 
 # Solution de repli : si le domaine pointe sur la racine du projet (et non sur /public),
