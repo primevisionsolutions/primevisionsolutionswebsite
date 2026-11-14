@@ -17,7 +17,7 @@ $canPreviewDraft = !empty($pubAdmin);
 $offer = $slugReq !== '' ? careers_offer_find($slugReq, !$canPreviewDraft, $curLang) : null;
 if (!$offer || (!$canPreviewDraft && ($offer['status'] ?? '') !== 'published')) {
   http_response_code(404);
-  require ROOT_PATH.'/pages/404.php';
+  require __DIR__.'/404.php';
   return;
 }
 

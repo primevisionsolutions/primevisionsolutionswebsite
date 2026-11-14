@@ -6,7 +6,6 @@ namespace App\Tests\Unit\Http;
 
 use App\Container\Container;
 use App\Http\Controller\Controller;
-use App\Http\LegacyPage;
 use App\Http\Request;
 use App\Http\Response;
 use App\Http\RouteMatch;
@@ -21,15 +20,15 @@ final class KernelTest extends TestCase
         $container = new Container();
         $container->set(Router::class, static fn(): Router => new Router(['/' => 'index', '/api' => 'api'], []));
         $container->set(FakeController::class, static fn(): FakeController => new FakeController());
+        $container->set('default', static fn(): FakeController => new FakeController('défaut:'));
 
-        return new Kernel($container, ['api' => FakeController::class], '/pages');
+        return new Kernel($container, ['api' => FakeController::class], 'default');
     }
 
     public function testRejectsUnsupportedMethod(): void
     {
         $response = $this->kernel()->handle(new Request('DELETE', '/'));
 
-        self::assertInstanceOf(Response::class, $response);
         self::assertSame(405, $response->status());
         self::assertSame('GET, HEAD, POST', $response->headers()['Allow']);
     }
@@ -38,7 +37,6 @@ final class KernelTest extends TestCase
     {
         $response = $this->kernel()->handle(new Request('GET', '/index.php?lang=en', server: ['QUERY_STRING' => 'lang=en']));
 
-        self::assertInstanceOf(Response::class, $response);
         self::assertSame(301, $response->status());
         self::assertSame('/?lang=en', $response->headers()['Location']);
     }
@@ -47,23 +45,25 @@ final class KernelTest extends TestCase
     {
         $response = $this->kernel()->handle(new Request('POST', '/api'));
 
-        self::assertInstanceOf(Response::class, $response);
         self::assertSame('api', $response->body());
     }
 
-    public function testFallsBackToLegacyPage(): void
+    public function testOtherPagesUseTheDefaultController(): void
     {
-        $page = $this->kernel()->handle(new Request('GET', '/'));
+        $response = $this->kernel()->handle(new Request('GET', '/'));
 
-        self::assertInstanceOf(LegacyPage::class, $page);
-        self::assertSame('/pages/index.php', $page->file);
+        self::assertSame('défaut:index', $response->body());
     }
 }
 
 final class FakeController implements Controller
 {
+    public function __construct(private readonly string $prefix = '')
+    {
+    }
+
     public function __invoke(Request $request, RouteMatch $route): Response
     {
-        return new Response($route->page);
+        return new Response($this->prefix.$route->page);
     }
 }

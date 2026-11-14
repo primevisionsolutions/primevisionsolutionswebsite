@@ -6,7 +6,6 @@ namespace App;
 
 use App\Container\Container;
 use App\Http\Controller\Controller;
-use App\Http\LegacyPage;
 use App\Http\Request;
 use App\Http\Response;
 use App\Http\Router;
@@ -15,9 +14,8 @@ use RuntimeException;
 /**
  * Noyau HTTP de l'application.
  *
- * Il valide la méthode, résout la route puis délègue :
- *  - à un contrôleur de la version 2 si la page figure dans config/controllers.php ;
- *  - sinon à la page historique correspondante (LegacyPage), le temps de sa migration.
+ * Il valide la méthode, résout la route puis délègue au contrôleur déclaré pour la page dans
+ * config/controllers.php, ou au contrôleur de pages de contenu par défaut.
  */
 final class Kernel
 {
@@ -29,7 +27,7 @@ final class Kernel
     public function __construct(
         private readonly Container $container,
         private readonly array $controllers,
-        private readonly string $pagesPath,
+        private readonly string $defaultController,
         private readonly string $basePath = '',
     ) {}
 
@@ -38,7 +36,7 @@ final class Kernel
         return $this->container;
     }
 
-    public function handle(Request $request): Response|LegacyPage
+    public function handle(Request $request): Response
     {
         if (!in_array($request->method, self::ALLOWED_METHODS, true)) {
             return new Response('', 405, ['Allow' => implode(', ', self::ALLOWED_METHODS)]);
@@ -52,21 +50,12 @@ final class Kernel
             return Response::redirect($this->basePath.$route->redirect.($qs !== '' ? '?'.$qs : ''), 301);
         }
 
-        $controllerId = $this->controllers[$route->page] ?? null;
-        if ($controllerId !== null) {
-            $controller = $this->container->get($controllerId);
-            if (!$controller instanceof Controller) {
-                throw new RuntimeException(sprintf('%s doit implémenter %s.', $controllerId, Controller::class));
-            }
-
-            return $controller($request, $route);
+        $controllerId = $this->controllers[$route->page] ?? $this->defaultController;
+        $controller = $this->container->get($controllerId);
+        if (!$controller instanceof Controller) {
+            throw new RuntimeException(sprintf('%s doit implémenter %s.', $controllerId, Controller::class));
         }
 
-        return new LegacyPage(
-            $route->page,
-            $this->pagesPath.'/'.$route->page.'.php', // nom issu exclusivement de la table de routage
-            $request->path(),
-            $route->params,
-        );
+        return $controller($request, $route);
     }
 }

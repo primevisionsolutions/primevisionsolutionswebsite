@@ -1,8 +1,12 @@
 <?php
 // Déclaration des services de l'application (injection de dépendances).
-// $ctx contient les données préparées par src/bootstrap.php : catalogue localisé (services, tarifs, slugs).
+// $ctx contient les données préparées par src/bootstrap.php : catalogue localisé (services, tarifs, slugs,
+// projects, faq), coordonnées (siteDefaults, siteCfg, social), langue (pvsLang) et configuration privée.
 
 use App\Container\Container;
+use App\Http\Cache\PageCache;
+use App\Http\Controller\PageController;
+use App\View\ViewRenderer;
 use App\Http\Router;
 use App\Http\Session\NativeSession;
 use App\Http\Session\Session;
@@ -25,6 +29,14 @@ return static function (Container $c, array $ctx): void {
   // ---- Noyau HTTP
   $c->set(Router::class, static fn(): Router => new Router(require CONFIG_PATH.'/routes.php', $ctx['slugs'], PVS_BASE));
   $c->set(Session::class, static fn(): Session => new NativeSession(static fn() => pvs_session_start()));
+  $c->set(PageCache::class, static fn(): PageCache => HttpCache::instance());
+
+  // ---- Vues : données communes transmises explicitement à toutes les vues (plus de portée globale)
+  $c->set(ViewRenderer::class, static fn(): ViewRenderer => new ViewRenderer(VIEWS_PATH, $ctx));
+  $c->set(PageController::class, static fn(Container $c): PageController => new PageController(
+    $c->get(PageCache::class),
+    $c->get(ViewRenderer::class),
+  ));
 
   // ---- Infrastructure
   $c->set(Clock::class, static fn(): Clock => new SystemClock());

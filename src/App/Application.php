@@ -14,7 +14,7 @@ final class Application
     /**
      * @param array<string, mixed> $context données préparées par src/bootstrap.php
      */
-    public static function kernel(string $configPath, string $pagesPath, array $context, string $basePath = ''): Kernel
+    public static function kernel(string $configPath, array $context, string $basePath = ''): Kernel
     {
         $container = new Container();
         $container->set(Container::class, static fn(): Container => $container);
@@ -23,6 +23,6 @@ final class Application
         /** @var array<string, string> $controllers */
         $controllers = require $configPath.'/controllers.php';
 
-        return new Kernel($container, $controllers, $pagesPath, $basePath);
+        return new Kernel($container, $controllers, Http\Controller\PageController::class, $basePath);
     }
 }

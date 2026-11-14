@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Garantit qu'aucune fonctionnalité ne disparaît pendant la migration : chaque page routable doit être servie
- * soit par un contrôleur de la version 2, soit par son script historique.
+ * soit par un contrôleur dédié de la version 2, soit par une vue de page de contenu (PageController).
  */
 final class RouteCoverageTest extends TestCase
 {
@@ -23,8 +23,8 @@ final class RouteCoverageTest extends TestCase
 
         foreach ($pages as $page) {
             self::assertTrue(
-                isset($controllers[$page]) || is_file($root.'/pages/'.$page.'.php'),
-                "La page « {$page} » n'a ni contrôleur v2 ni script historique.",
+                isset($controllers[$page]) || is_file($root.'/resources/views/pages/'.$page.'.php'),
+                "La page « {$page} » n'a ni contrôleur dédié ni vue.",
             );
         }
     }
@@ -36,7 +36,7 @@ final class RouteCoverageTest extends TestCase
         $controllers = require $root.'/config/controllers.php';
 
         foreach (array_keys($controllers) as $page) {
-            self::assertFileDoesNotExist($root.'/pages/'.$page.'.php', "Doublon : « {$page} » est migrée mais son ancien script existe encore.");
+            self::assertFileDoesNotExist($root.'/resources/views/pages/'.$page.'.php', "Doublon : « {$page} » a un contrôleur dédié et une vue de page.");
         }
     }
 }

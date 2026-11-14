@@ -12,6 +12,9 @@ class Response
     /** @var array<string, string> */
     private array $headers = [];
 
+    /** @var list<string> en-têtes déjà positionnés par PHP à retirer avant l'envoi */
+    private array $removedHeaders = [];
+
     /**
      * @param array<string, string> $headers
      */
@@ -38,6 +41,15 @@ class Response
         return new self($body, $status, ['Content-Type' => 'application/json; charset=utf-8'] + $headers);
     }
 
+    /**
+     * Corps déjà produit par une vue qui a elle-même positionné ses en-têtes avec header() : seuls le statut
+     * et le corps sont transmis, les en-têtes existants sont conservés.
+     */
+    public static function passthrough(string $body, int $status): self
+    {
+        return new self($body, $status);
+    }
+
     public static function redirect(string $location, int $status = 302): self
     {
         return new self('', $status, ['Location' => $location]);
@@ -49,6 +61,20 @@ class Response
         $this->headers[$name] = str_replace(["\r", "\n"], '', $value);
 
         return $this;
+    }
+
+    public function withoutHeader(string $name): static
+    {
+        $this->removedHeaders[] = $name;
+        unset($this->headers[$name]);
+
+        return $this;
+    }
+
+    /** @return list<string> */
+    public function removedHeaders(): array
+    {
+        return $this->removedHeaders;
     }
 
     public function status(): int
@@ -70,6 +96,9 @@ class Response
     public function send(bool $withBody = true): void
     {
         if (!headers_sent()) {
+            foreach ($this->removedHeaders as $name) {
+                header_remove($name);
+            }
             http_response_code($this->status);
             foreach ($this->headers as $name => $value) {
                 header($name.': '.$value, true);
