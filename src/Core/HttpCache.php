@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use App\Admin\AdminSession;
 use App\Http\Cache\NativeHeaderState;
 use App\Http\Cache\PageCache;
 
@@ -25,7 +26,10 @@ final class HttpCache
                 return !array_key_exists('enable_public_cache', $trust) || !empty($trust['enable_public_cache']);
             },
             is_file(CONFIG_PATH.'/sitemap-dates.php') ? (array)(require CONFIG_PATH.'/sitemap-dates.php') : [],
-            defined('PVS_AUTH_SESSION') ? (string)PVS_AUTH_SESSION : '', // constante définie seulement par l'administration (comportement v1)
+            // Cookie de l'administration : toujours pris en compte (en v1, son nom n'était connu qu'après le chargement
+            // de l'administration, si bien qu'une page vue par un administrateur connecté pouvait être mise en cache
+            // public avec sa barre d'outils).
+            AdminSession::COOKIE,
             defined('PVS_LANG_COOKIE') ? (string)PVS_LANG_COOKIE : 'pv_lang',
         );
     }

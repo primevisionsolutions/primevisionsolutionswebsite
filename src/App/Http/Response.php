@@ -82,6 +82,18 @@ class Response
         return $this->status;
     }
 
+    /** Valeur d'un en-tête (nom insensible à la casse), ou chaîne vide. */
+    public function header(string $name): string
+    {
+        foreach ($this->headers as $key => $value) {
+            if (strcasecmp($key, $name) === 0) {
+                return $value;
+            }
+        }
+
+        return '';
+    }
+
     public function body(): string
     {
         return $this->body;

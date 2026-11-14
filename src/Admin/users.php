@@ -5,7 +5,7 @@ declare(strict_types=1);
 // La table et ses colonnes (first_name, last_name, updated_at) sont créées ou migrées automatiquement.
 
 const ADMIN_DUMMY_HASH = '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
-const PVS_AUTH_SESSION = 'pvs_auth';
+const PVS_AUTH_SESSION = App\Admin\AdminSession::COOKIE;
 
 function admin_pw_fingerprint(string $passwordHash): string {
   return substr(hash('sha256', 'pvs-pwh|'.$passwordHash), 0, 32);
