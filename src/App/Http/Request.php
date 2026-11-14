@@ -17,6 +17,7 @@ final class Request
      * @param array<string, mixed>  $post
      * @param array<string, string> $cookies
      * @param array<string, mixed>  $server
+     * @param array<string, mixed>  $files   fichiers envoyés (structure de $_FILES)
      */
     public function __construct(
         public readonly string $method,
@@ -25,6 +26,7 @@ final class Request
         public readonly array $post = [],
         public readonly array $cookies = [],
         public readonly array $server = [],
+        public readonly array $files = [],
         private readonly ?string $rawBody = null,
     ) {}
 
@@ -43,6 +45,7 @@ final class Request
             $_POST,
             array_map('strval', $_COOKIE),
             $_SERVER,
+            $_FILES,
         );
     }
 
@@ -71,6 +74,18 @@ final class Request
         $v = $this->post[$key] ?? null;
 
         return is_scalar($v) ? (string) $v : $default;
+    }
+
+    /**
+     * Fichier envoyé sous ce nom (tableau au format de $_FILES), ou tableau vide.
+     *
+     * @return array<mixed>
+     */
+    public function file(string $key): array
+    {
+        $file = $this->files[$key] ?? null;
+
+        return is_array($file) ? $file : [];
     }
 
     public function header(string $name): string

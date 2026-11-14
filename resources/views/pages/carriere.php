@@ -1,229 +1,12 @@
 <?php
 declare(strict_types=1);
 
-require_once SRC_PATH.'/Cms/careers.php';
-require_once SRC_PATH.'/Admin/users.php';
-
-pvs_session_start();
-if (empty($_SESSION['car_csrf'])) {
-  $_SESSION['car_csrf'] = bin2hex(random_bytes(16));
-}
-
-$curLang  = pvs_current_lang();
-$slugReq  = isset($_GET['j']) && is_scalar($_GET['j']) ? careers_clean_slug((string)$_GET['j']) : '';
-$pubAdmin = pvs_public_admin();
-$canPreviewDraft = !empty($pubAdmin);
-
-$offer = $slugReq !== '' ? careers_offer_find($slugReq, !$canPreviewDraft, $curLang) : null;
-if (!$offer || (!$canPreviewDraft && ($offer['status'] ?? '') !== 'published')) {
-  http_response_code(404);
-  require __DIR__.'/404.php';
-  return;
-}
-
-// Offre de référence (FR) pour conserver l'intitulé officiel dans la base RH tout en localisant l'affichage
-$offerFr = careers_offer_raw_find($offer['slug']) ?? $offer;
-
-$post = static fn(string $k): string => isset($_POST[$k]) && is_scalar($_POST[$k]) ? (string)$_POST[$k] : '';
-$one  = static fn(string $s): string => trim((string)preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $s));
-
-$v = [
-  'civility'   => '',
-  'last_name'  => '',
-  'first_name' => '',
-  'phone'      => '',
-  'email'      => '',
-  'message'    => '',
-];
-$err = [];
-$okData = null;
-
-// Messages d'erreur localisés (FR / EN / IT)
-$msgErr = [
-  'session' => match ($curLang) {
-    'en' => 'Your session expired. Please reload the page and submit your application again.',
-    'it' => 'La sessione è scaduta. Ricarica la pagina e invia nuovamente la candidatura.',
-    default => 'Votre session a expiré. Rechargez la page puis renvoyez votre candidature.',
-  },
-  'rate' => match ($curLang) {
-    'en' => 'Too many applications submitted recently. Please wait a few minutes before trying again.',
-    'it' => 'Troppe candidature inviate di recente. Attendi qualche minuto prima di riprovare.',
-    default => 'Trop de candidatures envoyées récemment. Veuillez patienter quelques minutes.',
-  },
-  'closed' => match ($curLang) {
-    'en' => 'This position is currently closed to new applications.',
-    'it' => 'Questa posizione non accetta più nuove candidature.',
-    default => 'Cette offre est actuellement clôturée aux nouvelles candidatures.',
-  },
-  'last_name' => match ($curLang) {
-    'en' => 'Please enter your last name.',
-    'it' => 'Inserisci il tuo cognome.',
-    default => 'Veuillez indiquer votre nom.',
-  },
-  'first_name' => match ($curLang) {
-    'en' => 'Please enter your first name.',
-    'it' => 'Inserisci il tuo nome.',
-    default => 'Veuillez indiquer votre prénom.',
-  },
-  'phone' => match ($curLang) {
-    'en' => 'Please enter a valid phone number.',
-    'it' => 'Inserisci un numero di telefono valido.',
-    default => 'Veuillez indiquer un numéro de téléphone valide.',
-  },
-  'email' => match ($curLang) {
-    'en' => 'Please enter a valid email address.',
-    'it' => 'Inserisci un indirizzo email valido.',
-    default => 'Veuillez indiquer une adresse e-mail valide.',
-  },
-  'cv_missing' => match ($curLang) {
-    'en' => 'Please attach your resume / CV (PDF, DOC or DOCX).',
-    'it' => 'Allega il tuo CV (PDF, DOC o DOCX).',
-    default => 'Veuillez joindre votre CV (format PDF, DOC ou DOCX).',
-  },
-  'cv_size' => match ($curLang) {
-    'en' => 'Your CV exceeds the 5 MB maximum size.',
-    'it' => 'Il file del CV supera la dimensione massima consentita di 5 MB.',
-    default => 'Votre CV dépasse la taille maximale autorisée (5 Mo).',
-  },
-  'cv_format' => match ($curLang) {
-    'en' => 'Unsupported file format. Please upload a valid PDF, DOC or DOCX file.',
-    'it' => 'Formato non supportato. Carica un file PDF, DOC o DOCX valido.',
-    default => 'Format non accepté. Veuillez déposer un fichier PDF, DOC ou DOCX valide.',
-  },
-  'cv_upload' => match ($curLang) {
-    'en' => 'An error occurred while uploading your CV. Please select the file again.',
-    'it' => 'Errore durante il caricamento del CV. Seleziona nuovamente il file.',
-    default => 'Le téléversement du CV a échoué. Veuillez sélectionner à nouveau votre fichier.',
-  },
-  'captcha' => match ($curLang) {
-    'en' => 'Incorrect verification answer. Please solve the new math check.',
-    'it' => 'Risposta di verifica non corretta. Risolvi il nuovo calcolo.',
-    default => 'Réponse anti-robot incorrecte. Veuillez résoudre le nouveau calcul.',
-  },
-  'consent' => match ($curLang) {
-    'en' => 'Please check the consent box to submit your application.',
-    'it' => 'Spunta la casella di consenso per inviare la candidatura.',
-    default => 'Veuillez cocher la case de consentement RGPD pour envoyer votre candidature.',
-  },
-  'save' => match ($curLang) {
-    'en' => 'Unable to save your application right now. Please try again shortly.',
-    'it' => 'Impossibile registrare la candidatura in questo momento. Riprova tra poco.',
-    default => 'Votre candidature n’a pas pu être enregistrée. Réessayez dans quelques instants.',
-  },
-];
-
-$redirectSuccess = static function () use ($offer): never {
-  header('Location: '.PVS_BASE.'/carrieres/'.$offer['slug'].'?candidature=1#postuler', true, 303);
-  exit;
-};
-
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-  $v['civility']   = in_array($post('civility'), ['M.', 'Mme'], true) ? $post('civility') : '';
-  $v['last_name']  = $one($post('last_name'));
-  $v['first_name'] = $one($post('first_name'));
-  $v['phone']      = $one($post('phone'));
-  $v['email']      = strtolower($one($post('email')));
-  $v['message']    = trim((string)preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', str_replace("\r\n", "\n", $post('message'))));
-
-  if (!hash_equals((string)$_SESSION['car_csrf'], $post('csrf'))) {
-    $err['form'] = $msgErr['session'];
-  } elseif (!empty($_POST['website'])) {
-    // Honeypot anti-robot : retour silencieux
-    $_SESSION['car_ok'] = ['ref' => 'CAND-OK', 'email' => $v['email'], 'job' => $offer['title']];
-    $redirectSuccess();
-  } elseif (($offerFr['status'] ?? 'published') === 'closed') {
-    $err['form'] = $msgErr['closed'];
-  } elseif (!Security::rateLimit('career-apply', 6, 900)) {
-    $err['form'] = $msgErr['rate'];
-  } else {
-    if ($v['last_name'] === '' || mb_strlen($v['last_name']) > 100) {
-      $err['last_name'] = $msgErr['last_name'];
-    }
-    if ($v['first_name'] === '' || mb_strlen($v['first_name']) > 100) {
-      $err['first_name'] = $msgErr['first_name'];
-    }
-    if ($v['phone'] === '' || !preg_match('/^[0-9 +().\-]{6,30}$/', $v['phone'])) {
-      $err['phone'] = $msgErr['phone'];
-    }
-    if ($v['email'] === '' || mb_strlen($v['email']) > 254 || !filter_var($v['email'], FILTER_VALIDATE_EMAIL)) {
-      $err['email'] = $msgErr['email'];
-    }
-    if (empty($_POST['consent'])) {
-      $err['consent'] = $msgErr['consent'];
-    }
-
-    if (TURNSTILE_SITE !== '') {
-      if (!turnstile_verify($post('cf-turnstile-response'))) {
-        $err['captcha'] = $msgErr['captcha'];
-      }
-    } else {
-      $ans = trim($post('captcha'));
-      if (!isset($_SESSION['car_ca']) || !ctype_digit($ans) || (int)$ans !== (int)$_SESSION['car_ca']) {
-        $err['captcha'] = $msgErr['captcha'];
-      }
-      unset($_SESSION['car_ca']);
-    }
-
-    // Validation stricte du CV (PDF / DOC / DOCX)
-    $cvCheck = careers_validate_cv($_FILES['cv'] ?? []);
-    if (!$cvCheck['ok']) {
-      $code = $cvCheck['error'] ?? 'upload';
-      $err['cv'] = $msgErr['cv_'.$code] ?? $msgErr['cv_upload'];
-    }
-
-    if (!$err) {
-      $storedCv = careers_store_cv($cvCheck);
-      if ($storedCv === null) {
-        $err['cv'] = $msgErr['cv_upload'];
-      } else {
-        $created = careers_submit_application([
-          'civility'         => $v['civility'],
-          'last_name'        => $v['last_name'],
-          'first_name'       => $v['first_name'],
-          'phone'            => $v['phone'],
-          'email'            => $v['email'],
-          'message'          => $v['message'],
-          'cv_original_name' => $cvCheck['orig_name'],
-          'cv_stored_name'   => $storedCv,
-          'cv_mime'          => $cvCheck['mime'],
-          'cv_size'          => $cvCheck['size'],
-          'lang_code'        => $curLang,
-        ], array_merge($offerFr, ['title' => $offer['title']]));
-
-        if (!$created) {
-          @unlink(careers_cv_dir().'/'.$storedCv);
-          $err['form'] = $msgErr['save'];
-        } else {
-          $_SESSION['car_ok'] = [
-            'ref'   => $created['reference'],
-            'email' => $created['email'],
-            'job'   => $offer['title'],
-            'name'  => trim(($created['civility'] ? $created['civility'].' ' : '').$created['first_name'].' '.$created['last_name']),
-          ];
-          if (defined('PVS_NO_EXIT_ON_REDIRECT') && PVS_NO_EXIT_ON_REDIRECT === true) {
-            $okData = $_SESSION['car_ok'];
-          } else {
-            $redirectSuccess();
-          }
-        }
-      }
-    }
-  }
-}
-
-if (isset($_GET['candidature']) && !empty($_SESSION['car_ok']) && is_array($_SESSION['car_ok'])) {
-  $okData = $_SESSION['car_ok'];
-  unset($_SESSION['car_ok']);
-}
-
-// Préparation du défi anti-robot mathématique si Turnstile n'est pas configuré
-$capA = 0;
-$capB = 0;
-if (TURNSTILE_SITE === '' && !$okData) {
-  $capA = random_int(2, 8);
-  $capB = random_int(1, 7);
-  $_SESSION['car_ca'] = $capA + $capB;
-}
+// Fiche d'une offre d'emploi. Vue seulement : l'offre, la candidature (jeton, piège, limitation, validation,
+// anti-robot, CV, enregistrement) et la redirection après envoi sont gérées par App\Careers\JobOfferController,
+// qui fournit : $offer (offre traduite), $offerFr (offre de référence), $curLang, $v (valeurs), $err (erreurs),
+// $okData (récapitulatif après envoi ou null), $msgErr (messages localisés), $capA/$capB (addition anti-robot),
+// $csrfToken et $consentChecked.
+require_once SRC_PATH.'/Cms/careers.php'; // careers_seo_title()
 
 // Métadonnées SEO & Schema.org JobPosting
 $siteUrl       = 'https://primevisionsolutions.fr';
@@ -476,7 +259,7 @@ include TEMPLATES_PATH.'/header.php';
         <form class="car-form" id="carApplyForm" method="post"
               action="/carrieres/<?= e($offer['slug']) ?>#postuler"
               enctype="multipart/form-data" novalidate>
-          <input type="hidden" name="csrf" value="<?= e((string)$_SESSION['car_csrf']) ?>">
+          <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
           <input type="hidden" name="offer_slug" value="<?= e($offer['slug']) ?>">
 
           <!-- Honeypot anti-spam invisible -->
@@ -576,7 +359,7 @@ include TEMPLATES_PATH.'/header.php';
 
           <div>
             <label class="check">
-              <input type="checkbox" name="consent" value="1" <?= !empty($_POST['consent']) ? 'checked' : '' ?> required>
+              <input type="checkbox" name="consent" value="1" <?= $consentChecked ? 'checked' : '' ?> required>
               <span><?= e(t('car.f_consent')) ?> (<a href="/confidentialite"><?= e(t('prv.h1', 'Politique de confidentialité')) ?></a>) *</span>
             </label>
             <?php if (isset($err['consent'])): ?><small class="msg-err"><?= e($err['consent']) ?></small><?php endif; ?>

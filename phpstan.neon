@@ -19,3 +19,4 @@ parameters:
         - src/Cms/pdf-audit.php
         - src/Cms/pdf-quote.php
         - src/Cms/chatbot-rag.php
+        - src/Cms/careers.php

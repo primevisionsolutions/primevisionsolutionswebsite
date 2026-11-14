@@ -12,4 +12,5 @@ return [
   'audit-pdf'       => App\Audit\AuditPdfController::class,
   'simulateur-pdf'  => App\Simulator\QuotePdfController::class,
   'contact'         => App\Contact\ContactController::class,
+  'carriere'        => App\Careers\JobOfferController::class,
 ];

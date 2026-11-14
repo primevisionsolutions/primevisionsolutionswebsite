@@ -6,6 +6,9 @@
 use App\Audit\AuditPdfController;
 use App\Audit\AuditRunController;
 use App\Audit\SiteAuditor;
+use App\Careers\JobApplications;
+use App\Careers\JobOfferController;
+use App\Careers\JobOffers;
 use App\Chatbot\ChatbotAnswerController;
 use App\Chatbot\KnowledgeBase;
 use App\Contact\ContactController;
@@ -118,6 +121,24 @@ return static function (Container $c, array $ctx): void {
   $c->set('lead.audit', static fn(Container $c) => $leadController($c, new AuditLeadForm(
     $c->get(ContactRequestRepository::class), $c->get(LeadNotifier::class), SRC_PATH.'/Cms/site-audit.php',
   )));
+
+  // ---- Carrières (offres et candidatures)
+  $c->set(JobOffers::class, static fn(): JobOffers => new JobOffers(SRC_PATH.'/Cms/careers.php'));
+  $c->set(JobApplications::class, static fn(): JobApplications => new JobApplications(SRC_PATH.'/Cms/careers.php'));
+  $c->set(JobOfferController::class, static fn(Container $c): JobOfferController => new JobOfferController(
+    $c->get(JobOffers::class),
+    $c->get(JobApplications::class),
+    $c->get(Session::class),
+    $c->get(RateLimiter::class),
+    $c->get(HumanVerification::class),
+    $c->get(PageResponder::class),
+    static function (): ?array {
+      require_once SRC_PATH.'/Admin/users.php';
+      return pvs_public_admin();
+    },
+    $c->get('lang.current'),
+    PVS_BASE,
+  ));
 
   // ---- Newsletter
   $c->set(NewsletterSubscriptions::class, static function (): NewsletterSubscriptions {
