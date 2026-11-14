@@ -137,6 +137,9 @@
     "GET /blog/inexistant": {
         "path": "/blog/inexistant"
     },
+    "GET /blog/inexistant?preview=0123abcd": {
+        "path": "/blog/inexistant?preview=0123abcd"
+    },
     "GET /blog/prix-site-internet-tpe-pme": {
         "path": "/blog/prix-site-internet-tpe-pme"
     },
@@ -145,6 +148,9 @@
     },
     "GET /blog/prix-site-internet-tpe-pme?lang=it": {
         "path": "/blog/prix-site-internet-tpe-pme?lang=it"
+    },
+    "GET /blog/prix-site-internet-tpe-pme?preview=1": {
+        "path": "/blog/prix-site-internet-tpe-pme?preview=1"
     },
     "GET /blog/tableaux-de-bord-bi-pme-piloter-activite": {
         "path": "/blog/tableaux-de-bord-bi-pme-piloter-activite"
@@ -223,6 +229,9 @@
     },
     "GET /carrieres/inexistante": {
         "path": "/carrieres/inexistante"
+    },
+    "GET /carrieres/inexistante?preview=1": {
+        "path": "/carrieres/inexistante?preview=1"
     },
     "GET /carrieres/teleconseiller-relation-client": {
         "path": "/carrieres/teleconseiller-relation-client"
@@ -329,6 +338,9 @@
     "GET /equipe/inconnu": {
         "path": "/equipe/inconnu"
     },
+    "GET /equipe/inconnu?preview=0123abcd": {
+        "path": "/equipe/inconnu?preview=0123abcd"
+    },
     "GET /index.php": {
         "path": "/index.php"
     },
@@ -371,6 +383,9 @@
     "GET /page-inexistante": {
         "path": "/page-inexistante"
     },
+    "GET /page-inexistante?preview=0123abcd": {
+        "path": "/page-inexistante?preview=0123abcd"
+    },
     "GET /realisations": {
         "path": "/realisations"
     },
@@ -403,6 +418,9 @@
     },
     "GET /realisations/inexistante": {
         "path": "/realisations/inexistante"
+    },
+    "GET /realisations/inexistante?preview=1": {
+        "path": "/realisations/inexistante?preview=1"
     },
     "GET /realisations/refonte-ux-ui-d-une-plateforme-de-gestion-pour-cabinets-medicaux": {
         "path": "/realisations/refonte-ux-ui-d-une-plateforme-de-gestion-pour-cabinets-medicaux"

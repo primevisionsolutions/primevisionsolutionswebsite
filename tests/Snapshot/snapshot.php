@@ -205,6 +205,9 @@ function snap_discover(string $base): array
     }
     // Cas particuliers : redirections, erreurs, en-têtes, endpoints POST et administration
     foreach (['/page-inexistante', '/services/', '/index.php', '/carriere', '/services?lang=fr', '/admin', '/blog/inexistant', '/realisations/inexistante', '/carrieres/inexistante', '/equipe/inconnu'] as $p) $add($p);
+    // Aperçus (paramètre preview) : jeton invalide => 404 ; contenu publié => en-têtes noindex / no-store.
+    foreach (['/blog/inexistant?preview=0123abcd', '/blog/prix-site-internet-tpe-pme?preview=1', '/page-inexistante?preview=0123abcd',
+              '/equipe/inconnu?preview=0123abcd', '/carrieres/inexistante?preview=1', '/realisations/inexistante?preview=1'] as $p) $add($p);
     $add('/', ['name' => 'accept-language-en', 'headers' => ['Accept-Language' => 'en-US']]);
     $add('/services', ['name' => 'cookie-lang-en', 'cookies' => 'pv_lang=en']);
     foreach (['/chatbot-ask', '/chatbot-lead', '/simulateur-lead', '/audit-lead', '/atelier-lead', '/audit-run', '/audit-pdf', '/simulateur-pdf', '/newsletter'] as $p) {
