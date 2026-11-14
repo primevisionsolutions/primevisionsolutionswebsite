@@ -21,6 +21,9 @@ interface Session
 
     public function remove(string $key): void;
 
+    /** Vide toutes les données de la session (déconnexion, session expirée). */
+    public function clear(): void;
+
     /** Lit une valeur puis la supprime (message « flash » affiché une seule fois). */
     public function pull(string $key, mixed $default = null): mixed;
 }

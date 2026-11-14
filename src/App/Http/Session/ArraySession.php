@@ -34,6 +34,11 @@ final class ArraySession implements Session
         $this->data[$key] = $value;
     }
 
+    public function clear(): void
+    {
+        $this->data = [];
+    }
+
     public function remove(string $key): void
     {
         unset($this->data[$key]);

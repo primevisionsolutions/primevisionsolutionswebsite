@@ -18,7 +18,7 @@ session_set_cookie_params([
 ]);
 pvs_session_path(); ini_set('session.use_strict_mode', '1'); ini_set('session.use_only_cookies', '1'); session_start();
 
-const ADMIN_IDLE_TIMEOUT = 7200; // 2 heures d'inactivité maximale
+const ADMIN_IDLE_TIMEOUT = App\Admin\AdminGuard::IDLE_TIMEOUT; // 2 heures d'inactivité maximale
 
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function p(string $k): string { return trim((string)($_POST[$k] ?? '')); }
@@ -51,32 +51,16 @@ function admin_public_lang(): string {
   if ($det !== null && isset($active[$det])) return $det;
   return isset($active['en']) ? 'en' : 'fr';
 }
+// Contrôle d'accès de chaque écran (App\Admin\AdminGuard) : redirige vers la connexion ou la création du premier compte.
 function need_login(): void {
-  if (!cms_db_enabled() || !admin_users_ready()) go('/admin/login.php');
-  if (admin_users_count() === 0) go('/admin/setup.php');
-  $uid = (int)($_SESSION['uid'] ?? 0);
-  if (empty($_SESSION['ok']) || $uid <= 0) go('/admin/login.php');
-  $now = time();
-  if (isset($_SESSION['last_seen']) && ($now - (int)$_SESSION['last_seen']) > ADMIN_IDLE_TIMEOUT) {
-    $_SESSION = [];
-    session_regenerate_id(true);
-    flash('Votre session a expiré après 2 heures d’inactivité. Veuillez vous reconnecter.', 'err');
-    go('/admin/login.php');
-  }
-  $user = admin_user_find($uid);
-  $curPwh = $user !== null ? admin_pw_fingerprint($user['password_hash']) : '';
-  if ($user === null || !$user['is_active'] || (isset($_SESSION['pwh']) && !hash_equals((string)$_SESSION['pwh'], $curPwh))) {
-    $_SESSION = [];
-    session_regenerate_id(true);
-    go('/admin/login.php');
-  }
-  $_SESSION['pwh']       = $curPwh;
-  $_SESSION['last_seen'] = $now;
-  if (!isset($_SESSION['regen_at']) || ($now - (int)$_SESSION['regen_at']) > 900) {
-    session_regenerate_id(true);
-    $_SESSION['regen_at'] = $now;
-  }
-  $GLOBALS['__adm_user'] = $user;
+  $access = (new App\Admin\AdminGuard(
+    new App\Admin\DatabaseAdminDirectory(),
+    new App\Http\Session\NativeSession(static function (): void {}), // session d'administration déjà ouverte ci-dessus
+    static function (): void { session_regenerate_id(true); },
+    new App\Support\SystemClock(),
+  ))->check();
+  if ($access->redirect !== null) go($access->redirect);
+  $GLOBALS['__adm_user'] = $access->user;
 }
 function need_super_admin(): void {
   need_login();
@@ -93,58 +77,13 @@ function reserved(string $s): bool {
     || route_reserved($s) || is_file(ROOT.'/'.$s.'.php') || file_exists(ROOT.'/'.$s);
 }
 
-// Ne garde que les balises et attributs sûrs (pas de script, iframe, onclick, javascript:…).
+// Ne garde que les balises et attributs sûrs (pas de script, iframe, onclick, javascript:…) : App\Support\HtmlSanitizer.
 function clean_html(string $html): string {
+  static $sanitizer = null;
+  $sanitizer ??= new App\Support\HtmlSanitizer();
   if (function_exists('pvs_strip_markdown_fences')) $html = pvs_strip_markdown_fences($html);
-  $ok = ['p'=>[],'h2'=>[],'h3'=>[],'h4'=>[],'ul'=>[],'ol'=>[],'li'=>[],'strong'=>[],'b'=>[],'em'=>[],'i'=>[],'u'=>[],'s'=>[],'br'=>[],'hr'=>[],'blockquote'=>[],'code'=>[],'pre'=>[],'div'=>[],'span'=>[],
-         'table'=>[],'caption'=>[],'thead'=>[],'tbody'=>[],'tr'=>[],'td'=>['colspan','rowspan'],'th'=>['scope','colspan','rowspan'],'a'=>['href','target','rel'],'img'=>['src','alt','width','height']];
-  $d = new DOMDocument(); libxml_use_internal_errors(true);
-  $d->loadHTML('<?xml encoding="utf-8"?><div id="r">'.$html.'</div>');
-  libxml_clear_errors();
-  $root = $d->getElementById('r');
-  if (!$root) return '';
-  clean_node($root, $ok);
-  $out = ''; foreach ($root->childNodes as $c) $out .= $d->saveHTML($c);
-  $out = trim($out);
+  $out = $sanitizer->clean($html);
   return function_exists('pvs_strip_markdown_fences') ? pvs_strip_markdown_fences($out) : $out;
-}
-function clean_node(DOMNode $n, array $ok): void {
-  $dropTags = ['script','style','iframe','object','embed','form','link','meta','svg','math','template','noscript','textarea','title','xmp','base','applet','frame','frameset','portal'];
-  foreach (iterator_to_array($n->childNodes) as $c) {
-    if ($c->nodeType === XML_COMMENT_NODE || $c->nodeType === XML_PI_NODE || $c->nodeType === XML_CDATA_SECTION_NODE) {
-      $n->removeChild($c);
-      continue;
-    }
-    if ($c->nodeType !== XML_ELEMENT_NODE) continue;
-    $t = strtolower($c->nodeName);
-    if (in_array($t, $dropTags, true)) { $n->removeChild($c); continue; }
-    clean_node($c, $ok);
-    if (!isset($ok[$t])) { while ($c->firstChild) $n->insertBefore($c->firstChild, $c); $n->removeChild($c); continue; }
-    foreach (iterator_to_array($c->attributes) as $a) {
-      $k = strtolower($a->name); $v = trim($a->value);
-      $keep = $k === 'class' || in_array($k, $ok[$t], true);
-      if ($keep && $k === 'class') {
-        $vClean = trim((string)preg_replace('/[^A-Za-z0-9 _-]+/', '', $v));
-        if ($vClean === '' || strlen($vClean) > 120) {
-          $keep = false;
-        } elseif ($vClean !== $v) {
-          $c->setAttribute('class', $vClean);
-        }
-      }
-      if ($keep && ($k === 'href' || $k === 'src')) {
-        // Autorise uniquement http(s)://, mailto:, tel:, #ancre ou chemin relatif local commençant par un seul '/' (bloque //evil.com et /\evil.com)
-        $vCheck = (string)preg_replace('/[\x00-\x20\x7F]+/', '', $v);
-        if (!preg_match('#^(?:https?://|mailto:|tel:|/(?![/\\\\])|\#)#i', $vCheck)) {
-          $keep = false;
-        }
-      }
-      if ($keep && in_array($k, ['colspan', 'rowspan', 'width', 'height'], true) && !preg_match('/^\d{1,4}$/', $v)) {
-        $keep = false;
-      }
-      if (!$keep) $c->removeAttribute($a->name);
-    }
-    if ($t === 'a' && $c->getAttribute('target') === '_blank') $c->setAttribute('rel', 'noopener noreferrer');
-  }
 }
 
 // ---------------------------------------------------------------------------------------------
