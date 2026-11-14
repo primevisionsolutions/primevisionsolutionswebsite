@@ -14,4 +14,9 @@ return [
   'contact'         => App\Contact\ContactController::class,
   'carriere'        => App\Careers\JobOfferController::class,
   'sitemap'         => App\Seo\SitemapController::class,
+  'article'         => App\Content\ArticleController::class,
+  'page'            => App\Content\CmsPageController::class,
+  'equipe'          => App\Content\TeamMemberController::class,
+  'realisation'     => App\Content\CaseStudyController::class,
+  'service'         => App\Content\ServicePageController::class,
 ];

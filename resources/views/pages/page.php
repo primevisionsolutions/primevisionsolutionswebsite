@@ -1,34 +1,6 @@
 <?php
 // Page créée depuis /admin ou pré-initialisée dans content/pages/, affichée à /<slug>.
-
-$slug = (string)($_GET['p'] ?? '');
-$all = cms_pages();
-$isPagePreview = false;
-if (!preg_match('/^[a-z0-9-]+$/', $slug) || !isset($all[$slug])) {
-  require_once SRC_PATH.'/Admin/users.php';
-  $allPages = preg_match('/^[a-z0-9-]+$/', $slug) ? cms_pages(true) : [];
-  $pvToken  = (string)($_GET['preview'] ?? '');
-  if (isset($allPages[$slug]) && (pvs_preview_token_ok('page', $slug, $pvToken) || ($pvToken !== '' && pvs_public_admin() !== null))) {
-    $all = $allPages;
-    $isPagePreview = true;
-    $noindex = true;
-    header('X-Robots-Tag: noindex, nofollow');
-    header('Cache-Control: no-store, private, max-age=0');
-  } else {
-    http_response_code(404);
-    require __DIR__.'/404.php';
-    exit;
-  }
-}
-$p = $all[$slug];
-if (pvs_current_lang() !== 'fr') {
-  $pTr = pvs_entity_translation('page', $slug, pvs_current_lang());
-  if ($pTr) {
-    foreach (['title', 'h1', 'desc', 'nav', 'body'] as $pf) {
-      if (!empty($pTr[$pf]) && is_string($pTr[$pf])) $p[$pf] = $pTr[$pf];
-    }
-  }
-}
+// Vue seulement : App\Content\CmsPageController fournit $p (page traduite), $slug, $isPagePreview et $noindex.
 
 $siteUrl       = 'https://primevisionsolutions.fr';
 $page          = 'p-'.$slug;

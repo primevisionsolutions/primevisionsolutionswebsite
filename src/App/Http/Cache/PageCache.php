@@ -124,7 +124,7 @@ final class PageCache
             return Response::passthrough($body, $status);
         }
 
-        if (!$this->isPublicCacheable($request, $page)) {
+        if (!$this->isPublicCacheable($request, $page, $headers)) {
             $response = Response::passthrough($body, $status);
             foreach ($headers as $name => $value) {
                 $response->setHeader($name, $value);
@@ -209,12 +209,14 @@ final class PageCache
         return ($this->publicCacheEnabled)();
     }
 
-    private function isPublicCacheable(Request $request, string $page): bool
+    /** @param array<string, string> $headers en-têtes propres à la réponse */
+    private function isPublicCacheable(Request $request, string $page, array $headers = []): bool
     {
         if (!$this->isRequestEligible($request, $page) || $this->state->status() !== 200) {
             return false;
         }
-        foreach ($this->state->headers() as $header) {
+        $responseHeaders = array_map(static fn(string $name, string $value): string => $name.': '.$value, array_keys($headers), $headers);
+        foreach ([...$this->state->headers(), ...$responseHeaders] as $header) {
             $low = strtolower($header);
             if (str_starts_with($low, 'set-cookie:') || str_starts_with($low, 'location:')) {
                 return false;

@@ -2,32 +2,8 @@
 declare(strict_types=1);
 
 // Page publique d'un auteur / membre de l'équipe : /equipe/<slug> (A2 — EEAT).
-// Retourne 404 si l'interrupteur global « Afficher les auteurs » est désactivé ou si la fiche n'est pas publiée.
-
-$slug    = isset($_GET['m']) && is_scalar($_GET['m']) ? pvs_author_clean_slug((string)$_GET['m']) : '';
-$curLang = pvs_current_lang();
-$author  = $slug !== '' ? pvs_author_public_find($slug, $curLang) : null;
-$isPreview = false;
-
-if ($author === null) {
-  require_once SRC_PATH.'/Admin/users.php';
-  $allAuthors = $slug !== '' ? pvs_authors_all() : [];
-  $pvToken    = (string)($_GET['preview'] ?? '');
-  $canPreview = isset($allAuthors[$slug]) && (
-    pvs_preview_token_ok('author', $slug, $pvToken)
-    || ($pvToken !== '' && pvs_public_admin() !== null)
-  );
-  if (!$canPreview) {
-    http_response_code(404);
-    require __DIR__.'/404.php';
-    return;
-  }
-  $author    = pvs_author_localize($allAuthors[$slug], $curLang);
-  $isPreview = true;
-  $noindex   = true;
-  header('X-Robots-Tag: noindex, nofollow');
-  header('Cache-Control: no-store, private, max-age=0');
-}
+// Vue seulement : App\Content\TeamMemberController fournit $author, $curLang, $isPreview et, pour un aperçu,
+// $noindex (404 si l'affichage des auteurs est désactivé ou si la fiche n'est pas publiée).
 
 $siteUrl       = 'https://primevisionsolutions.fr';
 $page          = 'about';

@@ -12,6 +12,13 @@ use App\Careers\JobOffers;
 use App\Chatbot\ChatbotAnswerController;
 use App\Chatbot\KnowledgeBase;
 use App\Contact\ContactController;
+use App\Content\ArticleController;
+use App\Content\CaseStudyController;
+use App\Content\CmsPageController;
+use App\Content\ContentLibrary;
+use App\Content\PreviewAccess;
+use App\Content\ServicePageController;
+use App\Content\TeamMemberController;
 use App\Contact\QuoteOptions;
 use App\Contact\QuoteRequestForm;
 use App\Contact\QuoteRequestService;
@@ -92,6 +99,27 @@ return static function (Container $c, array $ctx): void {
     $c->get(PageResponder::class),
     (string)MAIL,
     PVS_BASE,
+  ));
+
+  // ---- Contenus éditoriaux (articles, pages libres, équipe, réalisations, services)
+  $c->set(ContentLibrary::class, static fn(): ContentLibrary => new ContentLibrary(CONTENT_PATH.'/services-content.php'));
+  $c->set(PreviewAccess::class, static fn(): PreviewAccess => new PreviewAccess(
+    static fn(string $type, string $slug, string $token): bool => pvs_preview_token_ok($type, $slug, $token),
+    static function (): ?array {
+      require_once SRC_PATH.'/Admin/users.php';
+      return pvs_public_admin();
+    },
+  ));
+  foreach ([ArticleController::class, CmsPageController::class, TeamMemberController::class] as $contentController) {
+    $c->set($contentController, static fn(Container $c) => new $contentController(
+      $c->get(ContentLibrary::class), $c->get(PreviewAccess::class), $c->get(PageResponder::class), $c->get('lang.current'),
+    ));
+  }
+  $c->set(CaseStudyController::class, static fn(Container $c): CaseStudyController => new CaseStudyController(
+    $c->get(ContentLibrary::class), $c->get(PageResponder::class),
+  ));
+  $c->set(ServicePageController::class, static fn(Container $c): ServicePageController => new ServicePageController(
+    $c->get(ContentLibrary::class), $c->get(PageResponder::class), $ctx['services'], $ctx['slugs'],
   ));
 
   // ---- Référencement : sitemap XML

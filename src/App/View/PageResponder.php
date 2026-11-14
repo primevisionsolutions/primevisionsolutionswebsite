@@ -28,9 +28,10 @@ final class PageResponder
 
     /**
      * @param array<string, mixed> $data variables propres à la page (s'ajoutent aux données communes)
-     * @param string|null          $view autre vue à afficher (ex. « pages/404 »), sinon celle de la page
+     * @param string|null           $view    autre vue à afficher (ex. « pages/404 »), sinon celle de la page
+     * @param array<string, string> $headers en-têtes propres à la réponse (aperçu non indexable, flux XML…)
      */
-    public function respond(Request $request, RouteMatch $route, array $data = [], ?string $view = null): Response
+    public function respond(Request $request, RouteMatch $route, array $data = [], ?string $view = null, array $headers = []): Response
     {
         // Les vues et gabarits historiques lisent encore leurs paramètres d'URL dans $_GET (slug, code de service…).
         foreach ($request->query as $key => $value) {
@@ -43,6 +44,6 @@ final class PageResponder
         $this->cache->resetHint();
         $body = $this->views->render($view ?? 'pages/'.$route->page, $data + ['routeParams' => $route->params]);
 
-        return $this->cache->store($request, $route->page, $body);
+        return $this->cache->store($request, $route->page, $body, $headers);
     }
 }

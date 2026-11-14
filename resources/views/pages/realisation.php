@@ -1,9 +1,7 @@
 <?php
 // Détail d'une réalisation : /realisations/<slug>. Un champ vide n'est pas affiché.
-$slug = (string)($_GET['r'] ?? '');
-$all = real_public();
-if (!isset($all[$slug])) { http_response_code(404); require __DIR__.'/404.php'; exit; }
-$r = $all[$slug]; $siteUrl = 'https://primevisionsolutions.fr';
+// Vue seulement : App\Content\CaseStudyController fournit $r (réalisation) et $slug.
+$siteUrl = 'https://primevisionsolutions.fr';
 $v = fn(string $k): string => trim((string)($r[$k] ?? ''));
 $svcName = (string)($services[$r['service']][0] ?? '');
 $results = array_values(array_filter(array_map('trim', (array)$r['results']), fn($x) => $x !== ''));

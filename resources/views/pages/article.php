@@ -1,37 +1,6 @@
 <?php
-// Page d'un article : /blog/<slug> (voir .htaccess). Les articles sont dans includes/articles/.
-
-
-$slug = (string)($_GET['a'] ?? '');
-$published = blog_articles();
-$isPreview = false;
-
-if (isset($published[$slug])) {
-  $a = $published[$slug];
-  if (isset($_GET['preview'])) {
-    $noindex = true;
-    header('X-Robots-Tag: noindex, nofollow');
-    header('Cache-Control: no-store, private, max-age=0');
-  }
-} else {
-  require_once SRC_PATH.'/Admin/users.php';
-  $allWithDrafts = blog_all();
-  $previewParam  = (string)($_GET['preview'] ?? '');
-  $canPreview    = isset($allWithDrafts[$slug]) && (
-    pvs_preview_token_ok('article', $slug, $previewParam)
-    || ($previewParam !== '' && pvs_public_admin() !== null)
-  );
-  if (!$canPreview) {
-    http_response_code(404);
-    require __DIR__.'/404.php';
-    exit;
-  }
-  $a         = blog_localize_article($allWithDrafts[$slug], pvs_current_lang());
-  $isPreview = true;
-  $noindex   = true;
-  header('X-Robots-Tag: noindex, nofollow');
-  header('Cache-Control: no-store, private, max-age=0');
-}
+// Page d'un article : /blog/<slug>. Vue seulement : App\Content\ArticleController fournit $a (article),
+// $slug, $isPreview (aperçu d'un brouillon) et, pour un aperçu, $noindex ; la page 404 est gérée par le contrôleur.
 $siteUrl = 'https://primevisionsolutions.fr';
 $curLang = pvs_current_lang();
 $artLang = !empty($a['_lang']) && is_string($a['_lang']) ? $a['_lang'] : 'fr';

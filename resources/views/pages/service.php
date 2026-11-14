@@ -1,14 +1,7 @@
 <?php
 // Page de service générique : /creation-site-web, /creation-boutique-en-ligne, etc. (voir Router.php et $slugs dans config/catalog.php)
 
-require_once CONTENT_PATH.'/services-content.php';
-$svc = pvs_localize_services_detail($svc);
-$k = (string)($_GET['s'] ?? '');
-if (!isset($svc[$k], $services[$k], $slugs[$k])) { http_response_code(404); require __DIR__.'/404.php'; exit; }
-if (preg_match('#^'.preg_quote(PVS_BASE, '#').'/service(\.php)?$#', (string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH))) {
-  header('Location: '.PVS_BASE.'/'.$slugs[$k], true, 301); exit;
-}
-$c = $svc[$k];
+// Vue seulement : App\Content\ServicePageController fournit $k (code du service) et $c (fiche détaillée).
 [$unit, $offers] = $tarifs[$k];
 $siteUrl = 'https://primevisionsolutions.fr';
 $page = 'services';
