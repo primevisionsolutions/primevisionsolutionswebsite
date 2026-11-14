@@ -8,4 +8,7 @@ return [
   'audit-lead'      => 'lead.audit',
   'newsletter'      => App\Newsletter\NewsletterController::class,
   'chatbot-ask'     => App\Chatbot\ChatbotAnswerController::class,
+  'audit-run'       => App\Audit\AuditRunController::class,
+  'audit-pdf'       => App\Audit\AuditPdfController::class,
+  'simulateur-pdf'  => App\Simulator\QuotePdfController::class,
 ];

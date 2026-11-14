@@ -3,6 +3,9 @@
 // $ctx contient les données préparées par src/bootstrap.php : catalogue localisé (services, tarifs, slugs,
 // projects, faq), coordonnées (siteDefaults, siteCfg, social), langue (pvsLang) et configuration privée.
 
+use App\Audit\AuditPdfController;
+use App\Audit\AuditRunController;
+use App\Audit\SiteAuditor;
 use App\Chatbot\ChatbotAnswerController;
 use App\Chatbot\KnowledgeBase;
 use App\Container\Container;
@@ -26,6 +29,8 @@ use App\Leads\LeadForm;
 use App\Leads\LeadNotifier;
 use App\Newsletter\NewsletterController;
 use App\Newsletter\NewsletterSubscriptions;
+use App\Simulator\Estimator;
+use App\Simulator\QuotePdfController;
 use App\Support\Clock;
 use App\Support\SystemClock;
 
@@ -107,5 +112,46 @@ return static function (Container $c, array $ctx): void {
     static fn(int $maxBytes, int $maxDepth): ?array => Security::readJsonBody($maxBytes, $maxDepth),
     $c->get('lang.current'),
     PVS_BASE,
+  ));
+
+  // ---- Audit gratuit (analyse et PDF)
+  $c->set(SiteAuditor::class, static fn(): SiteAuditor => new SiteAuditor(
+    SRC_PATH.'/Cms/site-audit.php',
+    SRC_PATH.'/Cms/pdf-audit.php',
+    // Catalogue dans la langue du rapport (corrige l'appel inversé de pvs_localized_catalog en v1).
+    static function (string $lang) use ($ctx): array {
+      if ($lang === pvs_current_lang() || !is_array($GLOBALS['__pvs_raw_catalog'] ?? null)) {
+        return ['services' => $ctx['services'], 'tarifs' => $ctx['tarifs'], 'slugs' => $ctx['slugs']];
+      }
+      $cat = pvs_localized_catalog($GLOBALS['__pvs_raw_catalog'], $lang);
+      return ['services' => $cat['services'], 'tarifs' => $cat['tarifs'], 'slugs' => $ctx['slugs']];
+    },
+  ));
+  $c->set(AuditRunController::class, static fn(Container $c): AuditRunController => new AuditRunController(
+    $c->get(SiteAuditor::class),
+    $c->get(Session::class),
+    static fn(int $maxBytes, int $maxDepth): ?array => Security::readJsonBody($maxBytes, $maxDepth),
+    $c->get('lang.current'),
+  ));
+  $c->set(AuditPdfController::class, static fn(Container $c): AuditPdfController => new AuditPdfController(
+    $c->get(SiteAuditor::class), $c->get(Session::class), $c->get(RateLimiter::class), $c->get('lang.current'),
+  ));
+
+  // ---- Simulateur de budget (devis PDF)
+  $c->set(Estimator::class, static fn(): Estimator => new Estimator(
+    SRC_PATH.'/Cms/simulator.php',
+    SRC_PATH.'/Cms/pdf-quote.php',
+    $ctx['services'], $ctx['tarifs'], $ctx['slugs'],
+    [
+      'name' => defined('SITE') ? SITE : 'Prime Vision Solutions',
+      'street' => defined('ADDR_STREET') ? ADDR_STREET : '25 rue de Ponthieu',
+      'city' => defined('ADDR_CITY') ? ADDR_CITY : '75008 Paris, France',
+      'email' => defined('MAIL') ? MAIL : 'contact@primevisionsolutions.fr',
+      'phone' => defined('PHONE') ? PHONE : '',
+      'logo_path' => PUBLIC_PATH.'/assets/img/logo-full-dark.png',
+    ],
+  ));
+  $c->set(QuotePdfController::class, static fn(Container $c): QuotePdfController => new QuotePdfController(
+    $c->get(Estimator::class), $c->get(Session::class), $c->get(RateLimiter::class), $c->get(Clock::class), $c->get('lang.current'),
   ));
 };
