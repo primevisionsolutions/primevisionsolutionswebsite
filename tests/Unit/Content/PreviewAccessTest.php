@@ -18,7 +18,7 @@ final class PreviewAccessTest extends TestCase
         self::assertFalse($visitor->allows('article', 'brouillon', 'faux'));
         self::assertFalse($visitor->allows('page', 'brouillon', hash('sha256', 'articlebrouillon')), 'jeton lié au type');
 
-        $admin = new PreviewAccess($tokenOk, static fn(): ?array => ['id' => 1]);
+        $admin = new PreviewAccess($tokenOk, static fn(): array => ['id' => 1]);
         self::assertTrue($admin->allows('page', 'brouillon', '1'));
         self::assertFalse($admin->allows('page', 'brouillon', ''), 'un administrateur doit demander l’aperçu explicitement');
     }

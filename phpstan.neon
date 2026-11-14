@@ -20,3 +20,6 @@ parameters:
         - src/Cms/pdf-quote.php
         - src/Cms/chatbot-rag.php
         - src/Cms/careers.php
+        - src/Cms/blog-data.php
+        - src/Cms/authors.php
+        - src/Cms/realisations.php
