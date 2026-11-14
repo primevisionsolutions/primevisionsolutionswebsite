@@ -88,6 +88,12 @@ jobs:
         run: mkdir -p v1/tests/Snapshot && cp tests/Snapshot/snapshot.php tests/Snapshot/run.sh tests/Snapshot/cases.json v1/tests/Snapshot/
       - name: Enregistrement du comportement de la v1 (MySQL)
         run: SNAP_DB=mysql v1/tests/Snapshot/run.sh record v1 8301
+      - name: Contrôle de la référence (connexion admin et envois réellement aboutis)
+        run: |
+          cd "$RUNNER_TEMP/snap_mysql"
+          for f in ADMIN_* POST_*parcours-valide*; do printf '%-60s %s | %s\n' "$f" "$(head -1 "$f")" "$(grep -m1 -oE '<title>[^<]*|"ok":(true|false)[^}]{0,80}' "$f" | head -1)"; done
+          test "$(head -1 ADMIN_00_GET_index.snap)" = "STATUS 200"
+          grep -q '"ok":true' POST_chatbot-lead_parcours-valide.snap
       - name: Stabilité de la référence (v1 rejouée)
         run: SNAP_DB=mysql SNAP_DIFF=1 v1/tests/Snapshot/run.sh verify v1 8302
       - name: Comparaison de la v2 avec la v1
