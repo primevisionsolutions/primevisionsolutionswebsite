@@ -353,6 +353,21 @@
     "GET /newsletter": {
         "path": "/newsletter"
     },
+    "GET /newsletter?a=confirm&t=abababababababababababababababababababababababab": {
+        "path": "/newsletter?a=confirm&t=abababababababababababababababababababababababab"
+    },
+    "GET /newsletter?a=confirm&t=invalide": {
+        "path": "/newsletter?a=confirm&t=invalide"
+    },
+    "GET /newsletter?a=csrf": {
+        "path": "/newsletter?a=csrf"
+    },
+    "GET /newsletter?a=unsub&t=abababababababababababababababababababababababab": {
+        "path": "/newsletter?a=unsub&t=abababababababababababababababababababababababab"
+    },
+    "GET /newsletter?a=unsub&t=invalide": {
+        "path": "/newsletter?a=unsub&t=invalide"
+    },
     "GET /page-inexistante": {
         "path": "/page-inexistante"
     },
@@ -562,15 +577,259 @@
         "method": "POST",
         "post": []
     },
+    "POST /audit-pdf parcours-signature-invalide": {
+        "path": "/audit-pdf",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/audit-gratuit",
+            "endpoint": "/audit-run"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"report\":{\"host\":\"example.com\",\"score\":50},\"sig\":\"faux\"}"
+    },
     "POST /audit-pdf vide": {
         "path": "/audit-pdf",
         "method": "POST",
         "post": []
     },
+    "POST /audit-run parcours-ip-privee": {
+        "path": "/audit-run",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/audit-gratuit",
+            "endpoint": "/audit-run"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"url\":\"http:\\/\\/127.0.0.1\\/\"}"
+    },
+    "POST /audit-run parcours-localhost": {
+        "path": "/audit-run",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/audit-gratuit",
+            "endpoint": "/audit-run"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"url\":\"http:\\/\\/localhost\\/admin\"}"
+    },
+    "POST /audit-run parcours-url-invalide": {
+        "path": "/audit-run",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/audit-gratuit",
+            "endpoint": "/audit-run"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"url\":\"pas une url\"}"
+    },
+    "POST /audit-run parcours-vide": {
+        "path": "/audit-run",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/audit-gratuit",
+            "endpoint": "/audit-run"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"url\":\"\"}"
+    },
     "POST /audit-run vide": {
         "path": "/audit-run",
         "method": "POST",
         "post": []
+    },
+    "POST /carrieres/chef-de-projet-digital parcours-captcha-faux": {
+        "path": "/carrieres/chef-de-projet-digital",
+        "method": "POST",
+        "prime": {
+            "path": "/carrieres/chef-de-projet-digital",
+            "endpoint": "field:csrf"
+        },
+        "post": {
+            "captcha": "999",
+            "csrf": "__CSRF__",
+            "offer_slug": "chef-de-projet-digital",
+            "civility": "Mme",
+            "last_name": "Test",
+            "first_name": "Marie",
+            "phone": "0102030405",
+            "email": "marie@example.com",
+            "message": "Motivée.",
+            "consent": "1"
+        },
+        "files": {
+            "cv": "cv.pdf"
+        }
+    },
+    "POST /carrieres/chef-de-projet-digital parcours-cv-invalide": {
+        "path": "/carrieres/chef-de-projet-digital",
+        "method": "POST",
+        "prime": {
+            "path": "/carrieres/chef-de-projet-digital",
+            "endpoint": "field:csrf"
+        },
+        "post": {
+            "csrf": "__CSRF__",
+            "captcha": "__CAPTCHA__",
+            "offer_slug": "chef-de-projet-digital",
+            "civility": "Mme",
+            "last_name": "Test",
+            "first_name": "Marie",
+            "phone": "0102030405",
+            "email": "marie@example.com",
+            "message": "Motivée.",
+            "consent": "1"
+        },
+        "files": {
+            "cv": "cv.txt"
+        }
+    },
+    "POST /carrieres/chef-de-projet-digital parcours-sans-accord": {
+        "path": "/carrieres/chef-de-projet-digital",
+        "method": "POST",
+        "prime": {
+            "path": "/carrieres/chef-de-projet-digital",
+            "endpoint": "field:csrf"
+        },
+        "post": {
+            "consent": "",
+            "csrf": "__CSRF__",
+            "captcha": "__CAPTCHA__",
+            "offer_slug": "chef-de-projet-digital",
+            "civility": "Mme",
+            "last_name": "Test",
+            "first_name": "Marie",
+            "phone": "0102030405",
+            "email": "marie@example.com",
+            "message": "Motivée."
+        },
+        "files": {
+            "cv": "cv.pdf"
+        }
+    },
+    "POST /carrieres/chef-de-projet-digital parcours-sans-cv": {
+        "path": "/carrieres/chef-de-projet-digital",
+        "method": "POST",
+        "prime": {
+            "path": "/carrieres/chef-de-projet-digital",
+            "endpoint": "field:csrf"
+        },
+        "post": {
+            "csrf": "__CSRF__",
+            "captcha": "__CAPTCHA__",
+            "offer_slug": "chef-de-projet-digital",
+            "civility": "Mme",
+            "last_name": "Test",
+            "first_name": "Marie",
+            "phone": "0102030405",
+            "email": "marie@example.com",
+            "message": "Motivée.",
+            "consent": "1"
+        }
+    },
+    "POST /carrieres/chef-de-projet-digital parcours-valide": {
+        "path": "/carrieres/chef-de-projet-digital",
+        "method": "POST",
+        "prime": {
+            "path": "/carrieres/chef-de-projet-digital",
+            "endpoint": "field:csrf"
+        },
+        "post": {
+            "csrf": "__CSRF__",
+            "captcha": "__CAPTCHA__",
+            "offer_slug": "chef-de-projet-digital",
+            "civility": "Mme",
+            "last_name": "Test",
+            "first_name": "Marie",
+            "phone": "0102030405",
+            "email": "marie@example.com",
+            "message": "Motivée.",
+            "consent": "1"
+        },
+        "files": {
+            "cv": "cv.pdf"
+        }
+    },
+    "POST /chatbot-ask parcours-carrieres": {
+        "path": "/chatbot-ask",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/chatbot-ask?a=csrf",
+            "endpoint": "json"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"question\":\"Recrutez-vous des développeurs PHP ?\"}"
+    },
+    "POST /chatbot-ask parcours-inconnu": {
+        "path": "/chatbot-ask",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/chatbot-ask?a=csrf",
+            "endpoint": "json"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"question\":\"zzz qwerty\"}"
+    },
+    "POST /chatbot-ask parcours-mobile-en": {
+        "path": "/chatbot-ask",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/chatbot-ask?a=csrf",
+            "endpoint": "json"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"question\":\"Do you build mobile apps?\",\"lang\":\"en\"}"
+    },
+    "POST /chatbot-ask parcours-service": {
+        "path": "/chatbot-ask",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/chatbot-ask?a=csrf",
+            "endpoint": "json"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"question\":\"Combien de temps pour une boutique ?\",\"service\":\"shop\"}"
+    },
+    "POST /chatbot-ask parcours-tarifs": {
+        "path": "/chatbot-ask",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/chatbot-ask?a=csrf",
+            "endpoint": "json"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"question\":\"Quels sont vos tarifs pour un site vitrine ?\"}"
+    },
+    "POST /chatbot-ask parcours-vide": {
+        "path": "/chatbot-ask",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/chatbot-ask?a=csrf",
+            "endpoint": "json"
+        },
+        "post": "{\"csrf\":\"__CSRF__\",\"question\":\"\"}"
     },
     "POST /chatbot-ask question-mobile-en": {
         "path": "/chatbot-ask",
@@ -702,6 +961,255 @@
             "email": "invalide"
         }
     },
+    "POST /contact parcours-captcha-faux": {
+        "path": "/contact",
+        "method": "POST",
+        "prime": {
+            "path": "/contact",
+            "endpoint": "field:t"
+        },
+        "then": "/contact?envoye=1",
+        "post": {
+            "captcha": "999",
+            "t": "__CSRF__",
+            "nom": "Jean Test",
+            "email": "jean@example.com",
+            "tel": "0102030405",
+            "entreprise": "ACME",
+            "service": "web",
+            "message": "Bonjour, je souhaite un site vitrine pour mon cabinet.",
+            "consent": "1",
+            "type": "new",
+            "budget": "m",
+            "delai": "court"
+        }
+    },
+    "POST /contact parcours-jeton-faux": {
+        "path": "/contact",
+        "method": "POST",
+        "prime": {
+            "path": "/contact",
+            "endpoint": "field:t"
+        },
+        "then": "/contact?envoye=1",
+        "post": {
+            "t": "faux",
+            "captcha": "__CAPTCHA__",
+            "nom": "Jean Test",
+            "email": "jean@example.com",
+            "tel": "0102030405",
+            "entreprise": "ACME",
+            "service": "web",
+            "message": "Bonjour, je souhaite un site vitrine pour mon cabinet.",
+            "consent": "1",
+            "type": "new",
+            "budget": "m",
+            "delai": "court"
+        }
+    },
+    "POST /contact parcours-message-court": {
+        "path": "/contact",
+        "method": "POST",
+        "prime": {
+            "path": "/contact",
+            "endpoint": "field:t"
+        },
+        "then": "/contact?envoye=1",
+        "post": {
+            "message": "Bonjour",
+            "t": "__CSRF__",
+            "captcha": "__CAPTCHA__",
+            "nom": "Jean Test",
+            "email": "jean@example.com",
+            "tel": "0102030405",
+            "entreprise": "ACME",
+            "service": "web",
+            "consent": "1",
+            "type": "new",
+            "budget": "m",
+            "delai": "court"
+        }
+    },
+    "POST /contact parcours-piege": {
+        "path": "/contact",
+        "method": "POST",
+        "prime": {
+            "path": "/contact",
+            "endpoint": "field:t"
+        },
+        "then": "/contact?envoye=1",
+        "post": {
+            "website": "x",
+            "t": "__CSRF__",
+            "captcha": "__CAPTCHA__",
+            "nom": "Jean Test",
+            "email": "jean@example.com",
+            "tel": "0102030405",
+            "entreprise": "ACME",
+            "service": "web",
+            "message": "Bonjour, je souhaite un site vitrine pour mon cabinet.",
+            "consent": "1",
+            "type": "new",
+            "budget": "m",
+            "delai": "court"
+        }
+    },
+    "POST /contact parcours-sans-accord": {
+        "path": "/contact",
+        "method": "POST",
+        "prime": {
+            "path": "/contact",
+            "endpoint": "field:t"
+        },
+        "then": "/contact?envoye=1",
+        "post": {
+            "consent": "",
+            "t": "__CSRF__",
+            "captcha": "__CAPTCHA__",
+            "nom": "Jean Test",
+            "email": "jean@example.com",
+            "tel": "0102030405",
+            "entreprise": "ACME",
+            "service": "web",
+            "message": "Bonjour, je souhaite un site vitrine pour mon cabinet.",
+            "type": "new",
+            "budget": "m",
+            "delai": "court"
+        }
+    },
+    "POST /contact parcours-valide": {
+        "path": "/contact",
+        "method": "POST",
+        "prime": {
+            "path": "/contact",
+            "endpoint": "field:t"
+        },
+        "then": "/contact?envoye=1",
+        "post": {
+            "t": "__CSRF__",
+            "captcha": "__CAPTCHA__",
+            "nom": "Jean Test",
+            "email": "jean@example.com",
+            "tel": "0102030405",
+            "entreprise": "ACME",
+            "service": "web",
+            "message": "Bonjour, je souhaite un site vitrine pour mon cabinet.",
+            "consent": "1",
+            "type": "new",
+            "budget": "m",
+            "delai": "court"
+        }
+    },
+    "POST /newsletter formulaire-email-invalide": {
+        "path": "/newsletter",
+        "method": "POST",
+        "prime": {
+            "path": "/newsletter?a=csrf",
+            "endpoint": "json"
+        },
+        "then": "/newsletter",
+        "post": {
+            "t": "__CSRF__",
+            "email": "x",
+            "consent": "1"
+        }
+    },
+    "POST /newsletter formulaire-valide": {
+        "path": "/newsletter",
+        "method": "POST",
+        "prime": {
+            "path": "/newsletter?a=csrf",
+            "endpoint": "json"
+        },
+        "then": "/newsletter",
+        "post": {
+            "t": "__CSRF__",
+            "email": "marie@example.com",
+            "consent": "1",
+            "src": "footer"
+        }
+    },
+    "POST /newsletter json-csrf-faux": {
+        "path": "/newsletter",
+        "method": "POST",
+        "headers": {
+            "Accept": "application/json"
+        },
+        "prime": {
+            "path": "/newsletter?a=csrf",
+            "endpoint": "json"
+        },
+        "post": {
+            "t": "faux",
+            "email": "a@b.fr",
+            "consent": "1"
+        }
+    },
+    "POST /newsletter json-email-invalide": {
+        "path": "/newsletter",
+        "method": "POST",
+        "headers": {
+            "Accept": "application/json"
+        },
+        "prime": {
+            "path": "/newsletter?a=csrf",
+            "endpoint": "json"
+        },
+        "post": {
+            "t": "__CSRF__",
+            "email": "invalide",
+            "consent": "1"
+        }
+    },
+    "POST /newsletter json-piege": {
+        "path": "/newsletter",
+        "method": "POST",
+        "headers": {
+            "Accept": "application/json"
+        },
+        "prime": {
+            "path": "/newsletter?a=csrf",
+            "endpoint": "json"
+        },
+        "post": {
+            "t": "__CSRF__",
+            "website": "x",
+            "email": "a@b.fr",
+            "consent": "1"
+        }
+    },
+    "POST /newsletter json-sans-accord": {
+        "path": "/newsletter",
+        "method": "POST",
+        "headers": {
+            "Accept": "application/json"
+        },
+        "prime": {
+            "path": "/newsletter?a=csrf",
+            "endpoint": "json"
+        },
+        "post": {
+            "t": "__CSRF__",
+            "email": "jean@example.com"
+        }
+    },
+    "POST /newsletter json-valide": {
+        "path": "/newsletter",
+        "method": "POST",
+        "headers": {
+            "Accept": "application/json"
+        },
+        "prime": {
+            "path": "/newsletter?a=csrf",
+            "endpoint": "json"
+        },
+        "post": {
+            "t": "__CSRF__",
+            "email": "jean@example.com",
+            "consent": "1",
+            "src": "page"
+        }
+    },
     "POST /newsletter vide": {
         "path": "/newsletter",
         "method": "POST",
@@ -783,6 +1291,31 @@
         "path": "/simulateur-lead",
         "method": "POST",
         "post": []
+    },
+    "POST /simulateur-pdf parcours-csrf-faux": {
+        "path": "/simulateur-pdf",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/simulateur",
+            "endpoint": "/simulateur-lead"
+        },
+        "post": "{\"csrf\":\"faux\"}"
+    },
+    "POST /simulateur-pdf parcours-pdf": {
+        "path": "/simulateur-pdf",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "prime": {
+            "path": "/simulateur",
+            "endpoint": "/simulateur-lead"
+        },
+        "binary": true,
+        "post": "{\"csrf\":\"__CSRF__\",\"ref\":\"EST-20260101-ABCD\",\"name\":\"Jean Test\",\"config\":{\"service\":\"web\",\"offer\":1}}"
     },
     "POST /simulateur-pdf vide": {
         "path": "/simulateur-pdf",

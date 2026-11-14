@@ -1,0 +1,10 @@
+STATUS 200
+content-type: application/json; charset=utf-8
+cache-control: no-store, max-age=0
+x-robots-tag: noindex, nofollow
+x-frame-options: SAMEORIGIN
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=()
+
+{"ok":true,"answer":"**Sites web** — Un site qui présente votre activité et déclenche des demandes de contact.\nCe que cela inclut : Design sur mesure, pensé pour le mobile · Textes rédigés avec vous · Référencement de base (SEO) · Formulaire de contact et statistiques.\n\n**Nos formules indicatives :**\n• **Essentiel** — dès **790 € HT** (*1 à 2 semaines*) : Site d’une page, adapté au mobile, Formulaire de contact, Mise en ligne et nom de domaine\n• **Professionnel** — dès **1 490 € HT** (*3 à 4 semaines*) : Jusqu’à 6 pages sur mesure, Rédaction accompagnée et SEO de base, Statistiques de visites\n• **Sur mesure** — dès **2 900 € HT** (*5 à 8 semaines*) : Fonctionnalités spécifiques, Blog ou espace client, Optimisation avancée des performances\nLes tarifs sont affichés hors taxes ; un devis écrit précis vous est remis avant tout démarrage.","sources":["Service & Tarifs"],"cards":[{"title":"Essentiel · 790 € HT","meta":"Délai : 1 à 2 semaines · Site d’une page, adapté au mobile, Formulaire de contact, Mise en ligne et nom de domaine","url":"/tarifs#web"},{"title":"Professionnel · 1 490 € HT","meta":"Délai : 3 à 4 semaines · Jusqu’à 6 pages sur mesure, Rédaction accompagnée et SEO de base, Statistiques de visites","url":"/tarifs#web"},{"title":"Sur mesure · 2 900 € HT","meta":"Délai : 5 à 8 semaines · Fonctionnalités spécifiques, Blog ou espace client, Optimisation avancée des performances","url":"/tarifs#web"}],"detected_service":"web","suggestions":[{"label":"Demander un rendez-vous","action":"lead"},{"label":"Quels sont les délais ?","action":"ask","value":"Combien de temps prend un projet Sites web ?"},{"label":"Voir tous les services","action":"reset"}]}

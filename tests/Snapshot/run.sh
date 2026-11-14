@@ -8,7 +8,7 @@ SRC="$(cd "${2:-$(dirname "$0")/../..}" && pwd)"
 PORT="${3:-8191}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="$(mktemp -d)"
-trap 'kill "${PID:-0}" 2>/dev/null || true; rm -rf "$WORK"' EXIT
+trap '[ -n "${PID:-}" ] && kill "$PID" 2>/dev/null; rm -rf "$WORK"' EXIT
 tar -C "$SRC" --exclude=.git --exclude=./v1 --exclude=./vendor --exclude=storage/cache --exclude=storage/sessions --exclude=storage/logs -cf - . | tar -C "$WORK" -xf -
 mkdir -p "$WORK/storage/cache" "$WORK/storage/sessions" "$WORK/storage/logs"
 git -C "$SRC" checkout -q -- storage/data 2>/dev/null || true

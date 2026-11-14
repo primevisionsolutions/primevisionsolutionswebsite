@@ -1,0 +1,10 @@
+STATUS 503
+content-type: application/json; charset=utf-8
+cache-control: no-store
+x-robots-tag: noindex, follow
+x-frame-options: SAMEORIGIN
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=()
+
+{"ok":false,"message":"L’inscription n’est pas disponible pour le moment. Écrivez-nous à contact@primevisionsolutions.fr."}

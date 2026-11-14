@@ -1,0 +1,10 @@
+STATUS 200
+content-type: application/json; charset=utf-8
+cache-control: no-store, max-age=0
+x-robots-tag: noindex, nofollow
+x-frame-options: SAMEORIGIN
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=()
+
+{"ok":true,"answer":"**Boutiques en ligne** — Un parcours d’achat simple, du catalogue au paiement.\nCe que cela inclut : Catalogue et fiches produits · Paiement en ligne sécurisé · Livraisons et codes promo · Gestion des commandes.\n\n**Nos formules indicatives :**\n• **Démarrage** — dès **1 900 € HT** (*3 à 4 semaines*) : Jusqu’à 50 produits, Paiement en ligne sécurisé, Gestion des commandes\n• **Complète** — dès **3 900 € HT** (*5 à 7 semaines*) : Catalogue illimité, Livraisons et codes promo, E-mails de commande\n• **Avancée** — dès **6 900 € HT** (*8 à 12 semaines*) : Connexion à votre logiciel de gestion, Parcours de commande sur mesure, Suivi des performances\nLes tarifs sont affichés hors taxes ; un devis écrit précis vous est remis avant tout démarrage.","sources":["Service & Tarifs"],"cards":[{"title":"Démarrage · 1 900 € HT","meta":"Délai : 3 à 4 semaines · Jusqu’à 50 produits, Paiement en ligne sécurisé, Gestion des commandes","url":"/tarifs#shop"},{"title":"Complète · 3 900 € HT","meta":"Délai : 5 à 7 semaines · Catalogue illimité, Livraisons et codes promo, E-mails de commande","url":"/tarifs#shop"},{"title":"Avancée · 6 900 € HT","meta":"Délai : 8 à 12 semaines · Connexion à votre logiciel de gestion, Parcours de commande sur mesure, Suivi des performances","url":"/tarifs#shop"}],"detected_service":"shop","suggestions":[{"label":"Demander un rendez-vous","action":"lead"},{"label":"Voir tous les services","action":"reset"}]}

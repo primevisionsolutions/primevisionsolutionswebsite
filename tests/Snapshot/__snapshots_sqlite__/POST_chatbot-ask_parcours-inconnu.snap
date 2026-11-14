@@ -1,0 +1,10 @@
+STATUS 200
+content-type: application/json; charset=utf-8
+cache-control: no-store, max-age=0
+x-robots-tag: noindex, nofollow
+x-frame-options: SAMEORIGIN
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=()
+
+{"ok":true,"answer":"C’est une question spécifique à votre contexte ! Chez **Prime Vision Solutions**, nous concevons des **sites internet**, **boutiques e-commerce**, **applications web & mobiles**, **plateformes Data & BI**, **chatbots IA** et assurons la **maintenance**.\n\nDécrivez-moi votre besoin en quelques mots (ou demandez à être rappelé) pour que nous vous apportions une réponse sur mesure.","sources":[],"cards":[{"title":"Voir nos 8 services","meta":"Sites web, E-commerce, Apps web & mobiles, Data, IA, UX/UI, Maintenance","url":"/services"},{"title":"Consulter la grille des tarifs","meta":"Prix de départ affichés clairement en € HT","url":"/tarifs"}],"detected_service":"autre","suggestions":[{"label":"Quels sont vos tarifs ?","action":"ask","value":"Quels sont vos tarifs ?"},{"label":"Comment travaillez-vous ?","action":"ask","value":"Comment se déroule un projet ?"},{"label":"Être rappelé par un expert","action":"lead"}]}

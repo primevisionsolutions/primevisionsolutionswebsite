@@ -1,0 +1,10 @@
+STATUS 422
+content-type: application/json; charset=utf-8
+cache-control: no-store, max-age=0
+x-robots-tag: noindex, nofollow
+x-frame-options: SAMEORIGIN
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=()
+
+{"ok":false,"message":"Impossible d’analyser « 127.0.0.1 » : Impossible de résoudre ce domaine public (vérifiez l’orthographe du nom de domaine ou la connexion réseau)."}

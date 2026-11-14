@@ -1,0 +1,11 @@
+STATUS 200
+content-type: application/pdf
+cache-control: private, no-store, max-age=0
+x-robots-tag: noindex, nofollow
+x-frame-options: SAMEORIGIN
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=()
+content-disposition: attachment; filename="Devis-Estimatif-Prime-Vision-Solutions-EST-YYYYMMDD-REF.pdf"
+
+[binaire PDF, > 1 Ko]

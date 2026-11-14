@@ -30,13 +30,18 @@ function snap_fetch(string $base, array $case, ?string $jar = null): array
         $jar = tempnam(sys_get_temp_dir(), 'jar');
         $page = snap_fetch($base, ['path' => $case['prime']['path']], $jar)['body'];
         $token = '';
-        if (($case['prime']['endpoint'] ?? '') === 'json' && preg_match('#"csrf"\s*:\s*"([a-f0-9]+)"#', $page, $m)) {
+        $kind = (string) ($case['prime']['endpoint'] ?? '');
+        if ($kind === 'json' && preg_match('#"csrf"\s*:\s*"([a-f0-9]+)"#', $page, $m)) {
+            $token = $m[1];
+        } elseif (str_starts_with($kind, 'field:') && preg_match('#name="'.preg_quote(substr($kind, 6), '#').'"\s+value="([^"]*)"#', $page, $m)) {
             $token = $m[1];
         } elseif (preg_match('#<[^>]*data-endpoint="'.preg_quote($case['prime']['endpoint'], '#').'"[^>]*>#', $page, $tag)
             && preg_match('#data-csrf="([a-f0-9]+)"#', $tag[0], $m)) {
             $token = $m[1];
         }
-        if (isset($case['post']) && is_string($case['post'])) $case['post'] = str_replace('__CSRF__', $token, $case['post']);
+        $captcha = preg_match('#(?:combien font|how much is|quanto fa)\D{0,40}?(\d+) \+ (\d+)#iu', $page, $c) ? (string) ((int) $c[1] + (int) $c[2]) : '';
+        $fill = static fn ($v) => is_string($v) ? str_replace(['__CSRF__', '__CAPTCHA__'], [$token, $captcha], $v) : $v;
+        if (isset($case['post'])) $case['post'] = is_array($case['post']) ? array_map($fill, $case['post']) : $fill($case['post']);
         unset($case['prime']);
         $r = snap_fetch($base, $case, $jar);
         @unlink($jar);
@@ -64,12 +69,23 @@ function snap_fetch(string $base, array $case, ?string $jar = null): array
             return strlen($line);
         },
     ]);
-    if (isset($case['post'])) {
+    if (isset($case['files'])) {
+        // Envoi multipart (formulaire avec fichier, ex. CV)
+        $fields = is_array($case['post'] ?? null) ? $case['post'] : [];
+        foreach ($case['files'] as $field => $file) $fields[$field] = new CURLFile(__DIR__.'/fixtures/'.$file);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $fields);
+    } elseif (isset($case['post'])) {
         curl_setopt($ch, CURLOPT_POSTFIELDS, is_array($case['post']) ? http_build_query($case['post']) : (string)$case['post']);
     }
     $body = (string)curl_exec($ch);
     $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     curl_close($ch);
+    if (!empty($case['binary'])) $body = '[binaire '.(str_starts_with($body, '%PDF-') ? 'PDF' : 'inconnu').', '.(strlen($body) > 1000 ? '> 1 Ko' : strlen($body).' o').']';
+    // Suite du parcours avec la même session (ex. page de confirmation après redirection)
+    if (isset($case['then']) && $jar !== null) {
+        $next = snap_fetch($base, ['path' => $case['then']], $jar);
+        $body .= "\n=== SUITE ".$case['then']." : STATUS ".$next['status']." ===\n".$next['body'];
+    }
     return ['status' => $status, 'headers' => $headers, 'body' => $body];
 }
 
@@ -121,6 +137,7 @@ function snap_normalize(string $s): string
         '/pvs_auth=[A-Za-z0-9,-]+/'                          => 'pvs_auth=SID',
         '/(data-csrf=")[^"]*"/'                              => '$1TOKEN"',
         '/(EST|AUD|CAND|PVS|STY|IA|MOB)-\d{8}-[A-Z0-9]{4,8}\b/'   => '$1-YYYYMMDD-REF',
+        '/\(D:\d{14}[^)]*\)/'                                   => '(D:DATE)',
         // Date et heure d'affichage des listes de l'administration.
         '/\b\d{2}\/\d{2}\/\d{4}\b/'                            => 'JJ/MM/AAAA',
         '/<small>\d{2}:\d{2}<\/small>/'                         => '<small>HH:MM</small>',
@@ -241,6 +258,66 @@ function snap_discover(string $base): array
     $add('/chatbot-lead?lang=en', ['method' => 'POST', 'name' => 'parcours-email-invalide-en', 'headers' => $json,
         'prime' => ['path' => '/chatbot-ask?a=csrf&lang=en', 'endpoint' => 'json'],
         'post' => json_encode(['csrf' => '__CSRF__', 'name' => 'John', 'phone' => '0102030405', 'email' => 'bad', 'consent' => true])]);
+    // Newsletter, questions au chatbot, audit, PDF, contact et candidatures.
+    $nl = ['path' => '/newsletter?a=csrf', 'endpoint' => 'json'];
+    $add('/newsletter?a=csrf');
+    foreach (['confirm', 'unsub'] as $a) {
+        $add('/newsletter?a='.$a.'&t=invalide');
+        $add('/newsletter?a='.$a.'&t='.str_repeat('ab', 24));
+    }
+    foreach ([
+        'csrf-faux'      => ['t' => 'faux', 'email' => 'a@b.fr', 'consent' => '1'],
+        'piege'          => ['t' => '__CSRF__', 'website' => 'x', 'email' => 'a@b.fr', 'consent' => '1'],
+        'email-invalide' => ['t' => '__CSRF__', 'email' => 'invalide', 'consent' => '1'],
+        'sans-accord'    => ['t' => '__CSRF__', 'email' => 'jean@example.com'],
+        'valide'         => ['t' => '__CSRF__', 'email' => 'jean@example.com', 'consent' => '1', 'src' => 'page'],
+    ] as $label => $post) {
+        $add('/newsletter', ['method' => 'POST', 'name' => 'json-'.$label, 'headers' => ['Accept' => 'application/json'], 'prime' => $nl, 'post' => $post]);
+    }
+    $add('/newsletter', ['method' => 'POST', 'name' => 'formulaire-valide', 'prime' => $nl, 'then' => '/newsletter',
+        'post' => ['t' => '__CSRF__', 'email' => 'marie@example.com', 'consent' => '1', 'src' => 'footer']]);
+    $add('/newsletter', ['method' => 'POST', 'name' => 'formulaire-email-invalide', 'prime' => $nl, 'then' => '/newsletter',
+        'post' => ['t' => '__CSRF__', 'email' => 'x', 'consent' => '1']]);
+
+    $ask = ['path' => '/chatbot-ask?a=csrf', 'endpoint' => 'json'];
+    foreach (['tarifs' => ['question' => 'Quels sont vos tarifs pour un site vitrine ?'], 'mobile-en' => ['question' => 'Do you build mobile apps?', 'lang' => 'en'],
+              'carrieres' => ['question' => 'Recrutez-vous des développeurs PHP ?'], 'vide' => ['question' => ''], 'inconnu' => ['question' => 'zzz qwerty'],
+              'service' => ['question' => 'Combien de temps pour une boutique ?', 'service' => 'shop']] as $label => $payload) {
+        $add('/chatbot-ask', ['method' => 'POST', 'name' => 'parcours-'.$label, 'headers' => $json, 'prime' => $ask,
+            'post' => json_encode(['csrf' => '__CSRF__'] + $payload, JSON_UNESCAPED_UNICODE)]);
+    }
+
+    $aud = ['path' => '/audit-gratuit', 'endpoint' => '/audit-run'];
+    foreach (['url-invalide' => 'pas une url', 'ip-privee' => 'http://127.0.0.1/', 'localhost' => 'http://localhost/admin', 'vide' => ''] as $label => $url) {
+        $add('/audit-run', ['method' => 'POST', 'name' => 'parcours-'.$label, 'headers' => $json, 'prime' => $aud,
+            'post' => json_encode(['csrf' => '__CSRF__', 'url' => $url])]);
+    }
+    $add('/audit-pdf', ['method' => 'POST', 'name' => 'parcours-signature-invalide', 'headers' => $json, 'prime' => $aud,
+        'post' => json_encode(['csrf' => '__CSRF__', 'report' => ['host' => 'example.com', 'score' => 50], 'sig' => 'faux'])]);
+    $sim = ['path' => '/simulateur', 'endpoint' => '/simulateur-lead'];
+    $add('/simulateur-pdf', ['method' => 'POST', 'name' => 'parcours-pdf', 'headers' => $json, 'prime' => $sim, 'binary' => true,
+        'post' => json_encode(['csrf' => '__CSRF__', 'ref' => 'EST-20260101-ABCD', 'name' => 'Jean Test', 'config' => ['service' => 'web', 'offer' => 1]])]);
+    $add('/simulateur-pdf', ['method' => 'POST', 'name' => 'parcours-csrf-faux', 'headers' => $json, 'prime' => $sim,
+        'post' => json_encode(['csrf' => 'faux'])]);
+
+    $ct = ['path' => '/contact', 'endpoint' => 'field:t'];
+    $contact = ['t' => '__CSRF__', 'captcha' => '__CAPTCHA__', 'nom' => 'Jean Test', 'email' => 'jean@example.com', 'tel' => '0102030405',
+        'entreprise' => 'ACME', 'service' => 'web', 'message' => 'Bonjour, je souhaite un site vitrine pour mon cabinet.', 'consent' => '1',
+        'type' => 'new', 'budget' => 'm', 'delai' => 'court'];
+    foreach (['valide' => [], 'sans-accord' => ['consent' => ''], 'captcha-faux' => ['captcha' => '999'], 'jeton-faux' => ['t' => 'faux'],
+              'piege' => ['website' => 'x'], 'message-court' => ['message' => 'Bonjour']] as $label => $over) {
+        $add('/contact', ['method' => 'POST', 'name' => 'parcours-'.$label, 'prime' => $ct, 'then' => '/contact?envoye=1', 'post' => $over + $contact]);
+    }
+
+    $car = ['path' => '/carrieres/chef-de-projet-digital', 'endpoint' => 'field:csrf'];
+    $apply = ['csrf' => '__CSRF__', 'captcha' => '__CAPTCHA__', 'offer_slug' => 'chef-de-projet-digital', 'civility' => 'Mme',
+        'last_name' => 'Test', 'first_name' => 'Marie', 'phone' => '0102030405', 'email' => 'marie@example.com', 'message' => 'Motivée.', 'consent' => '1'];
+    foreach (['valide' => [[], ['cv' => 'cv.pdf']], 'sans-cv' => [[], []], 'cv-invalide' => [[], ['cv' => 'cv.txt']],
+              'sans-accord' => [['consent' => ''], ['cv' => 'cv.pdf']], 'captcha-faux' => [['captcha' => '999'], ['cv' => 'cv.pdf']]] as $label => [$over, $files]) {
+        $c = ['method' => 'POST', 'name' => 'parcours-'.$label, 'prime' => $car, 'post' => $over + $apply];
+        if ($files) $c['files'] = $files;
+        $add('/carrieres/chef-de-projet-digital', $c);
+    }
     ksort($cases);
     return $cases;
 }
