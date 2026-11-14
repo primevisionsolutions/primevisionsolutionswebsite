@@ -141,6 +141,7 @@ function snap_normalize(string $s): string
         // Date et heure d'affichage des listes de l'administration.
         '/\b\d{2}\/\d{2}\/\d{4}\b/'                            => 'JJ/MM/AAAA',
         '/<small>\d{2}:\d{2}<\/small>/'                         => '<small>HH:MM</small>',
+        '/JJ\/MM\/AAAA( à)? \d{1,2}[:h]\d{2}/u'                  => 'JJ/MM/AAAA$1 HH:MM',
         // Double authentification : clé secrète et QR code générés aléatoirement à chaque affichage.
         '/secret=[A-Z2-7]{16,}/'                              => 'secret=TOTP',
         '/(?:[A-Z2-7]{4} ){3,}[A-Z2-7]{4}/'                   => 'TOTP',
@@ -347,7 +348,7 @@ foreach ($cases as $name => $case) {
     $file = snap_file($dir, $name);
     $fail += snap_check($mode, $file, $name, $actual);
     // Les demandes sont triées par date de création (à la seconde) dans l'administration : on espace les envois aboutis.
-    if (str_contains($name, 'parcours-valide')) usleep(1100000);
+    if (str_contains($name, 'valide') && !str_contains($name, 'invalide')) usleep(1100000);
 }
 if (getenv('SNAP_DB') === 'mysql') {
     $jar = snap_admin_login($base);
