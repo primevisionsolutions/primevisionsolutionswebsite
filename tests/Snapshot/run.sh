@@ -9,7 +9,7 @@ PORT="${3:-8191}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="$(mktemp -d)"
 trap 'kill "${PID:-0}" 2>/dev/null || true; rm -rf "$WORK"' EXIT
-tar -C "$SRC" --exclude=.git --exclude=storage/cache --exclude=storage/sessions --exclude=storage/logs -cf - . | tar -C "$WORK" -xf -
+tar -C "$SRC" --exclude=.git --exclude=./v1 --exclude=./vendor --exclude=storage/cache --exclude=storage/sessions --exclude=storage/logs -cf - . | tar -C "$WORK" -xf -
 mkdir -p "$WORK/storage/cache" "$WORK/storage/sessions" "$WORK/storage/logs"
 git -C "$SRC" checkout -q -- storage/data 2>/dev/null || true
 cp -r "$SRC/storage/data/." "$WORK/storage/data/" 2>/dev/null || true
@@ -20,10 +20,20 @@ if [ "${SNAP_DB:-}" = "sqlite" ]; then
   php -r '$p = new PDO("sqlite:".$argv[1]); $p->exec("CREATE TABLE cms_records (record_key TEXT PRIMARY KEY, record_value TEXT NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)");' "$WORK/storage/test.sqlite"
 fi
 # Heure figée pour les dates affichées : non nécessaire tant que les pages n'affichent pas l'heure courante.
+# Mode MySQL (SNAP_DB=mysql, CI) : base neuve avec le schéma de production et un compte d'administration de test.
+if [ "${SNAP_DB:-}" = "mysql" ]; then
+  DBN="pvs_snap_${PORT}"
+  MY="mysql -h127.0.0.1 -uroot -proot"
+  $MY -e "DROP DATABASE IF EXISTS $DBN; CREATE DATABASE $DBN CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+  for f in pvs_site.sql newsletter.sql; do $MY "$DBN" < "$SRC/database/$f"; done
+  HASH=$(php -r 'echo password_hash("Test-Admin-2026!", PASSWORD_DEFAULT);')
+  $MY "$DBN" -e "INSERT INTO admin_users (first_name,last_name,name,email,password_hash,role,is_active) VALUES ('Test','Admin','Test Admin','admin@example.test','$HASH','super_admin',1)"
+  printf "<?php return ['db' => ['host' => '127.0.0.1', 'port' => 3306, 'name' => '%s', 'user' => 'root', 'password' => 'root'], 'install_key' => 'test'];\n" "$DBN" > "$WORK/config/app.local.php"
+fi
 DOCROOT="$WORK/public"
 ROUTER="$WORK/public/index.php"
 php -S "127.0.0.1:${PORT}" -t "$DOCROOT" "$ROUTER" >"$WORK/server.log" 2>&1 &
 PID=$!
 for _ in $(seq 1 50); do curl -s -o /dev/null "http://127.0.0.1:${PORT}/robots.txt" && break; sleep 0.1; done
-DEFAULT_DIR="$HERE/__snapshots__"; [ "${SNAP_DB:-}" = "sqlite" ] && DEFAULT_DIR="$HERE/__snapshots_sqlite__"
+DEFAULT_DIR="$HERE/__snapshots__"; [ "${SNAP_DB:-}" = "sqlite" ] && DEFAULT_DIR="$HERE/__snapshots_sqlite__"; [ "${SNAP_DB:-}" = "mysql" ] && DEFAULT_DIR="${RUNNER_TEMP:-/tmp}/snap_mysql"
 php "$HERE/snapshot.php" "$MODE" "http://127.0.0.1:${PORT}" "${SNAP_DIR:-$DEFAULT_DIR}"

@@ -73,6 +73,40 @@ function snap_fetch(string $base, array $case, ?string $jar = null): array
     return ['status' => $status, 'headers' => $headers, 'body' => $body];
 }
 
+/** Ouvre une session d'administration (compte de test créé par run.sh) et retourne le fichier de cookies. */
+function snap_admin_login(string $base): string
+{
+    $jar = tempnam(sys_get_temp_dir(), 'adm');
+    $page = snap_fetch($base, ['path' => '/admin/login.php'], $jar)['body'];
+    preg_match('#name="csrf" value="([a-f0-9]+)"#', $page, $m);
+    snap_fetch($base, ['path' => '/admin/login.php', 'method' => 'POST', 'post' => [
+        'csrf' => $m[1] ?? '', 'email' => 'admin@example.test', 'pw' => 'Test-Admin-2026!',
+    ]], $jar);
+    return $jar;
+}
+
+/** Cas exécutés dans l'ordre avec une session d'administration (mode MySQL uniquement). */
+function snap_admin_cases(): array
+{
+    $cases = [];
+    foreach (['index', 'articles', 'careers', 'catalog', 'clients', 'contact-requests', 'equipe', 'languages', 'maillage',
+              'newsletter', 'pages', 'realisations', 'security', 'settings', 'texts', 'users'] as $i => $p) {
+        $cases[sprintf('ADMIN %02d GET %s', $i, $p)] = ['path' => '/admin/'.$p.'.php'];
+    }
+    // Écriture puis relecture : vérifie l'enregistrement CMS et l'invalidation du cache mémoire.
+    $cases['ADMIN 50 POST clients titre'] = ['path' => '/admin/clients.php', 'method' => 'POST', 'csrf_from' => '/admin/clients.php',
+        'post' => ['op' => 'title', 'title' => 'Nos clients (test)']];
+    $cases['ADMIN 51 GET clients apres ecriture'] = ['path' => '/admin/clients.php'];
+    $cases['ADMIN 52 GET articles edition'] = ['path' => '/admin/articles.php?a=prix-site-internet-tpe-pme'];
+    $cases['ADMIN 53 GET pages edition'] = ['path' => '/admin/pages.php?a=agence-web-paris'];
+    $cases['ADMIN 54 GET contact-requests export'] = ['path' => '/admin/contact-requests.php?export=1'];
+    // Après le passage par /admin/texts.php, les textes sont lus en base : les pages publiques doivent rester identiques.
+    foreach (['/', '/services', '/creation-site-web', '/tarifs', '/services?lang=en', '/blog/prix-site-internet-tpe-pme', '/carrieres', '/sitemap.xml'] as $i => $p) {
+        $cases[sprintf('ADMIN 6%d PUBLIC apres admin %s', $i, $p)] = ['path' => $p, 'public' => true];
+    }
+    return $cases;
+}
+
 function snap_normalize(string $s): string
 {
     $rules = [
@@ -86,7 +120,12 @@ function snap_normalize(string $s): string
         '/PHPSESSID=[A-Za-z0-9,-]+/'                         => 'PHPSESSID=SID',
         '/pvs_auth=[A-Za-z0-9,-]+/'                          => 'pvs_auth=SID',
         '/(data-csrf=")[^"]*"/'                              => '$1TOKEN"',
-        '/\b(EST|AUD|CAND|PVS)-\d{8}-[A-Z0-9]{4,8}\b/'            => '$1-YYYYMMDD-REF',
+        '/\b(EST|AUD|CAND|PVS|STY|IA|MOB)-\d{8}-[A-Z0-9]{4,8}\b/' => '$1-YYYYMMDD-REF',
+        '/("next_csrf"\s*:\s*")[a-f0-9]+"/'                   => '$1TOKEN"',
+        // Dates relatives au jour d'exécution (offres d'emploi) : neutralisées pour que la référence reste valable.
+        '/("(?:datePosted|validThrough)"\s*:\s*")[^"]*"/'      => '$1DATE"',
+        '/\b\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2})?\b/'     => 'DATETIME',
+        '/\b\d{2}\/\d{2}\/\d{4}(?: à| -)? \d{2}[:h]\d{2}(?::\d{2})?\b/u' => 'DATETIME',
         '/(combien font|how much is|quanto fa) \d+ \+ \d+/i'     => '$1 A + B',
         '/("csrf"\s*:\s*")[a-f0-9]+"/'                       => '$1TOKEN"',
     ];
@@ -222,10 +261,31 @@ $fail = 0;
 foreach ($cases as $name => $case) {
     $actual = snap_render(snap_fetch($base, $case));
     $file = snap_file($dir, $name);
-    if ($mode === 'record') { file_put_contents($file, $actual); continue; }
+    $fail += snap_check($mode, $file, $name, $actual);
+}
+if (getenv('SNAP_DB') === 'mysql') {
+    $jar = snap_admin_login($base);
+    foreach (snap_admin_cases() as $name => $case) {
+        $useJar = empty($case['public']) ? $jar : null;
+        if (isset($case['csrf_from'])) {
+            $form = snap_fetch($base, ['path' => $case['csrf_from']], $jar)['body'];
+            preg_match('#name="csrf" value="([a-f0-9]+)"#', $form, $m);
+            $case['post']['csrf'] = $m[1] ?? '';
+        }
+        $fail += snap_check($mode, snap_file($dir, $name), $name, snap_render(snap_fetch($base, $case, $useJar)));
+    }
+}
+if ($mode === 'record') { echo "snapshots enregistrés dans {$dir}\n"; exit(0); }
+echo $fail === 0 ? "OK : toutes les routes sont identiques\n" : "{$fail} écart(s)\n";
+exit($fail === 0 ? 0 : 1);
+
+function snap_check(string $mode, string $file, string $name, string $actual): int
+{
+    if ($mode === 'record') { file_put_contents($file, $actual); return 0; }
     $expected = is_file($file) ? (string)file_get_contents($file) : null;
-    if ($expected !== $actual) {
-        $fail++;
+    if ($expected === $actual) return 0;
+    {
+        $fail = 1;
         echo "ÉCART  {$name}\n";
         if (getenv('SNAP_DIFF')) {
             $tmp = tempnam(sys_get_temp_dir(), 'snap');
@@ -233,8 +293,6 @@ foreach ($cases as $name => $case) {
             passthru('diff -u '.escapeshellarg($file).' '.escapeshellarg($tmp).' | head -40');
             unlink($tmp);
         }
+        return $fail;
     }
 }
-if ($mode === 'record') { echo count($cases)." snapshots enregistrés dans {$dir}\n"; exit(0); }
-echo $fail === 0 ? "OK : ".count($cases)." routes identiques\n" : "{$fail} écart(s) sur ".count($cases)." routes\n";
-exit($fail === 0 ? 0 : 1);

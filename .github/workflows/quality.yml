@@ -59,3 +59,36 @@ jobs:
           php-version: '8.1'
           coverage: none
       - run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+  mysql-parity:
+    name: Parité v1 / v2 sur MySQL (pages, formulaires, administration)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version 1 de référence (main avant la v2)
+        uses: actions/checkout@v4
+        with:
+          ref: 6c74cf6c80e5a9287c16185c08810dcc8ad172b1
+          path: v1
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo, pdo_mysql, zip
+          coverage: none
+      - name: Outil de comparaison identique des deux côtés
+        run: mkdir -p v1/tests/Snapshot && cp tests/Snapshot/snapshot.php tests/Snapshot/run.sh tests/Snapshot/cases.json v1/tests/Snapshot/
+      - name: Enregistrement du comportement de la v1 (MySQL)
+        run: SNAP_DB=mysql v1/tests/Snapshot/run.sh record v1 8301
+      - name: Stabilité de la référence (v1 rejouée)
+        run: SNAP_DB=mysql SNAP_DIFF=1 v1/tests/Snapshot/run.sh verify v1 8302
+      - name: Comparaison de la v2 avec la v1
+        run: SNAP_DB=mysql SNAP_DIFF=1 tests/Snapshot/run.sh verify . 8303
