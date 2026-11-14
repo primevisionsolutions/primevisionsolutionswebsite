@@ -32,9 +32,14 @@ final class JobApplications
      */
     public function storeCv(array $checked): ?string
     {
+        $tmp = $checked['tmp'] ?? null;
+        $ext = $checked['ext'] ?? null;
+        if (!is_string($tmp) || !is_string($ext)) {
+            return null;
+        }
         $this->load();
 
-        return careers_store_cv($checked);
+        return careers_store_cv(['tmp' => $tmp, 'ext' => $ext]);
     }
 
     public function discardCv(string $storedName): void
