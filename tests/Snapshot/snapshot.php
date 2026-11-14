@@ -121,6 +121,9 @@ function snap_normalize(string $s): string
         '/pvs_auth=[A-Za-z0-9,-]+/'                          => 'pvs_auth=SID',
         '/(data-csrf=")[^"]*"/'                              => '$1TOKEN"',
         '/(EST|AUD|CAND|PVS|STY|IA|MOB)-\d{8}-[A-Z0-9]{4,8}\b/'   => '$1-YYYYMMDD-REF',
+        // Date et heure d'affichage des listes de l'administration.
+        '/\b\d{2}\/\d{2}\/\d{4}\b/'                            => 'JJ/MM/AAAA',
+        '/<small>\d{2}:\d{2}<\/small>/'                         => '<small>HH:MM</small>',
         // Double authentification : clé secrète et QR code générés aléatoirement à chaque affichage.
         '/secret=[A-Z2-7]{16,}/'                              => 'secret=TOTP',
         '/(?:[A-Z2-7]{4} ){3,}[A-Z2-7]{4}/'                   => 'TOTP',
