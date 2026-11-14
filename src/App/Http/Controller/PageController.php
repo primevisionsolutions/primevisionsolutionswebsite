@@ -19,8 +19,7 @@ final class PageController implements Controller
     public function __construct(
         private readonly PageCache $cache,
         private readonly ViewRenderer $views,
-    ) {
-    }
+    ) {}
 
     public function __invoke(Request $request, RouteMatch $route): Response
     {

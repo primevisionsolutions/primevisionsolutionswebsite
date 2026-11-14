@@ -20,8 +20,7 @@ final class ViewRenderer
     public function __construct(
         private readonly string $viewsPath,
         private readonly array $shared,
-    ) {
-    }
+    ) {}
 
     public function path(string $view): string
     {

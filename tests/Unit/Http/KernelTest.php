@@ -58,9 +58,7 @@ final class KernelTest extends TestCase
 
 final class FakeController implements Controller
 {
-    public function __construct(private readonly string $prefix = '')
-    {
-    }
+    public function __construct(private readonly string $prefix = '') {}
 
     public function __invoke(Request $request, RouteMatch $route): Response
     {

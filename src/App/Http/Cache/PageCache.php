@@ -43,8 +43,7 @@ final class PageCache
         private readonly array $editorialDates,
         private readonly string $authCookie,
         private readonly string $langCookie,
-    ) {
-    }
+    ) {}
 
     /** Date de dernière modification réelle fournie par la page (article, réalisation…) ; la plus récente l'emporte. */
     public function hintLastModified(?string ...$candidates): void
