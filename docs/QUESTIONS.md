@@ -14,7 +14,7 @@ Le client répond dans la colonne « Réponse ».
 | B5 | **PHP 8.5** est-il disponible sur l’offre IONOS utilisée ? À vérifier dans l’espace client | 31 | |
 | B6 | **Informations légales** : forme juridique, capital, RCS, responsable de publication | 29 | |
 | B7 | Accès **SMTP** et clés **Turnstile** : à saisir par le client dans `.env.local`, puis en production | 30 | |
-| B8 | **Poste local et hébergement.** Le PHP 8.5 de Laragon n’a pas de `php.ini` : activer `curl`, `fileinfo`, `gd`, `intl`, `mbstring`, `openssl`, `pdo_mysql`, `sodium`, `zip`. Chez IONOS : accès SSH et version exacte de la base à confirmer. Le client pense avoir « MariaDB 8 », numéro qui n’existe pas : c’est MySQL 8 ou MariaDB 10 ou 11. Le SQL prévu fonctionne sur les deux | 00, 31 | |
+| B8 | **Poste local et hébergement.** Le PHP 8.5 de Laragon n’a pas de `php.ini` : activer `curl`, `fileinfo`, `gd`, `intl`, `mbstring`, `openssl`, `pdo_mysql`, `sodium`, `zip`. Chez IONOS : accès SSH et version exacte de la base à confirmer. Le client pense avoir « MariaDB 8 », numéro qui n’existe pas : c’est MySQL 8 ou MariaDB 10 ou 11. Le SQL prévu fonctionne sur les deux | 31 | **Poste local résolu le 2026-12-29** : extensions PHP 8.5.12 actives (dont `zip`), MySQL 8.4.3 local, base `refonte_primevision` (`127.0.0.1:3306`, `utf8mb4_unicode_ci`). **Reste ouvert pour IONOS** (accès SSH et version exacte de la base), bloque uniquement le prompt 31 |
 
 ## Propositions appliquées, sauf avis contraire
 
@@ -40,6 +40,7 @@ Le client répond dans la colonne « Réponse ».
 | C5 | Images 28, 29, 30, 33 et 34 à remplacer, image 54 à relire |
 | C6 | Photo d’équipe et logos de clients |
 | C7 | Espace vide sur une vue de la page application, bouton de l’en-tête coupé sur petite tablette, formulation des modifications incluses sur `/services` |
+| C8 | `APP_ENV=production` doit être défini sur le serveur, car `.env` contient `APP_ENV=local` |
 
 ## Questions posées par l’agent
 
