@@ -1,0 +1,46 @@
+# Questions et décisions ouvertes
+
+L’agent lit ce fichier avant chaque prompt. Un point **bloquant** non résolu arrête le prompt concerné.
+Le client répond dans la colonne « Réponse ».
+
+## Bloquants
+
+| N° | Question | Bloque | Réponse |
+|---|---|---|---|
+| B1 | **Polices.** Outfit, Manrope, Playfair Display, Space Grotesk et Nunito manquent dans le projet et doivent être hébergées par le site | 02, 27 | **Accordé le 2026-12-29** : l’agent les télécharge depuis Google Fonts, selon les prompts 02 et 27 |
+| B2 | **Pages sans maquette** : `/about`, `/equipe/{slug}`, `/demo-ia`, `/mentions-legales`, `/confidentialite`, page 404, `/newsletter`, pages ajoutées `/{slug}`, bandeau des cookies | 29 | |
+| B3 | **Écran du code à six chiffres** et activation de la double authentification : absents de la maquette du dashboard | 02 et 05, pour ces écrans seulement | |
+| B4 | **Quatre articles** existent dans le code actuel mais pas dans la maquette du blog : `combien-coute-chatbot-ia-pme`, `flutter-ou-react-native-application-mobile`, `site-vitrine-ou-site-ecommerce`, `wordpress-ou-site-sur-mesure-pme`. Les réécrire, ou les rediriger vers un article proche ? | 31 | |
+| B5 | **PHP 8.5** est-il disponible sur l’offre IONOS utilisée ? À vérifier dans l’espace client | 31 | |
+| B6 | **Informations légales** : forme juridique, capital, RCS, responsable de publication | 29 | |
+| B7 | Accès **SMTP** et clés **Turnstile** : à saisir par le client dans `.env.local`, puis en production | 30 | |
+| B8 | **Poste local et hébergement.** Le PHP 8.5 de Laragon n’a pas de `php.ini` : activer `curl`, `fileinfo`, `gd`, `intl`, `mbstring`, `openssl`, `pdo_mysql`, `sodium`, `zip`. Chez IONOS : accès SSH et version exacte de la base à confirmer. Le client pense avoir « MariaDB 8 », numéro qui n’existe pas : c’est MySQL 8 ou MariaDB 10 ou 11. Le SQL prévu fonctionne sur les deux | 00, 31 | |
+
+## Propositions appliquées, sauf avis contraire
+
+| N° | Sujet | Proposition |
+|---|---|---|
+| P1 | Formulaires du dashboard absents de la maquette (images, réalisations, offres, textes par section, prix) | Même écran que « Écrire un article » : champs à gauche, publication à droite. Champs, boutons et espacements existants, rien de nouveau |
+| P2 | Messages de confirmation et d’erreur | Textes de `05-REGLES-METIER.md`, modifiables ensuite |
+| P3 | Pied de page : « Photos Unsplash, en attendant les nôtres. » | Phrase retirée : les images ont été remplacées |
+| P4 | Anglais et italien | Boutons de langue masqués tant que la langue n’est pas active. Ouverture en français |
+| P5 | Demandes issues du bas des pages | Enregistrées comme celles de `/contact`, avec le service de la page |
+| P6 | Statuts de candidature | Les cinq statuts de la maquette remplacent les sept actuels |
+| P7 | Commentaires de maquette visibles dans deux pages | Accueil : « Quatre concepts imaginés pour cette maquette. Vos réalisations prendront leur place. » devient « Quatre concepts imaginés par notre équipe. ». Site web : « Atelier Linden est une entreprise imaginée pour cette maquette. » devient « Atelier Linden est une entreprise imaginée. ». Le bloc des logos est masqué |
+| P8 | Sept articles et quatre offres sans texte complet dans les maquettes | Créés en brouillon, à compléter dans le dashboard. Leurs pages répondent 404 tant qu’ils ne sont pas publiés |
+
+## À confirmer avant la mise en ligne
+
+| N° | Sujet |
+|---|---|
+| C1 | Avantages annoncés dans les offres d’emploi : matériel, mutuelle, titres-restaurant, télétravail |
+| C2 | Textes des offres et des articles rédigés pour les maquettes |
+| C3 | Délais annoncés : réponse, durée des projets |
+| C4 | Partie juridique de l’article sur la boutique en ligne |
+| C5 | Images 28, 29, 30, 33 et 34 à remplacer, image 54 à relire |
+| C6 | Photo d’équipe et logos de clients |
+| C7 | Espace vide sur une vue de la page application, bouton de l’en-tête coupé sur petite tablette, formulation des modifications incluses sur `/services` |
+
+## Questions posées par l’agent
+
+Aucune pour l’instant.

@@ -1,0 +1,24 @@
+# Références de travail : lourdes, en lecture seule
+/reference/
+/images-ia/
+
+# Projet
+/.env.local
+/.env.*.local
+/var/
+/vendor/
+
+# Contenus téléversés
+/public/media/*
+!/public/media/.gitkeep
+
+# Tests
+/.phpunit.cache/
+/phpunit.xml
+
+# Éditeurs et systèmes
+/.idea/
+/.vscode/
+/.claude/
+.DS_Store
+Thumbs.db

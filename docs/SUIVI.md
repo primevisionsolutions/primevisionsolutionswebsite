@@ -1,0 +1,39 @@
+# Suivi du développement
+
+États : à faire, en cours, à relire, validé, bloqué.
+
+| N° | Prompt | État | Commit | Remarque |
+|---|---|---|---|---|
+| 00 | Socle : installation et architecture | à faire | |  |
+| 01 | Socle : contenus, réglages, langues, médias | à faire | |  |
+| 02 | Dashboard : connexion, comptes et navigation | à faire | |  |
+| 03 | Dashboard : accueil, demandes, candidatures, newsletter | à faire | |  |
+| 04 | Dashboard : articles, réalisations, pages, offres, équipe, logos | à faire | |  |
+| 05 | Dashboard : textes et prix, services, langues, coordonnées, sécurité | à faire | |  |
+| 06 | Page d’accueil | à faire | |  |
+| 07 | Page Services | à faire | |  |
+| 08 | Service : création de site web | à faire | |  |
+| 09 | Service : boutique en ligne | à faire | |  |
+| 10 | Service : application sur mesure | à faire | |  |
+| 11 | Service : application mobile | à faire | |  |
+| 12 | Service : design UI/UX | à faire | |  |
+| 13 | Service : assistant IA et automatisation | à faire | |  |
+| 14 | Service : analyse de données | à faire | |  |
+| 15 | Service : maintenance | à faire | |  |
+| 16 | Page Tarifs | à faire | |  |
+| 17 | Page Contact et devis | à faire | |  |
+| 18 | Page Réalisations | à faire | |  |
+| 19 | Modèle d’une réalisation | à faire | |  |
+| 20 | Page Blog | à faire | |  |
+| 21 | Modèle d’un article | à faire | |  |
+| 22 | Page Carrières | à faire | |  |
+| 23 | Modèle d’une offre d’emploi | à faire | |  |
+| 24 | Page Audit gratuit | à faire | |  |
+| 25 | Page Simulateur de budget | à faire | |  |
+| 26 | Page Simulateur mobile | à faire | |  |
+| 27 | Page Configurateur de style | à faire | |  |
+| 28 | Référencement et redirections | à faire | |  |
+| 29 | Pages en attente de maquette | bloqué | | maquettes à créer, voir QUESTIONS.md, B2 |
+| 30 | Tests et corrections | à faire | |  |
+| 31 | Reprise des données et mise en ligne | à faire | |  |
+| 32 | Chatbot IA, après la mise en ligne | plus tard | |  |
