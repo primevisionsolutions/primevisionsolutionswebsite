@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Content\Service;
 
 use App\Catalog\Contract\PriceProviderInterface;
+use App\Core\Log\Logger;
 use App\Settings\Contract\SettingsInterface;
 use App\Settings\Enum\SettingKey;
 use InvalidArgumentException;
@@ -17,11 +18,15 @@ final class TokenReplacer
 {
     private const string NBSP = "\u{00A0}";
 
-    private const string PATTERN = '/\[(prix|contact):([a-z0-9-]+(?:\.[a-z0-9-]+)?)\]/';
+    private const string BROAD_PATTERN = '/\[[^\[\]:\s]+:[^\[\]]+\]/u';
+
+    private const string VALID_TARGET = '/^[a-z0-9-]+(?:\.[a-z0-9-]+)?$/';
 
     public function __construct(
         private readonly PriceProviderInterface $prices,
         private readonly SettingsInterface $settings,
+        private readonly Logger $logger,
+        private readonly string $env = 'production',
     ) {
     }
 
@@ -32,8 +37,8 @@ final class TokenReplacer
         }
 
         return (string) preg_replace_callback(
-            self::PATTERN,
-            fn (array $matches): string => $this->resolve($matches[1], $matches[2]),
+            self::BROAD_PATTERN,
+            fn (array $matches): string => $this->replaceMatch($matches[0]),
             $text,
         );
     }
@@ -44,16 +49,41 @@ final class TokenReplacer
             return;
         }
 
-        if (preg_match_all(self::PATTERN, $text, $matches, PREG_SET_ORDER) === false) {
+        if (preg_match_all(self::BROAD_PATTERN, $text, $matches) === false) {
             return;
         }
 
-        foreach ($matches as $match) {
-            try {
-                $this->resolve($match[1], $match[2]);
-            } catch (RuntimeException) {
-                throw new InvalidArgumentException(sprintf('Repère inconnu : %s', $match[0]));
+        foreach ($matches[0] as $token) {
+            $this->resolveTokenOrFail($token);
+        }
+    }
+
+    private function replaceMatch(string $token): string
+    {
+        try {
+            return $this->resolveTokenOrFail($token);
+        } catch (InvalidArgumentException $exception) {
+            if ($this->env === 'local') {
+                throw $exception;
             }
+            $this->logger->error('Repère de contenu invalide ou introuvable.', ['token' => $token]);
+
+            return '';
+        }
+    }
+
+    private function resolveTokenOrFail(string $token): string
+    {
+        $inner = substr($token, 1, -1);
+        [$kind, $target] = explode(':', $inner, 2);
+        if (!in_array($kind, ['prix', 'contact'], true) || preg_match(self::VALID_TARGET, $target) !== 1) {
+            throw new InvalidArgumentException(sprintf('Repère inconnu : %s', $token));
+        }
+
+        try {
+            return $this->resolve($kind, $target);
+        } catch (RuntimeException) {
+            throw new InvalidArgumentException(sprintf('Repère inconnu : %s', $token));
         }
     }
 

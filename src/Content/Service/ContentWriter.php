@@ -10,6 +10,8 @@ use App\Content\Repository\ContentValueRepository;
 use App\Content\Schema\FieldDefinition;
 use App\Content\Schema\SchemaLoader;
 use App\Core\Security\HtmlSanitizer;
+use App\Core\Security\SafeUrl;
+use App\Localization\Contract\LocaleProviderInterface;
 use InvalidArgumentException;
 
 /**
@@ -17,9 +19,13 @@ use InvalidArgumentException;
  */
 final class ContentWriter
 {
+    /** @var list<string> */
+    private const array IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'svg'];
+
     public function __construct(
         private readonly SchemaLoader $schemas,
         private readonly ContentValueRepository $repository,
+        private readonly LocaleProviderInterface $locales,
         private readonly TokenReplacer $tokens,
         private readonly HtmlSanitizer $sanitizer,
         private readonly ActivityLoggerInterface $activity,
@@ -34,6 +40,10 @@ final class ContentWriter
         }
 
         $normalizedLocale = strtolower(trim($locale));
+        if ($normalizedLocale === '' || !$this->locales->exists($normalizedLocale)) {
+            throw new InvalidArgumentException(sprintf('Langue inconnue : %s', $locale));
+        }
+
         if ($this->isEmpty($value)) {
             $this->repository->delete($key, $normalizedLocale);
             $this->activity->log('content.reset', $key, ['locale' => $normalizedLocale]);
@@ -50,11 +60,12 @@ final class ContentWriter
     {
         return match ($field->type) {
             FieldType::Text, FieldType::Textarea => $this->validateString($field, $value),
-            FieldType::Richtext => $this->validateRichtext($field, $value),
+            FieldType::Richtext => $this->sanitizer->sanitize($this->validateString($field, $value)),
             FieldType::Number => $this->validateNumber($field, $value),
             FieldType::Flag => (bool) $value,
             FieldType::Select => $this->validateSelect($field, $value),
-            FieldType::Image, FieldType::Link => $this->validateArray($field, $value),
+            FieldType::Link => $this->validateLink($field, $value),
+            FieldType::Image => $this->validateImage($field, $value),
             FieldType::List => $this->validateList($field, $value),
         };
     }
@@ -71,13 +82,6 @@ final class ContentWriter
         $this->tokens->assertKnownTokens($text);
 
         return $text;
-    }
-
-    private function validateRichtext(FieldDefinition $field, mixed $value): string
-    {
-        $text = $this->validateString($field, $value);
-
-        return $this->sanitizer->sanitize($text);
     }
 
     private function validateNumber(FieldDefinition $field, mixed $value): int|float
@@ -100,15 +104,59 @@ final class ContentWriter
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{label: string, url: string}
      */
-    private function validateArray(FieldDefinition $field, mixed $value): array
+    private function validateLink(FieldDefinition $field, mixed $value): array
     {
         if (!is_array($value)) {
-            throw new InvalidArgumentException(sprintf('Données structurées attendues pour %s.', $field->key));
+            throw new InvalidArgumentException(sprintf('Lien attendu pour %s.', $field->key));
         }
 
-        return $value;
+        $label = $this->validateString($field, $value['label'] ?? '');
+        $rawUrl = is_string($value['url'] ?? null) ? $value['url'] : '';
+        $safeUrl = SafeUrl::sanitize($rawUrl, allowAnchor: true);
+        if ($safeUrl === null) {
+            throw new InvalidArgumentException(sprintf('Adresse de lien invalide pour %s.', $field->key));
+        }
+
+        return ['label' => $label, 'url' => $safeUrl];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateImage(FieldDefinition $field, mixed $value): array
+    {
+        if (!is_array($value) || !is_string($value['file'] ?? null)) {
+            throw new InvalidArgumentException(sprintf('Image attendue pour %s.', $field->key));
+        }
+
+        $file = ltrim(trim($value['file']), '/');
+        $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        if (
+            $file === ''
+            || str_contains($file, '..')
+            || str_contains($file, '\\')
+            || preg_match('/[\x00-\x1F\x7F]/', $file) === 1
+            || !in_array($extension, self::IMAGE_EXTENSIONS, true)
+        ) {
+            throw new InvalidArgumentException(sprintf('Chemin d\'image invalide pour %s.', $field->key));
+        }
+
+        $alt = $this->validateString($field, $value['alt'] ?? '');
+        $result = ['file' => $file, 'alt' => $alt, 'is_media' => (bool) ($value['is_media'] ?? false)];
+
+        foreach (['width', 'height'] as $dimension) {
+            if (isset($value[$dimension])) {
+                $parsed = filter_var($value[$dimension], FILTER_VALIDATE_INT);
+                if ($parsed === false || $parsed <= 0) {
+                    throw new InvalidArgumentException(sprintf('Dimension %s invalide pour %s.', $dimension, $field->key));
+                }
+                $result[$dimension] = $parsed;
+            }
+        }
+
+        return $result;
     }
 
     /**

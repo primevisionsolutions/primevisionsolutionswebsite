@@ -106,6 +106,35 @@ final class LocaleRepository
         );
     }
 
+    public function insertIfMissing(
+        string $code,
+        string $label,
+        bool $isDefault,
+        bool $isActive,
+        bool $isIndexable,
+        int $position,
+    ): bool {
+        $normalized = strtolower(trim($code));
+        if ($this->findByCode($normalized) !== null) {
+            return false;
+        }
+
+        $this->database->execute(
+            'INSERT INTO locale (code, label, is_default, is_active, is_indexable, position, created_at, updated_at)
+             VALUES (:code, :label, :is_default, :is_active, :is_indexable, :position, UTC_TIMESTAMP(), UTC_TIMESTAMP())',
+            [
+                'code' => $normalized,
+                'label' => $label,
+                'is_default' => $isDefault,
+                'is_active' => $isActive,
+                'is_indexable' => $isIndexable,
+                'position' => $position,
+            ],
+        );
+
+        return true;
+    }
+
     /**
      * @param array<string, mixed> $row
      */

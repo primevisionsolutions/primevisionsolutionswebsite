@@ -34,9 +34,10 @@ final class SeedCatalogCommand implements CommandInterface
     public function run(array $arguments, ConsoleOutput $output): int
     {
         foreach ($this->services() as $service) {
-            $serviceId = $this->repository->upsertService($service['code'], $service['slug'], $service['position']);
-            $this->seedPlans($serviceId, $service['plans']);
-            $output->info(sprintf('Service enregistré : %s (%d formules)', $service['code'], count($service['plans'])));
+            $result = $this->repository->insertServiceIfMissing($service['code'], $service['slug'], $service['position']);
+            $status = $result['created'] ? 'ajouté' : 'déjà présent';
+            $output->info(sprintf('Service %s : %s', $service['code'], $status));
+            $this->seedPlans($result['id'], $service['code'], $service['plans'], $output);
         }
 
         return 0;
@@ -45,10 +46,10 @@ final class SeedCatalogCommand implements CommandInterface
     /**
      * @param list<array{code: string, name: string, tagline: string, delay: string, price: int, monthly: bool, highlighted: bool, position: int, features: list<string>}> $plans
      */
-    private function seedPlans(int $serviceId, array $plans): void
+    private function seedPlans(int $serviceId, string $serviceCode, array $plans, ConsoleOutput $output): void
     {
         foreach ($plans as $plan) {
-            $planId = $this->repository->upsertPlan(
+            $result = $this->repository->insertPlanIfMissing(
                 serviceId: $serviceId,
                 code: $plan['code'],
                 price: $plan['price'],
@@ -56,14 +57,17 @@ final class SeedCatalogCommand implements CommandInterface
                 isHighlighted: $plan['highlighted'],
                 position: $plan['position'],
             );
-            $this->repository->upsertPlanTranslation(
-                planId: $planId,
+            $translationAdded = $this->repository->insertPlanTranslationIfMissing(
+                planId: $result['id'],
                 locale: 'fr',
                 name: $plan['name'],
                 tagline: $plan['tagline'],
                 delay: $plan['delay'],
                 features: $plan['features'],
             );
+            $planStatus = $result['created'] ? 'ajouté' : 'déjà présent';
+            $trStatus = $translationAdded ? 'ajouté' : 'déjà présent';
+            $output->info(sprintf('  Formule %s.%s : %s (traduction fr : %s)', $serviceCode, $plan['code'], $planStatus, $trStatus));
         }
     }
 

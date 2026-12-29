@@ -110,40 +110,47 @@ final class ServiceRepository
         );
     }
 
-    public function upsertService(string $code, string $slug, int $position): int
+    /**
+     * @return array{id: int, created: bool}
+     */
+    public function insertServiceIfMissing(string $code, string $slug, int $position): array
     {
+        $existing = $this->findByCode($code);
+        if ($existing !== null) {
+            return ['id' => $existing->id, 'created' => false];
+        }
+
         $this->database->execute(
             'INSERT INTO service (code, slug, position, created_at, updated_at)
-             VALUES (:code, :slug, :position, UTC_TIMESTAMP(), UTC_TIMESTAMP())
-             ON DUPLICATE KEY UPDATE
-                slug = VALUES(slug),
-                position = VALUES(position),
-                updated_at = UTC_TIMESTAMP()',
+             VALUES (:code, :slug, :position, UTC_TIMESTAMP(), UTC_TIMESTAMP())',
             ['code' => $code, 'slug' => $slug, 'position' => $position],
         );
 
-        $service = $this->findByCode($code);
-
-        return $service !== null ? $service->id : $this->database->lastInsertId();
+        return ['id' => $this->database->lastInsertId(), 'created' => true];
     }
 
-    public function upsertPlan(
+    /**
+     * @return array{id: int, created: bool}
+     */
+    public function insertPlanIfMissing(
         int $serviceId,
         string $code,
         int $price,
         bool $isMonthly,
         bool $isHighlighted,
         int $position,
-    ): int {
+    ): array {
+        $existing = $this->database->fetchOne(
+            'SELECT id FROM service_plan WHERE service_id = :service_id AND code = :code LIMIT 1',
+            ['service_id' => $serviceId, 'code' => $code],
+        );
+        if ($existing !== null) {
+            return ['id' => (int) $existing['id'], 'created' => false];
+        }
+
         $this->database->execute(
             'INSERT INTO service_plan (service_id, code, price, is_monthly, is_highlighted, position, created_at, updated_at)
-             VALUES (:service_id, :code, :price, :is_monthly, :is_highlighted, :position, UTC_TIMESTAMP(), UTC_TIMESTAMP())
-             ON DUPLICATE KEY UPDATE
-                price = VALUES(price),
-                is_monthly = VALUES(is_monthly),
-                is_highlighted = VALUES(is_highlighted),
-                position = VALUES(position),
-                updated_at = UTC_TIMESTAMP()',
+             VALUES (:service_id, :code, :price, :is_monthly, :is_highlighted, :position, UTC_TIMESTAMP(), UTC_TIMESTAMP())',
             [
                 'service_id' => $serviceId,
                 'code' => $code,
@@ -154,36 +161,28 @@ final class ServiceRepository
             ],
         );
 
-        $row = $this->database->fetchOne(
-            'SELECT id FROM service_plan WHERE service_id = :service_id AND code = :code LIMIT 1',
-            ['service_id' => $serviceId, 'code' => $code],
-        );
-
-        return $row !== null ? (int) $row['id'] : $this->database->lastInsertId();
+        return ['id' => $this->database->lastInsertId(), 'created' => true];
     }
 
     /**
      * @param list<string> $features
      */
-    public function upsertPlanTranslation(
+    public function insertPlanTranslationIfMissing(
         int $planId,
         string $locale,
         string $name,
         string $tagline,
         string $delay,
         array $features,
-    ): void {
-        $encoded = json_encode(array_values($features), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    ): bool {
+        if ($this->findPlanTranslation($planId, $locale) !== null) {
+            return false;
+        }
 
+        $encoded = json_encode(array_values($features), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         $this->database->execute(
             'INSERT INTO service_plan_translation (plan_id, locale, name, tagline, delay, features, created_at, updated_at)
-             VALUES (:plan_id, :locale, :name, :tagline, :delay, :features, UTC_TIMESTAMP(), UTC_TIMESTAMP())
-             ON DUPLICATE KEY UPDATE
-                name = VALUES(name),
-                tagline = VALUES(tagline),
-                delay = VALUES(delay),
-                features = VALUES(features),
-                updated_at = UTC_TIMESTAMP()',
+             VALUES (:plan_id, :locale, :name, :tagline, :delay, :features, UTC_TIMESTAMP(), UTC_TIMESTAMP())',
             [
                 'plan_id' => $planId,
                 'locale' => $locale,
@@ -193,6 +192,8 @@ final class ServiceRepository
                 'features' => $encoded,
             ],
         );
+
+        return true;
     }
 
     /**

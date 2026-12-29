@@ -7,6 +7,7 @@ namespace App\Content\View;
 use App\Content\Service\ContentReader;
 use App\Core\View\ViewHelperInterface;
 use App\Media\Contract\MediaStorageInterface;
+use App\Media\Service\ImageProcessor;
 use App\Settings\Contract\SettingsInterface;
 use App\Settings\Enum\SettingKey;
 use App\Shared\Text\FrenchTypography;
@@ -22,6 +23,9 @@ final class ContentHelper implements ViewHelperInterface
         private readonly SettingsInterface $settings,
         private readonly MediaStorageInterface $media,
         private readonly FrenchTypography $typography,
+        private readonly string $assetsImagesRoot,
+        private readonly string $env = 'production',
+        private readonly string $release = '',
     ) {
     }
 
@@ -57,30 +61,91 @@ final class ContentHelper implements ViewHelperInterface
         $file = ltrim($raw['file'], '/');
         $alt = $this->escape((string) ($raw['alt'] ?? ''));
         $isMedia = (bool) ($raw['is_media'] ?? false);
-        $src = $isMedia ? '/media/' . $file : '/assets/images/' . $file;
+        $src = $isMedia ? '/media/' . $file : $this->assetImageUrl($file);
+        [$width, $height] = $this->resolveDimensions($raw, $file, $isMedia);
         $attrs = [sprintf('src="%s"', $this->escape($src)), sprintf('alt="%s"', $alt)];
 
-        if (isset($raw['width'])) {
-            $width = (int) $raw['width'];
+        if ($width > 0) {
             $attrs[] = sprintf('width="%d"', $width);
-            if ($isMedia && $width > 0) {
-                $attrs[] = sprintf('srcset="%s"', $this->escape($this->media->srcset($file, $width)));
+            $srcset = $isMedia ? $this->media->srcset($file, $width) : $this->assetSrcset($file, $width);
+            if ($srcset !== '') {
+                $attrs[] = sprintf('srcset="%s"', $this->escape($srcset));
             }
         }
-        if (isset($raw['height'])) {
-            $attrs[] = sprintf('height="%d"', (int) $raw['height']);
+        if ($height > 0) {
+            $attrs[] = sprintf('height="%d"', $height);
         }
         if (is_string($options['sizes'] ?? null) && $options['sizes'] !== '') {
             $attrs[] = sprintf('sizes="%s"', $this->escape($options['sizes']));
         }
-        if (!empty($options['eager'])) {
-            $attrs[] = 'loading="eager"';
-            $attrs[] = 'fetchpriority="high"';
-        } else {
-            $attrs[] = 'loading="lazy"';
-        }
+        $attrs[] = !empty($options['eager']) ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
 
         return '<img ' . implode(' ', $attrs) . '>';
+    }
+
+    /**
+     * @param array<string, mixed> $raw
+     * @return array{0: int, 1: int}
+     */
+    private function resolveDimensions(array $raw, string $file, bool $isMedia): array
+    {
+        $width = isset($raw['width']) ? (int) $raw['width'] : 0;
+        $height = isset($raw['height']) ? (int) $raw['height'] : 0;
+        if ($isMedia || ($width > 0 && $height > 0)) {
+            return [$width, $height];
+        }
+
+        $absPath = rtrim($this->assetsImagesRoot, '/\\') . '/' . $file;
+        if (!is_file($absPath)) {
+            return [$width, $height];
+        }
+
+        $info = getimagesize($absPath);
+        if (!is_array($info)) {
+            return [$width, $height];
+        }
+
+        return [(int) $info[0], (int) $info[1]];
+    }
+
+    private function assetSrcset(string $file, int $originalWidth): string
+    {
+        $extension = pathinfo($file, PATHINFO_EXTENSION);
+        if ($extension === '') {
+            return '';
+        }
+
+        $stem = substr($file, 0, -(strlen($extension) + 1));
+        $entries = [];
+        foreach (ImageProcessor::VARIANT_WIDTHS as $variantWidth) {
+            if ($variantWidth >= $originalWidth) {
+                continue;
+            }
+            $variantRel = sprintf('%s-%d.%s', $stem, $variantWidth, $extension);
+            $variantAbs = rtrim($this->assetsImagesRoot, '/\\') . '/' . $variantRel;
+            if (is_file($variantAbs)) {
+                $entries[] = sprintf('%s %dw', $this->assetImageUrl($variantRel), $variantWidth);
+            }
+        }
+
+        if ($entries === []) {
+            return '';
+        }
+        $entries[] = sprintf('%s %dw', $this->assetImageUrl($file), $originalWidth);
+
+        return implode(', ', $entries);
+    }
+
+    private function assetImageUrl(string $file): string
+    {
+        if ($this->env === 'production' && $this->release !== '') {
+            $safeRelease = preg_replace('/[^a-zA-Z0-9._-]/', '', $this->release) ?? '';
+            if ($safeRelease !== '') {
+                return '/assets/v' . $safeRelease . '/images/' . $file;
+            }
+        }
+
+        return '/assets/images/' . $file;
     }
 
     private function renderSetting(string $key): string

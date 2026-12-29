@@ -40,7 +40,7 @@ final class SeedLocalesCommand implements CommandInterface
         ];
 
         foreach ($locales as $item) {
-            $this->repository->upsert(
+            $added = $this->repository->insertIfMissing(
                 code: $item['code'],
                 label: $item['label'],
                 isDefault: $item['default'],
@@ -48,7 +48,8 @@ final class SeedLocalesCommand implements CommandInterface
                 isIndexable: $item['indexable'],
                 position: $item['position'],
             );
-            $output->info(sprintf('Langue enregistrée : %s', $item['code']));
+            $status = $added ? 'ajouté' : 'déjà présent';
+            $output->info(sprintf('Langue %s : %s', $item['code'], $status));
         }
 
         return 0;

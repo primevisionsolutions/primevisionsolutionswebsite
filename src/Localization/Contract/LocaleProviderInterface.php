@@ -24,4 +24,6 @@ interface LocaleProviderInterface
     public function default(): Locale;
 
     public function current(): string;
+
+    public function exists(string $code): bool;
 }

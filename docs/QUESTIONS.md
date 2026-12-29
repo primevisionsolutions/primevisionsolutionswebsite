@@ -42,6 +42,7 @@ Le client répond dans la colonne « Réponse ».
 | C6 | Photo d’équipe et logos de clients |
 | C7 | Espace vide sur une vue de la page application, bouton de l’en-tête coupé sur petite tablette, formulation des modifications incluses sur `/services` |
 | C8 | `APP_ENV=production` doit être défini sur le serveur, car `.env` contient `APP_ENV=local` |
+| C9 | Valeur de `memory_limit` chez IONOS, pour le traitement des grandes images |
 
 ## Questions posées par l’agent
 

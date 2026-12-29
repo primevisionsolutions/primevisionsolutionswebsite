@@ -73,6 +73,11 @@ final class LocaleProvider implements LocaleProviderInterface
         $this->currentCode = strtolower(trim($code));
     }
 
+    public function exists(string $code): bool
+    {
+        return $this->repository->findByCode($code) !== null;
+    }
+
     private function fallbackFrench(): Locale
     {
         return new Locale(

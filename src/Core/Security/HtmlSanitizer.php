@@ -72,35 +72,12 @@ final class HtmlSanitizer
 
         $attributes = '';
         if ($tag === 'a') {
-            $safeHref = $this->sanitizeHref($element->getAttribute('href'));
+            $safeHref = SafeUrl::sanitize($element->getAttribute('href'), allowAnchor: false);
             if ($safeHref !== null) {
                 $attributes = sprintf(' href="%s"', htmlspecialchars($safeHref, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
             }
         }
 
         return sprintf('<%s%s>%s</%s>', $tag, $attributes, $this->renderChildren($element), $tag);
-    }
-
-    private function sanitizeHref(?string $raw): ?string
-    {
-        if ($raw === null) {
-            return null;
-        }
-
-        $href = trim($raw);
-        if ($href === '' || str_contains($href, '\\') || preg_match('/[\x00-\x1F\x7F]/', $href) === 1) {
-            return null;
-        }
-
-        if (str_starts_with($href, '/') && !str_starts_with($href, '//')) {
-            return $href;
-        }
-
-        $scheme = strtolower((string) parse_url($href, PHP_URL_SCHEME));
-        if (in_array($scheme, ['https', 'mailto', 'tel'], true)) {
-            return $href;
-        }
-
-        return null;
     }
 }

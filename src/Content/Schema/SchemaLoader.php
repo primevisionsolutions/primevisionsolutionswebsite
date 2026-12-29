@@ -69,11 +69,12 @@ final class SchemaLoader
         }
 
         [$pageCode, $sectionCode, $fieldCode] = $parts;
-        try {
-            $page = $this->loadPage($pageCode);
-        } catch (RuntimeException) {
+        $file = rtrim($this->schemaDir, '/\\') . '/' . $pageCode . '.php';
+        if (!is_file($file)) {
             return null;
         }
+
+        $page = $this->loadPage($pageCode);
 
         return $page->sections[$sectionCode]->fields[$fieldCode] ?? null;
     }
@@ -87,6 +88,14 @@ final class SchemaLoader
         }
 
         $pageCode = $raw['page'];
+        $expectedCode = basename($file, '.php');
+        if ($pageCode !== $expectedCode) {
+            throw new RuntimeException(sprintf(
+                'Schéma invalide dans %s : la clé « page » (%s) ne correspond pas au nom du fichier.',
+                $filename,
+                $pageCode,
+            ));
+        }
         $sections = [];
         foreach ($raw['sections'] as $sectionCode => $sectionRaw) {
             if (!is_string($sectionCode) || !is_array($sectionRaw) || !is_array($sectionRaw['fields'] ?? null)) {

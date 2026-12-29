@@ -10,6 +10,7 @@ use App\Media\Entity\Media;
 use App\Media\Repository\MediaRepository;
 use DateTimeImmutable;
 use RuntimeException;
+use Throwable;
 
 /**
  * Enregistre les images inspectées et converties en WebP dans public/media/AAAA/MM/.
@@ -38,28 +39,33 @@ final class MediaStorage implements MediaStorageInterface
 
         $processed = $this->processor->processToWebp($file->tmpPath, $info['mime'], $targetDir, $baseName);
         $relativePath = $subDir . '/' . $baseName . '.webp';
-        $sha256 = (string) hash_file('sha256', $processed['mainPath']);
 
-        $mediaId = $this->repository->insert(
-            path: $relativePath,
-            mime: 'image/webp',
-            width: $processed['width'],
-            height: $processed['height'],
-            size: $processed['size'],
-            sha256: $sha256,
-            createdBy: null,
-        );
+        try {
+            $sha256 = (string) hash_file('sha256', $processed['mainPath']);
+            $mediaId = $this->repository->insert(
+                path: $relativePath,
+                mime: 'image/webp',
+                width: $processed['width'],
+                height: $processed['height'],
+                size: $processed['size'],
+                sha256: $sha256,
+                createdBy: null,
+            );
 
-        if (trim($alt) !== '') {
-            $this->repository->upsertTranslation($mediaId, $locale, trim($alt));
+            if (trim($alt) !== '') {
+                $this->repository->upsertTranslation($mediaId, $locale, trim($alt));
+            }
+
+            $media = $this->repository->findById($mediaId);
+            if ($media === null) {
+                throw new RuntimeException('Image enregistrée introuvable.');
+            }
+
+            return $media;
+        } catch (Throwable $exception) {
+            $this->removeFiles($relativePath);
+            throw $exception;
         }
-
-        $media = $this->repository->findById($mediaId);
-        if ($media === null) {
-            throw new RuntimeException('Image enregistrée introuvable.');
-        }
-
-        return $media;
     }
 
     public function delete(int $mediaId): void
