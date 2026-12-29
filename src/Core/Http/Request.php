@@ -35,7 +35,7 @@ final class Request
     ) {
         $normalized = [];
         foreach ($headers as $name => $value) {
-            $normalized[strtolower($name)] = $value;
+            $normalized[strtolower((string) $name)] = $value;
         }
         $this->headers = $normalized;
     }
@@ -168,11 +168,12 @@ final class Request
             if (!is_string($value)) {
                 continue;
             }
-            if (str_starts_with($key, 'HTTP_')) {
-                $name = strtolower(str_replace('_', '-', substr($key, 5)));
+            $headerKey = (string) $key;
+            if (str_starts_with($headerKey, 'HTTP_')) {
+                $name = strtolower(str_replace('_', '-', substr($headerKey, 5)));
                 $headers[$name] = $value;
-            } elseif ($key === 'CONTENT_TYPE' || $key === 'CONTENT_LENGTH') {
-                $name = strtolower(str_replace('_', '-', $key));
+            } elseif ($headerKey === 'CONTENT_TYPE' || $headerKey === 'CONTENT_LENGTH') {
+                $name = strtolower(str_replace('_', '-', $headerKey));
                 $headers[$name] = $value;
             }
         }
@@ -188,8 +189,8 @@ final class Request
     {
         $cookies = [];
         foreach ($rawCookies as $name => $value) {
-            if (is_string($name) && is_string($value)) {
-                $cookies[$name] = $value;
+            if (is_string($value)) {
+                $cookies[(string) $name] = $value;
             }
         }
 

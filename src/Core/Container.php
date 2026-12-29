@@ -53,6 +53,10 @@ final class Container
             return $this->instances[$id];
         }
 
+        if (!isset($this->factories[$id]) && isset($this->bindings[$id])) {
+            return $this->get($this->bindings[$id]);
+        }
+
         if (isset($this->resolving[$id])) {
             throw new RuntimeException(sprintf('Dépendance circulaire détectée pour : %s', $id));
         }

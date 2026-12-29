@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shared\Security;
 
+use RuntimeException;
+
 /**
  * Calcule une clé de limitation dérivée de l'adresse IP par HMAC sans jamais la stocker en clair.
  */
@@ -11,7 +13,13 @@ final class ClientKey
 {
     public function __construct(
         private readonly string $secret,
+        string $env = 'production',
     ) {
+        if ($env === 'production' && $this->secret === '') {
+            $message = 'Variable de configuration obligatoire absente : APP_SECRET';
+            error_log($message);
+            throw new RuntimeException($message);
+        }
     }
 
     public function fromIp(string $ip, string $scope = 'default'): string

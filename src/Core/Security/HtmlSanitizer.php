@@ -88,7 +88,7 @@ final class HtmlSanitizer
         }
 
         $href = trim($raw);
-        if ($href === '') {
+        if ($href === '' || str_contains($href, '\\') || preg_match('/[\x00-\x1F\x7F]/', $href) === 1) {
             return null;
         }
 

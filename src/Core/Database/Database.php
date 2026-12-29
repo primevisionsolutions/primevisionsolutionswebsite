@@ -6,6 +6,7 @@ namespace App\Core\Database;
 
 use Closure;
 use PDO;
+use PDOStatement;
 use RuntimeException;
 use Throwable;
 
@@ -32,7 +33,8 @@ final class Database
     public function fetchOne(string $sql, array $params = []): ?array
     {
         $statement = $this->connection()->prepare($sql);
-        $statement->execute($params);
+        $this->bindParameters($statement, $params);
+        $statement->execute();
         $row = $statement->fetch(PDO::FETCH_ASSOC);
 
         return is_array($row) ? $row : null;
@@ -45,7 +47,8 @@ final class Database
     public function fetchAll(string $sql, array $params = []): array
     {
         $statement = $this->connection()->prepare($sql);
-        $statement->execute($params);
+        $this->bindParameters($statement, $params);
+        $statement->execute();
 
         /** @var list<array<string, mixed>> $rows */
         $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
@@ -59,7 +62,8 @@ final class Database
     public function execute(string $sql, array $params = []): int
     {
         $statement = $this->connection()->prepare($sql);
-        $statement->execute($params);
+        $this->bindParameters($statement, $params);
+        $statement->execute();
 
         return $statement->rowCount();
     }
@@ -116,5 +120,23 @@ final class Database
         ]);
 
         return $this->pdo;
+    }
+
+    /**
+     * @param array<int|string, mixed> $params
+     */
+    private function bindParameters(PDOStatement $statement, array $params): void
+    {
+        foreach ($params as $key => $value) {
+            $parameter = is_int($key) ? $key + 1 : $key;
+            $type = match (true) {
+                $value === null => PDO::PARAM_NULL,
+                is_bool($value) => PDO::PARAM_BOOL,
+                is_int($value) => PDO::PARAM_INT,
+                default => PDO::PARAM_STR,
+            };
+            $bound = $type === PDO::PARAM_STR ? (string) $value : $value;
+            $statement->bindValue($parameter, $bound, $type);
+        }
     }
 }

@@ -42,7 +42,10 @@ final class SharedModule implements ModuleInterface
             /** @var Config $config */
             $config = $c->get(Config::class);
 
-            return new ClientKey($config->string('secret', ''));
+            return new ClientKey(
+                secret: $config->string('secret', ''),
+                env: $config->string('env', 'production'),
+            );
         });
     }
 

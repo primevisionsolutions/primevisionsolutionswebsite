@@ -67,6 +67,9 @@ final class SecurityHeadersMiddleware implements MiddlewareInterface
             if (!is_string($directive) || !is_array($sources)) {
                 continue;
             }
+            if ($directive === 'upgrade-insecure-requests' && $this->env !== 'production') {
+                continue;
+            }
             if ($directive === 'script-src') {
                 $sources[] = sprintf("'nonce-%s'", $nonce);
             }

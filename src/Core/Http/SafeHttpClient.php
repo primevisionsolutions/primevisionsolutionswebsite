@@ -66,12 +66,10 @@ final class SafeHttpClient
         $body = curl_exec($handle);
         if (!is_string($body)) {
             $errno = curl_errno($handle);
-            curl_close($handle);
             throw new RuntimeException(sprintf('Échec cURL (code %d).', $errno));
         }
 
         $status = (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
-        curl_close($handle);
 
         return ['status' => $status, 'body' => $body];
     }

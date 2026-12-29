@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Chatbot\Controller\Site;
 
-use App\Chatbot\Contract\ChatbotInterface;
 use App\Core\Http\HttpException;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
@@ -14,20 +13,11 @@ use App\Core\Http\Response;
  */
 final class ChatbotController
 {
-    public function __construct(
-        private readonly ChatbotInterface $chatbot,
-    ) {
-    }
-
     /**
      * @param array<string, string> $params
      */
     public function ask(Request $request, array $params = []): Response
     {
-        if (!$this->chatbot->isEnabled()) {
-            throw new HttpException(404, 'Page introuvable.');
-        }
-
         throw new HttpException(404, 'Page introuvable.');
     }
 
@@ -36,10 +26,6 @@ final class ChatbotController
      */
     public function lead(Request $request, array $params = []): Response
     {
-        if (!$this->chatbot->isEnabled()) {
-            throw new HttpException(404, 'Page introuvable.');
-        }
-
         throw new HttpException(404, 'Page introuvable.');
     }
 }

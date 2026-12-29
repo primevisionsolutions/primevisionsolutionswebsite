@@ -9,6 +9,7 @@ use App\Core\Security\CsrfTokens;
 use BadMethodCallException;
 use Closure;
 use RuntimeException;
+use Throwable;
 
 /**
  * Moteur de gabarits PHP exposant uniquement des méthodes sûres via l'objet $v.
@@ -170,13 +171,20 @@ final class View
             throw new RuntimeException(sprintf('Gabarit introuvable : %s', $clean));
         }
 
-        $v = $this;
-        extract($data, EXTR_SKIP);
+        $initialLevel = ob_get_level();
         ob_start();
         try {
-            require $file;
-        } finally {
+            (static function (View $v): void {
+                extract(func_get_arg(2), EXTR_SKIP);
+                require func_get_arg(1);
+            })($this, $file, $data);
             $output = ob_get_clean();
+        } catch (Throwable $exception) {
+            while (ob_get_level() > $initialLevel) {
+                ob_end_clean();
+            }
+            $this->currentBlock = null;
+            throw $exception;
         }
 
         return $output === false ? '' : $output;

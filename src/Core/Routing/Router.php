@@ -65,19 +65,27 @@ final class Router
             return [];
         }
 
-        $regex = preg_replace_callback(
+        $found = preg_match_all(
             '/\{([a-zA-Z_][a-zA-Z0-9_]*)(?::([^}]+))?\}/',
-            static function (array $matches): string {
-                $constraint = isset($matches[2]) && $matches[2] !== '' ? $matches[2] : '[a-z0-9-]+';
-
-                return sprintf('(?P<%s>%s)', $matches[1], $constraint);
-            },
             $pattern,
+            $tokens,
+            PREG_OFFSET_CAPTURE | PREG_SET_ORDER,
         );
-
-        if ($regex === null) {
+        if ($found === false) {
             return null;
         }
+
+        $offset = 0;
+        $regex = '';
+        foreach ($tokens as $token) {
+            $pos = $token[0][1];
+            $length = strlen($token[0][0]);
+            $regex .= preg_quote(substr($pattern, $offset, $pos - $offset), '#');
+            $constraint = isset($token[2]) && $token[2][0] !== '' ? $token[2][0] : '[a-z0-9-]+';
+            $regex .= sprintf('(?P<%s>%s)', $token[1][0], $constraint);
+            $offset = $pos + $length;
+        }
+        $regex .= preg_quote(substr($pattern, $offset), '#');
 
         if (preg_match('#^' . $regex . '$#', $path, $matches) !== 1) {
             return null;

@@ -8,7 +8,7 @@ use App\Core\Security\SecurityHeadersMiddleware;
 use App\Core\Session\SessionMiddleware;
 
 return [
-    'env' => $_SERVER['APP_ENV'] ?? 'local',
+    'env' => ($_SERVER['APP_ENV'] ?? '') !== '' ? (string) $_SERVER['APP_ENV'] : 'production',
     'url' => $_SERVER['APP_URL'] ?? 'http://localhost',
     'secret' => $_SERVER['APP_SECRET'] ?? '',
     'release' => $_SERVER['APP_RELEASE'] ?? 'dev',
@@ -47,8 +47,8 @@ return [
         'cv_storage' => 'var/storage/cv',
     ],
     'middlewares' => [
-        ErrorMiddleware::class,
         SecurityHeadersMiddleware::class,
+        ErrorMiddleware::class,
         SessionMiddleware::class,
         CsrfMiddleware::class,
     ],

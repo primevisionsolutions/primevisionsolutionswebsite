@@ -181,7 +181,7 @@ interface CommandInterface {
 
 `AccountRole` est la seule énumération métier que le noyau connaît : elle est rangée dans `App\Core\Security\AccountRole`.
 
-- **Une requête** : `public/index.php` crée le noyau, qui passe par les filtres, dans cet ordre : erreurs, en-têtes de sécurité, redirections, session, langue, droits d’accès, CSRF. Cette liste est écrite dans `config/app.php`. Un filtre pas encore développé (langue, droits d’accès, redirections) y est ajouté par le prompt qui le crée. Le routeur trouve la route avant les droits d’accès ; à la fin, il appelle le contrôleur, qui rend une `Response`.
+- **Une requête** : `public/index.php` crée le noyau, qui passe par les filtres, dans cet ordre : en-têtes de sécurité, erreurs, redirections, session, langue, droits d’accès, CSRF. Cette liste est écrite dans `config/app.php`. Un filtre pas encore développé (langue, droits d’accès, redirections) y est ajouté par le prompt qui le crée. Le routeur trouve la route avant les droits d’accès ; à la fin, il appelle le contrôleur, qui rend une `Response`.
 - **Routes** : `/blog/{slug}`. Un paramètre accepte `[a-z0-9-]+`, sauf format indiqué : `{id:\d+}`. La plus grande priorité gagne ; `/{slug}` a la priorité −100. Méthode non permise : 405. Une route `/admin` sans rôle est refusée au démarrage, sauf la connexion.
 - **Modules** : chacun a une classe `<Nom>Module.php`, inscrite dans `config/modules.php`. Commandes et fonctions de vue sont des étiquettes : `CommandInterface`, `ViewHelperInterface`.
 - **Entités** : classes simples, sans héritage. Seul le dépôt les lit et les écrit, avec des requêtes préparées et une méthode privée `hydrate(array $row)`. Une écriture dans plusieurs tables passe par `Database::transaction()`.
