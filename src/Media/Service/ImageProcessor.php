@@ -27,7 +27,8 @@ final class ImageProcessor
      */
     public function processToWebp(string $sourcePath, string $mime, string $targetDir, string $baseName): array
     {
-        $this->assertEnoughMemory($sourcePath);
+        $orientation = $this->readExifOrientation($sourcePath, $mime);
+        $this->assertEnoughMemory($sourcePath, $orientation);
         if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true) && !is_dir($targetDir)) {
             throw new RuntimeException('Impossible de créer le dossier de destination des médias.');
         }
@@ -35,7 +36,7 @@ final class ImageProcessor
         $writtenFiles = [];
         try {
             $source = $this->loadImage($sourcePath, $mime);
-            $source = $this->applyExifOrientation($source, $sourcePath, $mime);
+            $source = $this->applyExifOrientation($source, $orientation);
             $main = $this->resizeToMaxWidth($source, self::MAX_OUTPUT_WIDTH);
             $width = imagesx($main);
             $height = imagesy($main);
@@ -90,22 +91,22 @@ final class ImageProcessor
         return $variants;
     }
 
-    private function assertEnoughMemory(string $sourcePath): void
+    private function assertEnoughMemory(string $sourcePath, int $orientation): void
     {
         $limit = $this->memoryLimitBytes();
         if ($limit < 0) {
             return;
         }
-
         $info = getimagesize($sourcePath);
         if (!is_array($info)) {
             return;
         }
 
-        $srcPixels = (int) $info[0] * (int) $info[1];
-        $estimated = ($srcPixels * 6) + (self::MAX_OUTPUT_WIDTH * self::MAX_OUTPUT_WIDTH * 4) + self::SAFETY_MARGIN_BYTES;
-        $available = $limit - memory_get_usage(true);
-        if ($estimated > $available) {
+        $bytesPerPixel = in_array($orientation, [3, 5, 6, 7, 8], true) ? 10 : 6;
+        $estimated = ((int) $info[0] * (int) $info[1] * $bytesPerPixel)
+            + (self::MAX_OUTPUT_WIDTH * self::MAX_OUTPUT_WIDTH * 4)
+            + self::SAFETY_MARGIN_BYTES;
+        if ($estimated > ($limit - memory_get_usage(true))) {
             throw new RuntimeException('Mémoire PHP insuffisante pour traiter cette image. Réduisez sa définition avant envoi.');
         }
     }
@@ -151,15 +152,18 @@ final class ImageProcessor
         return $image;
     }
 
-    private function applyExifOrientation(GdImage $image, string $path, string $mime): GdImage
+    private function readExifOrientation(string $path, string $mime): int
     {
         if ($mime !== 'image/jpeg' || !function_exists('exif_read_data')) {
-            return $image;
+            return 1;
         }
-
         $exif = @exif_read_data($path);
-        $orientation = is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
 
+        return is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+    }
+
+    private function applyExifOrientation(GdImage $image, int $orientation): GdImage
+    {
         return match ($orientation) {
             2 => $this->flip($image, IMG_FLIP_HORIZONTAL),
             3 => $this->rotate($image, 180),

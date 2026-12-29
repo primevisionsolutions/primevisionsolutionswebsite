@@ -28,9 +28,19 @@ final class SafeUrl
             return $url;
         }
 
-        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
-        if (in_array($scheme, ['https', 'mailto', 'tel'], true)) {
+        if (preg_match('/^([a-z][a-z0-9+.-]*):/i', $url, $matches) !== 1) {
+            return null;
+        }
+
+        $scheme = strtolower($matches[1]);
+        if ($scheme === 'mailto' || $scheme === 'tel') {
             return $url;
+        }
+
+        if ($scheme === 'https' && str_starts_with(strtolower($url), 'https://')) {
+            $host = parse_url($url, PHP_URL_HOST);
+
+            return is_string($host) && $host !== '' ? $url : null;
         }
 
         return null;
