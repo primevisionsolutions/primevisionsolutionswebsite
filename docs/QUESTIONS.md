@@ -28,6 +28,7 @@ Le client répond dans la colonne « Réponse ».
 | P6 | Statuts de candidature | Les cinq statuts de la maquette remplacent les sept actuels |
 | P7 | Commentaires de maquette visibles dans deux pages | Accueil : « Quatre concepts imaginés pour cette maquette. Vos réalisations prendront leur place. » devient « Quatre concepts imaginés par notre équipe. ». Site web : « Atelier Linden est une entreprise imaginée pour cette maquette. » devient « Atelier Linden est une entreprise imaginée. ». Le bloc des logos est masqué |
 | P8 | Sept articles et quatre offres sans texte complet dans les maquettes | Créés en brouillon, à compléter dans le dashboard. Leurs pages répondent 404 tant qu’ils ne sont pas publiés |
+| P9 | Deux écarts sur les avantages entre `12-tarifs` et les pages `04`/`08` (validé le 2026-12-29) | `12-tarifs` fait foi : `web` / « Professionnel » garde 3 avantages (sans « Les statistiques de visites ») et `ux` / « Maquettes » garde « Le parcours, sur téléphone et ordinateur ». Les pages 04 et 08 affichent les textes du catalogue |
 
 ## À confirmer avant la mise en ligne
 

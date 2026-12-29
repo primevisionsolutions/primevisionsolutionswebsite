@@ -6,6 +6,7 @@ use App\Core\Error\ErrorMiddleware;
 use App\Core\Security\CsrfMiddleware;
 use App\Core\Security\SecurityHeadersMiddleware;
 use App\Core\Session\SessionMiddleware;
+use App\Localization\Middleware\LocaleMiddleware;
 
 return [
     'env' => ($_SERVER['APP_ENV'] ?? '') !== '' ? (string) $_SERVER['APP_ENV'] : 'production',
@@ -50,6 +51,7 @@ return [
         SecurityHeadersMiddleware::class,
         ErrorMiddleware::class,
         SessionMiddleware::class,
+        LocaleMiddleware::class,
         CsrfMiddleware::class,
     ],
 ];
