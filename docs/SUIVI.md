@@ -5,7 +5,7 @@
 | N° | Prompt | État | Commit | Remarque |
 |---|---|---|---|---|
 | 00 | Socle : installation et architecture | validé | `285fd54` |  |
-| 01 | Socle : contenus, réglages, langues, médias | à relire | |  |
+| 01 | Socle : contenus, réglages, langues, médias | validé | `ed013ef` |  |
 | 02 | Dashboard : connexion, comptes et navigation | à faire | |  |
 | 03 | Dashboard : accueil, demandes, candidatures, newsletter | à faire | |  |
 | 04 | Dashboard : articles, réalisations, pages, offres, équipe, logos | à faire | |  |
