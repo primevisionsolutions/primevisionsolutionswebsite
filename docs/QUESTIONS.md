@@ -28,6 +28,7 @@ Le client répond dans la colonne « Réponse ».
 | P6 | Statuts de candidature | Les cinq statuts de la maquette remplacent les sept actuels |
 | P7 | Commentaires de maquette visibles dans deux pages | Accueil : « Quatre concepts imaginés pour cette maquette. Vos réalisations prendront leur place. » devient « Quatre concepts imaginés par notre équipe. ». Site web : « Atelier Linden est une entreprise imaginée pour cette maquette. » devient « Atelier Linden est une entreprise imaginée. ». Le bloc des logos est masqué |
 | P8 | Sept articles et quatre offres sans texte complet dans les maquettes | Créés en brouillon, à compléter dans le dashboard. Leurs pages répondent 404 tant qu’ils ne sont pas publiés |
+| P9 | Deux écarts sur les avantages entre `12-tarifs` et les pages `04`/`08` (validé le 2026-12-29) | `12-tarifs` fait foi : `web` / « Professionnel » garde 3 avantages (sans « Les statistiques de visites ») et `ux` / « Maquettes » garde « Le parcours, sur téléphone et ordinateur ». Les pages 04 et 08 affichent les textes du catalogue |
 
 ## À confirmer avant la mise en ligne
 
@@ -41,6 +42,7 @@ Le client répond dans la colonne « Réponse ».
 | C6 | Photo d’équipe et logos de clients |
 | C7 | Espace vide sur une vue de la page application, bouton de l’en-tête coupé sur petite tablette, formulation des modifications incluses sur `/services` |
 | C8 | `APP_ENV=production` doit être défini sur le serveur, car `.env` contient `APP_ENV=local` |
+| C9 | Valeur de `memory_limit` chez IONOS, pour le traitement des grandes images |
 
 ## Questions posées par l’agent
 
