@@ -14,6 +14,9 @@ use App\Localization\Repository\LocaleRepository;
 final class LocaleProvider implements LocaleProviderInterface
 {
     /** @var list<Locale>|null */
+    private ?array $allCache = null;
+
+    /** @var list<Locale>|null */
     private ?array $activeCache = null;
 
     /** @var list<Locale>|null */
@@ -26,6 +29,19 @@ final class LocaleProvider implements LocaleProviderInterface
     public function __construct(
         private readonly LocaleRepository $repository,
     ) {
+    }
+
+    /**
+     * @return list<Locale>
+     */
+    public function all(): array
+    {
+        if ($this->allCache === null) {
+            $all = $this->repository->findAll();
+            $this->allCache = $all !== [] ? $all : [$this->fallbackFrench()];
+        }
+
+        return $this->allCache;
     }
 
     /**

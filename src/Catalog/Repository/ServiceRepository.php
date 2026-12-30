@@ -19,14 +19,11 @@ final class ServiceRepository
     ) {
     }
 
-    /**
-     * @return list<Service>
-     */
+    /** @return list<Service> */
     public function findAll(): array
     {
         $rows = $this->database->fetchAll(
-            'SELECT id, code, slug, position, created_at, updated_at
-             FROM service ORDER BY position ASC, code ASC',
+            'SELECT id, code, slug, position, created_at, updated_at FROM service ORDER BY position ASC, code ASC',
         );
 
         return array_map(fn (array $row): Service => $this->hydrateService($row), $rows);
@@ -35,17 +32,14 @@ final class ServiceRepository
     public function findByCode(string $code): ?Service
     {
         $row = $this->database->fetchOne(
-            'SELECT id, code, slug, position, created_at, updated_at
-             FROM service WHERE code = :code LIMIT 1',
+            'SELECT id, code, slug, position, created_at, updated_at FROM service WHERE code = :code LIMIT 1',
             ['code' => $code],
         );
 
         return $row !== null ? $this->hydrateService($row) : null;
     }
 
-    /**
-     * @return list<ServicePlan>
-     */
+    /** @return list<ServicePlan> */
     public function findPlansByServiceId(int $serviceId): array
     {
         $rows = $this->database->fetchAll(
@@ -60,11 +54,9 @@ final class ServiceRepository
     public function findPlanPrice(string $serviceCode, string $planCode): ?int
     {
         $row = $this->database->fetchOne(
-            'SELECT p.price
-             FROM service_plan p
+            'SELECT p.price FROM service_plan p
              INNER JOIN service s ON s.id = p.service_id
-             WHERE s.code = :service_code AND p.code = :plan_code
-             LIMIT 1',
+             WHERE s.code = :service_code AND p.code = :plan_code LIMIT 1',
             ['service_code' => $serviceCode, 'plan_code' => $planCode],
         );
 
@@ -74,10 +66,8 @@ final class ServiceRepository
     public function findStartingPrice(string $serviceCode): ?int
     {
         $row = $this->database->fetchOne(
-            'SELECT MIN(p.price) AS min_price
-             FROM service_plan p
-             INNER JOIN service s ON s.id = p.service_id
-             WHERE s.code = :service_code',
+            'SELECT MIN(p.price) AS min_price FROM service_plan p
+             INNER JOIN service s ON s.id = p.service_id WHERE s.code = :service_code',
             ['service_code' => $serviceCode],
         );
 
@@ -91,11 +81,9 @@ final class ServiceRepository
              FROM service_plan_translation WHERE plan_id = :plan_id AND locale = :locale LIMIT 1',
             ['plan_id' => $planId, 'locale' => $locale],
         );
-
         if ($row === null) {
             return null;
         }
-
         $decoded = json_decode((string) $row['features'], true);
         /** @var list<string> $features */
         $features = is_array($decoded) ? array_values(array_map('strval', $decoded)) : [];
@@ -110,16 +98,13 @@ final class ServiceRepository
         );
     }
 
-    /**
-     * @return array{id: int, created: bool}
-     */
+    /** @return array{id: int, created: bool} */
     public function insertServiceIfMissing(string $code, string $slug, int $position): array
     {
         $existing = $this->findByCode($code);
         if ($existing !== null) {
             return ['id' => $existing->id, 'created' => false];
         }
-
         $this->database->execute(
             'INSERT INTO service (code, slug, position, created_at, updated_at)
              VALUES (:code, :slug, :position, UTC_TIMESTAMP(), UTC_TIMESTAMP())',
@@ -129,9 +114,7 @@ final class ServiceRepository
         return ['id' => $this->database->lastInsertId(), 'created' => true];
     }
 
-    /**
-     * @return array{id: int, created: bool}
-     */
+    /** @return array{id: int, created: bool} */
     public function insertPlanIfMissing(
         int $serviceId,
         string $code,
@@ -147,26 +130,16 @@ final class ServiceRepository
         if ($existing !== null) {
             return ['id' => (int) $existing['id'], 'created' => false];
         }
-
         $this->database->execute(
             'INSERT INTO service_plan (service_id, code, price, is_monthly, is_highlighted, position, created_at, updated_at)
              VALUES (:service_id, :code, :price, :is_monthly, :is_highlighted, :position, UTC_TIMESTAMP(), UTC_TIMESTAMP())',
-            [
-                'service_id' => $serviceId,
-                'code' => $code,
-                'price' => $price,
-                'is_monthly' => $isMonthly,
-                'is_highlighted' => $isHighlighted,
-                'position' => $position,
-            ],
+            ['service_id' => $serviceId, 'code' => $code, 'price' => $price, 'is_monthly' => $isMonthly, 'is_highlighted' => $isHighlighted, 'position' => $position],
         );
 
         return ['id' => $this->database->lastInsertId(), 'created' => true];
     }
 
-    /**
-     * @param list<string> $features
-     */
+    /** @param list<string> $features */
     public function insertPlanTranslationIfMissing(
         int $planId,
         string $locale,
@@ -178,27 +151,48 @@ final class ServiceRepository
         if ($this->findPlanTranslation($planId, $locale) !== null) {
             return false;
         }
-
-        $encoded = json_encode(array_values($features), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-        $this->database->execute(
-            'INSERT INTO service_plan_translation (plan_id, locale, name, tagline, delay, features, created_at, updated_at)
-             VALUES (:plan_id, :locale, :name, :tagline, :delay, :features, UTC_TIMESTAMP(), UTC_TIMESTAMP())',
-            [
-                'plan_id' => $planId,
-                'locale' => $locale,
-                'name' => $name,
-                'tagline' => $tagline,
-                'delay' => $delay,
-                'features' => $encoded,
-            ],
-        );
+        $this->upsertPlanTranslation($planId, $locale, $name, $tagline, $delay, $features);
 
         return true;
     }
 
-    /**
-     * @param array<string, mixed> $row
-     */
+    public function updatePlan(int $planId, int $price, bool $isHighlighted): void
+    {
+        $this->database->execute(
+            'UPDATE service_plan SET price = :price, is_highlighted = :is_highlighted, updated_at = UTC_TIMESTAMP()
+             WHERE id = :id',
+            ['id' => $planId, 'price' => $price, 'is_highlighted' => $isHighlighted ? 1 : 0],
+        );
+    }
+
+    public function deletePlanTranslation(int $planId, string $locale): void
+    {
+        $this->database->execute(
+            'DELETE FROM service_plan_translation WHERE plan_id = :plan_id AND locale = :locale',
+            ['plan_id' => $planId, 'locale' => $locale],
+        );
+    }
+
+    /** @param list<string> $features */
+    public function upsertPlanTranslation(
+        int $planId,
+        string $locale,
+        string $name,
+        string $tagline,
+        string $delay,
+        array $features,
+    ): void {
+        $encoded = json_encode(array_values($features), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        $this->database->execute(
+            'INSERT INTO service_plan_translation (plan_id, locale, name, tagline, delay, features, created_at, updated_at)
+             VALUES (:plan_id, :locale, :name, :tagline, :delay, :features, UTC_TIMESTAMP(), UTC_TIMESTAMP())
+             ON DUPLICATE KEY UPDATE name = VALUES(name), tagline = VALUES(tagline), delay = VALUES(delay),
+                features = VALUES(features), updated_at = UTC_TIMESTAMP()',
+            ['plan_id' => $planId, 'locale' => $locale, 'name' => $name, 'tagline' => $tagline, 'delay' => $delay, 'features' => $encoded],
+        );
+    }
+
+    /** @param array<string, mixed> $row */
     private function hydrateService(array $row): Service
     {
         return new Service(
@@ -211,9 +205,7 @@ final class ServiceRepository
         );
     }
 
-    /**
-     * @param array<string, mixed> $row
-     */
+    /** @param array<string, mixed> $row */
     private function hydratePlan(array $row): ServicePlan
     {
         return new ServicePlan(

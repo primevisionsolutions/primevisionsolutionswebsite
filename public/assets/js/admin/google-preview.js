@@ -81,3 +81,45 @@ export function initGooglePreviews() {
     });
   });
 }
+
+/**
+ * Interrupteurs booléens simples (Coordonnées, Liens entre pages).
+ */
+export function initSwitches() {
+  document.querySelectorAll('form[data-focus-switch]').forEach((form) => {
+    const targetId = form.dataset.focusSwitch || '';
+    if (!targetId) {
+      return;
+    }
+    const btn = form.querySelector(`button[role="switch"][data-switch-target="${targetId}"]`);
+    if (btn) {
+      btn.focus();
+    }
+  });
+
+  document.querySelectorAll('button[role="switch"][data-switch-target]').forEach((button) => {
+    const targetId = button.dataset.switchTarget || '';
+    const input = targetId ? document.getElementById(targetId) : null;
+    if (!input) {
+      return;
+    }
+
+    button.addEventListener('click', () => {
+      const next = input.value !== '1';
+      input.value = next ? '1' : '0';
+      button.setAttribute('aria-checked', next ? 'true' : 'false');
+      button.classList.toggle('is-on', next);
+      if (button.hasAttribute('data-switch-autosubmit') && button.form) {
+        const focusInput = button.form.querySelector('[data-focus-switch-input]');
+        if (focusInput) {
+          focusInput.value = targetId;
+        }
+        if (typeof button.form.requestSubmit === 'function') {
+          button.form.requestSubmit();
+        } else {
+          button.form.submit();
+        }
+      }
+    });
+  });
+}

@@ -52,7 +52,7 @@ final class TotpGenerator
         return sprintf('otpauth://totp/%s?%s', $label, $query);
     }
 
-    public function qrCodeSvg(string $provisioningUri, int $size = 200): string
+    public function qrCodeDataUri(string $provisioningUri, int $size = 200): string
     {
         $qrCode = new QrCode(
             data: $provisioningUri,
@@ -60,7 +60,7 @@ final class TotpGenerator
             errorCorrectionLevel: ErrorCorrectionLevel::Medium,
             size: $size,
             margin: 0,
-            roundBlockSizeMode: RoundBlockSizeMode::Margin,
+            roundBlockSizeMode: RoundBlockSizeMode::None,
             foregroundColor: new Color(6, 18, 48),
             backgroundColor: new Color(255, 255, 255),
         );
@@ -70,7 +70,7 @@ final class TotpGenerator
             SvgWriter::WRITER_OPTION_EXCLUDE_XML_DECLARATION => true,
         ]);
 
-        return $result->getString();
+        return $result->getDataUri();
     }
 
     /**

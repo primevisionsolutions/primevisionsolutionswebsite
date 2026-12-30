@@ -14,6 +14,11 @@ interface LocaleProviderInterface
     /**
      * @return list<Locale>
      */
+    public function all(): array;
+
+    /**
+     * @return list<Locale>
+     */
     public function active(): array;
 
     /**

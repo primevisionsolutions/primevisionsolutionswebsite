@@ -9,7 +9,7 @@
 | 02 | Dashboard : connexion, comptes et navigation | validé | `e3eeace` |  |
 | 03 | Dashboard : accueil, demandes, candidatures, newsletter | validé | `9949b30` |  |
 | 04 | Dashboard : articles, réalisations, pages, offres, équipe, logos | validé | `137b0cc` |  |
-| 05 | Dashboard : textes et prix, services, langues, coordonnées, sécurité | à faire | |  |
+| 05 | Dashboard : textes et prix, services, langues, coordonnées, sécurité | à relire | | Textes validés ; reprises du second lot faites (les pages publiques devront reprendre le français champ par champ pour les traductions partielles de formules) |
 | 06 | Page d’accueil | à faire | |  |
 | 07 | Page Services | à faire | |  |
 | 08 | Service : création de site web | à faire | |  |
@@ -33,7 +33,7 @@
 | 26 | Page Simulateur mobile | à faire | |  |
 | 27 | Page Configurateur de style | à faire | |  |
 | 28 | Référencement et redirections | à faire | |  |
-| 29 | Pages en attente de maquette | bloqué | | maquettes à créer, voir QUESTIONS.md, B2 |
+| 29 | Pages en attente de maquette | bloqué | | maquettes à créer, voir QUESTIONS.md, B2 ; schéma de /about nommé config/content/agence.php |
 | 30 | Tests et corrections | à faire | |  |
 | 31 | Reprise des données et mise en ligne | à faire | |  |
 | 32 | Chatbot IA, après la mise en ligne | plus tard | |  |

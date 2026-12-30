@@ -8,12 +8,14 @@ use App\Core\Console\CommandInterface;
 use App\Core\Container;
 use App\Core\ModuleInterface;
 use App\Core\Routing\RouteCollector;
+use App\Core\Security\AccountRole;
 use App\Localization\Command\SeedLocalesCommand;
 use App\Localization\Contract\LocaleProviderInterface;
+use App\Localization\Controller\Admin\LocaleController;
 use App\Localization\Service\LocaleProvider;
 
 /**
- * Enregistre les services et la commande d'initialisation des langues.
+ * Enregistre les services, la commande d'initialisation et l'administration des langues.
  */
 final class LocalizationModule implements ModuleInterface
 {
@@ -25,5 +27,10 @@ final class LocalizationModule implements ModuleInterface
 
     public function routes(RouteCollector $routes): void
     {
+        $routes->add('admin_locales_index', ['GET'], '/admin/langues', [LocaleController::class, 'index'], AccountRole::Admin);
+        $routes->add('admin_locales_new', ['GET'], '/admin/langues/nouveau', [LocaleController::class, 'createForm'], AccountRole::Admin);
+        $routes->add('admin_locales_create', ['POST'], '/admin/langues/nouveau', [LocaleController::class, 'create'], AccountRole::Admin);
+        $routes->add('admin_locales_edit', ['GET'], '/admin/langues/{code:[a-z][a-z]}', [LocaleController::class, 'edit'], AccountRole::Admin);
+        $routes->add('admin_locales_update', ['POST'], '/admin/langues/{code:[a-z][a-z]}', [LocaleController::class, 'update'], AccountRole::Admin);
     }
 }

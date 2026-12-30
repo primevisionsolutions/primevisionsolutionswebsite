@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Content\Schema;
 
+use App\Content\Contract\ContentSchemaProviderInterface;
 use App\Content\Enum\FieldType;
 use RuntimeException;
 
 /**
  * Charge et valide les fichiers config/content/*.php, chacun lu une seule fois par requête.
  */
-final class SchemaLoader
+final class SchemaLoader implements ContentSchemaProviderInterface
 {
     /** @var array<string, PageDefinition> */
     private array $pages = [];
@@ -20,6 +21,15 @@ final class SchemaLoader
     public function __construct(
         private readonly string $schemaDir,
     ) {
+    }
+
+    public function hasPage(string $page): bool
+    {
+        if (preg_match('/^[a-z0-9-]+$/', $page) !== 1) {
+            return false;
+        }
+
+        return is_file(rtrim($this->schemaDir, '/\\') . '/' . $page . '.php');
     }
 
     public function loadPage(string $page): PageDefinition
@@ -96,8 +106,24 @@ final class SchemaLoader
                 $pageCode,
             ));
         }
+        $sections = $this->parseSections($filename, $pageCode, $raw['sections']);
+
+        return new PageDefinition(
+            page: $pageCode,
+            label: (string) ($raw['label'] ?? $pageCode),
+            url: (string) ($raw['url'] ?? '/'),
+            sections: $sections,
+        );
+    }
+
+    /**
+     * @param array<mixed, mixed> $rawSections
+     * @return array<string, SectionDefinition>
+     */
+    private function parseSections(string $filename, string $pageCode, array $rawSections): array
+    {
         $sections = [];
-        foreach ($raw['sections'] as $sectionCode => $sectionRaw) {
+        foreach ($rawSections as $sectionCode => $sectionRaw) {
             if (!is_string($sectionCode) || !is_array($sectionRaw) || !is_array($sectionRaw['fields'] ?? null)) {
                 throw new RuntimeException(sprintf('Section invalide dans %s : %s', $filename, (string) $sectionCode));
             }
@@ -113,12 +139,7 @@ final class SchemaLoader
             );
         }
 
-        return new PageDefinition(
-            page: $pageCode,
-            label: (string) ($raw['label'] ?? $pageCode),
-            url: (string) ($raw['url'] ?? '/'),
-            sections: $sections,
-        );
+        return $sections;
     }
 
     private function parseField(string $filename, string $fullKey, mixed $raw): FieldDefinition

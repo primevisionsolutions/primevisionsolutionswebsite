@@ -36,4 +36,18 @@ enum MainPage: string
     {
         return $this->value;
     }
+
+    public function contentPageCode(): string
+    {
+        return match ($this) {
+            self::Home => 'accueil',
+            self::Services => 'services',
+            self::Pricing => 'tarifs',
+            self::About => 'agence',
+            self::Audit => 'audit',
+            self::Contact => 'contact',
+            self::Legal => 'mentions-legales',
+            self::Privacy => 'confidentialite',
+        };
+    }
 }

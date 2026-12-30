@@ -8,6 +8,7 @@ use App\Account\Command\CreateAccountCommand;
 use App\Account\Contract\CurrentAccountInterface;
 use App\Account\Controller\Admin\AccountController;
 use App\Account\Controller\Admin\LoginController;
+use App\Account\Controller\Admin\SecurityController;
 use App\Account\Security\Authenticator;
 use App\Account\Security\CurrentAccount;
 use App\Account\Service\SecretCipher;
@@ -80,5 +81,12 @@ final class AccountModule implements ModuleInterface
         $routes->add('admin_accounts_create', ['POST'], '/admin/comptes/nouveau', [AccountController::class, 'create'], AccountRole::Admin);
         $routes->add('admin_accounts_edit', ['GET'], '/admin/comptes/{id:\d+}', [AccountController::class, 'showEdit'], AccountRole::Admin);
         $routes->add('admin_accounts_update', ['POST'], '/admin/comptes/{id:\d+}', [AccountController::class, 'update'], AccountRole::Admin);
+
+        $routes->add('admin_security', ['GET'], '/admin/securite', [SecurityController::class, 'index'], AccountRole::Editor);
+        $routes->add('admin_security_password', ['POST'], '/admin/securite/mot-de-passe', [SecurityController::class, 'changePassword'], AccountRole::Editor);
+        $routes->add('admin_security_totp_enable', ['POST'], '/admin/securite/2fa/activer', [SecurityController::class, 'enableTotp'], AccountRole::Editor);
+        $routes->add('admin_security_totp_disable', ['POST'], '/admin/securite/2fa/desactiver', [SecurityController::class, 'disableTotp'], AccountRole::Editor);
+        $routes->add('admin_security_totp_cancel', ['POST'], '/admin/securite/2fa/annuler', [SecurityController::class, 'cancelTotpSetup'], AccountRole::Editor);
+        $routes->add('admin_security_totp_reset', ['POST'], '/admin/securite/2fa/reinitialiser/{id:\d+}', [SecurityController::class, 'resetColleagueTotp'], AccountRole::Admin);
     }
 }

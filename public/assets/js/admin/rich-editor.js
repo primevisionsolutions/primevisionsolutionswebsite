@@ -55,12 +55,16 @@ export function initRichToolbars() {
 
 export function initSimpleRichEditors() {
   document.querySelectorAll('[data-simple-rich-editor]').forEach((root) => {
+    if (root.dataset.sreBound === '1') {
+      return;
+    }
     const toolbar = root.querySelector('[data-rich-toolbar]');
     const zone = root.querySelector('[data-simple-rich-zone]');
     const input = root.querySelector('[data-simple-rich-input]');
     if (!zone || !input) {
       return;
     }
+    root.dataset.sreBound = '1';
 
     input.disabled = false;
     zone.innerHTML = input.value;
