@@ -8,7 +8,7 @@
 | 01 | Socle : contenus, réglages, langues, médias | validé | `ed013ef` |  |
 | 02 | Dashboard : connexion, comptes et navigation | validé | `e3eeace` |  |
 | 03 | Dashboard : accueil, demandes, candidatures, newsletter | validé | `9949b30` |  |
-| 04 | Dashboard : articles, réalisations, pages, offres, équipe, logos | à relire | | Six rubriques terminées, en attente de relecture finale |
+| 04 | Dashboard : articles, réalisations, pages, offres, équipe, logos | validé | `137b0cc` |  |
 | 05 | Dashboard : textes et prix, services, langues, coordonnées, sécurité | à faire | |  |
 | 06 | Page d’accueil | à faire | |  |
 | 07 | Page Services | à faire | |  |
