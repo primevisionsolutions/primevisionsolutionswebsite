@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Blog\Repository;
 
+use App\Blog\Contract\ArticleChoiceProviderInterface;
 use App\Blog\Entity\Article;
 use App\Core\Database\Database;
 
 /**
  * Accède aux données communes des articles en base de données.
  */
-final class ArticleRepository
+final class ArticleRepository implements ArticleChoiceProviderInterface
 {
     public function __construct(
         private readonly Database $database,

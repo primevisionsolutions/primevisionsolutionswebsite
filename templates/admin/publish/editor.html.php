@@ -44,7 +44,7 @@ $isFrench = ($locale ?? 'fr') === 'fr';
       <?= $v->csrf($csrfName ?? 'admin_articles_update') ?>
       <input type="hidden" name="locale" value="<?= $v->attr($locale ?? 'fr') ?>">
       <input type="hidden" name="version" value="<?= $v->attr((string) $input->version) ?>">
-      <?= $v->partial('admin/publish/_article_fields', [
+      <?= $v->partial((string) ($fieldsPartial ?? 'admin/publish/_article_fields'), $fieldsData ?? [
           'input' => $input,
           'locale' => $locale,
           'zones' => $zones ?? [],

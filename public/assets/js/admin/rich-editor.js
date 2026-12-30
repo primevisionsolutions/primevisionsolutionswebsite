@@ -52,3 +52,37 @@ export function initRichToolbars() {
     });
   });
 }
+
+export function initSimpleRichEditors() {
+  document.querySelectorAll('[data-simple-rich-editor]').forEach((root) => {
+    const toolbar = root.querySelector('[data-rich-toolbar]');
+    const zone = root.querySelector('[data-simple-rich-zone]');
+    const input = root.querySelector('[data-simple-rich-input]');
+    if (!zone || !input) {
+      return;
+    }
+
+    input.disabled = false;
+    zone.innerHTML = input.value;
+    const sync = () => {
+      input.value = zone.innerHTML;
+    };
+
+    if (toolbar) {
+      toolbar.addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-rich-cmd]');
+        if (!btn) {
+          return;
+        }
+        applyRichCommand(zone, btn.dataset.richCmd);
+        sync();
+      });
+    }
+
+    zone.addEventListener('input', sync);
+    const form = root.closest('form');
+    if (form) {
+      form.addEventListener('submit', sync);
+    }
+  });
+}

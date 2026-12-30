@@ -23,4 +23,23 @@ export function initSortables() {
       }
     });
   });
+
+  document.querySelectorAll('[data-sortable-add]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const targetId = button.dataset.sortableTarget;
+      const templateId = button.dataset.sortableTemplate;
+      const list = targetId ? document.getElementById(targetId) : null;
+      const template = templateId ? document.getElementById(templateId) : null;
+      if (!list || !(template instanceof HTMLTemplateElement)) {
+        return;
+      }
+      const fragment = template.content.cloneNode(true);
+      list.appendChild(fragment);
+      const lastItem = list.lastElementChild;
+      const firstField = lastItem ? lastItem.querySelector('input, textarea, select') : null;
+      if (firstField) {
+        firstField.focus();
+      }
+    });
+  });
 }

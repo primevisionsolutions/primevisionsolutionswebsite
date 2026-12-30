@@ -13,6 +13,7 @@ use App\Dashboard\Dto\WeeklyBucket;
 use App\Lead\Contract\LeadStatsInterface;
 use App\Lead\Enum\LeadStatus;
 use App\Newsletter\Contract\SubscriberStatsInterface;
+use App\Portfolio\Contract\ProjectStatsInterface;
 use App\Shared\Text\AdminTranslations;
 
 /**
@@ -28,6 +29,7 @@ final class ActivityOverview
         private readonly ApplicationStatsInterface $applicationStats,
         private readonly SubscriberStatsInterface $subscriberStats,
         private readonly ArticleStatsInterface $articleStats,
+        private readonly ProjectStatsInterface $projectStats,
         private readonly AdminTranslations $translations,
     ) {
     }
@@ -203,7 +205,7 @@ final class ActivityOverview
     {
         return [
             ['labelKey' => 'admin.home.online.articles', 'count' => $this->articleStats->countPublished(), 'routeName' => 'admin_articles_index'],
-            ['labelKey' => 'admin.home.online.projects', 'count' => 0, 'routeName' => 'admin_projects_index'],
+            ['labelKey' => 'admin.home.online.projects', 'count' => $this->projectStats->countPublished(), 'routeName' => 'admin_projects_index'],
             ['labelKey' => 'admin.home.online.jobs', 'count' => 0, 'routeName' => 'admin_jobs_index'],
             ['labelKey' => 'admin.home.online.newsletter', 'count' => $this->subscriberStats->countConfirmed(), 'routeName' => 'admin_newsletter_index'],
         ];

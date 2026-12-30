@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Blog;
 
+use App\Blog\Contract\ArticleChoiceProviderInterface;
 use App\Blog\Contract\ArticleStatsInterface;
 use App\Blog\Controller\Admin\ArticleController;
+use App\Blog\Repository\ArticleRepository;
 use App\Blog\Repository\ArticleStatsRepository;
 use App\Core\Container;
 use App\Core\ModuleInterface;
@@ -20,6 +22,7 @@ final class BlogModule implements ModuleInterface
     public function register(Container $container): void
     {
         $container->bind(ArticleStatsInterface::class, ArticleStatsRepository::class);
+        $container->bind(ArticleChoiceProviderInterface::class, ArticleRepository::class);
     }
 
     public function routes(RouteCollector $routes): void
