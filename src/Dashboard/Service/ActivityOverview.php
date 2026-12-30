@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Dashboard\Service;
 
+use App\Blog\Contract\ArticleStatsInterface;
 use App\Career\Contract\ApplicationStatsInterface;
 use App\Dashboard\Dto\OverviewSnapshot;
 use App\Dashboard\Dto\PendingItem;
@@ -26,6 +27,7 @@ final class ActivityOverview
         private readonly LeadStatsInterface $leadStats,
         private readonly ApplicationStatsInterface $applicationStats,
         private readonly SubscriberStatsInterface $subscriberStats,
+        private readonly ArticleStatsInterface $articleStats,
         private readonly AdminTranslations $translations,
     ) {
     }
@@ -200,7 +202,7 @@ final class ActivityOverview
     private function buildOnlineCounts(): array
     {
         return [
-            ['labelKey' => 'admin.home.online.articles', 'count' => 0, 'routeName' => 'admin_articles_index'],
+            ['labelKey' => 'admin.home.online.articles', 'count' => $this->articleStats->countPublished(), 'routeName' => 'admin_articles_index'],
             ['labelKey' => 'admin.home.online.projects', 'count' => 0, 'routeName' => 'admin_projects_index'],
             ['labelKey' => 'admin.home.online.jobs', 'count' => 0, 'routeName' => 'admin_jobs_index'],
             ['labelKey' => 'admin.home.online.newsletter', 'count' => $this->subscriberStats->countConfirmed(), 'routeName' => 'admin_newsletter_index'],

@@ -97,6 +97,35 @@ final class ParisDate
         }
     }
 
+    public function toInputValue(?string $utcDate): string
+    {
+        $date = $this->parseUtc($utcDate);
+
+        return $date !== null ? $date->format('Y-m-d\TH:i') : '';
+    }
+
+    public function parisInputToUtc(?string $input): ?string
+    {
+        $trimmed = trim((string) ($input ?? ''));
+        if ($trimmed === '') {
+            return null;
+        }
+
+        try {
+            $normalized = str_replace('T', ' ', $trimmed);
+            $date = new DateTimeImmutable($normalized, new DateTimeZone('Europe/Paris'));
+
+            return $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    public function nowUtc(): string
+    {
+        return (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+    }
+
     private function todayParis(): DateTimeImmutable
     {
         return new DateTimeImmutable('now', new DateTimeZone('Europe/Paris'));

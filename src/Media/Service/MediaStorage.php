@@ -68,6 +68,21 @@ final class MediaStorage implements MediaStorageInterface
         }
     }
 
+    public function find(int $mediaId): ?Media
+    {
+        return $this->repository->findById($mediaId);
+    }
+
+    public function findAlt(int $mediaId, string $locale): ?string
+    {
+        return $this->repository->findAlt($mediaId, $locale);
+    }
+
+    public function saveAlt(int $mediaId, string $locale, string $alt): void
+    {
+        $this->repository->upsertTranslation($mediaId, $locale, trim($alt));
+    }
+
     public function delete(int $mediaId): void
     {
         $media = $this->repository->findById($mediaId);

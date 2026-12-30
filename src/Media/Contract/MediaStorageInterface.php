@@ -14,6 +14,12 @@ interface MediaStorageInterface
 {
     public function store(UploadedFile $file, string $locale = 'fr', string $alt = ''): Media;
 
+    public function find(int $mediaId): ?Media;
+
+    public function findAlt(int $mediaId, string $locale): ?string;
+
+    public function saveAlt(int $mediaId, string $locale, string $alt): void;
+
     public function delete(int $mediaId): void;
 
     public function srcset(string $relativePath, int $originalWidth): string;

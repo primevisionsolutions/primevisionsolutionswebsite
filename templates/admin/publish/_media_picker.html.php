@@ -1,0 +1,42 @@
+<?php
+/**
+ * Sélecteur d'image de couverture (POST /admin/medias, sans médiathèque).
+ */
+$isFrench = ($locale ?? 'fr') === 'fr';
+$hasCover = !empty($coverMediaId) && !empty($coverUrl);
+?>
+<div class="admin-media-picker" data-media-picker data-endpoint="/admin/medias" data-locale="<?= $v->attr($locale ?? 'fr') ?>">
+  <template data-media-csrf><?= $v->csrf('admin_media_upload') ?></template>
+  <p class="admin-label"><?= $v->t('admin.media.label') ?></p>
+
+  <?php if ($isFrench): ?>
+  <input type="hidden" name="cover_media_id" value="<?= $v->attr($coverMediaId !== null ? (string) $coverMediaId : '') ?>" data-media-id>
+  <?php endif; ?>
+
+  <div class="admin-media-preview<?= $v->attr($hasCover ? '' : ' is-hidden') ?>" data-media-preview-wrap>
+    <img src="<?= $v->attr($coverUrl ?? '') ?>" alt="<?= $v->attr($coverAlt ?? '') ?>" data-media-preview>
+    <?php if ($isFrench): ?>
+    <button type="button" class="admin-link admin-link--danger" data-media-remove><?= $v->t('admin.media.remove') ?></button>
+    <?php endif; ?>
+  </div>
+
+  <div class="admin-field">
+    <label class="admin-label" for="cover-alt"><?= $v->t('admin.media.alt') ?></label>
+    <input id="cover-alt" class="admin-input" type="text" name="cover_alt" value="<?= $v->attr($coverAlt ?? '') ?>" data-media-alt>
+    <p class="admin-help"><?= $v->t('admin.media.alt_help') ?></p>
+  </div>
+
+  <?php if ($isFrench): ?>
+  <div class="admin-media-upload">
+    <input type="file" accept="image/jpeg,image/png,image/webp" class="admin-input" data-media-file>
+    <button
+      type="button"
+      class="admin-btn admin-btn--secondary"
+      data-media-upload
+      data-label-idle="<?= $v->attr(html_entity_decode($v->t('admin.media.upload'), ENT_QUOTES, 'UTF-8')) ?>"
+      data-label-busy="<?= $v->attr(html_entity_decode($v->t('admin.media.uploading'), ENT_QUOTES, 'UTF-8')) ?>"
+    ><?= $v->t('admin.media.upload') ?></button>
+  </div>
+  <p class="admin-field-error is-hidden" role="alert" data-media-error></p>
+  <?php endif; ?>
+</div>

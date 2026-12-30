@@ -6,6 +6,7 @@ namespace App\Content;
 
 use App\Catalog\Contract\PriceProviderInterface;
 use App\Content\Contract\ContentReaderInterface;
+use App\Content\Contract\TokenValidatorInterface;
 use App\Content\Repository\ContentValueRepository;
 use App\Content\Schema\SchemaLoader;
 use App\Content\Service\ContentReader;
@@ -53,6 +54,7 @@ final class ContentModule implements ModuleInterface
 
         $this->registerReaderAndHelper($container);
         $container->bind(ContentReaderInterface::class, ContentReader::class);
+        $container->bind(TokenValidatorInterface::class, TokenReplacer::class);
         $container->tag(ViewHelperInterface::class, ContentHelper::class);
     }
 

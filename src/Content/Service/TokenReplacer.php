@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Content\Service;
 
 use App\Catalog\Contract\PriceProviderInterface;
+use App\Content\Contract\TokenValidatorInterface;
 use App\Core\Log\Logger;
 use App\Settings\Contract\SettingsInterface;
 use App\Settings\Enum\SettingKey;
@@ -14,7 +15,7 @@ use RuntimeException;
 /**
  * Remplace les repères [prix:…] et [contact:…] dans les textes et refuse tout repère inconnu.
  */
-final class TokenReplacer
+final class TokenReplacer implements TokenValidatorInterface
 {
     private const string NBSP = "\u{00A0}";
 
