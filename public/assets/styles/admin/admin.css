@@ -1858,7 +1858,55 @@ select.admin-input {
   cursor: pointer;
 }
 
+.admin-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.admin-settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 40px;
+  align-items: start;
+  padding: 34px;
+  border-radius: 36px 36px 36px 0;
+  background: #fff;
+}
+
+.admin-toggle-list {
+  max-width: 860px;
+  padding: 8px 32px;
+  border-radius: 32px 32px 32px 0;
+  background: #fff;
+}
+
+.admin-toggle-list li {
+  padding: 20px 0;
+}
+
+.admin-toggle-list li + li {
+  border-top: 1px solid #E1E8F4;
+}
+
+.admin-toggle-row--stacked {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1100px) {
+  .admin-settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 700px) {
+  .admin-settings-grid {
+    padding: 24px 20px;
+  }
+  .admin-toggle-list {
+    padding: 4px 20px;
+  }
   .admin-field-grid {
     grid-template-columns: minmax(0, 1fr);
   }

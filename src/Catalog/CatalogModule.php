@@ -6,16 +6,18 @@ namespace App\Catalog;
 
 use App\Catalog\Command\SeedCatalogCommand;
 use App\Catalog\Contract\PriceProviderInterface;
+use App\Catalog\Controller\Admin\CatalogController;
 use App\Catalog\Service\PriceProvider;
 use App\Catalog\View\PriceHelper;
 use App\Core\Console\CommandInterface;
 use App\Core\Container;
 use App\Core\ModuleInterface;
 use App\Core\Routing\RouteCollector;
+use App\Core\Security\AccountRole;
 use App\Core\View\ViewHelperInterface;
 
 /**
- * Enregistre le fournisseur de prix, les fonctions de vue et le peuplement du catalogue.
+ * Enregistre le fournisseur de prix, l'administration des services et tarifs, et le peuplement du catalogue.
  */
 final class CatalogModule implements ModuleInterface
 {
@@ -28,5 +30,8 @@ final class CatalogModule implements ModuleInterface
 
     public function routes(RouteCollector $routes): void
     {
+        $routes->add('admin_catalog_index', ['GET'], '/admin/services', [CatalogController::class, 'index'], AccountRole::Admin);
+        $routes->add('admin_catalog_edit', ['GET'], '/admin/services/{code:[a-z0-9-]+}', [CatalogController::class, 'edit'], AccountRole::Admin);
+        $routes->add('admin_catalog_update', ['POST'], '/admin/services/{code:[a-z0-9-]+}', [CatalogController::class, 'update'], AccountRole::Admin);
     }
 }
