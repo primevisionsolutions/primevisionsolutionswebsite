@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 use App\Account\AccountModule;
 use App\Activity\ActivityModule;
+use App\Career\CareerModule;
 use App\Catalog\CatalogModule;
 use App\Chatbot\ChatbotModule;
 use App\Content\ContentModule;
 use App\Dashboard\DashboardModule;
+use App\Lead\LeadModule;
 use App\Localization\LocalizationModule;
 use App\Media\MediaModule;
+use App\Newsletter\NewsletterModule;
 use App\Settings\SettingsModule;
 use App\Shared\SharedModule;
 
@@ -22,6 +25,9 @@ return [
     ActivityModule::class,
     CatalogModule::class,
     ContentModule::class,
+    LeadModule::class,
+    CareerModule::class,
+    NewsletterModule::class,
     ChatbotModule::class,
     DashboardModule::class,
 ];

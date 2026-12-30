@@ -128,7 +128,7 @@ Constantes `M7`, `B7` de `22-simulateur-mobile/comportement.js`.
 ## Newsletter
 
 - Double confirmation. Jeton de 48 caractères hexadécimaux, dont seule l’empreinte est enregistrée.
-- Nouvel envoi du lien : pas avant 10 minutes. Inscription non confirmée : supprimée après 7 jours, au passage d’une nouvelle inscription.
+- Nouvel envoi du lien : pas avant 10 minutes. Inscription non confirmée : supprimée après 7 jours (calculés depuis `last_sent_at`, et non `created_at`, afin qu’un ancien abonné réinscrit ne soit pas effacé aussitôt), au passage d’une nouvelle inscription.
 - Limites : 5 par session et 8 par IP, par heure.
 - La réponse est la même que l’adresse soit déjà inscrite ou non.
 - Adresses conservées : `/newsletter?a=confirm&t=…` et `/newsletter?a=unsub&t=…`.

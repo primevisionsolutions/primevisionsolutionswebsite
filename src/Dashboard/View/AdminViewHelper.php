@@ -5,15 +5,17 @@ declare(strict_types=1);
 namespace App\Dashboard\View;
 
 use App\Account\Contract\CurrentAccountInterface;
+use App\Career\Contract\ApplicationStatsInterface;
 use App\Core\View\ViewHelperInterface;
 use App\Dashboard\Service\AdminMenu;
+use App\Lead\Contract\LeadStatsInterface;
 use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
 use Throwable;
 
 /**
- * Expose les fonctions de vue du tableau de bord (traductions, menu, compte courant et dates Paris).
+ * Expose les fonctions de vue du tableau de bord sans exécuter de requête SQL à sa construction.
  */
 final class AdminViewHelper implements ViewHelperInterface
 {
@@ -23,6 +25,8 @@ final class AdminViewHelper implements ViewHelperInterface
     public function __construct(
         private readonly AdminMenu $adminMenu,
         private readonly CurrentAccountInterface $currentAccount,
+        private readonly LeadStatsInterface $leadStats,
+        private readonly ApplicationStatsInterface $applicationStats,
         string $translationsPath,
     ) {
         /** @var array<string, string> $loaded */
@@ -43,10 +47,19 @@ final class AdminViewHelper implements ViewHelperInterface
                     return [];
                 }
 
+                if ($badges === []) {
+                    $badges = [
+                        'leads' => $this->leadStats->countNew(),
+                        'applications' => $this->applicationStats->countNew(),
+                    ];
+                }
+
                 return $this->adminMenu->groupsFor($account->role, $activeRoute, $badges);
             },
             'admin_account' => fn (): ?object => $this->currentAccount->account(),
-            'admin_date' => fn (?string $utcDate): string => $this->formatDate($utcDate),
+            'admin_date' => fn (?string $utcDate): string => $this->formatDate($utcDate, false),
+            'admin_date_short' => fn (?string $utcDate): string => $this->formatDate($utcDate, true),
+            'admin_date_long' => fn (?string $utcDate): string => $this->formatLongDate($utcDate),
         ];
     }
 
@@ -63,10 +76,7 @@ final class AdminViewHelper implements ViewHelperInterface
         return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
-    /**
-     * Convertit une date UTC stockée en base vers Europe/Paris sans afficher l'heure.
-     */
-    private function formatDate(?string $utcDate): string
+    private function formatDate(?string $utcDate, bool $withYesterday): string
     {
         if ($utcDate === null || trim($utcDate) === '') {
             return $this->translate('admin.accounts.never_logged', []);
@@ -79,8 +89,26 @@ final class AdminViewHelper implements ViewHelperInterface
             if ($date->format('Y-m-d') === $today->format('Y-m-d')) {
                 return $this->translate('admin.accounts.today', []);
             }
+            if ($withYesterday && $date->format('Y-m-d') === $today->modify('-1 day')->format('Y-m-d')) {
+                return $this->translate('admin.date.yesterday', []);
+            }
 
             return htmlspecialchars($date->format('d/m/Y'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        } catch (Throwable) {
+            return htmlspecialchars($utcDate, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        }
+    }
+
+    private function formatLongDate(?string $utcDate): string
+    {
+        if ($utcDate === null || trim($utcDate) === '') {
+            return '';
+        }
+
+        try {
+            $date = (new DateTimeImmutable($utcDate, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Europe/Paris'));
+
+            return htmlspecialchars($date->format('d/m/Y') . ' à ' . $date->format('H') . ' h ' . $date->format('i'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         } catch (Throwable) {
             return htmlspecialchars($utcDate, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         }
