@@ -42,7 +42,7 @@ final class ContentController
     {
         $search = trim($this->requestInput->queryString($request, 'q'));
         $needle = mb_strtolower($search);
-        $localeLabels = implode(', ', array_map(static fn ($l): string => strtoupper($l->code), $this->locales->active()));
+        $localeLabels = implode(', ', array_map(static fn ($l): string => strtoupper($l->code), $this->locales->all()));
 
         $rows = [];
         foreach ($this->orderedPages() as $page) {
@@ -76,7 +76,7 @@ final class ContentController
     public function edit(Request $request, array $params): Response
     {
         $page = $this->findPageOrFail((string) ($params['page'] ?? ''));
-        $locale = $this->resolveLocale($this->requestInput->queryString($request, 'lang'));
+        $locale = $this->resolveQueryLocale($this->requestInput->queryString($request, 'lang'));
         $toast = $this->resolveToast($this->requestInput->queryString($request, 'saved'));
 
         return Response::html($this->renderEdit($request, $page, $locale, [], '', [], $toast));
@@ -88,36 +88,40 @@ final class ContentController
     public function update(Request $request, array $params): Response
     {
         $page = $this->findPageOrFail((string) ($params['page'] ?? ''));
-        $locale = $this->resolveLocale($this->requestInput->postString($request, 'locale'));
+        $rawLocale = strtolower(trim($this->requestInput->postString($request, 'locale')));
+        if ($rawLocale === '' || !$this->locales->exists($rawLocale)) {
+            throw new HttpException(400, 'Langue inconnue.');
+        }
+
         $sectionCode = trim($this->requestInput->postString($request, 'section'));
         $section = $page->sections[$sectionCode] ?? null;
         if ($section === null) {
             throw new HttpException(400, 'Section inconnue.');
         }
 
-        $input = $this->sectionForm->fromRequest($request, $page->page, $section, $locale);
+        $input = $this->sectionForm->fromRequest($request, $page->page, $section, $rawLocale);
         if ($input->resetFieldCode !== null) {
             $field = $section->fields[$input->resetFieldCode] ?? null;
             if ($field === null) {
                 throw new HttpException(400, 'Champ inconnu.');
             }
-            $this->writer->resetField($field->key, $locale);
+            $this->writer->resetField($field->key, $rawLocale);
 
-            return new RedirectResponse('/admin/textes/' . $page->page . '?lang=' . $locale . '&saved=reset');
+            return new RedirectResponse('/admin/textes/' . $page->page . '?lang=' . $rawLocale . '&saved=reset');
         }
 
         $errors = $this->sectionForm->validate($section, $input->values);
         if ($errors !== []) {
-            return Response::html($this->renderEdit($request, $page, $locale, $errors, $sectionCode, $input->values), 422);
+            return Response::html($this->renderEdit($request, $page, $rawLocale, $errors, $sectionCode, $input->values), 422);
         }
 
         try {
-            $this->writer->saveSection($page->page, $sectionCode, $locale, $input->values);
+            $this->writer->saveSection($page->page, $sectionCode, $rawLocale, $input->values);
         } catch (InvalidArgumentException $e) {
-            return Response::html($this->renderEdit($request, $page, $locale, [$e->getMessage()], $sectionCode, $input->values), 422);
+            return Response::html($this->renderEdit($request, $page, $rawLocale, [$e->getMessage()], $sectionCode, $input->values), 422);
         }
 
-        return new RedirectResponse('/admin/textes/' . $page->page . '?lang=' . $locale . '&saved=saved');
+        return new RedirectResponse('/admin/textes/' . $page->page . '?lang=' . $rawLocale . '&saved=saved');
     }
 
     /**
@@ -133,18 +137,16 @@ final class ContentController
         array $submittedValues,
         string $toast = '',
     ): string {
-        $stored = $this->repository->findByPage($page->page);
         $defaultLocale = strtolower($this->locales->default()->code);
-        $isDefaultLocale = $locale === $defaultLocale;
 
         return $this->views->create($request)->render('admin/content/edit', [
             'activeRoute' => 'admin_content_index',
             'page' => $page,
             'locale' => $locale,
             'defaultLocale' => $defaultLocale,
-            'isDefaultLocale' => $isDefaultLocale,
-            'locales' => $this->locales->active(),
-            'stored' => $stored,
+            'isDefaultLocale' => $locale === $defaultLocale,
+            'locales' => $this->locales->all(),
+            'stored' => $this->repository->findByPage($page->page),
             'mapper' => $this->mapper,
             'errors' => $errors,
             'errorSection' => $errorSection,
@@ -158,10 +160,9 @@ final class ContentController
      */
     private function orderedPages(): array
     {
-        $all = $this->schemas->loadAll();
         $withUrl = [];
         $system = [];
-        foreach ($all as $page) {
+        foreach ($this->schemas->loadAll() as $page) {
             if ($page->url !== '') {
                 $withUrl[] = $page;
             } else {
@@ -181,7 +182,7 @@ final class ContentController
         return $this->schemas->loadPage($code);
     }
 
-    private function resolveLocale(string $raw): string
+    private function resolveQueryLocale(string $raw): string
     {
         $code = strtolower(trim($raw));
         if ($code !== '' && $this->locales->exists($code)) {

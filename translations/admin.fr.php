@@ -621,7 +621,7 @@ return [
     'admin.logos.error.logo_required' => 'Ajoutez une image de logo avant de publier.',
 
     'admin.content.title' => 'Textes et prix',
-    'admin.content.intro' => 'Modifiez les textes du site section par section. Une valeur identique au texte d’origine n’est pas enregistrée en base.',
+    'admin.content.intro' => 'Modifiez les titres, les paragraphes, les questions fréquentes et les prix, page par page.',
     'admin.content.back' => 'Retour : textes et prix',
     'admin.content.col.page' => 'Page',
     'admin.content.col.summary' => 'Contenu',
@@ -642,6 +642,11 @@ return [
     'admin.content.error.number' => '{label} : saisissez un nombre valide.',
     'admin.content.error.select' => '{label} : option invalide.',
     'admin.content.error.link_url' => '{label} : adresse de lien invalide.',
+    'admin.content.error.link_url_required' => '{label} : saisissez une adresse pour ce lien.',
     'admin.content.error.image_file' => '{label} : chemin d’image invalide.',
+    'admin.content.error.image_missing' => '{label} : le fichier image est introuvable sur le serveur.',
+    'admin.content.error.image_alt_required' => '{label} : le texte alternatif de l’image est obligatoire.',
+    'admin.content.error.missing_placeholder' => '{label} : conservez le repère obligatoire {placeholder}.',
+    'admin.content.error.nested_list' => '{label} : une liste ne peut pas contenir une autre liste.',
     'admin.content.error.list_max' => '{label} : {max} lignes maximum.',
 ];

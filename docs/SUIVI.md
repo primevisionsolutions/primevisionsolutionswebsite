@@ -33,7 +33,7 @@
 | 26 | Page Simulateur mobile | à faire | |  |
 | 27 | Page Configurateur de style | à faire | |  |
 | 28 | Référencement et redirections | à faire | |  |
-| 29 | Pages en attente de maquette | bloqué | | maquettes à créer, voir QUESTIONS.md, B2 |
+| 29 | Pages en attente de maquette | bloqué | | maquettes à créer, voir QUESTIONS.md, B2 ; schéma de /about nommé config/content/agence.php |
 | 30 | Tests et corrections | à faire | |  |
 | 31 | Reprise des données et mise en ligne | à faire | |  |
 | 32 | Chatbot IA, après la mise en ligne | plus tard | |  |

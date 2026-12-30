@@ -1,21 +1,63 @@
 <?php
 /**
- * Rend un champ individuel du schéma de contenu selon son FieldType.
+ * Rend un champ individuel du schéma de contenu selon son FieldType (dont les 8 sous-types en liste).
  */
 use App\Content\Enum\FieldType;
 
 $inputId = 'cf-' . $sectionCode . '-' . $fieldCode;
 $inputName = 'fields[' . $fieldCode . ']';
-$frenchPreview = is_string($frenchValue) ? $frenchValue : (is_array($frenchValue) && isset($frenchValue['label']) ? (string) $frenchValue['label'] : '');
+$isNonLabelledControl = in_array($field->type, [FieldType::List, FieldType::Richtext, FieldType::Image, FieldType::Link], true);
 $moveUp = html_entity_decode($v->t('admin.publish.blocks.move_up'), ENT_QUOTES, 'UTF-8');
 $moveDown = html_entity_decode($v->t('admin.publish.blocks.move_down'), ENT_QUOTES, 'UTF-8');
 $removeLabel = html_entity_decode($v->t('admin.publish.blocks.remove'), ENT_QUOTES, 'UTF-8');
+
+$formatFrench = static function (FieldType $type, mixed $val): string {
+    if ($val === null || $val === '' || $val === []) {
+        return '';
+    }
+    if ($type === FieldType::Link && is_array($val)) {
+        return trim((string) ($val['label'] ?? '')) . ' (' . trim((string) ($val['url'] ?? '')) . ')';
+    }
+    if ($type === FieldType::Image && is_array($val)) {
+        return trim((string) ($val['file'] ?? '')) . (trim((string) ($val['alt'] ?? '')) !== '' ? ' — ' . trim((string) ($val['alt'] ?? '')) : '');
+    }
+    if ($type === FieldType::List && is_array($val)) {
+        $parts = [];
+        foreach ($val as $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+            $rowBits = [];
+            foreach ($entry as $itemVal) {
+                if (is_array($itemVal) && isset($itemVal['label'])) {
+                    $rowBits[] = (string) $itemVal['label'] . ' (' . (string) ($itemVal['url'] ?? '') . ')';
+                } elseif (is_array($itemVal) && isset($itemVal['file'])) {
+                    $rowBits[] = (string) $itemVal['file'];
+                } elseif (is_scalar($itemVal) && trim((string) $itemVal) !== '') {
+                    $rowBits[] = trim((string) $itemVal);
+                }
+            }
+            if ($rowBits !== []) {
+                $parts[] = implode(' · ', $rowBits);
+            }
+        }
+
+        return implode(' | ', $parts);
+    }
+
+    return is_scalar($val) ? (string) $val : '';
+};
+$frenchPreview = empty($isDefaultLocale) ? $formatFrench($field->type, $frenchValue) : '';
 ?>
 <div class="admin-field">
   <div class="admin-section-head">
+    <?php if ($isNonLabelledControl): ?>
+    <span id="<?= $v->attr($inputId . '-label') ?>" class="admin-label"><?= $v->e($field->label) ?></span>
+    <?php else: ?>
     <label class="admin-label" for="<?= $v->attr($inputId) ?>"><?= $v->e($field->label) ?></label>
-    <?php if (!empty($hasStored)): ?>
-    <button type="submit" name="reset_field" value="<?= $v->attr($fieldCode) ?>" class="admin-link"><?= $v->t('admin.content.reset_field') ?></button>
+    <?php endif; ?>
+    <?php if (!empty($hasStored) && !empty($resetFormId)): ?>
+    <button type="submit" form="<?= $v->attr($resetFormId) ?>" class="admin-link"><?= $v->t('admin.content.reset_field') ?></button>
     <?php endif; ?>
   </div>
 
@@ -29,8 +71,9 @@ $removeLabel = html_entity_decode($v->t('admin.publish.blocks.remove'), ENT_QUOT
     <?= $v->partial('admin/publish/_simple_rich', [
         'id' => $inputId,
         'name' => $inputName,
-        'labelKey' => 'admin.content.field.richtext',
         'value' => (string) $value,
+        'hideLabel' => true,
+        'labelledBy' => $inputId . '-label',
     ]) ?>
 
   <?php elseif ($field->type === FieldType::Number): ?>
@@ -59,86 +102,44 @@ $removeLabel = html_entity_decode($v->t('admin.publish.blocks.remove'), ENT_QUOT
     </div>
 
   <?php elseif ($field->type === FieldType::Image): ?>
-    <?php
-    $imgVal = is_array($value) ? $value : ['file' => '', 'alt' => '', 'is_media' => false];
-    $imgFile = (string) ($imgVal['file'] ?? '');
-    $imgAlt = (string) ($imgVal['alt'] ?? '');
-    $imgIsMedia = !empty($imgVal['is_media']);
-    $imgSrc = $imgFile !== '' ? ($imgIsMedia ? '/media/' : '/assets/images/') . ltrim($imgFile, '/') : '';
-    ?>
-    <div
-      class="admin-media-picker"
-      data-content-image
-      data-endpoint="/admin/medias"
-      data-locale="<?= $v->attr($locale) ?>"
-      data-error-file="<?= $v->attr(html_entity_decode($v->t('admin.media.error.file'), ENT_QUOTES, 'UTF-8')) ?>"
-      data-error-alt="<?= $v->attr(html_entity_decode($v->t('admin.media.error.alt_required'), ENT_QUOTES, 'UTF-8')) ?>"
-      data-error-failed="<?= $v->attr(html_entity_decode($v->t('admin.media.error.upload_failed'), ENT_QUOTES, 'UTF-8')) ?>"
-    >
-      <template data-content-image-csrf><?= $v->csrf('admin_media_upload') ?></template>
-      <div class="admin-media-preview<?= $v->attr($imgSrc !== '' ? '' : ' is-hidden') ?>" data-ci-preview-wrap>
-        <img src="<?= $v->attr($imgSrc) ?>" alt="<?= $v->attr($imgAlt) ?>" data-ci-preview>
-      </div>
-      <div class="admin-field-grid">
-        <input id="<?= $v->attr($inputId) ?>" class="admin-input" type="text" name="<?= $v->attr($inputName . '[file]') ?>" value="<?= $v->attr($imgFile) ?>" placeholder="<?= $v->attr(html_entity_decode($v->t('admin.content.image.file'), ENT_QUOTES, 'UTF-8')) ?>" aria-label="<?= $v->attr($field->label . ' — ' . html_entity_decode($v->t('admin.content.image.file'), ENT_QUOTES, 'UTF-8')) ?>" data-ci-file-value>
-        <input id="<?= $v->attr($inputId . '-alt') ?>" class="admin-input" type="text" name="<?= $v->attr($inputName . '[alt]') ?>" value="<?= $v->attr($imgAlt) ?>" maxlength="255" placeholder="<?= $v->attr(html_entity_decode($v->t('admin.media.alt'), ENT_QUOTES, 'UTF-8')) ?>" aria-label="<?= $v->attr($field->label . ' — ' . html_entity_decode($v->t('admin.media.alt'), ENT_QUOTES, 'UTF-8')) ?>" data-ci-alt>
-      </div>
-      <input type="hidden" name="<?= $v->attr($inputName . '[is_media]') ?>" value="<?= $v->attr($imgIsMedia ? '1' : '0') ?>" data-ci-is-media>
-      <div class="admin-media-upload">
-        <input type="file" accept="image/jpeg,image/png,image/webp" class="admin-input" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.content.image.file_aria'), ENT_QUOTES, 'UTF-8')) ?>" data-ci-file-input>
-        <button type="button" class="admin-btn admin-btn--secondary" data-ci-upload data-label-idle="<?= $v->attr(html_entity_decode($v->t('admin.media.upload'), ENT_QUOTES, 'UTF-8')) ?>" data-label-busy="<?= $v->attr(html_entity_decode($v->t('admin.media.uploading'), ENT_QUOTES, 'UTF-8')) ?>"><?= $v->t('admin.media.upload') ?></button>
-      </div>
-      <p class="admin-field-error is-hidden" role="alert" data-ci-error></p>
-    </div>
+    <?= $v->partial('admin/content/_image_input', [
+        'inputId' => $inputId,
+        'inputName' => $inputName,
+        'label' => $field->label,
+        'locale' => $locale,
+        'value' => $value,
+    ]) ?>
 
   <?php elseif ($field->type === FieldType::List): ?>
     <?php $listItems = is_array($value) ? array_values($value) : []; ?>
-    <div class="admin-repeatable-list" data-content-list data-base-name="<?= $v->attr($inputName) ?>">
+    <div class="admin-repeatable-list" data-content-list data-base-name="<?= $v->attr($inputName) ?>" data-base-id="<?= $v->attr($inputId) ?>">
       <div class="admin-repeatable-list" data-cl-items>
         <?php foreach ($listItems as $idx => $entry): ?>
-        <?php $entryMap = is_array($entry) ? $entry : []; ?>
-        <div class="admin-block-card" data-cl-item>
-          <div class="admin-field-grid">
-            <?php foreach ($field->itemFields as $subCode => $subDef): ?>
-            <?php $subVal = is_scalar($entryMap[$subCode] ?? null) ? (string) $entryMap[$subCode] : ''; ?>
-            <div class="admin-field">
-              <label class="admin-label" for="<?= $v->attr($inputId . '-' . $idx . '-' . $subCode) ?>"><?= $v->e($subDef->label) ?></label>
-              <?php if ($subDef->type === FieldType::Textarea): ?>
-              <textarea id="<?= $v->attr($inputId . '-' . $idx . '-' . $subCode) ?>" class="admin-input" name="<?= $v->attr($inputName . '[' . $idx . '][' . $subCode . ']') ?>" rows="2" data-cl-sub="<?= $v->attr($subCode) ?>"<?php if ($subDef->max !== null): ?> maxlength="<?= $v->attr((string) $subDef->max) ?>"<?php endif; ?>><?= $v->e($subVal) ?></textarea>
-              <?php else: ?>
-              <input id="<?= $v->attr($inputId . '-' . $idx . '-' . $subCode) ?>" class="admin-input" type="text" name="<?= $v->attr($inputName . '[' . $idx . '][' . $subCode . ']') ?>" value="<?= $v->attr($subVal) ?>" data-cl-sub="<?= $v->attr($subCode) ?>"<?php if ($subDef->max !== null): ?> maxlength="<?= $v->attr((string) $subDef->max) ?>"<?php endif; ?>>
-              <?php endif; ?>
-            </div>
-            <?php endforeach; ?>
-          </div>
-          <div class="admin-block-actions">
-            <button type="button" class="admin-link" data-cl-action="up"><?= $v->e($moveUp) ?></button>
-            <button type="button" class="admin-link" data-cl-action="down"><?= $v->e($moveDown) ?></button>
-            <button type="button" class="admin-link admin-link--danger" data-cl-action="remove"><?= $v->e($removeLabel) ?></button>
-          </div>
-        </div>
+        <?= $v->partial('admin/content/_list_row', [
+            'inputId' => $inputId,
+            'inputName' => $inputName,
+            'idx' => (string) $idx,
+            'field' => $field,
+            'locale' => $locale,
+            'entry' => is_array($entry) ? $entry : [],
+            'moveUp' => $moveUp,
+            'moveDown' => $moveDown,
+            'removeLabel' => $removeLabel,
+        ]) ?>
         <?php endforeach; ?>
       </div>
       <template data-cl-template>
-        <div class="admin-block-card" data-cl-item>
-          <div class="admin-field-grid">
-            <?php foreach ($field->itemFields as $subCode => $subDef): ?>
-            <div class="admin-field">
-              <label class="admin-label"><?= $v->e($subDef->label) ?></label>
-              <?php if ($subDef->type === FieldType::Textarea): ?>
-              <textarea class="admin-input" rows="2" data-cl-sub="<?= $v->attr($subCode) ?>"<?php if ($subDef->max !== null): ?> maxlength="<?= $v->attr((string) $subDef->max) ?>"<?php endif; ?>></textarea>
-              <?php else: ?>
-              <input class="admin-input" type="text" value="" data-cl-sub="<?= $v->attr($subCode) ?>"<?php if ($subDef->max !== null): ?> maxlength="<?= $v->attr((string) $subDef->max) ?>"<?php endif; ?>>
-              <?php endif; ?>
-            </div>
-            <?php endforeach; ?>
-          </div>
-          <div class="admin-block-actions">
-            <button type="button" class="admin-link" data-cl-action="up"><?= $v->e($moveUp) ?></button>
-            <button type="button" class="admin-link" data-cl-action="down"><?= $v->e($moveDown) ?></button>
-            <button type="button" class="admin-link admin-link--danger" data-cl-action="remove"><?= $v->e($removeLabel) ?></button>
-          </div>
-        </div>
+        <?= $v->partial('admin/content/_list_row', [
+            'inputId' => $inputId,
+            'inputName' => $inputName,
+            'idx' => '__INDEX__',
+            'field' => $field,
+            'locale' => $locale,
+            'entry' => [],
+            'moveUp' => $moveUp,
+            'moveDown' => $moveDown,
+            'removeLabel' => $removeLabel,
+        ]) ?>
       </template>
       <div>
         <button type="button" class="admin-btn admin-btn--secondary" data-cl-add><?= $v->t('admin.publish.blocks.add_item') ?></button>

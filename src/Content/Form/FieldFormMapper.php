@@ -25,7 +25,7 @@ final class FieldFormMapper
 
         return match ($field->type) {
             FieldType::Text, FieldType::Textarea, FieldType::Richtext, FieldType::Select, FieldType::Number
-                => is_scalar($raw) ? trim((string) $raw) : '',
+                => is_scalar($raw) ? $this->cleanText((string) $raw) : '',
             FieldType::Flag => ($raw === '1' || $raw === 1 || $raw === true),
             FieldType::Link => $this->readLink($raw),
             FieldType::Image => $this->readImage($raw),
@@ -33,17 +33,19 @@ final class FieldFormMapper
         };
     }
 
-    public function valueForForm(FieldDefinition $field, mixed $stored, bool $isDefaultLocale): mixed
+    public function valueForForm(FieldDefinition $field, mixed $stored, bool $isDefaultLocale, mixed $frenchValue = null): mixed
     {
         if ($stored !== null) {
             return $stored;
+        }
+        if ($field->type === FieldType::Flag) {
+            return (bool) ($isDefaultLocale ? ($field->default ?? false) : ($frenchValue ?? $field->default ?? false));
         }
         if ($isDefaultLocale && $field->default !== null) {
             return $field->default;
         }
 
         return match ($field->type) {
-            FieldType::Flag => false,
             FieldType::Link => ['label' => '', 'url' => ''],
             FieldType::Image => ['file' => '', 'alt' => '', 'is_media' => false],
             FieldType::List => [],
@@ -61,7 +63,7 @@ final class FieldFormMapper
         }
 
         return [
-            'label' => is_string($raw['label'] ?? null) ? trim($raw['label']) : '',
+            'label' => is_string($raw['label'] ?? null) ? $this->cleanText($raw['label']) : '',
             'url' => is_string($raw['url'] ?? null) ? trim($raw['url']) : '',
         ];
     }
@@ -77,8 +79,13 @@ final class FieldFormMapper
 
         return [
             'file' => is_string($raw['file'] ?? null) ? ltrim(trim($raw['file']), '/') : '',
-            'alt' => is_string($raw['alt'] ?? null) ? trim($raw['alt']) : '',
+            'alt' => is_string($raw['alt'] ?? null) ? $this->cleanText($raw['alt']) : '',
             'is_media' => ($raw['is_media'] ?? '') === '1' || ($raw['is_media'] ?? false) === true,
         ];
+    }
+
+    private function cleanText(string $text): string
+    {
+        return trim(str_replace(["\r\n", "\r"], "\n", $text));
     }
 }

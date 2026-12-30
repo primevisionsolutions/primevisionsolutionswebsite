@@ -106,8 +106,24 @@ final class SchemaLoader implements ContentSchemaProviderInterface
                 $pageCode,
             ));
         }
+        $sections = $this->parseSections($filename, $pageCode, $raw['sections']);
+
+        return new PageDefinition(
+            page: $pageCode,
+            label: (string) ($raw['label'] ?? $pageCode),
+            url: (string) ($raw['url'] ?? '/'),
+            sections: $sections,
+        );
+    }
+
+    /**
+     * @param array<mixed, mixed> $rawSections
+     * @return array<string, SectionDefinition>
+     */
+    private function parseSections(string $filename, string $pageCode, array $rawSections): array
+    {
         $sections = [];
-        foreach ($raw['sections'] as $sectionCode => $sectionRaw) {
+        foreach ($rawSections as $sectionCode => $sectionRaw) {
             if (!is_string($sectionCode) || !is_array($sectionRaw) || !is_array($sectionRaw['fields'] ?? null)) {
                 throw new RuntimeException(sprintf('Section invalide dans %s : %s', $filename, (string) $sectionCode));
             }
@@ -123,12 +139,7 @@ final class SchemaLoader implements ContentSchemaProviderInterface
             );
         }
 
-        return new PageDefinition(
-            page: $pageCode,
-            label: (string) ($raw['label'] ?? $pageCode),
-            url: (string) ($raw['url'] ?? '/'),
-            sections: $sections,
-        );
+        return $sections;
     }
 
     private function parseField(string $filename, string $fullKey, mixed $raw): FieldDefinition

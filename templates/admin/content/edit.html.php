@@ -26,7 +26,7 @@ $isDefaultLocale = !empty($isDefaultLocale);
       class="admin-lang-tab<?= $v->attr($isActive ? ' is-active' : '') ?>"
       href="<?= $v->attr('/admin/textes/' . $page->page . '?lang=' . strtolower($loc->code)) ?>"
       <?php if ($isActive): ?>aria-current="page"<?php endif; ?>
-    ><?= $v->e($loc->name) ?></a>
+    ><?= $v->e($loc->label) ?></a>
     <?php endforeach; ?>
   </nav>
 
@@ -43,7 +43,10 @@ $isDefaultLocale = !empty($isDefaultLocale);
 
   <div class="admin-repeatable-list">
     <?php foreach ($page->sections as $section): ?>
-    <?php $isErrorSection = ($errorSection ?? '') === $section->code; ?>
+    <?php
+    $isErrorSection = ($errorSection ?? '') === $section->code;
+    $resetForms = [];
+    ?>
     <section class="admin-card">
       <div class="admin-section-head">
         <h2><?= $v->e($section->label) ?></h2>
@@ -61,7 +64,11 @@ $isDefaultLocale = !empty($isDefaultLocale);
           $frenchValue = array_key_exists($defaultLocale, $storedByLocale) ? $storedByLocale[$defaultLocale] : $field->default;
           $fieldValue = ($isErrorSection && array_key_exists($fieldCode, $submittedValues))
               ? $submittedValues[$fieldCode]
-              : $mapper->valueForForm($field, $storedValue, $isDefaultLocale);
+              : $mapper->valueForForm($field, $storedValue, $isDefaultLocale, $frenchValue);
+          $resetFormId = 'reset-' . $section->code . '-' . $fieldCode;
+          if ($hasStored) {
+              $resetForms[] = ['id' => $resetFormId, 'fieldCode' => $fieldCode];
+          }
           ?>
           <?= $v->partial('admin/content/_field', [
               'pageCode' => $page->page,
@@ -71,6 +78,7 @@ $isDefaultLocale = !empty($isDefaultLocale);
               'locale' => $locale,
               'isDefaultLocale' => $isDefaultLocale,
               'hasStored' => $hasStored,
+              'resetFormId' => $resetFormId,
               'value' => $fieldValue,
               'frenchValue' => $frenchValue,
           ]) ?>
@@ -80,6 +88,15 @@ $isDefaultLocale = !empty($isDefaultLocale);
           <button type="submit" class="admin-btn admin-btn--primary"><?= $v->t('admin.publish.save') ?></button>
         </div>
       </form>
+
+      <?php foreach ($resetForms as $rf): ?>
+      <form id="<?= $v->attr($rf['id']) ?>" method="post" action="<?= $v->attr('/admin/textes/' . $page->page) ?>" class="is-hidden">
+        <?= $v->csrf('admin_content_update') ?>
+        <input type="hidden" name="locale" value="<?= $v->attr($locale) ?>">
+        <input type="hidden" name="section" value="<?= $v->attr($section->code) ?>">
+        <input type="hidden" name="reset_field" value="<?= $v->attr($rf['fieldCode']) ?>">
+      </form>
+      <?php endforeach; ?>
     </section>
     <?php endforeach; ?>
   </div>

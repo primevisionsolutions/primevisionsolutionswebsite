@@ -6,9 +6,13 @@ $fieldId = (string) ($id ?? 'rich-field');
 $fieldName = (string) ($name ?? 'body_html');
 $labelKey = (string) ($labelKey ?? 'admin.articles.field.body');
 $value = (string) ($value ?? '');
+$hideLabel = !empty($hideLabel);
+$labelledBy = (string) ($labelledBy ?? ($fieldId . '-label'));
 ?>
 <div class="admin-field" data-simple-rich-editor>
+  <?php if (!$hideLabel): ?>
   <span id="<?= $v->attr($fieldId . '-label') ?>" class="admin-label"><?= $v->t($labelKey) ?></span>
+  <?php endif; ?>
   <div class="admin-rich-box">
     <div class="admin-rich-toolbar" role="toolbar" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.publish.blocks.toolbar_aria'), ENT_QUOTES, 'UTF-8')) ?>" data-rich-toolbar>
       <button type="button" data-rich-cmd="heading"><?= $v->t('admin.publish.blocks.tool_heading') ?></button>
@@ -21,7 +25,7 @@ $value = (string) ($value ?? '');
       contenteditable="true"
       role="textbox"
       aria-multiline="true"
-      aria-labelledby="<?= $v->attr($fieldId . '-label') ?>"
+      aria-labelledby="<?= $v->attr($labelledBy) ?>"
       data-simple-rich-zone
     ></div>
   </div>

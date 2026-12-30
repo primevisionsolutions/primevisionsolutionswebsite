@@ -14,6 +14,7 @@ use App\Content\Controller\Admin\ContentController;
 use App\Content\Repository\ContentValueRepository;
 use App\Content\Schema\SchemaLoader;
 use App\Content\Service\ContentReader;
+use App\Content\Service\ContentValueValidator;
 use App\Content\Service\ContentWriter;
 use App\Content\Service\TokenReplacer;
 use App\Content\View\ContentHelper;
@@ -29,6 +30,7 @@ use App\Core\View\ViewHelperInterface;
 use App\Localization\Contract\LocaleProviderInterface;
 use App\Media\Contract\MediaStorageInterface;
 use App\Settings\Contract\SettingsInterface;
+use App\Shared\Text\AdminTranslations;
 use App\Shared\Text\FrenchTypography;
 
 /**
@@ -100,10 +102,24 @@ final class ContentModule implements ModuleInterface
 
     private function registerWriter(Container $container): void
     {
+        $container->factory(ContentValueValidator::class, static function (Container $c): ContentValueValidator {
+            /** @var Config $config */
+            $config = $c->get(Config::class);
+            $publicDir = trim((string) ($config->array('paths')['public'] ?? 'public'), '/\\');
+            $root = dirname(__DIR__, 2) . '/' . $publicDir;
+
+            return new ContentValueValidator(
+                tokens: $c->get(TokenValidatorInterface::class),
+                sanitizer: $c->get(HtmlSanitizer::class),
+                translations: $c->get(AdminTranslations::class),
+                assetsImagesRoot: $root . '/assets/images',
+                mediaRoot: $root . '/media',
+            );
+        });
         $container->factory(ContentWriter::class, static fn (Container $c): ContentWriter => new ContentWriter(
             database: $c->get(Database::class), schemas: $c->get(SchemaLoader::class),
             repository: $c->get(ContentValueRepository::class), locales: $c->get(LocaleProviderInterface::class),
-            tokens: $c->get(TokenReplacer::class), sanitizer: $c->get(HtmlSanitizer::class),
+            validator: $c->get(ContentValueValidator::class),
             activity: $c->get(ActivityLoggerInterface::class), currentAccount: $c->get(CurrentAccountInterface::class),
         ));
     }

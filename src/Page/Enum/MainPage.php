@@ -44,7 +44,7 @@ enum MainPage: string
             self::Services => 'services',
             self::Pricing => 'tarifs',
             self::About => 'agence',
-            self::Audit => 'audit-gratuit',
+            self::Audit => 'audit',
             self::Contact => 'contact',
             self::Legal => 'mentions-legales',
             self::Privacy => 'confidentialite',
