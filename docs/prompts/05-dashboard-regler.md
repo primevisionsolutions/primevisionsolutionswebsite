@@ -4,11 +4,11 @@
 
 Rendre tout le site modifiable. C’est la demande principale du client pour le dashboard.
 
-**Bloquant :** B3, pour l’écran d’activation de la double authentification seulement.
-
 ## Maquette
 
 `reference/maquettes/01-dashboard/`, capture `ordinateur-coordonnees` et sections « Liens entre pages » et « Sécurité » de `structure.html`. Listes « Textes et prix », « Services et tarifs », « Langues » : constantes `D.txt`, `D.cat`, `D.lan`. Éditeur : proposition P1 de `QUESTIONS.md`.
+
+Page « Sécurité » : `reference/maquettes/01b-double-authentification/`, avec sa `FICHE.md` et ses captures. Elle remplace la section « Sécurité » de `01-dashboard`.
 
 ## Écran « Textes et prix »
 
@@ -30,7 +30,17 @@ Pour chaque formule : prix HT entier positif, délai, accroche, avantages, mise 
 - **Langues** : visible, dans Google. La langue par défaut ne peut pas être masquée. L’ajout d’une langue suit la norme ISO 639-1.
 - **Coordonnées** : champs de la maquette, clés de `SettingKey`. Adresses web en `https`.
 - **Liens entre pages** : quatre interrupteurs. Le bloc des logos reste masqué tant qu’aucun logo n’existe.
-- **Sécurité** : mot de passe actuel exigé, 12 caractères au moins, confirmation, autres sessions fermées. Désactiver la double authentification exige le mot de passe et un code.
+- **Sécurité** : mot de passe actuel exigé, 12 caractères au moins, confirmation, autres sessions fermées. Voir la section suivante pour la double authentification.
+
+## Double authentification, dans « Sécurité »
+
+- L’interrupteur ouvre un panneau. Il ne change d’état qu’après l’enregistrement par le serveur. Un second appui ferme le panneau.
+- **Activation** : clé et QR code créés sur le serveur, jamais envoyés à un service externe. La clé en attente reste dans la session et n’est enregistrée, chiffrée, qu’après un code correct. Ce premier code compte comme déjà utilisé. Émetteur : « Prime Vision Solutions », compte : l’adresse e-mail.
+- « Ouvrir l’application sur ce téléphone » est un lien `otpauth://` vers la même clé, visible sous 861 px de large.
+- **Désactivation** : mot de passe actuel et code. Un seul message d’erreur : « Mot de passe ou code incorrect. »
+- **Réinitialisation** : bloc « Téléphone perdu dans l’équipe », pour le rôle administrateur seulement, affichage et route. Il liste les autres comptes, jamais le sien. Le mot de passe de l’administrateur est exigé. La clé du collègue est effacée.
+- Ces trois actions sont journalisées, sans clé, mot de passe ni code. Leurs échecs comptent dans `LoginLimiter`.
+- Pages concernées : réponse avec `Cache-Control: no-store`, car elles montrent la clé.
 
 ## Fichiers, dans l’ordre
 
@@ -42,7 +52,7 @@ Pour chaque formule : prix HT entier positif, délai, accroche, avantages, mise 
 6. `src/Catalog/Dto/PlanInput.php`, `Form/PlanForm.php`, `Service/CatalogManager.php`, `Controller/Admin/CatalogController.php`, `templates/admin/catalog/`
 7. `src/Localization/Form/LocaleForm.php`, `Service/LocaleManager.php`, `Controller/Admin/LocaleController.php`, `templates/admin/locale/`
 8. `src/Settings/Form/ContactDetailsForm.php`, `Controller/Admin/ContactDetailsController.php`, `LinksController.php`, `templates/admin/settings/`
-9. `src/Account/Dto/PasswordChange.php`, `Form/PasswordChangeForm.php`, `Service/PasswordChanger.php`, `Service/TwoFactorManager.php`, `Controller/Admin/SecurityController.php`, `templates/admin/security/`
+9. `src/Account/Dto/PasswordChange.php`, `Form/PasswordChangeForm.php`, `Service/PasswordChanger.php`, `Service/TwoFactorManager.php`, `Controller/Admin/SecurityController.php`, `templates/admin/security/`, `public/assets/js/admin/two-factor.js` (panneaux, copie de la clé)
 10. `config/content/commun.php`, `formulaires.php` : textes de l’en-tête, du pied de page et de `05-REGLES-METIER.md`.
 
 ## Adresses

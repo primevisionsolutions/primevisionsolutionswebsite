@@ -13,7 +13,6 @@
 | `/{slug}` | Pages ajoutées par le dashboard | `pages/page.php`, `content/pages/` |
 | 404 et 500 | Orienter le visiteur | `pages/404.php` |
 | Cookies | Information, `pv_consent` pendant 180 jours | `templates/cookies.php` |
-| Code à six chiffres | Connexion et activation dans le dashboard | `public/admin/login.php`, `security.php` |
 
 En attendant :
 

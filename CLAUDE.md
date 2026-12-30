@@ -91,6 +91,10 @@ Refonte complète, technique et graphique, du site de l'entreprise.
   même canevas.
 - Dashboard du site (`/admin/`) : maquette validée le 2026-12-29, dans le même
   canevas. Cinq modèles d'écran pour les rubriques du dashboard actuel ; aucune image.
+- Double authentification du dashboard (code à six chiffres, activation, désactivation,
+  réinitialisation d’un collègue) : maquette validée le 2026-12-29, dans le même canevas, page
+  « Dashboard ». Le code est demandé sur un second écran ; l’ancien champ de la page de connexion
+  est retiré.
 - Les douze étapes de maquette sont terminées (2026-12-29).
 - Plan technique et prompts rédigés le 2026-12-29, à la demande de l'utilisateur, dans
   `docs/` et `AGENTS.md`. PHP natif sans
@@ -103,4 +107,4 @@ Refonte complète, technique et graphique, du site de l'entreprise.
 - Polices : l'utilisateur autorise l'agent à télécharger Outfit, Manrope, Playfair Display,
   Space Grotesk et Nunito (2026-12-29). Base : SQL compatible MySQL 8 et MariaDB.
 - `reference/` : maquettes exportées et ancien code, lecture seule, hors Git.
-- Développement PHP : pas commencé.
+- Développement PHP : commencé le 2026-12-29 par un autre agent, avancement dans `docs/SUIVI.md`.

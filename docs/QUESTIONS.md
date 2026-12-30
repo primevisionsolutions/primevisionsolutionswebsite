@@ -9,7 +9,7 @@ Le client répond dans la colonne « Réponse ».
 |---|---|---|---|
 | B1 | **Polices.** Outfit, Manrope, Playfair Display, Space Grotesk et Nunito manquent dans le projet et doivent être hébergées par le site | 02, 27 | **Accordé le 2026-12-29** : l’agent les télécharge depuis Google Fonts, selon les prompts 02 et 27 |
 | B2 | **Pages sans maquette** : `/about`, `/equipe/{slug}`, `/demo-ia`, `/mentions-legales`, `/confidentialite`, page 404, `/newsletter`, pages ajoutées `/{slug}`, bandeau des cookies | 29 | |
-| B3 | **Écran du code à six chiffres** et activation de la double authentification : absents de la maquette du dashboard | 02 et 05, pour ces écrans seulement | |
+| B3 | **Écran du code à six chiffres** et activation de la double authentification : absents de la maquette du dashboard | 02 et 05, pour ces écrans seulement | **Résolu le 2026-12-29** : maquette validée, `reference/maquettes/01b-double-authentification/`. Saisie du code au prompt 02, activation, désactivation et réinitialisation au prompt 05 |
 | B4 | **Quatre articles** existent dans le code actuel mais pas dans la maquette du blog : `combien-coute-chatbot-ia-pme`, `flutter-ou-react-native-application-mobile`, `site-vitrine-ou-site-ecommerce`, `wordpress-ou-site-sur-mesure-pme`. Les réécrire, ou les rediriger vers un article proche ? | 31 | |
 | B5 | **PHP 8.5** est-il disponible sur l’offre IONOS utilisée ? À vérifier dans l’espace client | 31 | |
 | B6 | **Informations légales** : forme juridique, capital, RCS, responsable de publication | 29 | |
@@ -42,8 +42,13 @@ Le client répond dans la colonne « Réponse ».
 | C6 | Photo d’équipe et logos de clients |
 | C7 | Espace vide sur une vue de la page application, bouton de l’en-tête coupé sur petite tablette, formulation des modifications incluses sur `/services` |
 | C8 | `APP_ENV=production` doit être défini sur le serveur, car `.env` contient `APP_ENV=local` |
-| C9 | Valeur de `memory_limit` chez IONOS, pour le traitement des grandes images |
+| C9 | Valeur de `memory_limit` chez IONOS, pour le traitement des grandes images. Viser 256 Mo : à 128 Mo, une photo de téléphone de 12 millions de pixels prise en portrait est refusée |
+| C10 | Créer au moins deux comptes administrateur : si le seul administrateur perd son téléphone, personne ne peut réinitialiser sa double authentification |
 
 ## Questions posées par l’agent
 
-Aucune pour l’instant.
+| Date | N° | Question | Décision |
+|---|---|---|---|
+| 2026-12-30 | Q1 | Turnstile sans clé secrète (`TurnstileVerifier` acceptait hors `production` sans journaliser ; `SharedModule` mettait `local` par défaut) | **A** : sans clé secrète, accepter uniquement si `APP_ENV === 'local'` avec avertissement dans `Logger` ; refuser et journaliser une erreur ailleurs. Défaut dans `SharedModule` : `production`. Remplace la règle du prompt 00. |
+| 2026-12-30 | Q2 | Adaptations noyau pour 2FA et limitation (`RouteCollector`, `RateLimiter`, `ClientKey`, `LoginLimiter`) | **A modifiée** : 1) ajouter uniquement `/admin/connexion/code` à `PUBLIC_ADMIN_PATHS` ; annulation par POST sur `/admin/connexion/code` (second formulaire CSRF) ; `/admin/deconnexion` en POST rôle `Editor`. 2) `RateLimiter` garde `consume()` intact et ajoute `release()` et `clear()`. 3) `LoginLimiter` appelle `consume()` avant vérification (Turnstile vérifié avant `consume()`), `release()` après mot de passe valide si 2FA requise, `clear()` à la connexion complète ; `ClientKey::fromAccount()` normalise l’e-mail. |
+| 2026-12-30 | Q3 | Route `/admin` avant le prompt 03 et liaison d’`ActivityLogger` au compte courant | **A précisée** : 1) créer dès maintenant `src/Dashboard/Controller/Admin/HomeController.php` et `templates/admin/home.html.php` (coque + titre « Tableau de bord », rôle `Editor`), complétés au prompt 03. 2) créer `src/Account/Contract/CurrentAccountInterface.php` (`id(): ?int`), implémentée par `CurrentAccount`, injectée dans `ActivityLogger` ; aucune donnée personnelle dans `target`/`context`. |
