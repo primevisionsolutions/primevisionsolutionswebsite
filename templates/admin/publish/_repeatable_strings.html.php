@@ -6,7 +6,7 @@ $listId = (string) ($listId ?? 'repeatable-list');
 $templateId = $listId . '-tpl';
 $fieldName = (string) ($name ?? 'items[]');
 $items = is_array($items ?? null) ? $items : [];
-$labelKey = (string) ($labelKey ?? 'admin.projects.field.results');
+$labelKey = (string) $labelKey;
 $itemAria = html_entity_decode($v->t($labelKey), ENT_QUOTES, 'UTF-8');
 ?>
 <div class="admin-field">
