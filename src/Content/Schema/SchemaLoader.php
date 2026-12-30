@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Content\Schema;
 
+use App\Content\Contract\ContentSchemaProviderInterface;
 use App\Content\Enum\FieldType;
 use RuntimeException;
 
 /**
  * Charge et valide les fichiers config/content/*.php, chacun lu une seule fois par requête.
  */
-final class SchemaLoader
+final class SchemaLoader implements ContentSchemaProviderInterface
 {
     /** @var array<string, PageDefinition> */
     private array $pages = [];
@@ -20,6 +21,15 @@ final class SchemaLoader
     public function __construct(
         private readonly string $schemaDir,
     ) {
+    }
+
+    public function hasPage(string $page): bool
+    {
+        if (preg_match('/^[a-z0-9-]+$/', $page) !== 1) {
+            return false;
+        }
+
+        return is_file(rtrim($this->schemaDir, '/\\') . '/' . $page . '.php');
     }
 
     public function loadPage(string $page): PageDefinition

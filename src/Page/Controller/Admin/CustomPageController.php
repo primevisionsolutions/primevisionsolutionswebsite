@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Page\Controller\Admin;
 
 use App\Account\Contract\CurrentAccountInterface;
+use App\Content\Contract\ContentSchemaProviderInterface;
 use App\Core\Http\HttpException;
 use App\Core\Http\RedirectResponse;
 use App\Core\Http\Request;
@@ -36,6 +37,7 @@ final class CustomPageController
         private readonly CustomPageManager $manager,
         private readonly CustomPageViewBuilder $viewBuilder,
         private readonly ReservedPageSlugs $reservedSlugs,
+        private readonly ContentSchemaProviderInterface $contentSchemas,
         private readonly CurrentAccountInterface $currentAccount,
         private readonly RequestInput $requestInput,
         private readonly AdminTranslations $translations,
@@ -53,25 +55,14 @@ final class CustomPageController
         $page = min($totalPages, max(1, $this->requestInput->queryInt($request, 'page', 1)));
 
         $html = $this->views->create($request)->render('admin/publish/list', [
-            'title' => $this->translations->get('admin.pages.title'),
-            'introKey' => 'admin.pages.intro',
-            'activeRoute' => 'admin_pages_index',
-            'newUrl' => '/admin/pages/nouveau',
-            'newLabelKey' => 'admin.pages.new_button',
-            'emptyLabelKey' => 'admin.pages.empty',
-            'hasFilters' => ($status !== '' || $search !== ''),
-            'statusFilter' => $status,
-            'categoryLabelKey' => 'admin.pages.col.address',
-            'col3LabelKey' => 'admin.pages.col.type',
-            'search' => $search,
-            'rows' => array_slice($filtered, ($page - 1) * self::PER_PAGE, self::PER_PAGE),
-            'total' => $total,
-            'page' => $page,
-            'totalPages' => $totalPages,
-            'baseUrl' => '/admin/pages',
-            'toast' => $this->requestInput->queryString($request, 'saved') === 'deleted'
-                ? $this->translations->get('admin.pages.toast.deleted')
-                : '',
+            'title' => $this->translations->get('admin.pages.title'), 'introKey' => 'admin.pages.intro',
+            'activeRoute' => 'admin_pages_index', 'newUrl' => '/admin/pages/nouveau',
+            'newLabelKey' => 'admin.pages.new_button', 'emptyLabelKey' => 'admin.pages.empty',
+            'hasFilters' => ($status !== '' || $search !== ''), 'statusFilter' => $status,
+            'categoryLabelKey' => 'admin.pages.col.address', 'col3LabelKey' => 'admin.pages.col.type',
+            'search' => $search, 'rows' => array_slice($filtered, ($page - 1) * self::PER_PAGE, self::PER_PAGE),
+            'total' => $total, 'page' => $page, 'totalPages' => $totalPages, 'baseUrl' => '/admin/pages',
+            'toast' => $this->requestInput->queryString($request, 'saved') === 'deleted' ? $this->translations->get('admin.pages.toast.deleted') : '',
         ]);
 
         return Response::html($html);
@@ -154,14 +145,16 @@ final class CustomPageController
     private function buildAllRows(): array
     {
         $rows = [];
-        $hasContentRoute = $this->reservedSlugs->hasRoute('admin_content_index');
+        $hasContentRoute = $this->reservedSlugs->hasRoute('admin_content_edit');
         $mainType = $this->translations->get('admin.pages.type.main');
         foreach (MainPage::cases() as $main) {
+            $pageCode = $main->contentPageCode();
+            $editUrl = ($hasContentRoute && $this->contentSchemas->hasPage($pageCode)) ? '/admin/textes/' . $pageCode : null;
             $rows[] = [
                 'id' => null, 'title' => $main->title(), 'slugPath' => $main->path(),
                 'subtitle' => $main->path(), 'dateLabel' => $mainType,
                 'statusKey' => 'published', 'statusLabelKey' => 'admin.publish.status.published',
-                'statusTone' => 'active', 'editUrl' => $hasContentRoute ? '/admin/contenus' : null,
+                'statusTone' => 'active', 'editUrl' => $editUrl,
                 'editAriaLabel' => $this->translations->get('admin.publish.edit') . ' ' . $main->title(),
             ];
         }

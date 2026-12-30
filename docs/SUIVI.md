@@ -9,7 +9,7 @@
 | 02 | Dashboard : connexion, comptes et navigation | validé | `e3eeace` |  |
 | 03 | Dashboard : accueil, demandes, candidatures, newsletter | validé | `9949b30` |  |
 | 04 | Dashboard : articles, réalisations, pages, offres, équipe, logos | validé | `137b0cc` |  |
-| 05 | Dashboard : textes et prix, services, langues, coordonnées, sécurité | à faire | |  |
+| 05 | Dashboard : textes et prix, services, langues, coordonnées, sécurité | en cours | | Textes du site faits, en attente de relecture avant services/langues/réglages/sécurité |
 | 06 | Page d’accueil | à faire | |  |
 | 07 | Page Services | à faire | |  |
 | 08 | Service : création de site web | à faire | |  |
