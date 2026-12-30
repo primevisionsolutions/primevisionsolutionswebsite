@@ -6,7 +6,7 @@ $isFrench = ($locale ?? 'fr') === 'fr';
 ?>
 <div class="admin-field">
   <label class="admin-label" for="job-title"><?= $v->t('admin.jobs.field.title') ?></label>
-  <input id="job-title" class="admin-input" type="text" name="title" value="<?= $v->attr($input->title) ?>" required maxlength="255" data-google-fallback="title">
+  <input id="job-title" class="admin-input" type="text" name="title" value="<?= $v->attr($input->title) ?>" required maxlength="190" data-google-fallback="title">
 </div>
 
 <div class="admin-field-grid">

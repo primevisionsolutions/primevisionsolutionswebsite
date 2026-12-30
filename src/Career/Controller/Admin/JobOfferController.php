@@ -201,11 +201,15 @@ final class JobOfferController
             $status = JobOfferStatus::tryFrom((string) $item['status']) ?? JobOfferStatus::Draft;
             $publishedAt = $item['published_at'] !== null ? (string) $item['published_at'] : null;
             $title = (string) ($item['title'] ?? $item['slug']);
+            $contractParts = array_filter([
+                trim((string) ($item['contract_type'] ?? '')),
+                trim((string) ($item['work_hours'] ?? '')),
+            ], static fn (string $v): bool => $v !== '');
             $rows[] = [
                 'id' => (int) $item['id'], 'title' => $title,
                 'slugPath' => '/carrieres/' . (string) $item['slug'],
                 'subtitle' => (string) ($item['department'] ?? ''),
-                'dateLabel' => (string) ($item['contract_type'] ?? ''),
+                'dateLabel' => implode(', ', $contractParts),
                 'statusLabelKey' => $status->labelKey($publishedAt),
                 'statusTone' => $status->badgeTone($publishedAt),
                 'editUrl' => '/admin/offres/' . (int) $item['id'],

@@ -236,7 +236,7 @@ final class ProjectManager
             return $wasOnlineBefore ? 'offline' : 'saved';
         }
         if ($input->action === 'publish') {
-            return $wasOnlineBefore ? 'saved' : ($isOnlineNow ? 'online' : 'scheduled');
+            return !$isOnlineNow ? 'scheduled' : ($wasOnlineBefore ? 'saved' : 'online');
         }
 
         return 'saved';

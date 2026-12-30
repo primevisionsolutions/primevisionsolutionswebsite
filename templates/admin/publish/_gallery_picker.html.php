@@ -57,7 +57,7 @@ $removeLabel = html_entity_decode($v->t('admin.publish.blocks.remove'), ENT_QUOT
     <input id="gallery-new-alt" class="admin-input" type="text" maxlength="255" data-gallery-new-alt>
   </div>
   <div class="admin-media-upload">
-    <input type="file" accept="image/jpeg,image/png,image/webp" class="admin-input" data-gallery-file>
+    <input type="file" accept="image/jpeg,image/png,image/webp" class="admin-input" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.projects.gallery.file_aria'), ENT_QUOTES, 'UTF-8')) ?>" data-gallery-file>
     <button
       type="button"
       class="admin-btn admin-btn--secondary"

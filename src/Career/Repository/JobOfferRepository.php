@@ -54,7 +54,8 @@ final class JobOfferRepository
             'SELECT o.id, o.slug, o.reference, o.status, o.published_at, o.is_featured,
                     COALESCE(NULLIF(t.title, \'\'), o.slug) AS title,
                     COALESCE(t.department, \'\') AS department,
-                    COALESCE(t.contract_type, \'\') AS contract_type
+                    COALESCE(t.contract_type, \'\') AS contract_type,
+                    COALESCE(t.work_hours, \'\') AS work_hours
              FROM job_offer o
              LEFT JOIN job_offer_translation t ON t.job_offer_id = o.id AND t.locale = \'fr\'
              %s

@@ -158,11 +158,11 @@ final class ArticleManager
             return $wasOnlineBefore ? 'offline' : 'saved';
         }
         if ($input->action === 'publish') {
-            if ($wasOnlineBefore) {
-                return 'saved';
+            if (!$isOnlineNow) {
+                return 'scheduled';
             }
 
-            return $isOnlineNow ? 'online' : 'scheduled';
+            return $wasOnlineBefore ? 'saved' : 'online';
         }
 
         return 'saved';

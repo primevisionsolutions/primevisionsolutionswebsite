@@ -186,7 +186,11 @@ final class JobOfferManager
             return $wasOnlineBefore ? 'offline' : 'saved';
         }
         if ($input->action === 'publish') {
-            return $wasOnlineBefore ? 'saved' : ($isOnlineNow ? 'online' : 'scheduled');
+            if (!$isOnlineNow) {
+                return 'scheduled';
+            }
+
+            return $wasOnlineBefore ? 'saved' : 'online';
         }
 
         return 'saved';

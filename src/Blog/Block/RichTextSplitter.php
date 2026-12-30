@@ -26,7 +26,7 @@ final class RichTextSplitter
      */
     public function split(string $rawHtml): array
     {
-        $clean = $this->sanitizer->sanitize($rawHtml);
+        $clean = $this->sanitizer->sanitize($this->normalizeUnhandledBlocks($rawHtml));
         if (trim($clean) === '') {
             return [];
         }
@@ -140,6 +140,15 @@ final class RichTextSplitter
                 $blocks[] = new ParagraphBlock(implode(' ', $cells));
             }
         }
+    }
+
+    private function normalizeUnhandledBlocks(string $rawHtml): string
+    {
+        $tags = 'h1|h4|h5|h6|pre|dt|dd|dl|section|article|header|footer|aside|main|nav|figure|figcaption|address|details|summary';
+        $normalized = (string) preg_replace('#<\s*(?:' . $tags . ')\b[^>]*>#i', '<p>', $rawHtml);
+        $normalized = (string) preg_replace('#</\s*(?:' . $tags . ')\s*>#i', '</p>', $normalized);
+
+        return (string) preg_replace('#<\s*hr\b[^>]*/?\s*>#i', '</p><p>', $normalized);
     }
 
     private function containsBlockElement(Element $element): bool

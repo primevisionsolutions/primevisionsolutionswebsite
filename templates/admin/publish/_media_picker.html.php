@@ -36,7 +36,7 @@ $hasCover = !empty($coverMediaId) && !empty($coverUrl);
 
   <?php if ($isFrench): ?>
   <div class="admin-media-upload">
-    <input type="file" accept="image/jpeg,image/png,image/webp" class="admin-input" data-media-file>
+    <input type="file" accept="image/jpeg,image/png,image/webp" class="admin-input" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.media.file_aria'), ENT_QUOTES, 'UTF-8')) ?>" data-media-file>
     <button
       type="button"
       class="admin-btn admin-btn--secondary"

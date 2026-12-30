@@ -13,7 +13,7 @@ use App\Shared\Text\AdminTranslations;
  */
 final class JobOfferValidator
 {
-    public const int MAX_TITLE = 255;
+    public const int MAX_TITLE = 190;
     public const int MAX_SEO_TITLE = 255;
     public const int MAX_SUMMARY = 200;
     public const int MAX_DEPARTMENT = 90;
