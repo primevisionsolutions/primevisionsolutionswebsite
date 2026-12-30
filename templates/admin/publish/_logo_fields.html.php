@@ -25,4 +25,9 @@
     'coverMediaId' => $input->logoMediaId,
     'coverUrl' => $logoUrl ?? '',
     'coverAlt' => $input->name,
+    'labelKey' => 'admin.logos.field.logo',
+    'fileAriaKey' => 'admin.logos.field.logo_aria',
+    'showAltField' => false,
+    'altSourceSelector' => '#logo-name',
+    'errorAltKey' => 'admin.logos.error.name_required',
 ]) ?>

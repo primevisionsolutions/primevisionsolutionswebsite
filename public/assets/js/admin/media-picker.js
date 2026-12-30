@@ -12,6 +12,8 @@ export function initMediaPickers() {
     const uploadBtn = picker.querySelector('[data-media-upload]');
     const removeBtn = picker.querySelector('[data-media-remove]');
     const altInput = picker.querySelector('[data-media-alt]');
+    const altSourceSelector = picker.dataset.altSource || '';
+    const altSource = altSourceSelector ? document.querySelector(altSourceSelector) : null;
     const idInput = picker.querySelector('[data-media-id]');
     const previewWrap = picker.querySelector('[data-media-preview-wrap]');
     const previewImg = picker.querySelector('[data-media-preview]');
@@ -40,7 +42,8 @@ export function initMediaPickers() {
           showError(errFile);
           return;
         }
-        const alt = altInput ? altInput.value.trim() : '';
+        const activeAltInput = altSource || altInput;
+        const alt = activeAltInput ? activeAltInput.value.trim() : '';
         if (!alt) {
           showError(errAlt);
           return;

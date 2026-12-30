@@ -38,4 +38,6 @@ $slugDisplay = $input->slug !== '' ? '/equipe/' . $input->slug : '';
     'coverMediaId' => $input->photoMediaId,
     'coverUrl' => $photoUrl ?? '',
     'coverAlt' => $input->photoAlt,
+    'labelKey' => 'admin.team.field.photo',
+    'fileAriaKey' => 'admin.team.field.photo_aria',
 ]) ?>
