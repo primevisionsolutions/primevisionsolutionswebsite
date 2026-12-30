@@ -1,19 +1,24 @@
 <?php
 /**
  * Barre de pagination sobre (affichée uniquement si totalPages > 1).
- * Variables : page, totalPages, baseUrl, statusFilter, search, ariaLabel.
+ * Variables : page, totalPages, baseUrl, statusFilter, search, extraParams, ariaLabel.
  */
 $currentPage = (int) ($page ?? 1);
 $pages = (int) ($totalPages ?? 1);
 if ($pages <= 1) {
     return;
 }
-$buildUrl = static function (int $targetPage) use ($baseUrl, $statusFilter, $search): string {
-    $params = array_filter([
-        'status' => (string) ($statusFilter ?? ''),
-        'q' => (string) ($search ?? ''),
-        'page' => $targetPage > 1 ? (string) $targetPage : '',
-    ], static fn (string $v): bool => $v !== '');
+$extraParams = is_array($extraParams ?? null) ? $extraParams : [];
+$buildUrl = static function (int $targetPage) use ($baseUrl, $statusFilter, $search, $extraParams): string {
+    $params = array_merge(
+        $extraParams,
+        [
+            'status' => (string) ($statusFilter ?? ''),
+            'q' => (string) ($search ?? ''),
+            'page' => $targetPage > 1 ? (string) $targetPage : '',
+        ],
+    );
+    $params = array_filter($params, static fn (string $v): bool => $v !== '');
 
     return (string) $baseUrl . ($params !== [] ? '?' . http_build_query($params) : '');
 };

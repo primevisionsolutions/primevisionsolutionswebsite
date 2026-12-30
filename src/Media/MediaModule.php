@@ -8,7 +8,9 @@ use App\Core\Config\Config;
 use App\Core\Container;
 use App\Core\ModuleInterface;
 use App\Core\Routing\RouteCollector;
+use App\Core\Security\AccountRole;
 use App\Media\Contract\MediaStorageInterface;
+use App\Media\Controller\Admin\MediaController;
 use App\Media\Repository\MediaRepository;
 use App\Media\Service\ImageInspector;
 use App\Media\Service\ImageProcessor;
@@ -43,5 +45,6 @@ final class MediaModule implements ModuleInterface
 
     public function routes(RouteCollector $routes): void
     {
+        $routes->add('admin_media_upload', ['POST'], '/admin/medias', [MediaController::class, 'upload'], AccountRole::Editor);
     }
 }

@@ -104,6 +104,14 @@ final class MediaRepository
         return $row !== null ? (string) $row['alt'] : null;
     }
 
+    public function deleteTranslation(int $mediaId, string $locale): void
+    {
+        $this->database->execute(
+            'DELETE FROM media_translation WHERE media_id = :media_id AND locale = :locale',
+            ['media_id' => $mediaId, 'locale' => strtolower(trim($locale))],
+        );
+    }
+
     public function delete(int $id): void
     {
         $this->database->execute('DELETE FROM media_translation WHERE media_id = :media_id', ['media_id' => $id]);

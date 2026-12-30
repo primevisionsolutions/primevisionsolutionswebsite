@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Dashboard\Service;
 
+use App\Blog\Contract\ArticleStatsInterface;
 use App\Career\Contract\ApplicationStatsInterface;
+use App\Career\Contract\JobOfferStatsInterface;
 use App\Dashboard\Dto\OverviewSnapshot;
 use App\Dashboard\Dto\PendingItem;
 use App\Dashboard\Dto\StatusBreakdown;
@@ -12,6 +14,7 @@ use App\Dashboard\Dto\WeeklyBucket;
 use App\Lead\Contract\LeadStatsInterface;
 use App\Lead\Enum\LeadStatus;
 use App\Newsletter\Contract\SubscriberStatsInterface;
+use App\Portfolio\Contract\ProjectStatsInterface;
 use App\Shared\Text\AdminTranslations;
 
 /**
@@ -26,6 +29,9 @@ final class ActivityOverview
         private readonly LeadStatsInterface $leadStats,
         private readonly ApplicationStatsInterface $applicationStats,
         private readonly SubscriberStatsInterface $subscriberStats,
+        private readonly ArticleStatsInterface $articleStats,
+        private readonly ProjectStatsInterface $projectStats,
+        private readonly JobOfferStatsInterface $jobOfferStats,
         private readonly AdminTranslations $translations,
     ) {
     }
@@ -200,9 +206,9 @@ final class ActivityOverview
     private function buildOnlineCounts(): array
     {
         return [
-            ['labelKey' => 'admin.home.online.articles', 'count' => 0, 'routeName' => 'admin_articles_index'],
-            ['labelKey' => 'admin.home.online.projects', 'count' => 0, 'routeName' => 'admin_projects_index'],
-            ['labelKey' => 'admin.home.online.jobs', 'count' => 0, 'routeName' => 'admin_jobs_index'],
+            ['labelKey' => 'admin.home.online.articles', 'count' => $this->articleStats->countPublished(), 'routeName' => 'admin_articles_index'],
+            ['labelKey' => 'admin.home.online.projects', 'count' => $this->projectStats->countPublished(), 'routeName' => 'admin_projects_index'],
+            ['labelKey' => 'admin.home.online.jobs', 'count' => $this->jobOfferStats->countPublished(), 'routeName' => 'admin_jobs_index'],
             ['labelKey' => 'admin.home.online.newsletter', 'count' => $this->subscriberStats->countConfirmed(), 'routeName' => 'admin_newsletter_index'],
         ];
     }
