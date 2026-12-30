@@ -62,6 +62,8 @@ $isFrench = ($locale ?? 'fr') === 'fr';
           'deleteCsrfName' => $deleteCsrfName ?? 'admin_articles_delete',
           'locale' => $locale ?? 'fr',
           'isPublished' => $isPublished ?? false,
+          'isUnpublishable' => !empty($isUnpublishable) || !empty($isPublished),
+          'canClose' => !empty($canClose),
           'statusLabelKey' => $statusLabelKey ?? 'admin.publish.status.draft',
           'statusTone' => $statusTone ?? 'warning',
           'publishedAtInput' => $input->publishedAtInput,

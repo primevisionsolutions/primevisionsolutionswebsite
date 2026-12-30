@@ -75,9 +75,15 @@ $isIndexableOn = !empty($isIndexable);
   </div>
   <?php endif; ?>
 
-  <?php if (($isFrench && !empty($isPublished)) || !empty($canDelete)): ?>
+  <?php $showUnpublish = !empty($isUnpublishable) || !empty($isPublished); ?>
+  <?php if (($isFrench && ($showUnpublish || !empty($canClose))) || !empty($canDelete)): ?>
   <div class="admin-card-links">
-    <?php if ($isFrench && !empty($isPublished)): ?>
+    <?php if ($isFrench && !empty($canClose)): ?>
+    <button type="submit" form="<?= $v->attr($targetForm) ?>" name="action" value="close" class="admin-link">
+      <?= $v->t('admin.jobs.close') ?>
+    </button>
+    <?php endif; ?>
+    <?php if ($isFrench && $showUnpublish): ?>
     <button type="submit" form="<?= $v->attr($targetForm) ?>" name="action" value="unpublish" class="admin-link">
       <?= $v->t('admin.publish.unpublish') ?>
     </button>

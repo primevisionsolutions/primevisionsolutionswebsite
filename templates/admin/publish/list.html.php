@@ -37,6 +37,9 @@ $countText = $totalCount === 0
         <option value="published"<?php if (($statusFilter ?? '') === 'published'): ?> selected<?php endif; ?>><?= $v->t('admin.publish.status.published') ?></option>
         <option value="scheduled"<?php if (($statusFilter ?? '') === 'scheduled'): ?> selected<?php endif; ?>><?= $v->t('admin.publish.status.scheduled') ?></option>
         <option value="draft"<?php if (($statusFilter ?? '') === 'draft'): ?> selected<?php endif; ?>><?= $v->t('admin.publish.status.draft') ?></option>
+        <?php if (!empty($showClosedStatus)): ?>
+        <option value="closed"<?php if (($statusFilter ?? '') === 'closed'): ?> selected<?php endif; ?>><?= $v->t('admin.jobs.status.closed') ?></option>
+        <?php endif; ?>
       </select>
     </div>
     <noscript><button type="submit" class="admin-btn admin-btn--secondary"><?= $v->t('admin.publish.filter.apply') ?></button></noscript>
@@ -50,7 +53,7 @@ $countText = $totalCount === 0
     <div class="admin-table">
       <ul>
         <li class="admin-table-head" aria-hidden="true">
-          <span><?= $v->t('admin.publish.col.title') ?></span>
+          <span><?= $v->t($col1LabelKey ?? 'admin.publish.col.title') ?></span>
           <span><?= $v->t($categoryLabelKey ?? 'admin.articles.col.topic') ?></span>
           <span><?= $v->t($col3LabelKey ?? 'admin.publish.col.date') ?></span>
           <span><?= $v->t('admin.publish.col.status') ?></span>
