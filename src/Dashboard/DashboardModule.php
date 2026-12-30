@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Dashboard;
 
 use App\Account\Contract\CurrentAccountInterface;
+use App\ClientLogo\Contract\ClientLogoStatsInterface;
 use App\Core\Config\Config;
 use App\Core\Container;
 use App\Core\ModuleInterface;
@@ -15,6 +16,7 @@ use App\Dashboard\Controller\Admin\HomeController;
 use App\Dashboard\Service\SiteHealth;
 use App\Dashboard\View\AdminViewHelper;
 use App\Settings\Contract\SettingsInterface;
+use App\Team\Contract\TeamMemberProviderInterface;
 
 /**
  * Enregistre la navigation, la vue d'accueil, les contrôles d'état et les fonctions de vue du dashboard.
@@ -44,7 +46,11 @@ final class DashboardModule implements ModuleInterface
         $settings = $c->get(SettingsInterface::class);
         /** @var CurrentAccountInterface $currentAccount */
         $currentAccount = $c->get(CurrentAccountInterface::class);
+        /** @var TeamMemberProviderInterface $teamMembers */
+        $teamMembers = $c->get(TeamMemberProviderInterface::class);
+        /** @var ClientLogoStatsInterface $clientLogos */
+        $clientLogos = $c->get(ClientLogoStatsInterface::class);
 
-        return new SiteHealth($settings, $currentAccount, $configured);
+        return new SiteHealth($settings, $currentAccount, $teamMembers, $clientLogos, $configured);
     }
 }

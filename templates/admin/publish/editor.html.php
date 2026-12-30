@@ -51,6 +51,7 @@ $isFrench = ($locale ?? 'fr') === 'fr';
           'topics' => $topics ?? [],
           'services' => $services ?? [],
           'articleChoices' => $articleChoices ?? [],
+          'authorChoices' => $authorChoices ?? [],
           'coverUrl' => $coverUrl ?? '',
       ]) ?>
     </form>

@@ -22,6 +22,7 @@ use App\Shared\Enum\PublicationStatus;
 use App\Shared\Http\RequestInput;
 use App\Shared\Text\AdminTranslations;
 use App\Shared\Text\ParisDate;
+use App\Team\Contract\TeamMemberProviderInterface;
 use InvalidArgumentException;
 
 /**
@@ -37,6 +38,7 @@ final class ArticleController
         private readonly ArticleManager $manager,
         private readonly ArticleViewBuilder $viewBuilder,
         private readonly MediaStorageInterface $media,
+        private readonly TeamMemberProviderInterface $teamMembers,
         private readonly CurrentAccountInterface $currentAccount,
         private readonly RequestInput $requestInput,
         private readonly ParisDate $parisDate,
@@ -89,7 +91,8 @@ final class ArticleController
     {
         $input = $this->form->fromRequest($request);
         $coverExists = $input->coverMediaId === null || $this->media->find($input->coverMediaId) !== null;
-        $errors = $this->form->validate($input, $this->repository->slugExists($input->slug), $coverExists);
+        $authorExists = $input->authorId === null || $this->teamMembers->exists($input->authorId);
+        $errors = $this->form->validate($input, $this->repository->slugExists($input->slug), $coverExists, $authorExists);
         if ($errors !== []) {
             return $this->renderEditorError($request, $this->viewBuilder->buildNew($input, $errors));
         }
@@ -135,7 +138,8 @@ final class ArticleController
         $input = $this->form->fromRequest($request, $article);
         $slugTaken = $input->locale === 'fr' && $this->repository->slugExists($input->slug, $article->id);
         $coverExists = $input->coverMediaId === null || $this->media->find($input->coverMediaId) !== null;
-        $errors = $this->form->validate($input, $slugTaken, $coverExists);
+        $authorExists = $input->authorId === null || $this->teamMembers->exists($input->authorId);
+        $errors = $this->form->validate($input, $slugTaken, $coverExists, $authorExists);
         if ($errors !== []) {
             return $this->renderEditorError($request, $this->viewBuilder->buildEdit($article, $input, false, $errors));
         }

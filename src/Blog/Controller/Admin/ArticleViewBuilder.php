@@ -17,6 +17,7 @@ use App\Media\Contract\MediaStorageInterface;
 use App\Shared\Enum\PublicationStatus;
 use App\Shared\Text\AdminTranslations;
 use App\Shared\Text\ParisDate;
+use App\Team\Contract\TeamMemberProviderInterface;
 
 /**
  * Construit le modèle de vue partagé de l'éditeur d'articles.
@@ -28,6 +29,7 @@ final class ArticleViewBuilder
         private readonly ArticleTranslationRepository $articleTranslations,
         private readonly ArticleBlockCodec $codec,
         private readonly MediaStorageInterface $media,
+        private readonly TeamMemberProviderInterface $teamMembers,
         private readonly CurrentAccountInterface $currentAccount,
         private readonly ParisDate $parisDate,
         private readonly AdminTranslations $translations,
@@ -197,6 +199,7 @@ final class ArticleViewBuilder
             'topics' => ArticleTopic::cases(),
             'services' => ArticleForm::SERVICES,
             'articleChoices' => $this->articleChoices->listChoices($article?->id),
+            'authorChoices' => $this->teamMembers->listChoices(),
             'confirmDelete' => $confirmDelete,
             'backUrl' => '/admin/articles',
             'errors' => $errors,

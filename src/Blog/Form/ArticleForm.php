@@ -76,12 +76,12 @@ final class ArticleForm
     /**
      * @return list<string>
      */
-    public function validate(ArticleInput $input, bool $slugExists, bool $coverExists): array
+    public function validate(ArticleInput $input, bool $slugExists, bool $coverExists, bool $authorExists = true): array
     {
         $errors = $this->validateTextLengths($input);
 
         if ($input->locale === 'fr') {
-            $errors = array_merge($errors, $this->validateFrenchFields($input, $slugExists, $coverExists));
+            $errors = array_merge($errors, $this->validateFrenchFields($input, $slugExists, $coverExists, $authorExists));
         }
 
         return $errors;
@@ -114,7 +114,7 @@ final class ArticleForm
     /**
      * @return list<string>
      */
-    private function validateFrenchFields(ArticleInput $input, bool $slugExists, bool $coverExists): array
+    private function validateFrenchFields(ArticleInput $input, bool $slugExists, bool $coverExists, bool $authorExists): array
     {
         $errors = [];
         if ($input->slug === '' || strlen($input->slug) > self::MAX_SLUG || preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $input->slug) !== 1) {
@@ -127,6 +127,9 @@ final class ArticleForm
         }
         if ($input->serviceCode !== null && !in_array($input->serviceCode, self::SERVICES, true)) {
             $errors[] = $this->translations->get('admin.articles.error.service_invalid');
+        }
+        if ($input->authorId !== null && !$authorExists) {
+            $errors[] = $this->translations->get('admin.articles.error.author_invalid');
         }
         if ($input->coverMediaId !== null) {
             if (!$coverExists) {
@@ -157,24 +160,18 @@ final class ArticleForm
         $publishedAtUtc = $this->resolvePublishedAtUtc($status, $publishedAtInput, $existing);
         $coverRaw = trim($this->requestInput->postString($request, 'cover_media_id'));
         $serviceRaw = trim($this->requestInput->postString($request, 'service_code'));
+        $authorRaw = trim($this->requestInput->postString($request, 'author_id'));
 
         return new ArticleInput(
-            locale: 'fr',
-            action: $action,
-            version: $version,
-            title: $title,
-            summary: $summary,
-            seoTitle: $seoTitle,
-            bodyJson: $bodyJson,
-            coverAlt: $coverAlt,
-            slug: $slug,
+            locale: 'fr', action: $action, version: $version, title: $title, summary: $summary,
+            seoTitle: $seoTitle, bodyJson: $bodyJson, coverAlt: $coverAlt, slug: $slug,
             topic: ArticleTopic::tryFrom(trim($this->requestInput->postString($request, 'topic'))) ?? ArticleTopic::Web,
             status: $status,
             publishedAtInput: $publishedAtInput !== '' ? $publishedAtInput : $this->parisDate->toInputValue($publishedAtUtc),
             publishedAtUtc: $publishedAtUtc,
             coverMediaId: ctype_digit($coverRaw) && (int) $coverRaw > 0 ? (int) $coverRaw : null,
             serviceCode: $serviceRaw !== '' ? $serviceRaw : null,
-            authorId: $existing?->authorId,
+            authorId: ctype_digit($authorRaw) && (int) $authorRaw > 0 ? (int) $authorRaw : null,
             relatedArticleIds: $this->readRelatedIds($request, $existing?->id),
             isIndexable: $this->requestInput->postString($request, 'is_indexable') === '1',
         );

@@ -8,6 +8,7 @@ use App\Blog\BlogModule;
 use App\Career\CareerModule;
 use App\Catalog\CatalogModule;
 use App\Chatbot\ChatbotModule;
+use App\ClientLogo\ClientLogoModule;
 use App\Content\ContentModule;
 use App\Dashboard\DashboardModule;
 use App\Lead\LeadModule;
@@ -19,6 +20,7 @@ use App\Portfolio\PortfolioModule;
 use App\Seo\SeoModule;
 use App\Settings\SettingsModule;
 use App\Shared\SharedModule;
+use App\Team\TeamModule;
 
 return [
     SharedModule::class,
@@ -35,6 +37,8 @@ return [
     PageModule::class,
     LeadModule::class,
     CareerModule::class,
+    TeamModule::class,
+    ClientLogoModule::class,
     NewsletterModule::class,
     ChatbotModule::class,
     DashboardModule::class,

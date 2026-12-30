@@ -34,11 +34,16 @@ $countText = $totalCount === 0
       <label class="sr-only" for="publish-status"><?= $v->t('admin.publish.col.status') ?></label>
       <select id="publish-status" class="admin-input" name="status">
         <option value=""><?= $v->t('admin.publish.status.all') ?></option>
+        <?php if (($statusFilterMode ?? 'publication') === 'visibility'): ?>
+        <option value="visible"<?php if (($statusFilter ?? '') === 'visible'): ?> selected<?php endif; ?>><?= $v->t('admin.team.status.visible') ?></option>
+        <option value="hidden"<?php if (($statusFilter ?? '') === 'hidden'): ?> selected<?php endif; ?>><?= $v->t('admin.team.status.hidden') ?></option>
+        <?php else: ?>
         <option value="published"<?php if (($statusFilter ?? '') === 'published'): ?> selected<?php endif; ?>><?= $v->t('admin.publish.status.published') ?></option>
         <option value="scheduled"<?php if (($statusFilter ?? '') === 'scheduled'): ?> selected<?php endif; ?>><?= $v->t('admin.publish.status.scheduled') ?></option>
         <option value="draft"<?php if (($statusFilter ?? '') === 'draft'): ?> selected<?php endif; ?>><?= $v->t('admin.publish.status.draft') ?></option>
         <?php if (!empty($showClosedStatus)): ?>
         <option value="closed"<?php if (($statusFilter ?? '') === 'closed'): ?> selected<?php endif; ?>><?= $v->t('admin.jobs.status.closed') ?></option>
+        <?php endif; ?>
         <?php endif; ?>
       </select>
     </div>

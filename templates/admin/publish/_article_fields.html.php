@@ -76,6 +76,18 @@ $isFrench = ($locale ?? 'fr') === 'fr';
   </div>
 </div>
 
+<?php if (!empty($authorChoices)): ?>
+<div class="admin-field">
+  <label class="admin-label" for="article-author"><?= $v->t('admin.articles.field.author') ?></label>
+  <select id="article-author" class="admin-input" name="author_id">
+    <option value=""><?= $v->t('admin.articles.field.author_none') ?></option>
+    <?php foreach ($authorChoices as $author): ?>
+    <option value="<?= $v->attr((string) $author['id']) ?>"<?php if ($input->authorId === $author['id']): ?> selected<?php endif; ?>><?= $v->e($author['name']) ?></option>
+    <?php endforeach; ?>
+  </select>
+</div>
+<?php endif; ?>
+
 <?php if (!empty($articleChoices)): ?>
 <div class="admin-field">
   <label class="admin-label" for="article-related"><?= $v->t('admin.articles.field.related') ?></label>
