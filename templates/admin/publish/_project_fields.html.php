@@ -8,7 +8,7 @@ $solutionItems = is_array($input->solution ?? null) ? $input->solution : [];
 <div class="admin-field-grid">
   <div class="admin-field">
     <label class="admin-label" for="project-name"><?= $v->t('admin.projects.field.name') ?></label>
-    <input id="project-name" class="admin-input" type="text" name="name" value="<?= $v->attr($input->name) ?>" maxlength="160">
+    <input id="project-name" class="admin-input" type="text" name="name" value="<?= $v->attr($input->name) ?>" maxlength="160" data-google-fallback-secondary="title">
   </div>
   <div class="admin-field">
     <label class="admin-label" for="project-sector"><?= $v->t('admin.projects.field.sector') ?></label>
@@ -19,6 +19,11 @@ $solutionItems = is_array($input->solution ?? null) ? $input->solution : [];
 <div class="admin-field">
   <label class="admin-label" for="project-title"><?= $v->t('admin.projects.field.title') ?></label>
   <input id="project-title" class="admin-input" type="text" name="title" value="<?= $v->attr($input->title) ?>" maxlength="255" data-google-fallback="title">
+</div>
+
+<div class="admin-field">
+  <label class="admin-label" for="project-duration"><?= $v->t('admin.projects.field.duration') ?></label>
+  <input id="project-duration" class="admin-input" type="text" name="duration" value="<?= $v->attr($input->duration) ?>" maxlength="80">
 </div>
 
 <div class="admin-field">
@@ -52,8 +57,8 @@ $solutionItems = is_array($input->solution ?? null) ? $input->solution : [];
   <div id="project-solution-list" class="admin-repeatable-list" data-sortable-list>
     <?php foreach ($solutionItems as $item): ?>
     <div class="admin-block-card" data-sortable-item>
-      <input class="admin-input" type="text" name="solution_titles[]" value="<?= $v->attr((string) ($item['title'] ?? '')) ?>" placeholder="<?= $v->attr(html_entity_decode($v->t('admin.projects.field.solution_title'), ENT_QUOTES, 'UTF-8')) ?>" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.projects.field.solution_title'), ENT_QUOTES, 'UTF-8')) ?>">
-      <textarea class="admin-input" name="solution_texts[]" rows="2" placeholder="<?= $v->attr(html_entity_decode($v->t('admin.projects.field.solution_text'), ENT_QUOTES, 'UTF-8')) ?>" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.projects.field.solution_text'), ENT_QUOTES, 'UTF-8')) ?>"><?= $v->e((string) ($item['text'] ?? '')) ?></textarea>
+      <input class="admin-input" type="text" name="solution_titles[]" value="<?= $v->attr((string) ($item['title'] ?? '')) ?>" maxlength="160" placeholder="<?= $v->attr(html_entity_decode($v->t('admin.projects.field.solution_title'), ENT_QUOTES, 'UTF-8')) ?>" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.projects.field.solution_title'), ENT_QUOTES, 'UTF-8')) ?>">
+      <textarea class="admin-input" name="solution_texts[]" rows="2" maxlength="1000" placeholder="<?= $v->attr(html_entity_decode($v->t('admin.projects.field.solution_text'), ENT_QUOTES, 'UTF-8')) ?>" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.projects.field.solution_text'), ENT_QUOTES, 'UTF-8')) ?>"><?= $v->e((string) ($item['text'] ?? '')) ?></textarea>
       <div class="admin-block-actions">
         <button type="button" class="admin-link" data-sort-action="up"><?= $v->t('admin.publish.blocks.move_up') ?></button>
         <button type="button" class="admin-link" data-sort-action="down"><?= $v->t('admin.publish.blocks.move_down') ?></button>
@@ -64,8 +69,8 @@ $solutionItems = is_array($input->solution ?? null) ? $input->solution : [];
   </div>
   <template id="project-solution-list-tpl">
     <div class="admin-block-card" data-sortable-item>
-      <input class="admin-input" type="text" name="solution_titles[]" value="" placeholder="<?= $v->attr(html_entity_decode($v->t('admin.projects.field.solution_title'), ENT_QUOTES, 'UTF-8')) ?>" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.projects.field.solution_title'), ENT_QUOTES, 'UTF-8')) ?>">
-      <textarea class="admin-input" name="solution_texts[]" rows="2" placeholder="<?= $v->attr(html_entity_decode($v->t('admin.projects.field.solution_text'), ENT_QUOTES, 'UTF-8')) ?>" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.projects.field.solution_text'), ENT_QUOTES, 'UTF-8')) ?>"></textarea>
+      <input class="admin-input" type="text" name="solution_titles[]" value="" maxlength="160" placeholder="<?= $v->attr(html_entity_decode($v->t('admin.projects.field.solution_title'), ENT_QUOTES, 'UTF-8')) ?>" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.projects.field.solution_title'), ENT_QUOTES, 'UTF-8')) ?>">
+      <textarea class="admin-input" name="solution_texts[]" rows="2" maxlength="1000" placeholder="<?= $v->attr(html_entity_decode($v->t('admin.projects.field.solution_text'), ENT_QUOTES, 'UTF-8')) ?>" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.projects.field.solution_text'), ENT_QUOTES, 'UTF-8')) ?>"></textarea>
       <div class="admin-block-actions">
         <button type="button" class="admin-link" data-sort-action="up"><?= $v->t('admin.publish.blocks.move_up') ?></button>
         <button type="button" class="admin-link" data-sort-action="down"><?= $v->t('admin.publish.blocks.move_down') ?></button>
@@ -79,13 +84,6 @@ $solutionItems = is_array($input->solution ?? null) ? $input->solution : [];
     </button>
   </div>
 </div>
-
-<?= $v->partial('admin/publish/_repeatable_strings', [
-    'listId' => 'project-results',
-    'name' => 'results[]',
-    'labelKey' => 'admin.projects.field.results',
-    'items' => $input->results,
-]) ?>
 
 <?= $v->partial('admin/publish/_repeatable_strings', [
     'listId' => 'project-contents',
@@ -111,6 +109,11 @@ $solutionItems = is_array($input->solution ?? null) ? $input->solution : [];
     'coverAlt' => $input->coverAlt,
 ]) ?>
 
+<?= $v->partial('admin/publish/_gallery_picker', [
+    'locale' => $locale,
+    'galleryItems' => $galleryItems ?? [],
+]) ?>
+
 <?php if ($isFrench): ?>
 <div class="admin-field-grid">
   <div class="admin-field">
@@ -125,7 +128,7 @@ $solutionItems = is_array($input->solution ?? null) ? $input->solution : [];
     <label class="admin-label" for="project-service"><?= $v->t('admin.projects.field.service') ?></label>
     <select id="project-service" class="admin-input" name="service_code">
       <?php foreach (($services ?? []) as $code): ?>
-      <option value="<?= $v->attr($code) ?>"<?php if ($input->serviceCode === $code): ?> selected<?php endif; ?>><?= $v->t('admin.leads.service.' . $code) ?></option>
+      <option value="<?= $v->attr($code) ?>"<?php if ($input->serviceCode === $code): ?> selected<?php endif; ?>><?= $v->t($code === 'web' ? 'admin.projects.service.web' : 'admin.leads.service.' . $code) ?></option>
       <?php endforeach; ?>
     </select>
   </div>
@@ -137,38 +140,20 @@ $solutionItems = is_array($input->solution ?? null) ? $input->solution : [];
     <input id="project-year" class="admin-input" type="number" name="year" value="<?= $v->attr($input->yearInput) ?>" min="2000" max="2100">
   </div>
   <div class="admin-field">
-    <label class="admin-label" for="project-duration"><?= $v->t('admin.projects.field.duration') ?></label>
-    <input id="project-duration" class="admin-input" type="text" name="duration" value="<?= $v->attr($input->duration) ?>" maxlength="80">
-  </div>
-</div>
-
-<div class="admin-field-grid">
-  <div class="admin-field">
     <label class="admin-label" for="project-position"><?= $v->t('admin.projects.field.position') ?></label>
-    <input id="project-position" class="admin-input" type="number" name="position" value="<?= $v->attr($input->positionInput) ?>" min="0">
-  </div>
-  <div class="admin-field">
-    <label class="admin-label" for="project-demo-key"><?= $v->t('admin.projects.field.demo_key') ?></label>
-    <input id="project-demo-key" class="admin-input" type="text" name="demo_key" value="<?= $v->attr($input->demoKey) ?>" maxlength="60">
+    <input id="project-position" class="admin-input" type="number" name="position" value="<?= $v->attr($input->positionInput) ?>" min="0" max="9999">
   </div>
 </div>
 
 <div class="admin-field">
-  <label class="admin-label" for="project-live-url"><?= $v->t('admin.projects.field.live_url') ?></label>
-  <input id="project-live-url" class="admin-input" type="url" name="live_url" value="<?= $v->attr($input->liveUrl) ?>" maxlength="255">
+  <label class="admin-label" for="project-demo-key"><?= $v->t('admin.projects.field.demo_key') ?></label>
+  <input id="project-demo-key" class="admin-input" type="text" name="demo_key" value="<?= $v->attr($input->demoKey) ?>" maxlength="60">
 </div>
 
 <div class="admin-field">
   <label class="admin-label" for="project-technologies"><?= $v->t('admin.projects.field.technologies') ?></label>
   <input id="project-technologies" class="admin-input" type="text" name="technologies_text" value="<?= $v->attr(implode(', ', $input->technologies)) ?>">
   <p class="admin-help"><?= $v->t('admin.projects.field.technologies_help') ?></p>
-</div>
-
-<div class="admin-field">
-  <label class="admin-checkbox-label" for="project-featured">
-    <input id="project-featured" type="checkbox" name="is_featured" value="1"<?php if ($input->isFeatured): ?> checked<?php endif; ?>>
-    <span><?= $v->t('admin.projects.field.featured') ?></span>
-  </label>
 </div>
 
 <?php if (!empty($projectChoices)): ?>

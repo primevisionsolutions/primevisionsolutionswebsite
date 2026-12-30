@@ -66,6 +66,7 @@ $isFrench = ($locale ?? 'fr') === 'fr';
           'statusTone' => $statusTone ?? 'warning',
           'publishedAtInput' => $input->publishedAtInput,
           'slug' => $input->slug,
+          'googlePrefix' => (string) ($googlePrefix ?? ''),
           'isIndexable' => $input->isIndexable,
           'canDelete' => $canDelete ?? false,
           'confirmDelete' => $confirmDelete ?? false,
@@ -75,7 +76,7 @@ $isFrench = ($locale ?? 'fr') === 'fr';
           'seoTitle' => $input->seoTitle,
           'summary' => $input->summary,
           'slug' => $input->slug,
-          'googlePrefix' => $googlePrefix ?? '/blog/',
+          'googlePrefix' => (string) ($googlePrefix ?? ''),
           'googleAdvice' => $googleAdvice ?? '',
       ]) ?>
     </aside>

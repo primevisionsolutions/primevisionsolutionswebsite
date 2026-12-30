@@ -25,18 +25,15 @@ final class ProjectHydrator
             kind: ProjectKind::tryFrom((string) ($row['kind'] ?? '')) ?? ProjectKind::Prototype,
             serviceCode: (string) ($row['service_code'] ?? ''),
             year: $row['year'] !== null ? (int) $row['year'] : null,
-            duration: $row['duration'] !== null ? (string) $row['duration'] : null,
             position: (int) ($row['position'] ?? 0),
             status: PublicationStatus::tryFrom((string) ($row['status'] ?? '')) ?? PublicationStatus::Draft,
             publishedAt: $row['published_at'] !== null ? (string) $row['published_at'] : null,
             coverMediaId: $row['cover_media_id'] !== null ? (int) $row['cover_media_id'] : null,
             galleryIds: $this->decodeIds((string) ($row['gallery_json'] ?? '[]')),
-            liveUrl: $row['live_url'] !== null ? (string) $row['live_url'] : null,
             demoKey: $row['demo_key'] !== null ? (string) $row['demo_key'] : null,
             technologies: $this->decodeStrings((string) ($row['technologies_json'] ?? '[]')),
             relatedArticleIds: $this->decodeIds((string) ($row['related_article_ids'] ?? '[]')),
             relatedProjectIds: $this->decodeIds((string) ($row['related_project_ids'] ?? '[]')),
-            isFeatured: (int) ($row['is_featured'] ?? 0) === 1,
             isIndexable: (int) ($row['is_indexable'] ?? 1) === 1,
             everPublished: (int) ($row['ever_published'] ?? 0) === 1,
             version: (int) ($row['version'] ?? 1),
@@ -50,23 +47,18 @@ final class ProjectHydrator
      */
     public function hydrateTranslation(array $row): ProjectTranslation
     {
-        $contextHtml = (string) ($row['context_html'] ?? '');
-        if ($contextHtml === '') {
-            $contextHtml = (string) ($row['challenge_html'] ?? '');
-        }
-
         return new ProjectTranslation(
             projectId: (int) $row['project_id'],
             locale: (string) $row['locale'],
             name: (string) ($row['name'] ?? ''),
             title: (string) ($row['title'] ?? ''),
             sector: (string) ($row['sector'] ?? ''),
+            duration: (string) ($row['duration'] ?? ''),
             summary: (string) ($row['summary'] ?? ''),
-            contextHtml: $contextHtml,
+            contextHtml: (string) ($row['context_html'] ?? ''),
             approachHtml: (string) ($row['approach_html'] ?? ''),
             approachPoints: $this->decodeStrings((string) ($row['approach_points_json'] ?? '[]')),
             solution: $this->decodeSolution((string) ($row['solution_json'] ?? '[]')),
-            results: $this->decodeStrings((string) ($row['results_json'] ?? '[]')),
             contents: $this->decodeStrings((string) ($row['contents_json'] ?? '[]')),
             disclaimer: (string) ($row['disclaimer'] ?? ''),
             seoTitle: $row['seo_title'] !== null ? (string) $row['seo_title'] : null,

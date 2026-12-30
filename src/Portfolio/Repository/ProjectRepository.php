@@ -21,9 +21,9 @@ final class ProjectRepository
     public function findById(int $id): ?Project
     {
         $row = $this->database->fetchOne(
-            'SELECT id, slug, kind, service_code, year, duration, position, status, published_at,
-                    cover_media_id, gallery_json, live_url, demo_key, technologies_json,
-                    related_article_ids, related_project_ids, is_featured, is_indexable,
+            'SELECT id, slug, kind, service_code, year, position, status, published_at,
+                    cover_media_id, gallery_json, demo_key, technologies_json,
+                    related_article_ids, related_project_ids, is_indexable,
                     ever_published, version, created_at, updated_at
              FROM project WHERE id = :id LIMIT 1',
             ['id' => $id],
@@ -151,14 +151,14 @@ final class ProjectRepository
     {
         $this->database->execute(
             'INSERT INTO project (
-                slug, kind, service_code, year, duration, position, status, published_at,
-                cover_media_id, gallery_json, live_url, demo_key, technologies_json,
-                related_article_ids, related_project_ids, is_featured, is_indexable,
+                slug, kind, service_code, year, position, status, published_at,
+                cover_media_id, gallery_json, demo_key, technologies_json,
+                related_article_ids, related_project_ids, is_indexable,
                 ever_published, version, created_at, updated_at
              ) VALUES (
-                :slug, :kind, :service_code, :year, :duration, :position, :status, :published_at,
-                :cover_media_id, :gallery_json, :live_url, :demo_key, :technologies_json,
-                :related_article_ids, :related_project_ids, :is_featured, :is_indexable,
+                :slug, :kind, :service_code, :year, :position, :status, :published_at,
+                :cover_media_id, :gallery_json, :demo_key, :technologies_json,
+                :related_article_ids, :related_project_ids, :is_indexable,
                 :ever_published, 1, UTC_TIMESTAMP(), UTC_TIMESTAMP()
              )',
             $data,
@@ -180,18 +180,15 @@ final class ProjectRepository
                 kind = :kind,
                 service_code = :service_code,
                 year = :year,
-                duration = :duration,
                 position = :position,
                 status = :status,
                 published_at = :published_at,
                 cover_media_id = :cover_media_id,
                 gallery_json = :gallery_json,
-                live_url = :live_url,
                 demo_key = :demo_key,
                 technologies_json = :technologies_json,
                 related_article_ids = :related_article_ids,
                 related_project_ids = :related_project_ids,
-                is_featured = :is_featured,
                 is_indexable = :is_indexable,
                 ever_published = :ever_published,
                 version = version + 1,

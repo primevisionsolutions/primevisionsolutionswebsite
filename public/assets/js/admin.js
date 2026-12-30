@@ -7,7 +7,7 @@ import { initFollowUp } from './admin/follow-up.js';
 import { initRichToolbars, initSimpleRichEditors } from './admin/rich-editor.js';
 import { initBlockEditors } from './admin/block-editor.js';
 import { initGooglePreviews } from './admin/google-preview.js';
-import { initMediaPickers } from './admin/media-picker.js';
+import { initMediaPickers, initGalleryPickers } from './admin/media-picker.js';
 import { initSortables } from './admin/sortable.js';
 
 initNavigation();
@@ -21,4 +21,5 @@ initSimpleRichEditors();
 initBlockEditors();
 initGooglePreviews();
 initMediaPickers();
+initGalleryPickers();
 initSortables();

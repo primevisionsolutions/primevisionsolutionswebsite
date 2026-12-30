@@ -4,7 +4,7 @@
  */
 $isFrench = ($locale ?? 'fr') === 'fr';
 $targetForm = (string) ($formId ?? 'article-editor-form');
-$prefix = (string) ($googlePrefix ?? '/blog/');
+$prefix = (string) ($googlePrefix ?? '');
 $slugDisplay = ($slug ?? '') !== '' ? $prefix . $slug : '';
 $isIndexableOn = !empty($isIndexable);
 ?>

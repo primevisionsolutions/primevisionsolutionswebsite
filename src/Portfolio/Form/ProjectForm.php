@@ -55,28 +55,33 @@ final class ProjectForm
         return new ProjectInput(
             locale: $locale, action: $common['action'], version: $version,
             name: $text['name'], title: $text['title'], sector: $text['sector'],
-            summary: $text['summary'], seoTitle: $text['seoTitle'],
+            duration: $text['duration'], summary: $text['summary'], seoTitle: $text['seoTitle'],
             contextHtml: $text['contextHtml'], approachHtml: $text['approachHtml'],
             approachPoints: $text['approachPoints'], solution: $text['solution'],
-            results: $text['results'], contents: $text['contents'],
-            disclaimer: $text['disclaimer'], coverAlt: $text['coverAlt'],
-            slug: $common['slug'], kind: $common['kind'], serviceCode: $common['serviceCode'],
-            year: $common['year'], yearInput: $common['yearInput'], duration: $common['duration'],
+            contents: $text['contents'], disclaimer: $text['disclaimer'],
+            coverAlt: $text['coverAlt'], galleryAlts: $text['galleryAlts'],
+            slug: $common['slug'], kind: $common['kind'], kindInput: $common['kindInput'],
+            serviceCode: $common['serviceCode'], year: $common['year'], yearInput: $common['yearInput'],
             position: $common['position'], positionInput: $common['positionInput'],
             status: $common['status'], publishedAtInput: $common['publishedAtInput'],
             publishedAtUtc: $common['publishedAtUtc'], coverMediaId: $common['coverMediaId'],
-            liveUrl: $common['liveUrl'], demoKey: $common['demoKey'], technologies: $common['technologies'],
-            relatedArticleIds: $common['relatedArticleIds'], relatedProjectIds: $common['relatedProjectIds'],
-            isFeatured: $common['isFeatured'], isIndexable: $common['isIndexable'],
+            galleryIds: $common['galleryIds'], demoKey: $common['demoKey'],
+            technologies: $common['technologies'], relatedArticleIds: $common['relatedArticleIds'],
+            relatedProjectIds: $common['relatedProjectIds'], isIndexable: $common['isIndexable'],
         );
     }
 
     /**
+     * @param list<int> $missingGalleryIds
      * @return list<string>
      */
-    public function validate(ProjectInput $input, bool $slugExists, bool $coverExists): array
-    {
-        return $this->validator->validate($input, $slugExists, $coverExists);
+    public function validate(
+        ProjectInput $input,
+        bool $slugExists,
+        bool $coverExists,
+        array $missingGalleryIds = [],
+    ): array {
+        return $this->validator->validate($input, $slugExists, $coverExists, $missingGalleryIds);
     }
 
     /**
@@ -88,16 +93,17 @@ final class ProjectForm
             'name' => trim($this->requestInput->postString($request, 'name')),
             'title' => trim($this->requestInput->postString($request, 'title')),
             'sector' => trim($this->requestInput->postString($request, 'sector')),
+            'duration' => trim($this->requestInput->postString($request, 'duration')),
             'summary' => trim($this->requestInput->postString($request, 'summary')),
             'seoTitle' => trim($this->requestInput->postString($request, 'seo_title')),
             'contextHtml' => $this->requestInput->postOptionalString($request, 'context_html'),
             'approachHtml' => $this->requestInput->postOptionalString($request, 'approach_html'),
             'approachPoints' => $this->lists->readStringList($request, 'approach_points'),
             'solution' => $this->lists->readSolutionList($request),
-            'results' => $this->lists->readStringList($request, 'results'),
             'contents' => $this->lists->readStringList($request, 'contents'),
             'disclaimer' => trim($this->requestInput->postString($request, 'disclaimer')),
             'coverAlt' => trim($this->requestInput->postString($request, 'cover_alt')),
+            'galleryAlts' => $this->lists->readGalleryAlts($request),
         ];
     }
 
@@ -108,16 +114,15 @@ final class ProjectForm
     {
         return [
             'action' => 'save', 'slug' => $existing->slug, 'kind' => $existing->kind,
-            'serviceCode' => $existing->serviceCode, 'year' => $existing->year,
-            'yearInput' => $existing->year !== null ? (string) $existing->year : '',
-            'duration' => $existing->duration ?? '', 'position' => $existing->position,
-            'positionInput' => (string) $existing->position, 'status' => $existing->status,
+            'kindInput' => $existing->kind->value, 'serviceCode' => $existing->serviceCode,
+            'year' => $existing->year, 'yearInput' => $existing->year !== null ? (string) $existing->year : '',
+            'position' => $existing->position, 'positionInput' => (string) $existing->position,
+            'status' => $existing->status,
             'publishedAtInput' => $this->parisDate->toInputValue($existing->publishedAt),
             'publishedAtUtc' => $existing->publishedAt, 'coverMediaId' => $existing->coverMediaId,
-            'liveUrl' => $existing->liveUrl ?? '', 'demoKey' => $existing->demoKey ?? '',
+            'galleryIds' => $existing->galleryIds, 'demoKey' => $existing->demoKey ?? '',
             'technologies' => $existing->technologies, 'relatedArticleIds' => $existing->relatedArticleIds,
-            'relatedProjectIds' => $existing->relatedProjectIds,
-            'isFeatured' => $existing->isFeatured, 'isIndexable' => $existing->isIndexable,
+            'relatedProjectIds' => $existing->relatedProjectIds, 'isIndexable' => $existing->isIndexable,
         ];
     }
 
@@ -138,27 +143,26 @@ final class ProjectForm
         $slug = $rawSlug !== '' ? $this->slugger->slugify($rawSlug) : $this->truncateSlug($this->slugger->slugify($title));
         $publishedAtInput = trim($this->requestInput->postString($request, 'published_at'));
         $publishedAtUtc = $this->resolvePublishedAtUtc($status, $publishedAtInput, $existing);
+        $kindInput = trim($this->requestInput->postString($request, 'kind'));
         $yearInput = trim($this->requestInput->postString($request, 'year'));
         $positionInput = trim($this->requestInput->postString($request, 'position'));
         $coverRaw = trim($this->requestInput->postString($request, 'cover_media_id'));
 
         return [
             'action' => $action, 'slug' => $slug,
-            'kind' => ProjectKind::tryFrom(trim($this->requestInput->postString($request, 'kind'))) ?? ProjectKind::Prototype,
+            'kind' => ProjectKind::tryFrom($kindInput) ?? ProjectKind::Prototype, 'kindInput' => $kindInput,
             'serviceCode' => trim($this->requestInput->postString($request, 'service_code')),
             'year' => ctype_digit($yearInput) ? (int) $yearInput : null, 'yearInput' => $yearInput,
-            'duration' => trim($this->requestInput->postString($request, 'duration')),
             'position' => ctype_digit($positionInput) ? (int) $positionInput : 0, 'positionInput' => $positionInput,
             'status' => $status,
             'publishedAtInput' => $publishedAtInput !== '' ? $publishedAtInput : $this->parisDate->toInputValue($publishedAtUtc),
             'publishedAtUtc' => $publishedAtUtc,
             'coverMediaId' => ctype_digit($coverRaw) && (int) $coverRaw > 0 ? (int) $coverRaw : null,
-            'liveUrl' => trim($this->requestInput->postString($request, 'live_url')),
+            'galleryIds' => $this->lists->readIds($request, 'gallery_media_ids', null, null),
             'demoKey' => trim($this->requestInput->postString($request, 'demo_key')),
             'technologies' => $this->lists->readCommaList($this->requestInput->postString($request, 'technologies_text')),
             'relatedArticleIds' => $this->lists->readIds($request, 'related_article_ids'),
             'relatedProjectIds' => $this->lists->readIds($request, 'related_project_ids', $existing?->id),
-            'isFeatured' => $this->requestInput->postString($request, 'is_featured') === '1',
             'isIndexable' => $this->requestInput->postString($request, 'is_indexable') === '1',
         ];
     }

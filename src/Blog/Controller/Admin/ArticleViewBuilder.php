@@ -6,11 +6,11 @@ namespace App\Blog\Controller\Admin;
 
 use App\Account\Contract\CurrentAccountInterface;
 use App\Blog\Block\ArticleBlockCodec;
+use App\Blog\Contract\ArticleChoiceProviderInterface;
 use App\Blog\Dto\ArticleInput;
 use App\Blog\Entity\Article;
 use App\Blog\Enum\ArticleTopic;
 use App\Blog\Form\ArticleForm;
-use App\Blog\Repository\ArticleRepository;
 use App\Blog\Repository\ArticleTranslationRepository;
 use App\Core\Security\AccountRole;
 use App\Media\Contract\MediaStorageInterface;
@@ -24,7 +24,7 @@ use App\Shared\Text\ParisDate;
 final class ArticleViewBuilder
 {
     public function __construct(
-        private readonly ArticleRepository $repository,
+        private readonly ArticleChoiceProviderInterface $articleChoices,
         private readonly ArticleTranslationRepository $articleTranslations,
         private readonly ArticleBlockCodec $codec,
         private readonly MediaStorageInterface $media,
@@ -196,7 +196,7 @@ final class ArticleViewBuilder
             'zones' => $zones,
             'topics' => ArticleTopic::cases(),
             'services' => ArticleForm::SERVICES,
-            'articleChoices' => $this->repository->listChoices($article?->id),
+            'articleChoices' => $this->articleChoices->listChoices($article?->id),
             'confirmDelete' => $confirmDelete,
             'backUrl' => '/admin/articles',
             'errors' => $errors,

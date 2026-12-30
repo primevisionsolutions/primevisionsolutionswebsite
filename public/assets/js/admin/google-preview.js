@@ -11,6 +11,7 @@ export function initGooglePreviews() {
 
     const seoTitleInput = document.querySelector('[data-google-input="title"]');
     const titleFallback = document.querySelector('[data-google-fallback="title"]');
+    const titleFallbackSecondary = document.querySelector('[data-google-fallback-secondary="title"]');
     const summaryInput = document.querySelector('[data-google-input="summary"]');
     const slugInput = document.querySelector('[data-google-input="slug"]');
     const switchInput = document.querySelector('[data-switch-input="publish-indexable"]');
@@ -40,7 +41,8 @@ export function initGooglePreviews() {
     const update = () => {
       const seoTitle = seoTitleInput ? seoTitleInput.value.trim() : '';
       const fallback = titleFallback ? titleFallback.value.trim() : '';
-      const effectiveTitle = seoTitle || fallback;
+      const fallbackSecondary = titleFallbackSecondary ? titleFallbackSecondary.value.trim() : '';
+      const effectiveTitle = seoTitle || fallback || fallbackSecondary;
       const summary = summaryInput ? summaryInput.value.trim() : '';
       const isVisible = switchInput ? switchInput.value === '1' : true;
 
@@ -72,7 +74,7 @@ export function initGooglePreviews() {
       switchButton.addEventListener('click', toggle);
     }
 
-    [seoTitleInput, titleFallback, summaryInput, slugInput].forEach((el) => {
+    [seoTitleInput, titleFallback, titleFallbackSecondary, summaryInput, slugInput].forEach((el) => {
       if (el) {
         el.addEventListener('input', update);
       }

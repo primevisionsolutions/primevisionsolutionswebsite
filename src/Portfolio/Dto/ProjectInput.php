@@ -16,8 +16,9 @@ final readonly class ProjectInput
      * @param list<string> $technologies
      * @param list<string> $approachPoints
      * @param list<array{title: string, text: string}> $solution
-     * @param list<string> $results
      * @param list<string> $contents
+     * @param list<int> $galleryIds
+     * @param array<int, string> $galleryAlts
      * @param list<int> $relatedArticleIds
      * @param list<int> $relatedProjectIds
      */
@@ -28,34 +29,34 @@ final readonly class ProjectInput
         public string $name,
         public string $title,
         public string $sector,
+        public string $duration,
         public string $summary,
         public string $seoTitle,
         public ?string $contextHtml,
         public ?string $approachHtml,
         public array $approachPoints,
         public array $solution,
-        public array $results,
         public array $contents,
         public string $disclaimer,
         public string $coverAlt,
+        public array $galleryAlts,
         public string $slug,
         public ProjectKind $kind,
+        public string $kindInput,
         public string $serviceCode,
         public ?int $year,
         public string $yearInput,
-        public string $duration,
         public int $position,
         public string $positionInput,
         public PublicationStatus $status,
         public string $publishedAtInput,
         public ?string $publishedAtUtc,
         public ?int $coverMediaId,
-        public string $liveUrl,
+        public array $galleryIds,
         public string $demoKey,
         public array $technologies,
         public array $relatedArticleIds,
         public array $relatedProjectIds,
-        public bool $isFeatured,
         public bool $isIndexable,
     ) {
     }

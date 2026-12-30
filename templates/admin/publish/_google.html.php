@@ -2,7 +2,7 @@
 /**
  * Carte latérale « Aperçu dans Google » sur fond bleu clair avec conseil dynamique en bas.
  */
-$prefix = (string) ($googlePrefix ?? '/blog/');
+$prefix = (string) ($googlePrefix ?? '');
 $displayTitle = ($seoTitle ?? '') !== '' ? $seoTitle : (($titleValue ?? '') !== '' ? $titleValue : html_entity_decode($v->t('admin.publish.google.fallback_title'), ENT_QUOTES, 'UTF-8'));
 $displayDesc = ($summary ?? '') !== '' ? $summary : html_entity_decode($v->t('admin.publish.google.fallback_desc'), ENT_QUOTES, 'UTF-8');
 $displayUrl = 'primevisionsolutions.fr' . $prefix . (($slug ?? '') !== '' ? $slug : '…');

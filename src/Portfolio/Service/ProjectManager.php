@@ -41,7 +41,7 @@ final class ProjectManager
     {
         $contextHtml = $this->sanitizeAndValidate($input->contextHtml ?? '');
         $approachHtml = $this->sanitizeAndValidate($input->approachHtml ?? '');
-        $this->assertListTokens($input);
+        $this->assertAllTokens($input);
         $relatedArticles = $this->articleChoices->filterExistingIds($input->relatedArticleIds);
         $relatedProjects = $this->repository->filterExistingIds($input->relatedProjectIds);
         $isOnlineNow = $input->status->isOnline($input->publishedAtUtc);
@@ -54,6 +54,7 @@ final class ProjectManager
             ));
             $this->saveTranslation($id, 'fr', $input, $contextHtml, $approachHtml);
             $this->syncCoverAlt($input->coverMediaId, 'fr', $input->coverAlt);
+            $this->syncGalleryAlts($input->galleryIds, 'fr', $input->galleryAlts);
             $this->redirects->removeFromPath('/realisations/' . $input->slug);
 
             return $id;
@@ -76,13 +77,14 @@ final class ProjectManager
         $approachHtml = $input->approachHtml !== null
             ? $this->sanitizeAndValidate($input->approachHtml)
             : ($previous?->approachHtml ?? '');
-        $this->assertListTokens($input);
+        $this->assertAllTokens($input);
 
         $wasOnlineBefore = $existing->status->isOnline($existing->publishedAt);
         $isOnlineNow = $input->status->isOnline($input->publishedAtUtc);
+        $galleryIds = $input->locale === 'fr' ? $input->galleryIds : $existing->galleryIds;
 
         $this->database->transaction(function () use (
-            $existing, $input, $contextHtml, $approachHtml, $wasOnlineBefore, $isOnlineNow,
+            $existing, $input, $contextHtml, $approachHtml, $wasOnlineBefore, $isOnlineNow, $galleryIds,
         ): void {
             if ($input->locale === 'fr') {
                 $this->updateFrenchCommon($existing, $input, $wasOnlineBefore, $isOnlineNow);
@@ -91,6 +93,7 @@ final class ProjectManager
             }
             $this->saveTranslation($existing->id, $input->locale, $input, $contextHtml, $approachHtml);
             $this->syncCoverAlt($input->coverMediaId, $input->locale, $input->coverAlt);
+            $this->syncGalleryAlts($galleryIds, $input->locale, $input->galleryAlts);
         });
 
         $this->activity->log('project.update', (string) $existing->id, [
@@ -147,18 +150,15 @@ final class ProjectManager
             'kind' => $input->kind->value,
             'service_code' => $input->serviceCode,
             'year' => $input->year,
-            'duration' => $input->duration !== '' ? $input->duration : null,
             'position' => $input->position,
             'status' => $input->status->value,
             'published_at' => $input->publishedAtUtc,
             'cover_media_id' => $input->coverMediaId,
-            'gallery_json' => $this->encodeJson([]),
-            'live_url' => $input->liveUrl !== '' ? $input->liveUrl : null,
+            'gallery_json' => $this->encodeJson($input->galleryIds),
             'demo_key' => $input->demoKey !== '' ? $input->demoKey : null,
             'technologies_json' => $this->encodeJson($input->technologies),
             'related_article_ids' => $this->encodeJson($relatedArticles),
             'related_project_ids' => $this->encodeJson($relatedProjects),
-            'is_featured' => $input->isFeatured ? 1 : 0,
             'is_indexable' => $input->isIndexable ? 1 : 0,
             'ever_published' => $everPublished ? 1 : 0,
         ];
@@ -175,13 +175,12 @@ final class ProjectManager
             'name' => $input->name,
             'title' => $input->title !== '' ? $input->title : $input->name,
             'sector' => $input->sector,
+            'duration' => $input->duration !== '' ? $input->duration : null,
             'summary' => $input->summary,
-            'challenge_html' => $contextHtml,
             'context_html' => $contextHtml,
             'approach_html' => $approachHtml,
             'approach_points_json' => $this->encodeJson($input->approachPoints),
             'solution_json' => $this->encodeJson($input->solution),
-            'results_json' => $this->encodeJson($input->results),
             'contents_json' => $this->encodeJson($input->contents),
             'disclaimer' => $input->disclaimer !== '' ? $input->disclaimer : null,
             'seo_title' => $input->seoTitle !== '' ? $input->seoTitle : null,
@@ -196,9 +195,9 @@ final class ProjectManager
         return $clean;
     }
 
-    private function assertListTokens(ProjectInput $input): void
+    private function assertAllTokens(ProjectInput $input): void
     {
-        foreach ([$input->name, $input->title, $input->summary, $input->disclaimer] as $text) {
+        foreach ([$input->name, $input->title, $input->sector, $input->duration, $input->summary, $input->seoTitle, $input->disclaimer] as $text) {
             $this->tokenValidator->assertKnownTokens($text);
         }
         foreach ($input->approachPoints as $point) {
@@ -206,9 +205,6 @@ final class ProjectManager
         }
         foreach ($input->solution as $item) {
             $this->tokenValidator->assertKnownTokens($item['title'] . ' ' . $item['text']);
-        }
-        foreach ($input->results as $result) {
-            $this->tokenValidator->assertKnownTokens($result);
         }
         foreach ($input->contents as $content) {
             $this->tokenValidator->assertKnownTokens($content);
@@ -223,17 +219,24 @@ final class ProjectManager
         $this->media->saveAlt($mediaId, $locale, $alt);
     }
 
+    /**
+     * @param list<int> $galleryIds
+     * @param array<int, string> $galleryAlts
+     */
+    private function syncGalleryAlts(array $galleryIds, string $locale, array $galleryAlts): void
+    {
+        foreach ($galleryIds as $mediaId) {
+            $this->media->saveAlt($mediaId, $locale, $galleryAlts[$mediaId] ?? '');
+        }
+    }
+
     private function resolveUpdateToast(ProjectInput $input, bool $wasOnlineBefore, bool $isOnlineNow): string
     {
         if ($input->action === 'unpublish') {
             return $wasOnlineBefore ? 'offline' : 'saved';
         }
         if ($input->action === 'publish') {
-            if ($wasOnlineBefore) {
-                return 'saved';
-            }
-
-            return $isOnlineNow ? 'online' : 'scheduled';
+            return $wasOnlineBefore ? 'saved' : ($isOnlineNow ? 'online' : 'scheduled');
         }
 
         return 'saved';

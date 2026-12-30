@@ -42,29 +42,16 @@ final class ProjectViewBuilder
      */
     public function buildNew(ProjectInput $input, array $errors, string $toast = ''): array
     {
-        return $this->assemble(true, null, $input, [], false, $errors, $toast);
+        return $this->assemble(true, null, $input, [], false, $errors, $toast, true);
     }
 
     /**
      * @param list<string> $errors
      * @return array<string, mixed>
      */
-    public function buildEdit(
-        Project $project,
-        ProjectInput $input,
-        bool $confirmDelete,
-        array $errors,
-        string $toast = '',
-    ): array {
-        return $this->assemble(
-            false,
-            $project,
-            $input,
-            $this->projectTranslations->findTranslatedLocales($project->id),
-            $confirmDelete,
-            $errors,
-            $toast,
-        );
+    public function buildEdit(Project $project, ProjectInput $input, bool $confirmDelete, array $errors, string $toast = '', bool $useSubmittedAlts = false): array
+    {
+        return $this->assemble(false, $project, $input, $this->projectTranslations->findTranslatedLocales($project->id), $confirmDelete, $errors, $toast, $useSubmittedAlts);
     }
 
     public function inputFromProject(Project $project, string $locale): ProjectInput
@@ -73,25 +60,29 @@ final class ProjectViewBuilder
         $coverAlt = $project->coverMediaId !== null
             ? ($this->media->findAlt($project->coverMediaId, $locale) ?? '')
             : '';
+        $galleryAlts = [];
+        foreach ($project->galleryIds as $mediaId) {
+            $galleryAlts[$mediaId] = $this->media->findAlt($mediaId, $locale) ?? '';
+        }
 
         return new ProjectInput(
             locale: $locale, action: 'save', version: $project->version,
             name: $tr?->name ?? '', title: $tr?->title ?? '', sector: $tr?->sector ?? '',
-            summary: $tr?->summary ?? '', seoTitle: $tr?->seoTitle ?? '',
+            duration: $tr?->duration ?? '', summary: $tr?->summary ?? '', seoTitle: $tr?->seoTitle ?? '',
             contextHtml: $tr?->contextHtml ?? '', approachHtml: $tr?->approachHtml ?? '',
             approachPoints: $tr?->approachPoints ?? [], solution: $tr?->solution ?? [],
-            results: $tr?->results ?? [], contents: $tr?->contents ?? [],
-            disclaimer: $tr?->disclaimer ?? '', coverAlt: $coverAlt,
-            slug: $project->slug, kind: $project->kind, serviceCode: $project->serviceCode,
-            year: $project->year, yearInput: $project->year !== null ? (string) $project->year : '',
-            duration: $project->duration ?? '', position: $project->position,
-            positionInput: (string) $project->position, status: $project->status,
+            contents: $tr?->contents ?? [], disclaimer: $tr?->disclaimer ?? '',
+            coverAlt: $coverAlt, galleryAlts: $galleryAlts,
+            slug: $project->slug, kind: $project->kind, kindInput: $project->kind->value,
+            serviceCode: $project->serviceCode, year: $project->year,
+            yearInput: $project->year !== null ? (string) $project->year : '',
+            position: $project->position, positionInput: (string) $project->position,
+            status: $project->status,
             publishedAtInput: $this->parisDate->toInputValue($project->publishedAt),
             publishedAtUtc: $project->publishedAt, coverMediaId: $project->coverMediaId,
-            liveUrl: $project->liveUrl ?? '', demoKey: $project->demoKey ?? '',
+            galleryIds: $project->galleryIds, demoKey: $project->demoKey ?? '',
             technologies: $project->technologies, relatedArticleIds: $project->relatedArticleIds,
-            relatedProjectIds: $project->relatedProjectIds,
-            isFeatured: $project->isFeatured, isIndexable: $project->isIndexable,
+            relatedProjectIds: $project->relatedProjectIds, isIndexable: $project->isIndexable,
         );
     }
 
@@ -99,14 +90,15 @@ final class ProjectViewBuilder
     {
         return new ProjectInput(
             locale: 'fr', action: 'save', version: 1,
-            name: '', title: '', sector: '', summary: '', seoTitle: '',
+            name: '', title: '', sector: '', duration: '', summary: '', seoTitle: '',
             contextHtml: '', approachHtml: '', approachPoints: [], solution: [],
-            results: [], contents: [], disclaimer: '', coverAlt: '',
-            slug: '', kind: ProjectKind::Prototype, serviceCode: 'web',
-            year: null, yearInput: '', duration: '', position: 0, positionInput: '0',
+            contents: [], disclaimer: $this->translations->get('admin.projects.default_disclaimer'),
+            coverAlt: '', galleryAlts: [], slug: '',
+            kind: ProjectKind::Prototype, kindInput: ProjectKind::Prototype->value,
+            serviceCode: 'web', year: null, yearInput: '', position: 0, positionInput: '0',
             status: PublicationStatus::Draft, publishedAtInput: '', publishedAtUtc: null,
-            coverMediaId: null, liveUrl: '', demoKey: '', technologies: [],
-            relatedArticleIds: [], relatedProjectIds: [], isFeatured: false, isIndexable: true,
+            coverMediaId: null, galleryIds: [], demoKey: '', technologies: [],
+            relatedArticleIds: [], relatedProjectIds: [], isIndexable: true,
         );
     }
 
@@ -123,26 +115,19 @@ final class ProjectViewBuilder
         bool $confirmDelete,
         array $errors,
         string $toast,
+        bool $useSubmittedAlts,
     ): array {
         $status = $project?->status ?? $input->status;
         $publishedAt = $project?->publishedAt ?? $input->publishedAtUtc;
 
         return [
             'title' => $this->resolveHeading($isNew, $project, $input),
-            'activeRoute' => 'admin_projects_index',
-            'backLabelKey' => 'admin.projects.back',
-            'backUrl' => '/admin/realisations',
-            'isNew' => $isNew,
-            'input' => $input,
-            'locale' => $input->locale,
-            'locales' => ProjectForm::LOCALES,
-            'translatedLocales' => $translatedLocales,
-            'confirmDelete' => $confirmDelete,
-            'errors' => $errors,
-            'toast' => $toast,
-            'formId' => 'project-editor-form',
-            'deleteCsrfName' => 'admin_projects_delete',
-            'googlePrefix' => '/realisations/',
+            'activeRoute' => 'admin_projects_index', 'backLabelKey' => 'admin.projects.back',
+            'backUrl' => '/admin/realisations', 'isNew' => $isNew, 'input' => $input,
+            'locale' => $input->locale, 'locales' => ProjectForm::LOCALES,
+            'translatedLocales' => $translatedLocales, 'confirmDelete' => $confirmDelete,
+            'errors' => $errors, 'toast' => $toast, 'formId' => 'project-editor-form',
+            'deleteCsrfName' => 'admin_projects_delete', 'googlePrefix' => '/realisations/',
             'statusLabelKey' => $status->labelKey($publishedAt),
             'statusTone' => $status->badgeTone($publishedAt),
             'isPublished' => $status === PublicationStatus::Published,
@@ -152,14 +137,14 @@ final class ProjectViewBuilder
             'csrfName' => $isNew ? 'admin_projects_create' : 'admin_projects_update',
             'googleAdvice' => $this->googleAdvice($input),
             'fieldsPartial' => 'admin/publish/_project_fields',
-            'fieldsData' => $this->buildFieldsData($project, $input),
+            'fieldsData' => $this->buildFieldsData($project, $input, $useSubmittedAlts),
         ];
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function buildFieldsData(?Project $project, ProjectInput $input): array
+    private function buildFieldsData(?Project $project, ProjectInput $input, bool $useSubmittedAlts): array
     {
         $coverMedia = $input->coverMediaId !== null ? $this->media->find($input->coverMediaId) : null;
 
@@ -171,9 +156,30 @@ final class ProjectViewBuilder
             'articleChoices' => $this->articleChoices->listChoices(),
             'projectChoices' => $this->repository->listChoices($project?->id),
             'coverUrl' => $coverMedia !== null ? '/media/' . ltrim($coverMedia->path, '/') : '',
+            'galleryItems' => $this->buildGalleryItems($input, $useSubmittedAlts),
             'contextHtml' => $this->resolveRichHtml($project, $input, 'context'),
             'approachHtml' => $this->resolveRichHtml($project, $input, 'approach'),
         ];
+    }
+
+    /**
+     * @return list<array{id: int, url: string, alt: string}>
+     */
+    private function buildGalleryItems(ProjectInput $input, bool $useSubmittedAlts): array
+    {
+        $items = [];
+        foreach ($input->galleryIds as $mediaId) {
+            $media = $this->media->find($mediaId);
+            if ($media === null) {
+                continue;
+            }
+            $alt = $useSubmittedAlts
+                ? ($input->galleryAlts[$mediaId] ?? '')
+                : ($this->media->findAlt($mediaId, $input->locale) ?? '');
+            $items[] = ['id' => $mediaId, 'url' => '/media/' . ltrim($media->path, '/'), 'alt' => $alt];
+        }
+
+        return $items;
     }
 
     private function resolveHeading(bool $isNew, ?Project $project, ProjectInput $input): string

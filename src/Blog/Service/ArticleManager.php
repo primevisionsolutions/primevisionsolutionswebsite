@@ -7,6 +7,7 @@ namespace App\Blog\Service;
 use App\Account\Contract\CurrentAccountInterface;
 use App\Activity\Contract\ActivityLoggerInterface;
 use App\Blog\Block\ArticleBlockCodec;
+use App\Blog\Contract\ArticleChoiceProviderInterface;
 use App\Blog\Dto\ArticleInput;
 use App\Blog\Entity\Article;
 use App\Blog\Repository\ArticleRepository;
@@ -25,6 +26,7 @@ final class ArticleManager
     public function __construct(
         private readonly Database $database,
         private readonly ArticleRepository $repository,
+        private readonly ArticleChoiceProviderInterface $articleChoices,
         private readonly ArticleTranslationRepository $translations,
         private readonly ArticleBlockCodec $codec,
         private readonly ReadingTime $readingTime,
@@ -43,7 +45,7 @@ final class ArticleManager
         $blocks = $input->bodyJson !== null ? $this->codec->decodeEditorPayload($input->bodyJson) : [];
         $bodyJson = $this->codec->encode($blocks);
         $readingMinutes = $this->readingTime->fromBlocks($blocks);
-        $relatedIds = $this->repository->filterExistingIds($input->relatedArticleIds);
+        $relatedIds = $this->articleChoices->filterExistingIds($input->relatedArticleIds);
         $isOnlineNow = $input->status->isOnline($input->publishedAtUtc);
 
         $articleId = (int) $this->database->transaction(function () use ($input, $bodyJson, $readingMinutes, $relatedIds, $isOnlineNow): int {
@@ -116,7 +118,7 @@ final class ArticleManager
         bool $isOnlineNow,
     ): void {
         $hasBeenOnline = $existing->everPublished || $wasOnlineBefore;
-        $relatedIds = $this->repository->filterExistingIds($input->relatedArticleIds, $existing->id);
+        $relatedIds = $this->articleChoices->filterExistingIds($input->relatedArticleIds, $existing->id);
         $updated = $this->repository->updateWithVersion($existing->id, $input->version, [
             'slug' => $input->slug,
             'topic' => $input->topic->value,

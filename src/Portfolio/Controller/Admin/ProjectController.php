@@ -87,7 +87,8 @@ final class ProjectController
     {
         $input = $this->form->fromRequest($request);
         $coverExists = $input->coverMediaId === null || $this->media->find($input->coverMediaId) !== null;
-        $errors = $this->form->validate($input, $this->repository->slugExists($input->slug), $coverExists);
+        $missingGalleryIds = $this->findMissingGalleryIds($input->galleryIds);
+        $errors = $this->form->validate($input, $this->repository->slugExists($input->slug), $coverExists, $missingGalleryIds);
         if ($errors !== []) {
             return $this->renderEditorError($request, $this->viewBuilder->buildNew($input, $errors));
         }
@@ -133,9 +134,10 @@ final class ProjectController
 
         $slugExists = $input->locale === 'fr' && $this->repository->slugExists($input->slug, $project->id);
         $coverExists = $input->coverMediaId === null || $this->media->find($input->coverMediaId) !== null;
-        $errors = $this->form->validate($input, $slugExists, $coverExists);
+        $missingGalleryIds = $input->locale === 'fr' ? $this->findMissingGalleryIds($input->galleryIds) : [];
+        $errors = $this->form->validate($input, $slugExists, $coverExists, $missingGalleryIds);
         if ($errors !== []) {
-            return $this->renderEditorError($request, $this->viewBuilder->buildEdit($project, $input, false, $errors));
+            return $this->renderEditorError($request, $this->viewBuilder->buildEdit($project, $input, false, $errors, '', true));
         }
 
         try {
@@ -143,14 +145,30 @@ final class ProjectController
         } catch (ProjectConflictException) {
             return $this->renderEditorError(
                 $request,
-                $this->viewBuilder->buildEdit($project, $input, false, [$this->translations->get('admin.publish.error.conflict')]),
+                $this->viewBuilder->buildEdit($project, $input, false, [$this->translations->get('admin.publish.error.conflict')], '', true),
                 409,
             );
         } catch (InvalidArgumentException $exception) {
-            return $this->renderEditorError($request, $this->viewBuilder->buildEdit($project, $input, false, [$exception->getMessage()]));
+            return $this->renderEditorError($request, $this->viewBuilder->buildEdit($project, $input, false, [$exception->getMessage()], '', true));
         }
 
         return new RedirectResponse('/admin/realisations/' . $project->id . '?lang=' . $input->locale . '&saved=' . $toastKey);
+    }
+
+    /**
+     * @param list<int> $galleryIds
+     * @return list<int>
+     */
+    private function findMissingGalleryIds(array $galleryIds): array
+    {
+        $missing = [];
+        foreach ($galleryIds as $mediaId) {
+            if ($this->media->find($mediaId) === null) {
+                $missing[] = $mediaId;
+            }
+        }
+
+        return $missing;
     }
 
     private function handleDelete(Project $project): Response
@@ -173,11 +191,7 @@ final class ProjectController
 
     private function findProjectOrFail(string $id): Project
     {
-        if (!ctype_digit($id) || (int) $id <= 0) {
-            throw new HttpException(404, 'Réalisation introuvable.');
-        }
-        $project = $this->repository->findById((int) $id);
-        if ($project === null) {
+        if (!ctype_digit($id) || (int) $id <= 0 || ($project = $this->repository->findById((int) $id)) === null) {
             throw new HttpException(404, 'Réalisation introuvable.');
         }
 
@@ -213,11 +227,13 @@ final class ProjectController
             $serviceCode = (string) ($item['service_code'] ?? '');
             $publishedAt = $item['published_at'] !== null ? (string) $item['published_at'] : null;
             $title = (string) ($item['display_title'] ?? $item['slug']);
+            $serviceLabel = $serviceCode === 'web'
+                ? $this->translations->get('admin.projects.service.web')
+                : $this->translations->get('admin.leads.service.' . $serviceCode, [], $serviceCode);
             $rows[] = [
-                'id' => (int) $item['id'],
-                'title' => $title,
+                'id' => (int) $item['id'], 'title' => $title,
                 'slugPath' => '/realisations/' . (string) $item['slug'],
-                'subtitle' => $this->translations->get('admin.leads.service.' . $serviceCode, [], $serviceCode),
+                'subtitle' => $serviceLabel,
                 'dateLabel' => $this->translations->get($kind->labelKey()),
                 'statusLabelKey' => $status->labelKey($publishedAt),
                 'statusTone' => $status->badgeTone($publishedAt),
