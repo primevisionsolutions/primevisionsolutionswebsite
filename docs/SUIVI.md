@@ -9,7 +9,7 @@
 | 02 | Dashboard : connexion, comptes et navigation | validé | `e3eeace` |  |
 | 03 | Dashboard : accueil, demandes, candidatures, newsletter | validé | `9949b30` |  |
 | 04 | Dashboard : articles, réalisations, pages, offres, équipe, logos | validé | `137b0cc` |  |
-| 05 | Dashboard : textes et prix, services, langues, coordonnées, sécurité | à relire | | Textes validés ; reprises du second lot faites (les pages publiques devront reprendre le français champ par champ pour les traductions partielles de formules) |
+| 05 | Dashboard : textes et prix, services, langues, coordonnées, sécurité | validé | `61c5c8f` | les pages publiques devront reprendre le français champ par champ pour les traductions partielles de formules |
 | 06 | Page d’accueil | à faire | |  |
 | 07 | Page Services | à faire | |  |
 | 08 | Service : création de site web | à faire | |  |
