@@ -20,7 +20,6 @@ final class ContentValueValidator
 {
     /** @var list<string> */
     private const array IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'svg'];
-
     /** @var list<string> */
     private const array TECHNICAL_PLACEHOLDERS = ['{lien}', '{ref}', '{reference}'];
 
@@ -30,8 +29,7 @@ final class ContentValueValidator
         private readonly AdminTranslations $translations,
         private readonly string $assetsImagesRoot,
         private readonly string $mediaRoot,
-    ) {
-    }
+    ) {}
 
     public function normalizeNewlines(string $text): string
     {
@@ -46,12 +44,10 @@ final class ContentValueValidator
         if ($value === null || $value === [] || (is_string($value) && trim($this->normalizeNewlines($value)) === '')) {
             return true;
         }
-        if ($field->type === FieldType::Link && is_array($value)) {
-            return trim((string) ($value['label'] ?? '')) === '' && trim((string) ($value['url'] ?? '')) === '';
-        }
-
-        return $field->type === FieldType::Image && is_array($value)
-            && trim((string) ($value['file'] ?? '')) === '' && trim((string) ($value['alt'] ?? '')) === '';
+        return ($field->type === FieldType::Link && is_array($value)
+            && trim((string) ($value['label'] ?? '')) === '' && trim((string) ($value['url'] ?? '')) === '')
+            || ($field->type === FieldType::Image && is_array($value)
+                && trim((string) ($value['file'] ?? '')) === '' && trim((string) ($value['alt'] ?? '')) === '');
     }
 
     public function equals(FieldDefinition $field, mixed $a, mixed $b): bool
@@ -68,7 +64,6 @@ final class ContentValueValidator
         if ($this->isEmpty($field, $value)) {
             return null;
         }
-
         return $this->canonicalize(match ($field->type) {
             FieldType::Text, FieldType::Textarea, FieldType::Richtext, FieldType::Select => trim($this->normalizeNewlines((string) $value)),
             FieldType::Number => is_numeric($value) ? (str_contains((string) $value, '.') ? (float) $value : (int) $value) : $value,
@@ -84,7 +79,6 @@ final class ContentValueValidator
         if ($this->isEmpty($field, $value)) {
             return $field->type === FieldType::Flag ? false : null;
         }
-
         return match ($field->type) {
             FieldType::Text, FieldType::Textarea => $this->validateString($field, $value),
             FieldType::Richtext => $this->sanitizer->sanitize($this->validateString($field, $value)),
@@ -99,22 +93,16 @@ final class ContentValueValidator
 
     private function validateString(FieldDefinition $field, mixed $value): string
     {
-        if (!is_scalar($value)) {
-            $this->fail('admin.content.error.max_length', $field, ['max' => $field->max ?? 0]);
-        }
-        $text = trim($this->normalizeNewlines((string) $value));
+        $text = is_scalar($value) ? trim($this->normalizeNewlines((string) $value)) : $this->fail('admin.content.error.max_length', $field, ['max' => $field->max ?? 0]);
         if ($field->max !== null && mb_strlen($text, 'UTF-8') > $field->max) {
             $this->fail('admin.content.error.max_length', $field, ['max' => $field->max]);
         }
         $this->tokens->assertKnownTokens($text);
-        if (is_string($field->default)) {
-            foreach (self::TECHNICAL_PLACEHOLDERS as $p) {
-                if (str_contains($field->default, $p) && !str_contains($text, $p)) {
-                    $this->fail('admin.content.error.missing_placeholder', $field, ['placeholder' => $p]);
-                }
+        foreach (is_string($field->default) ? self::TECHNICAL_PLACEHOLDERS : [] as $p) {
+            if (str_contains($field->default, $p) && !str_contains($text, $p)) {
+                $this->fail('admin.content.error.missing_placeholder', $field, ['placeholder' => $p]);
             }
         }
-
         return $text;
     }
 
@@ -124,7 +112,6 @@ final class ContentValueValidator
         if ($field->options !== [] && !array_key_exists($selected, $field->options)) {
             $this->fail('admin.content.error.select', $field);
         }
-
         return $selected;
     }
 
@@ -140,12 +127,14 @@ final class ContentValueValidator
             $this->fail('admin.content.error.link_url_required', $field);
         }
         $safeUrl = SafeUrl::sanitize($rawUrl, allowAnchor: true) ?? $this->fail('admin.content.error.link_url', $field);
-
         return ['label' => $label, 'url' => $safeUrl];
     }
 
-    /** @return array{file: string, alt: string, is_media: bool} */
-    private function validateImage(FieldDefinition $field, mixed $value): array
+    /**
+     * @param list<string>|null $allowedEmptyAltFiles
+     * @return array{file: string, alt: string, is_media: bool}
+     */
+    private function validateImage(FieldDefinition $field, mixed $value, ?array $allowedEmptyAltFiles = null): array
     {
         if (!is_array($value) || !is_string($value['file'] ?? null)) {
             $this->fail('admin.content.error.image_file', $field);
@@ -161,13 +150,13 @@ final class ContentValueValidator
         }
         $alt = trim($this->normalizeNewlines(is_scalar($value['alt'] ?? null) ? (string) $value['alt'] : ''));
         $defaultAlt = is_array($field->default) && is_string($field->default['alt'] ?? null) ? trim($field->default['alt']) : '';
-        if ($alt === '' && $defaultAlt !== '') {
+        $emptyAllowed = $allowedEmptyAltFiles !== null ? in_array($file, $allowedEmptyAltFiles, true) : $defaultAlt === '';
+        if ($alt === '' && !$emptyAllowed) {
             $this->fail('admin.content.error.image_alt_required', $field);
         }
         if (mb_strlen($alt, 'UTF-8') > 255) {
             $this->fail('admin.content.error.max_length', $field, ['max' => 255]);
         }
-
         return ['file' => $file, 'alt' => $alt, 'is_media' => $isMedia];
     }
 
@@ -180,6 +169,7 @@ final class ContentValueValidator
         if (count($value) > ContentListForm::MAX_ITEMS) {
             $this->fail('admin.content.error.list_max', $field, ['max' => ContentListForm::MAX_ITEMS]);
         }
+        $allowedEmpty = $this->collectAllowedEmptyAltFiles($field);
         $result = [];
         foreach ($value as $entry) {
             if (!is_array($entry)) {
@@ -191,7 +181,10 @@ final class ContentValueValidator
                 if ($subDef->type === FieldType::List) {
                     $this->fail('admin.content.error.nested_list', $field);
                 }
-                $val = array_key_exists($subCode, $entry) ? $this->validateAndSanitize($subDef, $entry[$subCode]) : null;
+                $raw = $entry[$subCode] ?? null;
+                $val = !array_key_exists($subCode, $entry) ? null : ($subDef->type === FieldType::Image && !$this->isEmpty($subDef, $raw)
+                    ? $this->validateImage($subDef, $raw, $allowedEmpty[$subCode] ?? [])
+                    : $this->validateAndSanitize($subDef, $raw));
                 $hasValue = $hasValue || ($val !== null && $val !== '' && ($subDef->type !== FieldType::Flag || $val === true));
                 $clean[$subCode] = $val;
             }
@@ -199,25 +192,36 @@ final class ContentValueValidator
                 $result[] = $clean;
             }
         }
-
         return $result;
+    }
+
+    /** @return array<string, list<string>> */
+    /** @return array<string, list<string>> */
+    private function collectAllowedEmptyAltFiles(FieldDefinition $field): array
+    {
+        $allowed = [];
+        foreach (is_array($field->default) ? $field->default : [] as $row) {
+            foreach (is_array($row) ? $field->itemFields : [] as $subCode => $subDef) {
+                $img = $subDef->type === FieldType::Image && is_array($row[$subCode] ?? null) ? $row[$subCode] : null;
+                if ($img !== null && trim((string) ($img['alt'] ?? '')) === '' && is_string($img['file'] ?? null)) {
+                    $allowed[$subCode][] = ltrim(trim($img['file']), '/');
+                }
+            }
+        }
+        return $allowed;
     }
 
     /** @return list<array<string, mixed>> */
     private function normalizeListForCompare(FieldDefinition $field, mixed $value): array
     {
         $rows = [];
-        foreach (is_array($value) ? array_values($value) : [] as $entry) {
-            if (!is_array($entry)) {
-                continue;
-            }
+        foreach (array_filter(is_array($value) ? array_values($value) : [], 'is_array') as $entry) {
             $clean = [];
             foreach ($field->itemFields as $subCode => $subDef) {
                 $clean[$subCode] = $this->normalizeForCompare($subDef, $entry[$subCode] ?? null);
             }
             $rows[] = $clean;
         }
-
         return $rows;
     }
 
@@ -229,14 +233,13 @@ final class ContentValueValidator
         if (!array_is_list($value)) {
             ksort($value);
         }
-
         return array_map(fn (mixed $item): mixed => $this->canonicalize($item), $value);
     }
 
     /** @param array<string, scalar> $extra */
     private function fail(string $key, FieldDefinition $field, array $extra = []): never
     {
-        throw new InvalidArgumentException($this->translations->get($key, array_merge(['label' => $field->label], $extra)));
+        throw new InvalidArgumentException($this->translations->get($key, ['label' => $field->label, ...$extra]));
     }
 
     private function encode(mixed $value): string

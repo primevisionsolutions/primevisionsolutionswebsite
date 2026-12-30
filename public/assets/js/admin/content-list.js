@@ -107,7 +107,11 @@ function reindexRow(item, baseName, baseId, index) {
       if (input.type === 'hidden' && !prop) {
         return;
       }
-      input.id = prop ? `${subId}-${prop}` : subId;
+      if (prop === 'label' || prop === 'url') {
+        input.id = `${subId}-${prop}-in`;
+      } else {
+        input.id = prop ? `${subId}-${prop}` : subId;
+      }
     });
     const richHidden = wrap.querySelector('[data-simple-rich-input]');
     if (richHidden) {
