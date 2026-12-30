@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Account\Middleware\AccessMiddleware;
 use App\Core\Error\ErrorMiddleware;
 use App\Core\Security\CsrfMiddleware;
 use App\Core\Security\SecurityHeadersMiddleware;
@@ -52,6 +53,7 @@ return [
         ErrorMiddleware::class,
         SessionMiddleware::class,
         LocaleMiddleware::class,
+        AccessMiddleware::class,
         CsrfMiddleware::class,
     ],
 ];

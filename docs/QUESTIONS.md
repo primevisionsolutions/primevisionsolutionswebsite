@@ -13,7 +13,7 @@ Le client répond dans la colonne « Réponse ».
 | B4 | **Quatre articles** existent dans le code actuel mais pas dans la maquette du blog : `combien-coute-chatbot-ia-pme`, `flutter-ou-react-native-application-mobile`, `site-vitrine-ou-site-ecommerce`, `wordpress-ou-site-sur-mesure-pme`. Les réécrire, ou les rediriger vers un article proche ? | 31 | |
 | B5 | **PHP 8.5** est-il disponible sur l’offre IONOS utilisée ? À vérifier dans l’espace client | 31 | |
 | B6 | **Informations légales** : forme juridique, capital, RCS, responsable de publication | 29 | |
-| B7 | Accès **SMTP** et clés **Turnstile** : à saisir par le client dans `.env.local`, puis en production | 30 | |
+| B7 | Accès **SMTP**, clés **Turnstile** et **`TOTP_ENCRYPTION_KEY`** (64 caractères hexadécimaux, soit 32 octets) : à saisir par le client dans `.env.local` (pour `TOTP_ENCRYPTION_KEY`, avant le prompt 05), puis en production. La clé `TOTP_ENCRYPTION_KEY` doit être sauvegardée : si elle est perdue, toutes les doubles authentifications sont à refaire | 05, 30 | |
 | B8 | **Poste local et hébergement.** Le PHP 8.5 de Laragon n’a pas de `php.ini` : activer `curl`, `fileinfo`, `gd`, `intl`, `mbstring`, `openssl`, `pdo_mysql`, `sodium`, `zip`. Chez IONOS : accès SSH et version exacte de la base à confirmer. Le client pense avoir « MariaDB 8 », numéro qui n’existe pas : c’est MySQL 8 ou MariaDB 10 ou 11. Le SQL prévu fonctionne sur les deux | 31 | **Poste local résolu le 2026-12-29** : extensions PHP 8.5.12 actives (dont `zip`), MySQL 8.4.3 local, base `refonte_primevision` (`127.0.0.1:3306`, `utf8mb4_unicode_ci`). **Reste ouvert pour IONOS** (accès SSH et version exacte de la base), bloque uniquement le prompt 31 |
 
 ## Propositions appliquées, sauf avis contraire

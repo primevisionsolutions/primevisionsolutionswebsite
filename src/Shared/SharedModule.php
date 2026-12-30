@@ -32,7 +32,7 @@ final class SharedModule implements ModuleInterface
 
             return new TurnstileVerifier(
                 secretKey: (string) ($turnstile['secret'] ?? ''),
-                env: $config->string('env', 'local'),
+                env: $config->string('env', 'production'),
                 httpClient: $httpClient,
                 logger: $logger,
             );

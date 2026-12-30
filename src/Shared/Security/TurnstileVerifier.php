@@ -10,7 +10,7 @@ use App\Core\Log\Logger;
 use Throwable;
 
 /**
- * Vérifie le jeton Cloudflare Turnstile. Sans clé, accepte hors production et refuse en production.
+ * Vérifie le jeton Cloudflare Turnstile. Sans clé, accepte uniquement en local avec avertissement journalisé.
  */
 final class TurnstileVerifier implements HumanVerifierInterface
 {
@@ -27,13 +27,15 @@ final class TurnstileVerifier implements HumanVerifierInterface
     public function verify(Request $request): bool
     {
         if ($this->secretKey === '') {
-            if ($this->env === 'production') {
-                $this->logger->error('Clé secrète Turnstile absente en production : soumission refusée.');
+            if ($this->env === 'local') {
+                $this->logger->warning('Clé secrète Turnstile absente en local : vérification ignorée.');
 
-                return false;
+                return true;
             }
 
-            return true;
+            $this->logger->error('Clé secrète Turnstile absente : soumission refusée.', ['env' => $this->env]);
+
+            return false;
         }
 
         $token = $this->extractToken($request);

@@ -29,6 +29,14 @@ final class ClientKey
         return hash_hmac('sha256', $material, $this->secret);
     }
 
+    public function fromAccount(string $email, string $scope = 'login'): string
+    {
+        $normalized = mb_strtolower(trim($email), 'UTF-8');
+        $material = sprintf('account|%s|%s', $scope, $normalized);
+
+        return hash_hmac('sha256', $material, $this->secret);
+    }
+
     public function fromSession(string $sessionId, string $scope = 'default'): string
     {
         $material = sprintf('session|%s|%s', $scope, $sessionId);
