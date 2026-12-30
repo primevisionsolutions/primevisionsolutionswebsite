@@ -12,6 +12,9 @@ use InvalidArgumentException;
  */
 final class ArticleBlockCodec
 {
+    /** @var list<string> */
+    private const array EDITOR_BLOCK_TYPES = ['callout', 'terms', 'table', 'faq'];
+
     public function __construct(
         private readonly RichTextSplitter $splitter,
         private readonly ArticleBlockFactory $factory,
@@ -38,6 +41,10 @@ final class ArticleBlockCodec
                     $blocks[] = $textBlock;
                 }
                 continue;
+            }
+
+            if (!in_array($entry['type'], self::EDITOR_BLOCK_TYPES, true)) {
+                throw new InvalidArgumentException(sprintf('Type de bloc non autorisé : %s', $entry['type']));
             }
 
             $block = $this->factory->build($entry['type'], $data);
@@ -80,6 +87,10 @@ final class ArticleBlockCodec
                 continue;
             }
             $data = is_array($entry['data'] ?? null) ? $entry['data'] : [];
+            if (!in_array($entry['type'], self::EDITOR_BLOCK_TYPES, true)) {
+                throw new InvalidArgumentException(sprintf('Type de bloc non autorisé : %s', $entry['type']));
+            }
+
             $block = $this->factory->build($entry['type'], $data);
             if ($block !== null) {
                 $blocks[] = $block;

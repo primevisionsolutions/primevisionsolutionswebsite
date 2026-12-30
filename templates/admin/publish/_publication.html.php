@@ -1,44 +1,76 @@
 <?php
 /**
- * Carte latérale « Publication » sans formulaire imbriqué (utilise l'attribut form="...").
+ * Carte latérale « Publication » sans bouton Enregistrer/Publier (placés en haut de l'éditeur).
  */
 $isFrench = ($locale ?? 'fr') === 'fr';
-$targetForm = $formId ?? 'publish-editor-form';
+$targetForm = (string) ($formId ?? 'article-editor-form');
+$slugDisplay = ($slug ?? '') !== '' ? '/blog/' . $slug : '';
+$isIndexableOn = !empty($isIndexable);
 ?>
 <section class="admin-card">
   <h2><?= $v->t('admin.publish.card.title') ?></h2>
   <p class="admin-card-status">
-    <?= $v->include('admin/components/status.html.php', [
+    <?= $v->partial('admin/components/status', [
         'label' => html_entity_decode($v->t($statusLabelKey ?? 'admin.publish.status.draft'), ENT_QUOTES, 'UTF-8'),
-        'tone' => $statusTone ?? 'default',
+        'tone' => $statusTone ?? 'warning',
     ]) ?>
   </p>
 
   <?php if ($isFrench): ?>
-  <div class="admin-field">
-    <label class="admin-label" for="publish-date"><?= $v->t('admin.publish.field.date') ?></label>
-    <input
-      id="publish-date"
-      class="admin-input"
-      type="datetime-local"
-      name="published_at"
-      form="<?= $v->attr($targetForm) ?>"
-      value="<?= $v->attr($publishedAtInput ?? '') ?>"
-    >
-    <p class="admin-help"><?= $v->t('admin.publish.field.date_help') ?></p>
+  <div class="admin-form">
+    <div class="admin-field">
+      <label class="admin-label" for="publish-date"><?= $v->t('admin.publish.field.date') ?></label>
+      <input
+        id="publish-date"
+        class="admin-input"
+        type="datetime-local"
+        name="published_at"
+        form="<?= $v->attr($targetForm) ?>"
+        value="<?= $v->attr($publishedAtInput ?? '') ?>"
+      >
+      <p class="admin-help"><?= $v->t('admin.publish.field.date_help') ?></p>
+    </div>
+
+    <div class="admin-field">
+      <label class="admin-label" for="article-slug"><?= $v->t('admin.publish.field.slug') ?></label>
+      <input
+        id="article-slug"
+        class="admin-input"
+        type="text"
+        name="slug"
+        form="<?= $v->attr($targetForm) ?>"
+        value="<?= $v->attr($slugDisplay) ?>"
+        maxlength="166"
+        data-google-input="slug"
+      >
+    </div>
+
+    <div class="admin-toggle-row">
+      <span id="article-indexable-label"><?= $v->t('admin.publish.google.indexable') ?></span>
+      <input
+        type="hidden"
+        name="is_indexable"
+        form="<?= $v->attr($targetForm) ?>"
+        value="<?= $v->attr($isIndexableOn ? '1' : '0') ?>"
+        data-switch-input="article-indexable"
+      >
+      <button
+        type="button"
+        role="switch"
+        aria-checked="<?= $v->attr($isIndexableOn ? 'true' : 'false') ?>"
+        aria-labelledby="article-indexable-label"
+        class="admin-switch<?= $v->attr($isIndexableOn ? ' is-on' : '') ?>"
+        data-switch-button="article-indexable"
+      ><i></i></button>
+    </div>
+    <noscript>
+      <label class="admin-toggle-row" for="article-indexable-fallback">
+        <span><?= $v->t('admin.publish.google.indexable') ?></span>
+        <input id="article-indexable-fallback" type="checkbox" name="is_indexable" value="1" form="<?= $v->attr($targetForm) ?>"<?php if ($isIndexableOn): ?> checked<?php endif; ?>>
+      </label>
+    </noscript>
   </div>
   <?php endif; ?>
-
-  <div class="admin-actions admin-actions--stack">
-    <button type="submit" form="<?= $v->attr($targetForm) ?>" name="action" value="save" class="admin-btn admin-btn--secondary">
-      <?= $v->t('admin.publish.save') ?>
-    </button>
-    <?php if ($isFrench && empty($isPublished)): ?>
-    <button type="submit" form="<?= $v->attr($targetForm) ?>" name="action" value="publish" class="admin-btn admin-btn--primary">
-      <?= $v->t('admin.publish.publish') ?>
-    </button>
-    <?php endif; ?>
-  </div>
 
   <?php if (($isFrench && !empty($isPublished)) || !empty($canDelete)): ?>
   <div class="admin-card-links">
@@ -56,7 +88,7 @@ $targetForm = $formId ?? 'publish-editor-form';
   <?php endif; ?>
 
   <?php if (!empty($canDelete) && !empty($confirmDelete)): ?>
-  <?= $v->include('admin/components/confirm.html.php', [
+  <?= $v->partial('admin/components/confirm', [
       'message' => html_entity_decode($v->t('admin.publish.confirm_delete'), ENT_QUOTES, 'UTF-8'),
       'actionUrl' => $actionUrl ?? '',
       'csrfForm' => $deleteCsrfName ?? 'admin_articles_delete',

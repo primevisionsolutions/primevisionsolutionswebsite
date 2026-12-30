@@ -2,10 +2,12 @@
  * Téléversement d'une image de couverture vers POST /admin/medias (sans médiathèque).
  */
 export function initMediaPickers() {
-  const pickers = document.querySelectorAll('[data-media-picker]');
-  pickers.forEach((picker) => {
-    const endpoint = picker.dataset.endpoint || '/admin/medias';
-    const locale = picker.dataset.locale || 'fr';
+  document.querySelectorAll('[data-media-picker]').forEach((picker) => {
+    const endpoint = picker.dataset.endpoint;
+    const locale = picker.dataset.locale;
+    const errFile = picker.dataset.errorFile || '';
+    const errAlt = picker.dataset.errorAlt || '';
+    const errFailed = picker.dataset.errorFailed || '';
     const fileInput = picker.querySelector('[data-media-file]');
     const uploadBtn = picker.querySelector('[data-media-upload]');
     const removeBtn = picker.querySelector('[data-media-remove]');
@@ -25,15 +27,9 @@ export function initMediaPickers() {
     };
 
     const readCsrf = () => {
-      if (!csrfTemplate || !csrfTemplate.content) {
-        return { form: 'admin_media_upload', token: '' };
-      }
-      const f = csrfTemplate.content.querySelector('input[name="_form"]');
-      const t = csrfTemplate.content.querySelector('input[name="_token"]');
-      return {
-        form: f ? f.value : 'admin_media_upload',
-        token: t ? t.value : '',
-      };
+      const f = csrfTemplate?.content?.querySelector('input[name="_form"]');
+      const t = csrfTemplate?.content?.querySelector('input[name="_token"]');
+      return { form: f ? f.value : '', token: t ? t.value : '' };
     };
 
     if (uploadBtn && fileInput) {
@@ -41,12 +37,12 @@ export function initMediaPickers() {
         showError('');
         const file = fileInput.files && fileInput.files[0];
         if (!file) {
-          showError('Choisissez une image valide avant d’envoyer.');
+          showError(errFile);
           return;
         }
         const alt = altInput ? altInput.value.trim() : '';
         if (!alt) {
-          showError('Renseignez le texte alternatif avant d’envoyer l’image.');
+          showError(errAlt);
           return;
         }
 
@@ -59,12 +55,12 @@ export function initMediaPickers() {
         body.append('_token', csrf.token);
 
         uploadBtn.disabled = true;
-        uploadBtn.textContent = uploadBtn.dataset.labelBusy || 'Envoi…';
+        uploadBtn.textContent = uploadBtn.dataset.labelBusy || '';
         try {
           const response = await fetch(endpoint, { method: 'POST', body });
           const data = await response.json();
           if (!response.ok || !data.ok) {
-            showError((data && data.error) || 'Impossible de traiter cette image.');
+            showError((data && data.error) || errFailed);
             return;
           }
           if (idInput) {
@@ -79,10 +75,10 @@ export function initMediaPickers() {
           }
           fileInput.value = '';
         } catch {
-          showError('Impossible de traiter cette image.');
+          showError(errFailed);
         } finally {
           uploadBtn.disabled = false;
-          uploadBtn.textContent = uploadBtn.dataset.labelIdle || 'Envoyer l’image';
+          uploadBtn.textContent = uploadBtn.dataset.labelIdle || '';
         }
       });
     }

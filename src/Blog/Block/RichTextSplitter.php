@@ -7,13 +7,15 @@ namespace App\Blog\Block;
 use App\Core\Security\HtmlSanitizer;
 use Dom\Element;
 use Dom\HTMLDocument;
-use Dom\Node;
 
 /**
  * Convertit une zone HTML de l'éditeur en blocs texte typés et inversement.
  */
 final class RichTextSplitter
 {
+    /** @var list<string> */
+    private const array BLOCK_CHILDREN = ['p', 'h2', 'h3', 'ul', 'ol', 'blockquote', 'table'];
+
     public function __construct(
         private readonly HtmlSanitizer $sanitizer,
     ) {
@@ -37,15 +39,7 @@ final class RichTextSplitter
         }
 
         $blocks = [];
-        foreach ($body->childNodes as $child) {
-            if (!$child instanceof Element) {
-                continue;
-            }
-            $block = $this->elementToBlock($child);
-            if ($block !== null) {
-                $blocks[] = $block;
-            }
-        }
+        $this->collectBlocks($body, $blocks);
 
         return $blocks;
     }
@@ -70,6 +64,38 @@ final class RichTextSplitter
         }
 
         return $html;
+    }
+
+    /**
+     * @param list<ArticleBlockInterface> $blocks
+     */
+    private function collectBlocks(Element $container, array &$blocks): void
+    {
+        foreach ($container->childNodes as $child) {
+            if (!$child instanceof Element) {
+                continue;
+            }
+            $tag = strtolower($child->tagName);
+            if ($tag === 'blockquote' || $this->containsBlockElement($child)) {
+                $this->collectBlocks($child, $blocks);
+                continue;
+            }
+            $block = $this->elementToBlock($child);
+            if ($block !== null) {
+                $blocks[] = $block;
+            }
+        }
+    }
+
+    private function containsBlockElement(Element $element): bool
+    {
+        foreach ($element->childNodes as $child) {
+            if ($child instanceof Element && in_array(strtolower($child->tagName), self::BLOCK_CHILDREN, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function elementToBlock(Element $element): ?ArticleBlockInterface

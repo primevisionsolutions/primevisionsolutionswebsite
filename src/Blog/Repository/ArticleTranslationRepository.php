@@ -94,22 +94,23 @@ final class ArticleTranslationRepository
         );
     }
 
-    public function pruneRevisions(int $articleId, int $keep = 20): void
+    public function pruneRevisions(int $articleId, string $locale, int $keep = 20): void
     {
         $rows = $this->database->fetchAll(
             'SELECT id FROM article_revision
-             WHERE article_id = :article_id
+             WHERE article_id = :article_id AND locale = :locale
              ORDER BY id DESC
              LIMIT ' . $keep,
-            ['article_id' => $articleId],
+            ['article_id' => $articleId, 'locale' => $locale],
         );
         if (count($rows) < $keep) {
             return;
         }
         $minKeepId = (int) end($rows)['id'];
         $this->database->execute(
-            'DELETE FROM article_revision WHERE article_id = :article_id AND id < :min_id',
-            ['article_id' => $articleId, 'min_id' => $minKeepId],
+            'DELETE FROM article_revision
+             WHERE article_id = :article_id AND locale = :locale AND id < :min_id',
+            ['article_id' => $articleId, 'locale' => $locale, 'min_id' => $minKeepId],
         );
     }
 }

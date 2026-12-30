@@ -97,6 +97,13 @@ final class ParisDate
         }
     }
 
+    public function toDateOnly(?string $utcDate, string $emptyLabel): string
+    {
+        $date = $this->parseUtc($utcDate);
+
+        return $date !== null ? $date->format('d/m/Y') : $emptyLabel;
+    }
+
     public function toInputValue(?string $utcDate): string
     {
         $date = $this->parseUtc($utcDate);
@@ -107,18 +114,29 @@ final class ParisDate
     public function parisInputToUtc(?string $input): ?string
     {
         $trimmed = trim((string) ($input ?? ''));
-        if ($trimmed === '') {
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/', $trimmed, $m) !== 1) {
             return null;
         }
 
-        try {
-            $normalized = str_replace('T', ' ', $trimmed);
-            $date = new DateTimeImmutable($normalized, new DateTimeZone('Europe/Paris'));
+        $year = (int) $m[1];
+        $month = (int) $m[2];
+        $day = (int) $m[3];
+        $hour = (int) $m[4];
+        $minute = (int) $m[5];
+        $second = isset($m[6]) && $m[6] !== '' ? (int) $m[6] : 0;
 
-            return $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
-        } catch (Throwable) {
+        if (!checkdate($month, $day, $year) || $hour > 23 || $minute > 59 || $second > 59) {
             return null;
         }
+
+        $canonical = sprintf('%04d-%02d-%02dT%02d:%02d:%02d', $year, $month, $day, $hour, $minute, $second);
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i:s', $canonical, new DateTimeZone('Europe/Paris'));
+        $errors = DateTimeImmutable::getLastErrors();
+        if ($date === false || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))) {
+            return null;
+        }
+
+        return $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     }
 
     public function nowUtc(): string

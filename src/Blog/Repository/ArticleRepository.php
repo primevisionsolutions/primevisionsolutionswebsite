@@ -82,6 +82,50 @@ final class ArticleRepository
     }
 
     /**
+     * @param list<int> $ids
+     * @return list<int>
+     */
+    public function filterExistingIds(array $ids, ?int $excludeId = null, int $limit = 3): array
+    {
+        $clean = array_values(array_unique(array_filter(
+            $ids,
+            static fn (int $id): bool => $id > 0 && ($excludeId === null || $id !== $excludeId),
+        )));
+        if ($clean === []) {
+            return [];
+        }
+
+        $placeholders = [];
+        $params = [];
+        foreach ($clean as $index => $id) {
+            $key = 'id_' . $index;
+            $placeholders[] = ':' . $key;
+            $params[$key] = $id;
+        }
+
+        $rows = $this->database->fetchAll(
+            sprintf('SELECT id FROM article WHERE id IN (%s)', implode(', ', $placeholders)),
+            $params,
+        );
+        $existingMap = [];
+        foreach ($rows as $row) {
+            $existingMap[(int) $row['id']] = true;
+        }
+
+        $result = [];
+        foreach ($clean as $id) {
+            if (isset($existingMap[$id])) {
+                $result[] = $id;
+            }
+            if (count($result) >= $limit) {
+                break;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
      * @return list<array{id: int, title: string}>
      */
     public function listChoices(?int $excludeId = null): array
@@ -195,8 +239,10 @@ final class ArticleRepository
 
         if ($search !== '') {
             $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search);
-            $clauses[] = "(COALESCE(t.title, '') LIKE :q ESCAPE '!' OR a.slug LIKE :q ESCAPE '!')";
-            $params['q'] = '%' . $escaped . '%';
+            $pattern = '%' . $escaped . '%';
+            $clauses[] = "(COALESCE(t.title, '') LIKE :q_title ESCAPE '!' OR a.slug LIKE :q_slug ESCAPE '!')";
+            $params['q_title'] = $pattern;
+            $params['q_slug'] = $pattern;
         }
 
         return [$clauses !== [] ? 'WHERE ' . implode(' AND ', $clauses) : '', $params];

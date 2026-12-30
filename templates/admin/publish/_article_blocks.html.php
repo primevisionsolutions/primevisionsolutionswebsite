@@ -13,6 +13,7 @@ $labels = [
     'description' => html_entity_decode($v->t('admin.publish.blocks.description'), ENT_QUOTES, 'UTF-8'),
     'tableLabel' => html_entity_decode($v->t('admin.publish.blocks.table_label'), ENT_QUOTES, 'UTF-8'),
     'tableHeader' => html_entity_decode($v->t('admin.publish.blocks.table_header'), ENT_QUOTES, 'UTF-8'),
+    'tableCellAria' => html_entity_decode($v->t('admin.publish.blocks.table_cell_aria'), ENT_QUOTES, 'UTF-8'),
     'tableAddCol' => html_entity_decode($v->t('admin.publish.blocks.table_add_col'), ENT_QUOTES, 'UTF-8'),
     'tableAddRow' => html_entity_decode($v->t('admin.publish.blocks.table_add_row'), ENT_QUOTES, 'UTF-8'),
     'faqLabel' => html_entity_decode($v->t('admin.publish.blocks.faq_label'), ENT_QUOTES, 'UTF-8'),
@@ -28,13 +29,14 @@ $labelsJson = (string) json_encode($labels, JSON_UNESCAPED_UNICODE | JSON_UNESCA
 <div
   class="admin-field admin-block-editor"
   data-block-editor
+  data-labelledby="article-body-label"
   data-initial-zones="<?= $v->attr($zonesJson) ?>"
   data-labels="<?= $v->attr($labelsJson) ?>"
 >
-  <label class="admin-label"><?= $v->t('admin.articles.field.body') ?></label>
+  <p class="admin-label" id="article-body-label"><?= $v->t('admin.articles.field.body') ?></p>
   <div class="admin-rich-toolbar" role="toolbar" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.publish.blocks.toolbar_aria'), ENT_QUOTES, 'UTF-8')) ?>" data-rich-toolbar>
     <button type="button" data-rich-cmd="heading"><?= $v->t('admin.publish.blocks.tool_heading') ?></button>
-    <button type="button" data-rich-cmd="bold"><?= $v->t('admin.publish.blocks.tool_bold') ?></button>
+    <button type="button" data-rich-cmd="bold"><b><?= $v->t('admin.publish.blocks.tool_bold') ?></b></button>
     <button type="button" data-rich-cmd="list"><?= $v->t('admin.publish.blocks.tool_list') ?></button>
     <button type="button" data-rich-cmd="undo"><?= $v->t('admin.publish.blocks.tool_undo') ?></button>
   </div>

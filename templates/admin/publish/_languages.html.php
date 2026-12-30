@@ -22,5 +22,5 @@
   <?php endforeach; ?>
 </nav>
 <?php if (($locale ?? 'fr') !== 'fr'): ?>
-<p class="admin-help"><?= $v->t('admin.publish.lang.notice') ?></p>
+<p class="admin-intro"><?= $v->t('admin.publish.lang.notice') ?></p>
 <?php endif; ?>

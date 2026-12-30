@@ -54,8 +54,8 @@ enum PublicationStatus: string
     {
         return match ($this->displayState($publishedAtUtc, $nowUtc)) {
             'published' => 'active',
-            'scheduled' => 'warning',
-            default => 'default',
+            'scheduled' => 'info',
+            default => 'warning',
         };
     }
 

@@ -16,7 +16,8 @@ use App\Core\Http\RedirectResponse;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Security\AccountRole;
-use App\Core\View\View;
+use App\Core\View\ViewFactory;
+use App\Media\Contract\MediaStorageInterface;
 use App\Shared\Enum\PublicationStatus;
 use App\Shared\Http\RequestInput;
 use App\Shared\Text\AdminTranslations;
@@ -35,118 +36,119 @@ final class ArticleController
         private readonly ArticleForm $form,
         private readonly ArticleManager $manager,
         private readonly ArticleViewBuilder $viewBuilder,
+        private readonly MediaStorageInterface $media,
         private readonly CurrentAccountInterface $currentAccount,
         private readonly RequestInput $requestInput,
         private readonly ParisDate $parisDate,
         private readonly AdminTranslations $translations,
-        private readonly View $view,
+        private readonly ViewFactory $views,
     ) {
     }
 
     public function index(Request $request): Response
     {
         $status = $this->normalizeStatusFilter(trim($this->requestInput->queryString($request, 'status')));
-        $topic = ArticleTopic::tryFrom(trim($this->requestInput->queryString($request, 'topic')))?->value ?? '';
         $search = trim($this->requestInput->queryString($request, 'q'));
-        $total = $this->repository->countFiltered($status, $topic, $search);
+        $total = $this->repository->countFiltered($status, '', $search);
         $totalPages = max(1, (int) ceil($total / self::PER_PAGE));
         $page = min($totalPages, max(1, $this->requestInput->queryInt($request, 'page', 1)));
 
-        $rows = $this->mapListRows($this->repository->paginate($status, $topic, $search, $page, self::PER_PAGE));
-        $toastKey = $this->requestInput->queryString($request, 'saved');
-
-        return Response::html($this->view->render('admin/publish/list.html.php', [
+        $html = $this->views->create($request)->render('admin/publish/list', [
             'title' => $this->translations->get('admin.articles.title'),
+            'introKey' => 'admin.articles.intro',
             'activeRoute' => 'admin_articles_index',
             'newUrl' => '/admin/articles/nouveau',
             'newLabelKey' => 'admin.articles.new_button',
             'emptyLabelKey' => 'admin.articles.empty',
-            'searchPlaceholderKey' => 'admin.articles.search_placeholder',
             'statusFilter' => $status,
-            'categoryFilter' => $topic,
-            'categoryLabelKey' => 'admin.articles.field.topic',
-            'categoryOptions' => $this->topicOptions(),
-            'categoryName' => 'topic',
+            'categoryLabelKey' => 'admin.articles.col.topic',
             'search' => $search,
-            'rows' => $rows,
+            'rows' => $this->mapListRows($this->repository->paginate($status, '', $search, $page, self::PER_PAGE)),
             'total' => $total,
             'page' => $page,
             'totalPages' => $totalPages,
             'baseUrl' => '/admin/articles',
-            'toast' => $toastKey === 'deleted' ? $this->translations->get('admin.articles.toast.deleted') : '',
-        ]));
+            'toast' => $this->requestInput->queryString($request, 'saved') === 'deleted'
+                ? $this->translations->get('admin.articles.toast.deleted')
+                : '',
+        ]);
+
+        return Response::html($html);
     }
 
-    public function createForm(): Response
+    public function createForm(Request $request): Response
     {
-        $data = $this->viewBuilder->buildNew($this->viewBuilder->emptyInput('fr'), []);
+        $data = $this->viewBuilder->buildNew($this->viewBuilder->emptyInput(), []);
 
-        return Response::html($this->view->render('admin/publish/editor.html.php', $data));
+        return Response::html($this->views->create($request)->render('admin/publish/editor', $data));
     }
 
     public function store(Request $request): Response
     {
         $input = $this->form->fromRequest($request);
-        $errors = $this->form->validate($input, $this->repository->slugExists($input->slug));
+        $coverExists = $input->coverMediaId === null || $this->media->find($input->coverMediaId) !== null;
+        $errors = $this->form->validate($input, $this->repository->slugExists($input->slug), $coverExists);
         if ($errors !== []) {
-            return $this->renderEditorError($this->viewBuilder->buildNew($input, $errors));
+            return $this->renderEditorError($request, $this->viewBuilder->buildNew($input, $errors));
         }
 
         try {
-            $id = $this->manager->create($input);
+            $result = $this->manager->create($input);
         } catch (InvalidArgumentException $exception) {
-            return $this->renderEditorError($this->viewBuilder->buildNew($input, [$exception->getMessage()]));
+            return $this->renderEditorError($request, $this->viewBuilder->buildNew($input, [$exception->getMessage()]));
         }
 
-        return new RedirectResponse('/admin/articles/' . $id . '?saved=created');
+        return new RedirectResponse('/admin/articles/' . $result['id'] . '?saved=' . $result['toast']);
     }
 
-    public function editForm(Request $request, string $id): Response
+    /**
+     * @param array<string, string> $params
+     */
+    public function editForm(Request $request, array $params): Response
     {
-        $article = $this->findArticleOrFail($id);
+        $article = $this->findArticleOrFail((string) ($params['id'] ?? ''));
         $locale = $this->form->resolveLocale($this->requestInput->queryString($request, 'lang'));
         $confirmDelete = $this->requestInput->queryString($request, 'supprimer') === '1';
         $toast = $this->resolveToast($this->requestInput->queryString($request, 'saved'));
         $input = $this->viewBuilder->inputFromArticle($article, $locale);
 
-        return Response::html($this->view->render(
-            'admin/publish/editor.html.php',
+        $html = $this->views->create($request)->render(
+            'admin/publish/editor',
             $this->viewBuilder->buildEdit($article, $input, $confirmDelete, [], $toast),
-        ));
+        );
+
+        return Response::html($html);
     }
 
-    public function update(Request $request, string $id): Response
+    /**
+     * @param array<string, string> $params
+     */
+    public function update(Request $request, array $params): Response
     {
-        $article = $this->findArticleOrFail($id);
-        $action = $this->requestInput->postString($request, 'action');
-        if ($action === 'delete') {
+        $article = $this->findArticleOrFail((string) ($params['id'] ?? ''));
+        if ($this->requestInput->postString($request, 'action') === 'delete') {
             return $this->handleDelete($article);
         }
 
         $input = $this->form->fromRequest($request, $article);
         $slugTaken = $input->locale === 'fr' && $this->repository->slugExists($input->slug, $article->id);
-        $errors = $this->form->validate($input, $slugTaken);
+        $coverExists = $input->coverMediaId === null || $this->media->find($input->coverMediaId) !== null;
+        $errors = $this->form->validate($input, $slugTaken, $coverExists);
         if ($errors !== []) {
-            return $this->renderEditorError($this->viewBuilder->buildEdit($article, $input, false, $errors));
+            return $this->renderEditorError($request, $this->viewBuilder->buildEdit($article, $input, false, $errors));
         }
 
         try {
-            $this->manager->update($article, $input);
+            $toast = $this->manager->update($article, $input);
         } catch (ArticleConflictException) {
             $message = $this->translations->get('admin.publish.error.conflict');
 
-            return $this->renderEditorError($this->viewBuilder->buildEdit($article, $input, false, [$message]), 409);
+            return $this->renderEditorError($request, $this->viewBuilder->buildEdit($article, $input, false, [$message]), 409);
         } catch (InvalidArgumentException $exception) {
-            return $this->renderEditorError($this->viewBuilder->buildEdit($article, $input, false, [$exception->getMessage()]));
+            return $this->renderEditorError($request, $this->viewBuilder->buildEdit($article, $input, false, [$exception->getMessage()]));
         }
 
-        $saved = match ($input->action) {
-            'publish' => 'published',
-            'unpublish' => 'unpublished',
-            default => 'saved',
-        };
-
-        return new RedirectResponse('/admin/articles/' . $article->id . '?lang=' . $input->locale . '&saved=' . $saved);
+        return new RedirectResponse('/admin/articles/' . $article->id . '?lang=' . $input->locale . '&saved=' . $toast);
     }
 
     private function handleDelete(Article $article): Response
@@ -163,9 +165,9 @@ final class ArticleController
     /**
      * @param array<string, mixed> $data
      */
-    private function renderEditorError(array $data, int $status = 422): Response
+    private function renderEditorError(Request $request, array $data, int $status = 422): Response
     {
-        return Response::html($this->view->render('admin/publish/editor.html.php', $data), $status);
+        return Response::html($this->views->create($request)->render('admin/publish/editor', $data), $status);
     }
 
     private function findArticleOrFail(string $id): Article
@@ -189,10 +191,10 @@ final class ArticleController
     private function resolveToast(string $code): string
     {
         return match ($code) {
-            'created' => $this->translations->get('admin.articles.toast.created'),
-            'published' => $this->translations->get('admin.articles.toast.published'),
-            'unpublished' => $this->translations->get('admin.articles.toast.unpublished'),
-            'saved' => $this->translations->get('admin.articles.toast.saved'),
+            'online' => $this->translations->get('admin.publish.toast.online'),
+            'scheduled' => $this->translations->get('admin.publish.toast.scheduled'),
+            'offline' => $this->translations->get('admin.publish.toast.offline'),
+            'saved' => $this->translations->get('admin.publish.toast.saved'),
             default => '',
         };
     }
@@ -203,38 +205,29 @@ final class ArticleController
      */
     private function mapListRows(array $rows): array
     {
-        $today = $this->translations->get('admin.accounts.today');
-        $yesterday = $this->translations->get('admin.date.yesterday');
+        $noDate = $this->translations->get('admin.publish.no_date');
+        $editWord = $this->translations->get('admin.publish.edit');
         $mapped = [];
 
         foreach ($rows as $row) {
             $status = PublicationStatus::tryFrom((string) $row['status']) ?? PublicationStatus::Draft;
             $topic = ArticleTopic::tryFrom((string) $row['topic']) ?? ArticleTopic::Web;
             $publishedAt = $row['published_at'] !== null ? (string) $row['published_at'] : null;
-            $dateRef = $publishedAt ?? (string) $row['updated_at'];
+            $title = (string) $row['title'];
 
             $mapped[] = [
                 'id' => (int) $row['id'],
-                'title' => (string) $row['title'],
+                'title' => $title,
+                'slugPath' => '/blog/' . (string) $row['slug'],
                 'subtitle' => $this->translations->get($topic->labelKey()),
                 'statusLabelKey' => $status->labelKey($publishedAt),
                 'statusTone' => $status->badgeTone($publishedAt),
-                'dateLabel' => $this->parisDate->toShort($dateRef, $today, $yesterday),
+                'dateLabel' => $this->parisDate->toDateOnly($publishedAt, $noDate),
                 'editUrl' => '/admin/articles/' . (int) $row['id'],
+                'editAriaLabel' => $editWord . ' ' . $title,
             ];
         }
 
         return $mapped;
-    }
-
-    /**
-     * @return list<array{value: string, labelKey: string}>
-     */
-    private function topicOptions(): array
-    {
-        return array_map(
-            static fn (ArticleTopic $topic): array => ['value' => $topic->value, 'labelKey' => $topic->labelKey()],
-            ArticleTopic::cases(),
-        );
     }
 }

@@ -1635,10 +1635,7 @@ select.admin-input {
   margin-top: 16px;
 }
 
-.admin-google-box {
-  margin-bottom: 16px;
-  padding: 16px 18px;
-  border-radius: 18px 18px 18px 0;
+.admin-google-card {
   background: #E8EDF7;
 }
 
@@ -1660,6 +1657,30 @@ select.admin-input {
   font-size: 16px;
   line-height: 24px;
   overflow-wrap: anywhere;
+}
+
+.admin-google-advice {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #C3D0EA;
+  font-weight: 600;
+}
+
+.admin-table-title a {
+  display: block;
+  font-weight: 600;
+}
+
+.admin-table-title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.admin-table-title em {
+  display: block;
+  color: #465069;
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .admin-media-picker {
@@ -1710,7 +1731,7 @@ select.admin-input {
   min-height: 44px;
   padding: 0 14px;
   border-radius: 14px 14px 14px 0;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .admin-rich-toolbar button:hover {

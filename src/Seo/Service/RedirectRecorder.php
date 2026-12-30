@@ -33,6 +33,16 @@ final class RedirectRecorder implements RedirectRecorderInterface
         $this->repository->upsert($from, $to, $statusCode);
     }
 
+    public function removeFromPath(string $fromPath): void
+    {
+        $normalized = $this->normalize($fromPath);
+        if ($normalized === '') {
+            return;
+        }
+
+        $this->repository->deleteByFromPath($normalized);
+    }
+
     private function normalize(string $path): string
     {
         $trimmed = trim($path);

@@ -1,45 +1,27 @@
 <?php
 /**
- * Carte latérale « Aperçu dans Google » mise à jour en direct par google-preview.js.
+ * Carte latérale « Aperçu dans Google » sur fond bleu clair avec conseil dynamique en bas.
  */
-$isFrench = ($locale ?? 'fr') === 'fr';
-$targetForm = $formId ?? 'publish-editor-form';
-$previewTitle = ($seoTitle ?? '') !== '' ? $seoTitle : ($titleValue ?? '');
-$previewPath = ($googlePrefix ?? '/blog/') . (($slug ?? '') !== '' ? $slug : '…');
+$prefix = (string) ($googlePrefix ?? '/blog/');
+$displayTitle = ($seoTitle ?? '') !== '' ? $seoTitle : (($titleValue ?? '') !== '' ? $titleValue : html_entity_decode($v->t('admin.publish.google.fallback_title'), ENT_QUOTES, 'UTF-8'));
+$displayDesc = ($summary ?? '') !== '' ? $summary : html_entity_decode($v->t('admin.publish.google.fallback_desc'), ENT_QUOTES, 'UTF-8');
+$displayUrl = 'primevisionsolutions.fr' . $prefix . (($slug ?? '') !== '' ? $slug : '…');
 ?>
-<section class="admin-card" data-google-preview data-prefix="<?= $v->attr($googlePrefix ?? '/blog/') ?>">
+<section
+  class="admin-card admin-google-card"
+  data-google-preview
+  data-prefix="<?= $v->attr($prefix) ?>"
+  data-fallback-title="<?= $v->attr(html_entity_decode($v->t('admin.publish.google.fallback_title'), ENT_QUOTES, 'UTF-8')) ?>"
+  data-fallback-desc="<?= $v->attr(html_entity_decode($v->t('admin.publish.google.fallback_desc'), ENT_QUOTES, 'UTF-8')) ?>"
+  data-advice-hidden="<?= $v->attr(html_entity_decode($v->t('admin.publish.google.advice.hidden'), ENT_QUOTES, 'UTF-8')) ?>"
+  data-advice-title-long="<?= $v->attr(html_entity_decode($v->t('admin.publish.google.advice.title_long'), ENT_QUOTES, 'UTF-8')) ?>"
+  data-advice-summary-long="<?= $v->attr(html_entity_decode($v->t('admin.publish.google.advice.summary_long'), ENT_QUOTES, 'UTF-8')) ?>"
+  data-advice-summary-short="<?= $v->attr(html_entity_decode($v->t('admin.publish.google.advice.summary_short'), ENT_QUOTES, 'UTF-8')) ?>"
+  data-advice-ok="<?= $v->attr(html_entity_decode($v->t('admin.publish.google.advice.ok'), ENT_QUOTES, 'UTF-8')) ?>"
+>
   <h2><?= $v->t('admin.publish.google.title') ?></h2>
-  <div class="admin-google-box">
-    <p class="admin-google-url" data-google-url><?= $v->e('primevisionsolutions.fr' . $previewPath) ?></p>
-    <p class="admin-google-title" data-google-title><?= $v->e($previewTitle !== '' ? $previewTitle : '…') ?></p>
-    <p class="admin-google-desc" data-google-desc><?= $v->e(($summary ?? '') !== '' ? $summary : '…') ?></p>
-  </div>
-
-  <div class="admin-field">
-    <label class="admin-label" for="seo-title"><?= $v->t('admin.publish.google.seo_title') ?></label>
-    <input
-      id="seo-title"
-      class="admin-input"
-      type="text"
-      name="seo_title"
-      form="<?= $v->attr($targetForm) ?>"
-      value="<?= $v->attr($seoTitle ?? '') ?>"
-      maxlength="255"
-      data-google-input="title"
-    >
-    <p class="admin-help" data-google-count="title"><?= $v->t('admin.publish.google.chars', ['count' => mb_strlen((string) ($seoTitle ?? ''))]) ?></p>
-  </div>
-
-  <?php if ($isFrench): ?>
-  <label class="admin-toggle-row" for="is-indexable">
-    <input
-      id="is-indexable"
-      type="checkbox"
-      name="is_indexable"
-      value="1"
-      form="<?= $v->attr($targetForm) ?>"<?php if (!empty($isIndexable)): ?> checked<?php endif; ?>
-    >
-    <span><?= $v->t('admin.publish.google.indexable') ?></span>
-  </label>
-  <?php endif; ?>
+  <p class="admin-google-url" data-google-url><?= $v->e($displayUrl) ?></p>
+  <p class="admin-google-title" data-google-title><?= $v->e($displayTitle) ?></p>
+  <p class="admin-google-desc" data-google-desc><?= $v->e($displayDesc) ?></p>
+  <p class="admin-google-advice" data-google-advice role="status"><?= $v->e($googleAdvice ?? '') ?></p>
 </section>

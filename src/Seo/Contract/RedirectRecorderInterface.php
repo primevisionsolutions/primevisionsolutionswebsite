@@ -10,4 +10,6 @@ namespace App\Seo\Contract;
 interface RedirectRecorderInterface
 {
     public function record(string $fromPath, string $toPath, int $statusCode = 301): void;
+
+    public function removeFromPath(string $fromPath): void;
 }

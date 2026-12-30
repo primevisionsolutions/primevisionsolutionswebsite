@@ -4,6 +4,12 @@ import { applyRichCommand } from './rich-editor.js';
  * Éditeur ordonné de zones de texte riche et de blocs complémentaires (encadré, termes, tableau, questions).
  */
 export function initBlockEditors() {
+  let uid = 0;
+  const nextId = (prefix) => {
+    uid += 1;
+    return `${prefix}-${uid}`;
+  };
+
   document.querySelectorAll('[data-block-editor]').forEach((root) => {
     const zonesEl = root.querySelector('[data-block-zones]');
     const input = root.querySelector('[data-block-input]');
@@ -14,6 +20,7 @@ export function initBlockEditors() {
     }
 
     const labels = parseJson(root.dataset.labels, {});
+    const labelledBy = root.dataset.labelledby || '';
     const initialZones = parseJson(root.dataset.initialZones, []);
     let activeZone = null;
 
@@ -32,10 +39,13 @@ export function initBlockEditors() {
     const createField = (labelText, value, multiline = false) => {
       const wrap = document.createElement('div');
       wrap.className = 'admin-field';
+      const fieldId = nextId('block-field');
       const label = document.createElement('label');
       label.className = 'admin-label';
+      label.htmlFor = fieldId;
       label.textContent = labelText;
       const control = document.createElement(multiline ? 'textarea' : 'input');
+      control.id = fieldId;
       control.className = 'admin-input';
       if (multiline) {
         control.rows = 2;
@@ -51,6 +61,11 @@ export function initBlockEditors() {
       const el = document.createElement('div');
       el.className = 'admin-rich-zone';
       el.contentEditable = 'true';
+      el.setAttribute('role', 'textbox');
+      el.setAttribute('aria-multiline', 'true');
+      if (labelledBy) {
+        el.setAttribute('aria-labelledby', labelledBy);
+      }
       el.dataset.zoneType = 'richtext';
       if (html) {
         const parsed = new DOMParser().parseFromString(html, 'text/html');
@@ -68,17 +83,17 @@ export function initBlockEditors() {
       const actions = document.createElement('div');
       actions.className = 'admin-block-actions';
       actions.append(
-        createButton(labels.moveUp || 'Monter', 'admin-link', () => {
+        createButton(labels.moveUp, 'admin-link', () => {
           if (card.previousElementSibling) {
             zonesEl.insertBefore(card, card.previousElementSibling);
           }
         }),
-        createButton(labels.moveDown || 'Descendre', 'admin-link', () => {
+        createButton(labels.moveDown, 'admin-link', () => {
           if (card.nextElementSibling) {
             zonesEl.insertBefore(card.nextElementSibling, card);
           }
         }),
-        createButton(labels.remove || 'Retirer', 'admin-link admin-link--danger', () => {
+        createButton(labels.remove, 'admin-link admin-link--danger', () => {
           card.remove();
           ensureRichZone();
         }),
@@ -100,10 +115,10 @@ export function initBlockEditors() {
     };
 
     const createCalloutCard = (data = {}) => {
-      const card = createCardShell('callout', labels.calloutLabel || 'Encadré');
-      const titleF = createField(labels.calloutTitle || 'Titre', data.title ?? (labels.calloutDefaultTitle || 'Notre conseil'));
+      const card = createCardShell('callout', labels.calloutLabel);
+      const titleF = createField(labels.calloutTitle, data.title ?? labels.calloutDefaultTitle);
       titleF.control.dataset.field = 'title';
-      const textF = createField(labels.calloutText || 'Texte', data.text || '', true);
+      const textF = createField(labels.calloutText, data.text || '', true);
       textF.control.dataset.field = 'text';
       card.append(titleF.wrap, textF.wrap);
       return card;
@@ -122,19 +137,20 @@ export function initBlockEditors() {
         f1.control.dataset.pairField = firstKey;
         const f2 = createField(secondLabel, item[secondKey] || '', true);
         f2.control.dataset.pairField = secondKey;
-        const rm = createButton(labels.remove || 'Retirer', 'admin-link admin-link--danger', () => row.remove());
+        const rm = createButton(labels.remove, 'admin-link admin-link--danger', () => row.remove());
         row.append(f1.wrap, f2.wrap, rm);
         list.appendChild(row);
+        return f1.control;
       };
 
       const items = Array.isArray(data.items) && data.items.length ? data.items : [{}];
       items.forEach(addPair);
-      card.append(list, createButton(labels.addItem || 'Ajouter', 'admin-btn admin-btn--secondary', () => addPair({})));
+      card.append(list, createButton(labels.addItem, 'admin-btn admin-btn--secondary', () => addPair({}).focus()));
       return card;
     };
 
     const createTableCard = (data = {}) => {
-      const card = createCardShell('table', labels.tableLabel || 'Tableau');
+      const card = createCardShell('table', labels.tableLabel);
       const headers = Array.isArray(data.headers) && data.headers.length ? data.headers : ['', ''];
       const rows = Array.isArray(data.rows) && data.rows.length ? data.rows : [headers.map(() => '')];
       const headerRow = document.createElement('div');
@@ -143,47 +159,55 @@ export function initBlockEditors() {
       const body = document.createElement('div');
       body.className = 'admin-block-table-body';
 
-      const addHeaderCell = (value = '') => {
+      const addHeaderCell = (value = '', colIndex = 1) => {
         const cell = document.createElement('input');
         cell.type = 'text';
         cell.className = 'admin-input';
-        cell.placeholder = labels.tableHeader || 'En-tête';
+        cell.placeholder = labels.tableHeader;
+        cell.setAttribute('aria-label', `${labels.tableHeader} ${colIndex}`);
         cell.value = value;
         headerRow.appendChild(cell);
       };
+
+      const cellAria = (rowIndex, colIndex) =>
+        (labels.tableCellAria || '').replace('{row}', String(rowIndex)).replace('{col}', String(colIndex));
 
       const addBodyRow = (values = []) => {
         const row = document.createElement('div');
         row.className = 'admin-block-table-row';
         row.dataset.tableRow = '1';
+        const rowIndex = body.children.length + 1;
         const colCount = headerRow.children.length;
         for (let i = 0; i < colCount; i += 1) {
           const cell = document.createElement('input');
           cell.type = 'text';
           cell.className = 'admin-input';
+          cell.setAttribute('aria-label', cellAria(rowIndex, i + 1));
           cell.value = values[i] || '';
           row.appendChild(cell);
         }
-        row.appendChild(createButton(labels.remove || 'Retirer', 'admin-link admin-link--danger', () => row.remove()));
+        row.appendChild(createButton(labels.remove, 'admin-link admin-link--danger', () => row.remove()));
         body.appendChild(row);
       };
 
-      headers.forEach(addHeaderCell);
+      headers.forEach((h, i) => addHeaderCell(h, i + 1));
       rows.forEach(addBodyRow);
 
       const controls = document.createElement('div');
       controls.className = 'admin-block-inserts';
       controls.append(
-        createButton(labels.tableAddCol || 'Ajouter une colonne', 'admin-btn admin-btn--secondary', () => {
-          addHeaderCell('');
-          body.querySelectorAll('[data-table-row]').forEach((row) => {
+        createButton(labels.tableAddCol, 'admin-btn admin-btn--secondary', () => {
+          const colIndex = headerRow.children.length + 1;
+          addHeaderCell('', colIndex);
+          body.querySelectorAll('[data-table-row]').forEach((row, rIdx) => {
             const cell = document.createElement('input');
             cell.type = 'text';
             cell.className = 'admin-input';
+            cell.setAttribute('aria-label', cellAria(rIdx + 1, colIndex));
             row.insertBefore(cell, row.lastElementChild);
           });
         }),
-        createButton(labels.tableAddRow || 'Ajouter une ligne', 'admin-btn admin-btn--secondary', () => addBodyRow([])),
+        createButton(labels.tableAddRow, 'admin-btn admin-btn--secondary', () => addBodyRow([])),
       );
       card.append(headerRow, body, controls);
       return card;
@@ -195,9 +219,9 @@ export function initBlockEditors() {
         case 'callout':
           return createCalloutCard(data);
         case 'terms':
-          return createPairListCard('terms', labels.termsLabel || 'Termes', 'term', labels.term || 'Terme', 'description', labels.description || 'Explication', data);
+          return createPairListCard('terms', labels.termsLabel, 'term', labels.term, 'description', labels.description, data);
         case 'faq':
-          return createPairListCard('faq', labels.faqLabel || 'Questions fréquentes', 'question', labels.question || 'Question', 'answer', labels.answer || 'Réponse', data);
+          return createPairListCard('faq', labels.faqLabel, 'question', labels.question, 'answer', labels.answer, data);
         case 'table':
           return createTableCard(data);
         default:
@@ -210,6 +234,13 @@ export function initBlockEditors() {
         const z = createRichZone('');
         zonesEl.appendChild(z);
         activeZone = z;
+      }
+    };
+
+    const focusFirstField = (card) => {
+      const first = card.querySelector('input, textarea');
+      if (first) {
+        first.focus();
       }
     };
 
@@ -233,13 +264,16 @@ export function initBlockEditors() {
           zonesEl.insertBefore(newCard, activeZone.nextSibling);
           zonesEl.insertBefore(afterZone, newCard.nextSibling);
           activeZone = afterZone;
+          focusFirstField(newCard);
           return;
         }
         zonesEl.insertBefore(newCard, activeZone.nextSibling);
         zonesEl.insertBefore(createRichZone(''), newCard.nextSibling);
+        focusFirstField(newCard);
         return;
       }
       zonesEl.append(newCard, createRichZone(''));
+      focusFirstField(newCard);
     };
 
     const serialize = () => {

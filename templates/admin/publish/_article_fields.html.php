@@ -1,6 +1,6 @@
 <?php
 /**
- * Champs principaux de l'éditeur d'article (champs communs affichés en Français uniquement).
+ * Champs principaux de l'éditeur d'article : Titre, Résumé, Contenu, puis champs ajoutés sous le contenu.
  */
 $isFrench = ($locale ?? 'fr') === 'fr';
 ?>
@@ -18,21 +18,43 @@ $isFrench = ($locale ?? 'fr') === 'fr';
   >
 </div>
 
-<?php if ($isFrench): ?>
 <div class="admin-field">
-  <label class="admin-label" for="article-slug"><?= $v->t('admin.articles.field.slug') ?></label>
-  <input
-    id="article-slug"
+  <label class="admin-label" for="article-summary"><?= $v->t('admin.articles.field.summary') ?></label>
+  <textarea
+    id="article-summary"
     class="admin-input"
-    type="text"
-    name="slug"
-    value="<?= $v->attr($input->slug) ?>"
-    maxlength="160"
-    data-google-input="slug"
-  >
-  <p class="admin-help"><?= $v->t('admin.articles.field.slug_help') ?></p>
+    name="summary"
+    rows="3"
+    maxlength="200"
+    data-google-input="summary"
+  ><?= $v->e($input->summary) ?></textarea>
 </div>
 
+<?= $v->partial('admin/publish/_article_blocks', [
+    'zones' => $zones ?? [],
+]) ?>
+
+<div class="admin-field">
+  <label class="admin-label" for="seo-title"><?= $v->t('admin.publish.google.seo_title') ?></label>
+  <input
+    id="seo-title"
+    class="admin-input"
+    type="text"
+    name="seo_title"
+    value="<?= $v->attr($input->seoTitle) ?>"
+    maxlength="255"
+    data-google-input="title"
+  >
+</div>
+
+<?= $v->partial('admin/publish/_media_picker', [
+    'locale' => $locale,
+    'coverMediaId' => $input->coverMediaId,
+    'coverUrl' => $coverUrl ?? '',
+    'coverAlt' => $input->coverAlt,
+]) ?>
+
+<?php if ($isFrench): ?>
 <div class="admin-field-grid">
   <div class="admin-field">
     <label class="admin-label" for="article-topic"><?= $v->t('admin.articles.field.topic') ?></label>
@@ -53,31 +75,8 @@ $isFrench = ($locale ?? 'fr') === 'fr';
     </select>
   </div>
 </div>
-<?php endif; ?>
 
-<div class="admin-field">
-  <label class="admin-label" for="article-summary"><?= $v->t('admin.articles.field.summary') ?></label>
-  <textarea
-    id="article-summary"
-    class="admin-input"
-    name="summary"
-    rows="3"
-    data-google-input="summary"
-  ><?= $v->e($input->summary) ?></textarea>
-</div>
-
-<?= $v->include('admin/publish/_media_picker.html.php', [
-    'locale' => $locale,
-    'coverMediaId' => $input->coverMediaId,
-    'coverUrl' => $coverUrl ?? '',
-    'coverAlt' => $input->coverAlt,
-]) ?>
-
-<?= $v->include('admin/publish/_article_blocks.html.php', [
-    'zones' => $zones ?? [],
-]) ?>
-
-<?php if ($isFrench && !empty($articleChoices)): ?>
+<?php if (!empty($articleChoices)): ?>
 <div class="admin-field">
   <label class="admin-label" for="article-related"><?= $v->t('admin.articles.field.related') ?></label>
   <select id="article-related" class="admin-input" name="related_article_ids[]" multiple size="4">
@@ -85,5 +84,7 @@ $isFrench = ($locale ?? 'fr') === 'fr';
     <option value="<?= $v->attr((string) $choice['id']) ?>"<?php if (in_array($choice['id'], $input->relatedArticleIds, true)): ?> selected<?php endif; ?>><?= $v->e($choice['title']) ?></option>
     <?php endforeach; ?>
   </select>
+  <p class="admin-help"><?= $v->t('admin.articles.field.related_help') ?></p>
 </div>
+<?php endif; ?>
 <?php endif; ?>

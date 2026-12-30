@@ -15,6 +15,7 @@ use App\Blog\Repository\ArticleTranslationRepository;
 use App\Core\Security\AccountRole;
 use App\Media\Contract\MediaStorageInterface;
 use App\Shared\Enum\PublicationStatus;
+use App\Shared\Http\RequestInput;
 use App\Shared\Text\AdminTranslations;
 use App\Shared\Text\ParisDate;
 
@@ -40,18 +41,7 @@ final class ArticleViewBuilder
      */
     public function buildNew(ArticleInput $input, array $errors, string $toast = ''): array
     {
-        $zones = $this->resolveEditorZones($input->bodyJson, '[]');
-
-        return $this->assemble(
-            isNew: true,
-            article: null,
-            input: $input,
-            zones: $zones,
-            translatedLocales: [],
-            confirmDelete: false,
-            errors: $errors,
-            toast: $toast,
-        );
+        return $this->assemble(true, null, $input, $this->resolveEditorZones($input->bodyJson, '[]'), [], false, $errors, $toast);
     }
 
     /**
@@ -69,14 +59,14 @@ final class ArticleViewBuilder
         $zones = $this->resolveEditorZones($input->bodyJson, $translation?->bodyJson ?? '[]');
 
         return $this->assemble(
-            isNew: false,
-            article: $article,
-            input: $input,
-            zones: $zones,
-            translatedLocales: $this->articleTranslations->findTranslatedLocales($article->id),
-            confirmDelete: $confirmDelete,
-            errors: $errors,
-            toast: $toast,
+            false,
+            $article,
+            $input,
+            $zones,
+            $this->articleTranslations->findTranslatedLocales($article->id),
+            $confirmDelete,
+            $errors,
+            $toast,
         );
     }
 
@@ -109,10 +99,10 @@ final class ArticleViewBuilder
         );
     }
 
-    public function emptyInput(string $locale = 'fr'): ArticleInput
+    public function emptyInput(): ArticleInput
     {
         return new ArticleInput(
-            locale: $locale,
+            locale: 'fr',
             action: 'save',
             version: 1,
             title: '',
@@ -152,17 +142,22 @@ final class ArticleViewBuilder
         $coverMedia = $input->coverMediaId !== null ? $this->media->find($input->coverMediaId) : null;
         $status = $article?->status ?? $input->status;
         $publishedAt = $article?->publishedAt ?? $input->publishedAtUtc;
+        $heading = $isNew
+            ? $this->translations->get('admin.articles.new_title')
+            : ($input->title !== '' ? $input->title : ($article?->slug ?? $this->translations->get('admin.articles.new_title')));
 
         return array_merge(
-            $this->baseViewData($isNew, $article, $input, $zones, $translatedLocales, $confirmDelete, $errors, $toast),
+            $this->baseViewData($isNew, $article, $input, $zones, $translatedLocales, $confirmDelete, $errors, $toast, $heading),
             [
                 'coverUrl' => $coverMedia !== null ? '/media/' . ltrim($coverMedia->path, '/') : '',
                 'statusLabelKey' => $status->labelKey($publishedAt),
                 'statusTone' => $status->badgeTone($publishedAt),
                 'isPublished' => $status === PublicationStatus::Published,
+                'publishButtonKey' => $status === PublicationStatus::Published ? 'admin.publish.update' : 'admin.publish.publish',
                 'canDelete' => !$isNew && $this->currentAccount->account()?->role === AccountRole::Admin,
                 'actionUrl' => $isNew ? '/admin/articles/nouveau' : '/admin/articles/' . $article?->id,
                 'csrfName' => $isNew ? 'admin_articles_create' : 'admin_articles_update',
+                'googleAdvice' => $this->googleAdvice($input),
             ],
         );
     }
@@ -182,10 +177,12 @@ final class ArticleViewBuilder
         bool $confirmDelete,
         array $errors,
         string $toast,
+        string $heading,
     ): array {
         return [
-            'title' => $this->translations->get($isNew ? 'admin.articles.new_title' : 'admin.articles.edit_title'),
+            'title' => $heading,
             'activeRoute' => 'admin_articles_index',
+            'backLabelKey' => 'admin.articles.back',
             'isNew' => $isNew,
             'article' => $article,
             'input' => $input,
@@ -201,10 +198,29 @@ final class ArticleViewBuilder
             'errors' => $errors,
             'toast' => $toast,
             'formId' => 'article-editor-form',
-            'deleteFormId' => 'article-delete-form',
             'deleteCsrfName' => 'admin_articles_delete',
             'googlePrefix' => '/blog/',
         ];
+    }
+
+    private function googleAdvice(ArticleInput $input): string
+    {
+        if (!$input->isIndexable) {
+            return $this->translations->get('admin.publish.google.advice.hidden');
+        }
+        $titleLen = mb_strlen($input->seoTitle !== '' ? $input->seoTitle : $input->title);
+        if ($titleLen > 60) {
+            return $this->translations->get('admin.publish.google.advice.title_long', ['count' => $titleLen]);
+        }
+        $summaryLen = mb_strlen($input->summary);
+        if ($summaryLen > 155) {
+            return $this->translations->get('admin.publish.google.advice.summary_long', ['count' => $summaryLen]);
+        }
+        if ($summaryLen < 50) {
+            return $this->translations->get('admin.publish.google.advice.summary_short');
+        }
+
+        return $this->translations->get('admin.publish.google.advice.ok');
     }
 
     /**
