@@ -21,10 +21,14 @@ final class ActivityOverview
     private const int PENDING_LIMIT = 6;
     private const int WEEKS = 8;
 
+    /**
+     * @param array<string, string> $labels
+     */
     public function __construct(
         private readonly LeadStatsInterface $leadStats,
         private readonly ApplicationStatsInterface $applicationStats,
         private readonly SubscriberStatsInterface $subscriberStats,
+        private readonly array $labels = [],
     ) {
     }
 
@@ -50,20 +54,22 @@ final class ActivityOverview
     private function buildOpeningSentence(int $newLeads, int $newApps): string
     {
         if ($newLeads === 0 && $newApps === 0) {
-            return 'Tout est à jour. Aucune réponse en attente.';
+            return $this->text('admin.home.opening.empty');
         }
 
         $parts = [];
         if ($newLeads > 0) {
-            $parts[] = $newLeads . ' ' . ($newLeads > 1 ? 'nouvelles demandes' : 'nouvelle demande');
+            $key = $newLeads > 1 ? 'admin.home.opening.lead_many' : 'admin.home.opening.lead_one';
+            $parts[] = str_replace('{count}', (string) $newLeads, $this->text($key));
         }
         if ($newApps > 0) {
-            $parts[] = $newApps . ' ' . ($newApps > 1 ? 'nouvelles candidatures' : 'nouvelle candidature');
+            $key = $newApps > 1 ? 'admin.home.opening.app_many' : 'admin.home.opening.app_one';
+            $parts[] = str_replace('{count}', (string) $newApps, $this->text($key));
         }
 
-        $verb = ($newLeads + $newApps) > 1 ? 'attendent' : 'attend';
+        $suffixKey = ($newLeads + $newApps) > 1 ? 'admin.home.opening.suffix_many' : 'admin.home.opening.suffix_one';
 
-        return implode(' et ', $parts) . ' ' . $verb . ' une réponse.';
+        return implode($this->text('admin.home.opening.and'), $parts) . $this->text($suffixKey);
     }
 
     /**
@@ -73,7 +79,9 @@ final class ActivityOverview
     {
         $items = [];
         foreach ($this->leadStats->recentToProcess(self::PENDING_LIMIT) as $lead) {
-            $subtitle = $lead->serviceCode !== null ? $lead->serviceCode : $lead->source->value;
+            $subtitle = $lead->serviceCode !== null
+                ? $this->text('admin.leads.service.' . $lead->serviceCode, $lead->serviceCode)
+                : $this->text('admin.leads.source.' . $lead->source->value, $lead->source->value);
             if ($lead->company !== null && $lead->company !== '') {
                 $subtitle .= ', ' . $lead->company;
             }
@@ -90,12 +98,13 @@ final class ActivityOverview
             );
         }
 
+        $appPrefix = $this->text('admin.home.todo_application_prefix');
         foreach ($this->applicationStats->recentToProcess(self::PENDING_LIMIT) as $app) {
             $items[] = new PendingItem(
                 kind: 'application',
                 id: $app->id,
                 name: $app->fullName(),
-                subtitle: 'Candidature, ' . $app->offerTitle,
+                subtitle: $appPrefix . $app->offerTitle,
                 statusLabelKey: $app->status->labelKey(),
                 badgeTone: $app->status->badgeTone(),
                 createdAtUtc: $app->createdAt,
@@ -126,16 +135,17 @@ final class ActivityOverview
         $buckets = [];
         foreach ($counts as $index => $count) {
             $weeksAgo = (self::WEEKS - 1) - $index;
-            $label = match ($weeksAgo) {
-                0 => 'cette semaine',
-                1 => 'la semaine dernière',
-                default => 'il y a ' . $weeksAgo . ' semaines',
+            $when = match ($weeksAgo) {
+                0 => $this->text('admin.home.weekly_this_week'),
+                1 => $this->text('admin.home.weekly_last_week'),
+                default => str_replace('{count}', (string) $weeksAgo, $this->text('admin.home.weekly_weeks_ago')),
             };
+            $unit = $this->text($count > 1 ? 'admin.home.weekly_unit_many' : 'admin.home.weekly_unit_one');
             $buckets[] = new WeeklyBucket(
                 index: $index,
                 count: $count,
                 heightPercent: $count > 0 ? max(4, (int) round(($count / $max) * 100)) : 2,
-                label: $label,
+                label: $unit . ' ' . $when,
             );
         }
 
@@ -178,15 +188,20 @@ final class ActivityOverview
     }
 
     /**
-     * @return list<array{labelKey: string, count: int, url: string}>
+     * @return list<array{labelKey: string, count: int, routeName: string}>
      */
     private function buildOnlineCounts(): array
     {
         return [
-            ['labelKey' => 'admin.home.online.articles', 'count' => 0, 'url' => '/admin/articles'],
-            ['labelKey' => 'admin.home.online.projects', 'count' => 0, 'url' => '/admin/realisations'],
-            ['labelKey' => 'admin.home.online.jobs', 'count' => 0, 'url' => '/admin/offres'],
-            ['labelKey' => 'admin.home.online.newsletter', 'count' => $this->subscriberStats->countConfirmed(), 'url' => '/admin/newsletter'],
+            ['labelKey' => 'admin.home.online.articles', 'count' => 0, 'routeName' => 'admin_articles_index'],
+            ['labelKey' => 'admin.home.online.projects', 'count' => 0, 'routeName' => 'admin_projects_index'],
+            ['labelKey' => 'admin.home.online.jobs', 'count' => 0, 'routeName' => 'admin_jobs_index'],
+            ['labelKey' => 'admin.home.online.newsletter', 'count' => $this->subscriberStats->countConfirmed(), 'routeName' => 'admin_newsletter_index'],
         ];
+    }
+
+    private function text(string $key, ?string $fallback = null): string
+    {
+        return $this->labels[$key] ?? ($fallback ?? $key);
     }
 }

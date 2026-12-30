@@ -13,10 +13,12 @@ use App\Core\Routing\RouteCollector;
 use App\Core\Security\AccountRole;
 use App\Core\View\ViewHelperInterface;
 use App\Dashboard\Controller\Admin\HomeController;
+use App\Dashboard\Service\ActivityOverview;
 use App\Dashboard\Service\AdminMenu;
 use App\Dashboard\Service\SiteHealth;
 use App\Dashboard\View\AdminViewHelper;
 use App\Lead\Contract\LeadStatsInterface;
+use App\Newsletter\Contract\SubscriberStatsInterface;
 use App\Settings\Contract\SettingsInterface;
 
 /**
@@ -26,6 +28,29 @@ final class DashboardModule implements ModuleInterface
 {
     public function register(Container $container): void
     {
+        $translationsPathResolver = static function (Container $c): string {
+            /** @var Config $config */
+            $config = $c->get(Config::class);
+            $paths = $config->array('paths');
+
+            return dirname(__DIR__, 2) . '/' . ltrim((string) ($paths['translations'] ?? 'translations'), '/\\') . '/admin.fr.php';
+        };
+
+        $container->factory(ActivityOverview::class, static function (Container $c) use ($translationsPathResolver): ActivityOverview {
+            $path = $translationsPathResolver($c);
+            /** @var array<string, string> $labels */
+            $labels = is_file($path) ? (array) require $path : [];
+
+            /** @var LeadStatsInterface $leadStats */
+            $leadStats = $c->get(LeadStatsInterface::class);
+            /** @var ApplicationStatsInterface $applicationStats */
+            $applicationStats = $c->get(ApplicationStatsInterface::class);
+            /** @var SubscriberStatsInterface $subscriberStats */
+            $subscriberStats = $c->get(SubscriberStatsInterface::class);
+
+            return new ActivityOverview($leadStats, $applicationStats, $subscriberStats, $labels);
+        });
+
         $container->factory(SiteHealth::class, static function (Container $c): SiteHealth {
             /** @var Config $config */
             $config = $c->get(Config::class);
@@ -41,7 +66,7 @@ final class DashboardModule implements ModuleInterface
             return new SiteHealth($settings, $currentAccount, $configured);
         });
 
-        $container->factory(AdminViewHelper::class, static function (Container $c): AdminViewHelper {
+        $container->factory(AdminViewHelper::class, static function (Container $c) use ($translationsPathResolver): AdminViewHelper {
             /** @var AdminMenu $adminMenu */
             $adminMenu = $c->get(AdminMenu::class);
             /** @var CurrentAccountInterface $currentAccount */
@@ -50,13 +75,10 @@ final class DashboardModule implements ModuleInterface
             $leadStats = $c->get(LeadStatsInterface::class);
             /** @var ApplicationStatsInterface $applicationStats */
             $applicationStats = $c->get(ApplicationStatsInterface::class);
-            /** @var Config $config */
-            $config = $c->get(Config::class);
-            $paths = $config->array('paths');
-            $relative = ltrim((string) ($paths['translations'] ?? 'translations'), '/\\');
-            $translationsPath = dirname(__DIR__, 2) . '/' . $relative . '/admin.fr.php';
+            /** @var RouteCollector $routeCollector */
+            $routeCollector = $c->get(RouteCollector::class);
 
-            return new AdminViewHelper($adminMenu, $currentAccount, $leadStats, $applicationStats, $translationsPath);
+            return new AdminViewHelper($adminMenu, $currentAccount, $leadStats, $applicationStats, $routeCollector, $translationsPathResolver($c));
         });
 
         $container->tag(ViewHelperInterface::class, AdminViewHelper::class);

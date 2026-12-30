@@ -3,19 +3,30 @@ if ($selected === null) {
     return;
 }
 $isApps = ($mode ?? 'leads') === 'applications';
-$backParams = array_filter([
+$filterParams = array_filter([
     'status' => (string) ($statusFilter ?? ''),
     'q' => (string) ($search ?? ''),
     'page' => (int) ($page ?? 1) > 1 ? (string) $page : '',
 ], static fn (string $val): bool => $val !== '');
-$backUrl = (string) $baseUrl . ($backParams !== [] ? '?' . http_build_query($backParams) : '');
+$querySuffix = $filterParams !== [] ? '?' . http_build_query($filterParams) : '';
+$deleteConfirmUrl = (string) $baseUrl . '/' . $selected->id . '?' . http_build_query(array_merge($filterParams, ['supprimer' => '1']));
+$cancelDeleteUrl = (string) $baseUrl . '/' . $selected->id . $querySuffix;
+$backUrl = (string) $baseUrl . $querySuffix;
 $itemUrl = (string) $baseUrl . '/' . $selected->id;
 $itemName = $isApps ? $selected->fullName() : $selected->name;
+$leadLabel = $isApps
+    ? ''
+    : ($selected->serviceCode !== null
+        ? html_entity_decode($v->t('admin.leads.service.' . $selected->serviceCode), ENT_QUOTES, 'UTF-8')
+        : html_entity_decode($v->t('admin.leads.source.' . $selected->source->value), ENT_QUOTES, 'UTF-8'));
 $itemSub = $isApps
     ? $selected->offerTitle
-    : (($selected->serviceCode ?? $selected->source->value) . ($selected->company !== null && $selected->company !== '' ? ', ' . $selected->company : ''));
+    : ($leadLabel . ($selected->company !== null && $selected->company !== '' ? ', ' . $selected->company : ''));
 $itemPhone = $selected->phone ?? '';
 $itemMessage = $isApps ? ($selected->message ?? '') : $selected->message;
+$detailType = !$isApps && is_string($selected->details['type'] ?? null) && $selected->details['type'] !== '' ? $selected->details['type'] : '';
+$detailBudget = !$isApps && is_string($selected->details['budget'] ?? null) && $selected->details['budget'] !== '' ? $selected->details['budget'] : '';
+$detailDelay = !$isApps && is_string($selected->details['delai'] ?? null) && $selected->details['delai'] !== '' ? $selected->details['delai'] : '';
 ?>
 <article class="admin-detail" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.follow_up.detail_aria'), ENT_QUOTES, 'UTF-8')) ?>">
   <a class="admin-link admin-back-link" href="<?= $v->attr($backUrl) ?>"><?= $v->t('admin.follow_up.back') ?></a>
@@ -30,6 +41,24 @@ $itemMessage = $isApps ? ($selected->message ?? '') : $selected->message;
   </p>
 
   <dl>
+    <?php if (!$isApps && $detailType !== ''): ?>
+    <div>
+      <dt><?= $v->t('admin.leads.meta_type') ?></dt>
+      <dd><?= $v->t('admin.leads.type.' . $detailType) ?></dd>
+    </div>
+    <?php endif; ?>
+    <?php if (!$isApps && $detailBudget !== ''): ?>
+    <div>
+      <dt><?= $v->t('admin.leads.meta_budget') ?></dt>
+      <dd><?= $v->t('admin.leads.budget.' . $detailBudget) ?></dd>
+    </div>
+    <?php endif; ?>
+    <?php if (!$isApps && $detailDelay !== ''): ?>
+    <div>
+      <dt><?= $v->t('admin.leads.meta_delay') ?></dt>
+      <dd><?= $v->t('admin.leads.delay.' . $detailDelay) ?></dd>
+    </div>
+    <?php endif; ?>
     <div>
       <dt><?= $v->t('admin.follow_up.meta_ref') ?></dt>
       <dd><?= $v->e($selected->reference) ?></dd>
@@ -42,49 +71,41 @@ $itemMessage = $isApps ? ($selected->message ?? '') : $selected->message;
     <?php else: ?>
     <div>
       <dt><?= $v->t('admin.leads.meta_source') ?></dt>
-      <dd><?= $v->e($selected->source->value) ?></dd>
+      <dd><?= $v->t('admin.leads.source.' . $selected->source->value) ?></dd>
     </div>
     <?php endif; ?>
   </dl>
 
   <?php if ($itemMessage !== ''): ?>
-  <blockquote><?= $v->e($itemMessage) ?></blockquote>
+  <blockquote><?= $v->nl2br($itemMessage) ?></blockquote>
   <?php endif; ?>
 
-  <form method="post" action="<?= $v->attr($itemUrl) ?>" class="admin-form" data-follow-up-status>
-    <?= $v->csrf('admin_follow_up_status') ?>
-    <input type="hidden" name="action" value="status">
+  <form id="follow-up-form" method="post" action="<?= $v->attr($itemUrl) ?>" class="admin-form" data-follow-up-form>
+    <?= $v->csrf('admin_follow_up') ?>
+    <input type="hidden" name="action" value="notes" data-follow-up-action>
     <input type="hidden" name="filter_status" value="<?= $v->attr($statusFilter ?? '') ?>">
     <input type="hidden" name="filter_q" value="<?= $v->attr($search ?? '') ?>">
     <input type="hidden" name="filter_page" value="<?= $v->attr($page ?? 1) ?>">
     <div>
       <label for="detail-status"><?= $v->t('admin.follow_up.status_label') ?></label>
-      <select id="detail-status" name="status" class="admin-input" data-auto-submit>
+      <select id="detail-status" name="status" class="admin-input" data-auto-submit-status>
         <?php foreach (($statuses ?? []) as $statusCase): ?>
         <option value="<?= $v->attr($statusCase->value) ?>"<?php if ($selected->status->value === $statusCase->value): ?> selected<?php endif; ?>><?= $v->t($statusCase->labelKey()) ?></option>
         <?php endforeach; ?>
       </select>
     </div>
-    <noscript>
-      <button type="submit" class="admin-btn admin-btn--secondary"><?= $v->t('admin.follow_up.save_status') ?></button>
-    </noscript>
-  </form>
-
-  <form id="follow-up-notes-form" method="post" action="<?= $v->attr($itemUrl) ?>" class="admin-form">
-    <?= $v->csrf('admin_follow_up_notes') ?>
-    <input type="hidden" name="action" value="notes">
-    <input type="hidden" name="filter_status" value="<?= $v->attr($statusFilter ?? '') ?>">
-    <input type="hidden" name="filter_q" value="<?= $v->attr($search ?? '') ?>">
-    <input type="hidden" name="filter_page" value="<?= $v->attr($page ?? 1) ?>">
     <div>
       <label for="detail-notes"><?= $v->t('admin.follow_up.notes_label') ?></label>
       <textarea id="detail-notes" name="internal_notes" class="admin-input" rows="3" maxlength="2000"><?= $v->e($selected->internalNotes ?? '') ?></textarea>
     </div>
+    <noscript>
+      <button type="submit" name="action" value="status" class="admin-btn admin-btn--secondary"><?= $v->t('admin.follow_up.save_status') ?></button>
+    </noscript>
   </form>
 
   <div class="admin-actions">
     <a class="admin-btn admin-btn--primary" href="<?= $v->attr('mailto:' . $selected->email) ?>"><?= $v->t('admin.follow_up.reply_email') ?></a>
-    <button type="submit" form="follow-up-notes-form" class="admin-btn admin-btn--secondary"><?= $v->t('admin.follow_up.save_note') ?></button>
+    <button type="submit" form="follow-up-form" name="action" value="notes" class="admin-btn admin-btn--secondary"><?= $v->t('admin.follow_up.save_note') ?></button>
     <?php if ($isApps): ?>
     <a class="admin-btn admin-btn--secondary" href="<?= $v->attr($itemUrl . '/cv') ?>"><?= $v->t('admin.applications.open_cv') ?></a>
     <?php endif; ?>
@@ -92,17 +113,22 @@ $itemMessage = $isApps ? ($selected->message ?? '') : $selected->message;
 
   <?php if ($isApps && !empty($canDelete)): ?>
   <div class="admin-card-links">
-    <a class="admin-link admin-link--danger" href="<?= $v->attr($itemUrl . '?supprimer=1') ?>"><?= $v->t('admin.applications.delete') ?></a>
+    <a class="admin-link admin-link--danger" href="<?= $v->attr($deleteConfirmUrl) ?>"><?= $v->t('admin.applications.delete') ?></a>
   </div>
   <?php if (!empty($confirmDelete)): ?>
   <?= $v->partial('admin/components/confirm', [
       'message' => html_entity_decode($v->t('admin.applications.confirm_delete'), ENT_QUOTES, 'UTF-8'),
       'actionUrl' => $itemUrl,
       'csrfForm' => 'admin_application_delete',
-      'hiddenFields' => ['action' => 'delete'],
+      'hiddenFields' => [
+          'action' => 'delete',
+          'filter_status' => (string) ($statusFilter ?? ''),
+          'filter_q' => (string) ($search ?? ''),
+          'filter_page' => (string) ($page ?? 1),
+      ],
       'confirmLabel' => html_entity_decode($v->t('admin.applications.delete'), ENT_QUOTES, 'UTF-8'),
       'cancelLabel' => html_entity_decode($v->t('admin.accounts.cancel'), ENT_QUOTES, 'UTF-8'),
-      'cancelHref' => $itemUrl,
+      'cancelHref' => $cancelDeleteUrl,
   ]) ?>
   <?php endif; ?>
   <?php endif; ?>

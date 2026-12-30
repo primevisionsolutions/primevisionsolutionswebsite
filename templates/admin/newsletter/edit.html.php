@@ -23,7 +23,7 @@ $v->layout('admin/layout', [
       </div>
       <div>
         <label for="nl-source"><?= $v->t('admin.newsletter.col.source') ?></label>
-        <input id="nl-source" class="admin-input" type="text" value="<?= $v->attr($subscriber->source) ?>" readonly>
+        <input id="nl-source" class="admin-input" type="text" value="<?= $v->attr(html_entity_decode($v->t('admin.newsletter.source.' . $subscriber->source), ENT_QUOTES, 'UTF-8')) ?>" readonly>
       </div>
       <div>
         <label for="nl-date"><?= $v->t('admin.newsletter.col.date') ?></label>

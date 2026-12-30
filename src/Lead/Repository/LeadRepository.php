@@ -6,16 +6,13 @@ namespace App\Lead\Repository;
 
 use App\Core\Database\Database;
 use App\Lead\Contract\LeadSource;
-use App\Lead\Contract\LeadStatsInterface;
 use App\Lead\Entity\Lead;
 use App\Lead\Enum\LeadStatus;
-use DateTimeImmutable;
-use DateTimeZone;
 
 /**
  * Lit et écrit les demandes de devis dans la table lead via des requêtes préparées.
  */
-final class LeadRepository implements LeadStatsInterface
+final class LeadRepository
 {
     public const int PER_PAGE = 50;
 
@@ -42,14 +39,14 @@ final class LeadRepository implements LeadStatsInterface
     }
 
     /**
+     * @param list<string> $matchedServices
      * @return list<Lead>
      */
-    public function findPaginated(?LeadStatus $status, string $search, int $page): array
+    public function findPaginated(?LeadStatus $status, string $search, int $page, array $matchedServices = []): array
     {
-        [$where, $params] = $this->buildFilter($status, $search);
-        $offset = max(0, ($page - 1) * self::PER_PAGE);
+        [$where, $params] = $this->buildFilter($status, $search, $matchedServices);
         $params['limit'] = self::PER_PAGE;
-        $params['offset'] = $offset;
+        $params['offset'] = max(0, ($page - 1) * self::PER_PAGE);
 
         $rows = $this->database->fetchAll(
             'SELECT * FROM `lead`' . $where . ' ORDER BY created_at DESC, id DESC LIMIT :limit OFFSET :offset',
@@ -59,105 +56,27 @@ final class LeadRepository implements LeadStatsInterface
         return array_map(fn (array $row): Lead => $this->hydrate($row), $rows);
     }
 
-    public function countFiltered(?LeadStatus $status, string $search): int
+    /**
+     * @param list<string> $matchedServices
+     */
+    public function countFiltered(?LeadStatus $status, string $search, array $matchedServices = []): int
     {
-        [$where, $params] = $this->buildFilter($status, $search);
+        [$where, $params] = $this->buildFilter($status, $search, $matchedServices);
         $row = $this->database->fetchOne('SELECT COUNT(*) AS total FROM `lead`' . $where, $params);
 
         return (int) ($row['total'] ?? 0);
     }
 
     /**
+     * @param list<string> $matchedServices
      * @return list<Lead>
      */
-    public function findAllFiltered(?LeadStatus $status, string $search): array
+    public function findAllFiltered(?LeadStatus $status, string $search, array $matchedServices = []): array
     {
-        [$where, $params] = $this->buildFilter($status, $search);
+        [$where, $params] = $this->buildFilter($status, $search, $matchedServices);
         $rows = $this->database->fetchAll(
             'SELECT * FROM `lead`' . $where . ' ORDER BY created_at DESC, id DESC',
             $params,
-        );
-
-        return array_map(fn (array $row): Lead => $this->hydrate($row), $rows);
-    }
-
-    public function countNew(): int
-    {
-        $row = $this->database->fetchOne(
-            'SELECT COUNT(*) AS total FROM `lead` WHERE status = :status',
-            ['status' => LeadStatus::New->value],
-        );
-
-        return (int) ($row['total'] ?? 0);
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    public function countByStatus(): array
-    {
-        $counts = [];
-        foreach (LeadStatus::cases() as $case) {
-            $counts[$case->value] = 0;
-        }
-
-        $rows = $this->database->fetchAll('SELECT status, COUNT(*) AS total FROM `lead` GROUP BY status');
-        foreach ($rows as $row) {
-            $status = (string) ($row['status'] ?? '');
-            if (array_key_exists($status, $counts)) {
-                $counts[$status] = (int) ($row['total'] ?? 0);
-            }
-        }
-
-        return $counts;
-    }
-
-    /**
-     * @return list<int>
-     */
-    public function weeklyCounts(int $weeks = 8): array
-    {
-        $buckets = array_fill(0, max(1, $weeks), 0);
-        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-        $start = $now->modify('-' . ($weeks * 7) . ' days')->format('Y-m-d H:i:s');
-
-        $rows = $this->database->fetchAll(
-            'SELECT created_at FROM `lead` WHERE status <> :spam AND created_at >= :start',
-            ['spam' => LeadStatus::Spam->value, 'start' => $start],
-        );
-
-        $nowTs = $now->getTimestamp();
-        foreach ($rows as $row) {
-            $created = strtotime((string) ($row['created_at'] ?? '') . ' UTC');
-            if ($created === false) {
-                continue;
-            }
-            $daysAgo = (int) floor(max(0, $nowTs - $created) / 86400);
-            $index = ($weeks - 1) - intdiv($daysAgo, 7);
-            if ($index >= 0 && $index < $weeks) {
-                $buckets[$index]++;
-            }
-        }
-
-        return $buckets;
-    }
-
-    /**
-     * @return list<Lead>
-     */
-    public function recentToProcess(int $limit = 6): array
-    {
-        $rows = $this->database->fetchAll(
-            'SELECT * FROM `lead`
-             WHERE status IN (:new, :in_progress)
-             ORDER BY CASE WHEN status = :new_order THEN 0 ELSE 1 END ASC, created_at DESC, id DESC
-             LIMIT :limit',
-            [
-                'new' => LeadStatus::New->value,
-                'in_progress' => LeadStatus::InProgress->value,
-                'new_order' => LeadStatus::New->value,
-                'limit' => max(1, $limit),
-            ],
         );
 
         return array_map(fn (array $row): Lead => $this->hydrate($row), $rows);
@@ -210,11 +129,20 @@ final class LeadRepository implements LeadStatsInterface
         );
     }
 
-    public function updateStatus(int $id, LeadStatus $status): void
+    public function updateStatusAndNotes(int $id, LeadStatus $status, ?string $notes = null): void
     {
+        if ($notes === null) {
+            $this->database->execute(
+                'UPDATE `lead` SET status = :status, updated_at = UTC_TIMESTAMP() WHERE id = :id',
+                ['id' => $id, 'status' => $status->value],
+            );
+
+            return;
+        }
+
         $this->database->execute(
-            'UPDATE `lead` SET status = :status, updated_at = UTC_TIMESTAMP() WHERE id = :id',
-            ['id' => $id, 'status' => $status->value],
+            'UPDATE `lead` SET status = :status, internal_notes = :notes, updated_at = UTC_TIMESTAMP() WHERE id = :id',
+            ['id' => $id, 'status' => $status->value, 'notes' => mb_substr($notes, 0, 2000, 'UTF-8')],
         );
     }
 
@@ -227,9 +155,10 @@ final class LeadRepository implements LeadStatsInterface
     }
 
     /**
+     * @param list<string> $matchedServices
      * @return array{0: string, 1: array<string, mixed>}
      */
-    private function buildFilter(?LeadStatus $status, string $search): array
+    private function buildFilter(?LeadStatus $status, string $search, array $matchedServices): array
     {
         $conditions = [];
         $params = [];
@@ -241,13 +170,28 @@ final class LeadRepository implements LeadStatsInterface
 
         $trimmed = trim($search);
         if ($trimmed !== '') {
-            $term = '%' . mb_strtolower($trimmed, 'UTF-8') . '%';
-            $conditions[] = '(LOWER(name) LIKE :q_name OR LOWER(COALESCE(company, \'\')) LIKE :q_company OR LOWER(email) LIKE :q_email OR LOWER(COALESCE(service_code, \'\')) LIKE :q_service OR LOWER(message) LIKE :q_message)';
+            $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($trimmed, 'UTF-8'));
+            $term = '%' . $escaped . '%';
+            $or = [
+                'LOWER(name) LIKE :q_name ESCAPE \'!\'',
+                'LOWER(COALESCE(company, \'\')) LIKE :q_company ESCAPE \'!\'',
+                'LOWER(email) LIKE :q_email ESCAPE \'!\'',
+                'LOWER(COALESCE(service_code, \'\')) LIKE :q_service ESCAPE \'!\'',
+                'LOWER(message) LIKE :q_message ESCAPE \'!\'',
+            ];
             $params['q_name'] = $term;
             $params['q_company'] = $term;
             $params['q_email'] = $term;
             $params['q_service'] = $term;
             $params['q_message'] = $term;
+
+            foreach (array_values($matchedServices) as $index => $code) {
+                $key = 'svc_' . $index;
+                $or[] = 'service_code = :' . $key;
+                $params[$key] = $code;
+            }
+
+            $conditions[] = '(' . implode(' OR ', $or) . ')';
         }
 
         return [$conditions !== [] ? ' WHERE ' . implode(' AND ', $conditions) : '', $params];

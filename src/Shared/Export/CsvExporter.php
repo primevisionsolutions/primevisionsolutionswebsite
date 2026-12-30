@@ -23,14 +23,14 @@ final class CsvExporter
         }
 
         fwrite($handle, "\xEF\xBB\xBF");
-        fputcsv($handle, array_map(fn (string $cell): string => $this->sanitizeCell($cell), $headers), ';', '"', '\\');
+        fputcsv($handle, array_map(fn (string $cell): string => $this->sanitizeCell($cell), $headers), ';', '"', '');
 
         foreach ($rows as $row) {
             $safeRow = array_map(
                 fn (mixed $cell): string => $this->sanitizeCell((string) ($cell ?? '')),
                 $row,
             );
-            fputcsv($handle, $safeRow, ';', '"', '\\');
+            fputcsv($handle, $safeRow, ';', '"', '');
         }
 
         rewind($handle);

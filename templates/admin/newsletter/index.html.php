@@ -56,7 +56,7 @@ $countText = match (true) {
       <span class="admin-table-title">
         <a href="<?= $v->path('admin_newsletter_edit', ['id' => $item->id]) ?>"><?= $v->e($item->email) ?></a>
       </span>
-      <span><?= $v->e($item->source) ?></span>
+      <span><?= $v->t('admin.newsletter.source.' . $item->source) ?></span>
       <span><?= $v->admin_date($item->createdAt) ?></span>
       <span><?= $v->partial('admin/components/status', [
           'label' => html_entity_decode($v->t($item->status->labelKey()), ENT_QUOTES, 'UTF-8'),

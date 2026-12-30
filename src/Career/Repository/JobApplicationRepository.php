@@ -119,11 +119,20 @@ final class JobApplicationRepository implements ApplicationStatsInterface
         return array_map(fn (array $row): JobApplication => $this->hydrate($row), $rows);
     }
 
-    public function updateStatus(int $id, ApplicationStatus $status): void
+    public function updateStatusAndNotes(int $id, ApplicationStatus $status, ?string $notes = null): void
     {
+        if ($notes === null) {
+            $this->database->execute(
+                'UPDATE job_application SET status = :status, updated_at = UTC_TIMESTAMP() WHERE id = :id',
+                ['id' => $id, 'status' => $status->value],
+            );
+
+            return;
+        }
+
         $this->database->execute(
-            'UPDATE job_application SET status = :status, updated_at = UTC_TIMESTAMP() WHERE id = :id',
-            ['id' => $id, 'status' => $status->value],
+            'UPDATE job_application SET status = :status, internal_notes = :notes, updated_at = UTC_TIMESTAMP() WHERE id = :id',
+            ['id' => $id, 'status' => $status->value, 'notes' => mb_substr($notes, 0, 2000, 'UTF-8')],
         );
     }
 
@@ -155,10 +164,13 @@ final class JobApplicationRepository implements ApplicationStatsInterface
 
         $trimmed = trim($search);
         if ($trimmed !== '') {
-            $term = '%' . mb_strtolower($trimmed, 'UTF-8') . '%';
-            $conditions[] = '(LOWER(first_name) LIKE :q_first OR LOWER(last_name) LIKE :q_last OR LOWER(email) LIKE :q_email OR LOWER(offer_title) LIKE :q_offer OR LOWER(COALESCE(message, \'\')) LIKE :q_message)';
+            $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($trimmed, 'UTF-8'));
+            $term = '%' . $escaped . '%';
+            $conditions[] = '(LOWER(first_name) LIKE :q_first ESCAPE \'!\' OR LOWER(last_name) LIKE :q_last ESCAPE \'!\' OR LOWER(CONCAT(first_name, \' \', last_name)) LIKE :q_full1 ESCAPE \'!\' OR LOWER(CONCAT(last_name, \' \', first_name)) LIKE :q_full2 ESCAPE \'!\' OR LOWER(email) LIKE :q_email ESCAPE \'!\' OR LOWER(offer_title) LIKE :q_offer ESCAPE \'!\' OR LOWER(COALESCE(message, \'\')) LIKE :q_message ESCAPE \'!\')';
             $params['q_first'] = $term;
             $params['q_last'] = $term;
+            $params['q_full1'] = $term;
+            $params['q_full2'] = $term;
             $params['q_email'] = $term;
             $params['q_offer'] = $term;
             $params['q_message'] = $term;

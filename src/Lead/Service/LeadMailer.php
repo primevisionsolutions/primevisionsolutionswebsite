@@ -20,6 +20,9 @@ use Throwable;
  */
 final class LeadMailer
 {
+    /**
+     * @param array<string, string> $labels
+     */
     public function __construct(
         private readonly MailerInterface $mailer,
         private readonly ContentReaderInterface $content,
@@ -27,6 +30,7 @@ final class LeadMailer
         private readonly ViewFactory $views,
         private readonly Logger $logger,
         private readonly string $templatesDir,
+        private readonly array $labels = [],
     ) {
     }
 
@@ -42,15 +46,17 @@ final class LeadMailer
         $subject = str_replace('{reference}', $lead->reference, $this->content->text('emails.demande.objet', 'fr'));
         $intro = $this->content->text('emails.demande.introduction', 'fr');
         $footer = $this->content->text('emails.demande.pied', 'fr');
+        $meta = $this->buildMetaLabels($lead);
 
         try {
             $htmlBody = $this->views->create(new Request('GET', '/'))->render('email/lead_notification', [
                 'subject' => $subject,
                 'intro' => $intro,
                 'lead' => $lead,
+                'meta' => $meta,
                 'footer' => $footer,
             ]);
-            $textBody = $this->renderTextTemplate($intro, $lead, $footer);
+            $textBody = $this->renderTextTemplate($intro, $lead, $meta, $footer);
 
             return $this->mailer->send(new Mail(
                 to: $recipient,
@@ -70,7 +76,32 @@ final class LeadMailer
         }
     }
 
-    private function renderTextTemplate(string $intro, Lead $lead, string $footer): string
+    /**
+     * @return array{service: string, source: string, type: string, budget: string, delay: string}
+     */
+    private function buildMetaLabels(Lead $lead): array
+    {
+        $service = $lead->serviceCode !== null
+            ? ($this->labels['admin.leads.service.' . $lead->serviceCode] ?? $lead->serviceCode)
+            : '';
+        $source = $this->labels['admin.leads.source.' . $lead->source->value] ?? $lead->source->value;
+        $typeCode = is_string($lead->details['type'] ?? null) ? $lead->details['type'] : '';
+        $budgetCode = is_string($lead->details['budget'] ?? null) ? $lead->details['budget'] : '';
+        $delayCode = is_string($lead->details['delai'] ?? null) ? $lead->details['delai'] : '';
+
+        return [
+            'service' => $service,
+            'source' => $source,
+            'type' => $typeCode !== '' ? ($this->labels['admin.leads.type.' . $typeCode] ?? '') : '',
+            'budget' => $budgetCode !== '' ? ($this->labels['admin.leads.budget.' . $budgetCode] ?? '') : '',
+            'delay' => $delayCode !== '' ? ($this->labels['admin.leads.delay.' . $delayCode] ?? '') : '',
+        ];
+    }
+
+    /**
+     * @param array{service: string, source: string, type: string, budget: string, delay: string} $meta
+     */
+    private function renderTextTemplate(string $intro, Lead $lead, array $meta, string $footer): string
     {
         $path = rtrim($this->templatesDir, '/\\') . '/email/lead_notification.txt.php';
         $result = require $path;

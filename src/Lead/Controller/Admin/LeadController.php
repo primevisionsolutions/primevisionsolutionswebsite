@@ -6,7 +6,6 @@ namespace App\Lead\Controller\Admin;
 
 use App\Activity\Contract\ActivityLoggerInterface;
 use App\Core\Http\HttpException;
-use App\Core\Http\JsonResponse;
 use App\Core\Http\RedirectResponse;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
@@ -15,19 +14,28 @@ use App\Core\View\ViewFactory;
 use App\Lead\Entity\Lead;
 use App\Lead\Enum\LeadStatus;
 use App\Lead\Repository\LeadRepository;
+use App\Lead\Repository\LeadStatsRepository;
 use App\Shared\Export\CsvExporter;
+use DateTimeImmutable;
+use DateTimeZone;
+use Throwable;
 
 /**
  * Gère le suivi, la recherche, le changement de statut, les notes et l'export CSV des demandes.
  */
 final class LeadController
 {
+    /**
+     * @param array<string, string> $labels
+     */
     public function __construct(
         private readonly LeadRepository $leadRepository,
+        private readonly LeadStatsRepository $leadStats,
         private readonly CsvExporter $csvExporter,
         private readonly ActivityLoggerInterface $activityLogger,
         private readonly ViewFactory $views,
         private readonly Session $session,
+        private readonly array $labels = [],
     ) {
     }
 
@@ -61,50 +69,59 @@ final class LeadController
             throw new HttpException(404, 'Demande introuvable.');
         }
 
-        $action = (string) $request->post('action', 'notes');
-        $messageKey = 'admin.follow_up.note_saved';
+        $action = $this->postString($request, 'action');
+        if ($action !== 'status' && $action !== 'notes') {
+            return Response::text('Action invalide.', 400);
+        }
+
+        $redirectUrl = '/admin/demandes/' . $lead->id . $this->buildPostQueryString($request);
+        $notes = $this->postString($request, 'internal_notes');
 
         if ($action === 'status') {
-            $status = LeadStatus::tryFrom((string) $request->post('status', ''));
-            if ($status !== null) {
-                $this->leadRepository->updateStatus($lead->id, $status);
-                $this->activityLogger->log('lead.status', (string) $lead->id, ['status' => $status->value]);
-                $messageKey = 'admin.follow_up.status_saved';
+            $status = LeadStatus::tryFrom($this->postString($request, 'status'));
+            if ($status === null) {
+                $this->session->flash('admin_toast', 'admin.follow_up.error.invalid_status');
+
+                return new RedirectResponse($redirectUrl);
             }
-        } else {
-            $notes = (string) $request->post('internal_notes', '');
-            $this->leadRepository->updateNotes($lead->id, $notes);
-            $this->activityLogger->log('lead.notes', (string) $lead->id);
+
+            $this->leadRepository->updateStatusAndNotes($lead->id, $status, $notes);
+            $this->activityLogger->log('lead.status', (string) $lead->id, ['status' => $status->value]);
+            $label = mb_strtolower($this->labels[$status->labelKey()] ?? $status->value, 'UTF-8');
+            $this->session->flash('admin_toast', str_replace('{status}', $label, $this->labels['admin.follow_up.status_saved'] ?? 'Statut enregistré : {status}.'));
+
+            return new RedirectResponse($redirectUrl);
         }
 
-        if ($request->isJson()) {
-            return new JsonResponse(['ok' => true, 'messageKey' => $messageKey]);
-        }
+        $this->leadRepository->updateNotes($lead->id, $notes);
+        $this->activityLogger->log('lead.notes', (string) $lead->id);
+        $this->session->flash('admin_toast', 'admin.follow_up.note_saved');
 
-        $this->session->flash('admin_toast', $messageKey);
-        $query = $this->buildQueryString($request);
-
-        return new RedirectResponse('/admin/demandes/' . $lead->id . $query);
+        return new RedirectResponse($redirectUrl);
     }
 
     public function export(Request $request): Response
     {
-        $status = LeadStatus::tryFrom((string) $request->query('status', ''));
-        $search = trim((string) $request->query('q', ''));
-        $leads = $this->leadRepository->findAllFiltered($status, $search);
+        $status = LeadStatus::tryFrom($this->queryString($request, 'status'));
+        $search = trim($this->queryString($request, 'q'));
+        $matchedServices = $this->matchServiceCodes($search);
+        $leads = $this->leadRepository->findAllFiltered($status, $search, $matchedServices);
 
         $rows = [];
         foreach ($leads as $lead) {
             $rows[] = [
                 $lead->reference,
-                $lead->createdAt,
-                $lead->source->value,
+                $this->toParisDateTime($lead->createdAt),
+                $this->label('admin.leads.source.', $lead->source->value),
                 $lead->name,
                 $lead->email,
                 $lead->phone ?? '',
                 $lead->company ?? '',
-                $lead->serviceCode ?? '',
-                $lead->status->value,
+                $lead->serviceCode !== null ? $this->label('admin.leads.service.', $lead->serviceCode) : '',
+                $this->detailLabel($lead, 'type', 'admin.leads.type.'),
+                $this->detailLabel($lead, 'budget', 'admin.leads.budget.'),
+                $this->detailLabel($lead, 'delai', 'admin.leads.delay.'),
+                $this->labels[$lead->status->labelKey()] ?? $lead->status->value,
                 $lead->mailSent ? 'Oui' : 'Non',
                 $lead->message,
                 $lead->internalNotes ?? '',
@@ -115,40 +132,40 @@ final class LeadController
 
         return $this->csvExporter->toResponse(
             'demandes-devis-' . gmdate('Y-m-d') . '.csv',
-            ['reference', 'date_utc', 'source', 'nom', 'email', 'telephone', 'entreprise', 'service', 'statut', 'email_envoye', 'message', 'notes'],
+            ['reference', 'date', 'source', 'nom', 'email', 'telephone', 'entreprise', 'service', 'type', 'budget', 'delai', 'statut', 'email_envoye', 'message', 'notes'],
             $rows,
         );
     }
 
     private function renderList(Request $request, ?Lead $selected): Response
     {
-        $statusRaw = (string) $request->query('status', '');
+        $statusRaw = $this->queryString($request, 'status');
         $status = LeadStatus::tryFrom($statusRaw);
-        $search = trim((string) $request->query('q', ''));
+        $search = trim($this->queryString($request, 'q'));
+        $matchedServices = $this->matchServiceCodes($search);
 
-        $totalFiltered = $this->leadRepository->countFiltered($status, $search);
+        $totalFiltered = $this->leadRepository->countFiltered($status, $search, $matchedServices);
         $totalPages = max(1, (int) ceil($totalFiltered / LeadRepository::PER_PAGE));
-        $page = $this->clampPage((int) $request->query('page', 1), $totalPages);
+        $page = min(max(1, $this->queryInt($request, 'page', 1)), $totalPages);
 
-        $items = $this->leadRepository->findPaginated($status, $search, $page);
+        $items = $this->leadRepository->findPaginated($status, $search, $page, $matchedServices);
         if ($selected === null && $items !== []) {
             $selected = $items[0];
         }
 
-        $counts = $this->leadRepository->countByStatus();
-        $totalAll = array_sum($counts);
+        $counts = $this->leadStats->countByStatus();
 
         $html = $this->views->create($request)->render('admin/follow-up/index', [
             'mode' => 'leads',
             'activeRoute' => 'admin_leads_index',
             'baseUrl' => '/admin/demandes',
-            'exportUrl' => '/admin/demandes/export' . $this->buildFilterQuery($statusRaw, $search),
+            'exportUrl' => '/admin/demandes/export' . $this->buildFilterQuery($status?->value ?? '', $search),
             'statusFilter' => $status?->value ?? '',
             'search' => $search,
             'page' => $page,
             'totalPages' => $totalPages,
             'totalFiltered' => $totalFiltered,
-            'totalAll' => $totalAll,
+            'totalAll' => array_sum($counts),
             'counts' => $counts,
             'statuses' => LeadStatus::cases(),
             'items' => $items,
@@ -160,21 +177,81 @@ final class LeadController
         return Response::html($html);
     }
 
-    private function clampPage(int $page, int $totalPages): int
+    /**
+     * @return list<string>
+     */
+    private function matchServiceCodes(string $search): array
     {
-        if ($page < 1) {
-            return 1;
+        if ($search === '') {
+            return [];
+        }
+        $needle = mb_strtolower($search, 'UTF-8');
+        $matched = [];
+        foreach ($this->labels as $key => $label) {
+            if (!str_starts_with($key, 'admin.leads.service.')) {
+                continue;
+            }
+            if (str_contains(mb_strtolower($label, 'UTF-8'), $needle)) {
+                $matched[] = substr($key, strlen('admin.leads.service.'));
+            }
         }
 
-        return min($page, $totalPages);
+        return $matched;
     }
 
-    private function buildQueryString(Request $request): string
+    private function detailLabel(Lead $lead, string $field, string $prefix): string
+    {
+        $value = $lead->details[$field] ?? null;
+        if (!is_string($value) || $value === '') {
+            return '';
+        }
+
+        return $this->labels[$prefix . $value] ?? '';
+    }
+
+    private function label(string $prefix, string $code): string
+    {
+        return $this->labels[$prefix . $code] ?? $code;
+    }
+
+    private function toParisDateTime(string $utcDate): string
+    {
+        try {
+            return (new DateTimeImmutable($utcDate, new DateTimeZone('UTC')))
+                ->setTimezone(new DateTimeZone('Europe/Paris'))
+                ->format('Y-m-d H:i:s');
+        } catch (Throwable) {
+            return $utcDate;
+        }
+    }
+
+    private function queryString(Request $request, string $key): string
+    {
+        $value = $request->query($key, '');
+
+        return is_string($value) ? $value : '';
+    }
+
+    private function queryInt(Request $request, string $key, int $default): int
+    {
+        $value = $request->query($key, $default);
+
+        return (is_int($value) || (is_string($value) && ctype_digit($value))) ? (int) $value : $default;
+    }
+
+    private function postString(Request $request, string $key): string
+    {
+        $value = $request->post($key, '');
+
+        return is_string($value) ? $value : '';
+    }
+
+    private function buildPostQueryString(Request $request): string
     {
         $query = array_filter([
-            'status' => trim((string) $request->post('filter_status', '')),
-            'q' => trim((string) $request->post('filter_q', '')),
-            'page' => trim((string) $request->post('filter_page', '')),
+            'status' => trim($this->postString($request, 'filter_status')),
+            'q' => trim($this->postString($request, 'filter_q')),
+            'page' => trim($this->postString($request, 'filter_page')),
         ], static fn (string $v): bool => $v !== '' && $v !== '1');
 
         return $query !== [] ? '?' . http_build_query($query) : '';
@@ -182,10 +259,7 @@ final class LeadController
 
     private function buildFilterQuery(string $status, string $search): string
     {
-        $query = array_filter([
-            'status' => $status,
-            'q' => $search,
-        ], static fn (string $v): bool => $v !== '');
+        $query = array_filter(['status' => $status, 'q' => $search], static fn (string $v): bool => $v !== '');
 
         return $query !== [] ? '?' . http_build_query($query) : '';
     }

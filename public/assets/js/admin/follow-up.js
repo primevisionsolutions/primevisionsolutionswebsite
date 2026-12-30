@@ -1,19 +1,21 @@
 export function initFollowUp() {
-  const statusForm = document.querySelector('form[data-follow-up-status]');
-  if (!statusForm) {
+  const form = document.querySelector('form[data-follow-up-form]');
+  if (!form) {
     return;
   }
 
-  const select = statusForm.querySelector('select[data-auto-submit]');
-  if (!select) {
+  const select = form.querySelector('select[data-auto-submit-status]');
+  const actionInput = form.querySelector('[data-follow-up-action]');
+  if (!select || !actionInput) {
     return;
   }
 
   select.addEventListener('change', () => {
-    if (typeof statusForm.requestSubmit === 'function') {
-      statusForm.requestSubmit();
+    actionInput.value = 'status';
+    if (typeof form.requestSubmit === 'function') {
+      form.requestSubmit();
     } else {
-      statusForm.submit();
+      form.submit();
     }
   });
 }

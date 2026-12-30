@@ -13,6 +13,9 @@ $v->layout('admin/layout', [
     </div>
     <div class="admin-actions">
       <a class="admin-btn admin-btn--primary" href="<?= $v->path('admin_leads_index') ?>"><?= $v->t('admin.home.cta_leads') ?></a>
+      <?php if ($v->admin_route_exists('admin_articles_new')): ?>
+      <a class="admin-btn admin-btn--secondary" href="<?= $v->path('admin_articles_new') ?>"><?= $v->t('admin.home.cta_write_article') ?></a>
+      <?php endif; ?>
     </div>
   </div>
 
@@ -55,11 +58,8 @@ $v->layout('admin/layout', [
       </p>
       <div class="admin-weekly-chart" role="group" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.home.weekly_aria'), ENT_QUOTES, 'UTF-8')) ?>" data-weekly-chart>
         <?php foreach ($overview->weeklyBuckets as $bucket): ?>
-        <?php
-          $caption = ($bucket->count > 1 ? 'demandes ' : 'demande ') . $bucket->label;
-          $aria = $bucket->count . ' ' . $caption;
-        ?>
-        <button type="button" aria-label="<?= $v->attr($aria) ?>" data-count="<?= $v->attr($bucket->count) ?>" data-caption="<?= $v->attr($caption) ?>">
+        <?php $aria = $bucket->count . ' ' . $bucket->label; ?>
+        <button type="button" aria-label="<?= $v->attr($aria) ?>" data-count="<?= $v->attr($bucket->count) ?>" data-caption="<?= $v->attr($bucket->label) ?>">
           <i data-bar-height="<?= $v->attr($bucket->heightPercent . '%') ?>"></i>
         </button>
         <?php endforeach; ?>
@@ -92,7 +92,13 @@ $v->layout('admin/layout', [
       <dl class="admin-online-list">
         <?php foreach ($overview->onlineCounts as $entry): ?>
         <div>
-          <dt><a href="<?= $v->attr($entry['url']) ?>"><?= $v->t($entry['labelKey']) ?></a></dt>
+          <dt>
+            <?php if ($v->admin_route_exists($entry['routeName'])): ?>
+            <a href="<?= $v->path($entry['routeName']) ?>"><?= $v->t($entry['labelKey']) ?></a>
+            <?php else: ?>
+            <span><?= $v->t($entry['labelKey']) ?></span>
+            <?php endif; ?>
+          </dt>
           <dd><?= $v->e($entry['count']) ?></dd>
         </div>
         <?php endforeach; ?>

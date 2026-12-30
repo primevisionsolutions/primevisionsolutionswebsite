@@ -13,7 +13,7 @@ final readonly class OverviewSnapshot
      * @param list<PendingItem> $pendingItems
      * @param list<WeeklyBucket> $weeklyBuckets
      * @param list<StatusBreakdown> $statusBreakdowns
-     * @param list<array{labelKey: string, count: int, url: string}> $onlineCounts
+     * @param list<array{labelKey: string, count: int, routeName: string}> $onlineCounts
      */
     public function __construct(
         public int $newLeadsCount,

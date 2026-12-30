@@ -139,8 +139,9 @@ final class NewsletterSubscriberRepository implements SubscriberStatsInterface
 
         $trimmed = trim($search);
         if ($trimmed !== '') {
-            $term = '%' . mb_strtolower($trimmed, 'UTF-8') . '%';
-            $conditions[] = 'LOWER(email) LIKE :q_email';
+            $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($trimmed, 'UTF-8'));
+            $term = '%' . $escaped . '%';
+            $conditions[] = 'LOWER(email) LIKE :q_email ESCAPE \'!\'';
             $params['q_email'] = $term;
         }
 

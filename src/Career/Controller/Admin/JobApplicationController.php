@@ -12,7 +12,6 @@ use App\Career\Enum\ApplicationStatus;
 use App\Career\Repository\JobApplicationRepository;
 use App\Core\Http\FileResponse;
 use App\Core\Http\HttpException;
-use App\Core\Http\JsonResponse;
 use App\Core\Http\RedirectResponse;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
@@ -20,12 +19,18 @@ use App\Core\Security\AccountRole;
 use App\Core\Session\Session;
 use App\Core\View\ViewFactory;
 use App\Shared\Export\CsvExporter;
+use DateTimeImmutable;
+use DateTimeZone;
+use Throwable;
 
 /**
  * Gère le suivi, le téléchargement des CV, l'export CSV et la suppression des candidatures.
  */
 final class JobApplicationController
 {
+    /**
+     * @param array<string, string> $labels
+     */
     public function __construct(
         private readonly JobApplicationRepository $applicationRepository,
         private readonly CvStorageInterface $cvStorage,
@@ -34,6 +39,7 @@ final class JobApplicationController
         private readonly ActivityLoggerInterface $activityLogger,
         private readonly ViewFactory $views,
         private readonly Session $session,
+        private readonly array $labels = [],
     ) {
     }
 
@@ -47,9 +53,7 @@ final class JobApplicationController
      */
     public function show(Request $request, array $params): Response
     {
-        $application = $this->requireApplication((int) ($params['id'] ?? 0));
-
-        return $this->renderList($request, $application);
+        return $this->renderList($request, $this->requireApplication((int) ($params['id'] ?? 0)));
     }
 
     /**
@@ -58,32 +62,39 @@ final class JobApplicationController
     public function update(Request $request, array $params): Response
     {
         $application = $this->requireApplication((int) ($params['id'] ?? 0));
-        $action = (string) $request->post('action', 'notes');
+        $action = $this->postString($request, 'action');
 
         if ($action === 'delete') {
-            return $this->handleDelete($application);
+            return $this->handleDelete($request, $application);
+        }
+        if ($action !== 'status' && $action !== 'notes') {
+            return Response::text('Action invalide.', 400);
         }
 
-        $messageKey = 'admin.follow_up.note_saved';
+        $redirectUrl = '/admin/candidatures/' . $application->id . $this->buildPostQueryString($request);
+        $notes = $this->postString($request, 'internal_notes');
+
         if ($action === 'status') {
-            $status = ApplicationStatus::tryFrom((string) $request->post('status', ''));
-            if ($status !== null) {
-                $this->applicationRepository->updateStatus($application->id, $status);
-                $this->activityLogger->log('application.status', (string) $application->id, ['status' => $status->value]);
-                $messageKey = 'admin.follow_up.status_saved';
+            $status = ApplicationStatus::tryFrom($this->postString($request, 'status'));
+            if ($status === null) {
+                $this->session->flash('admin_toast', 'admin.follow_up.error.invalid_status');
+
+                return new RedirectResponse($redirectUrl);
             }
-        } else {
-            $this->applicationRepository->updateNotes($application->id, (string) $request->post('internal_notes', ''));
-            $this->activityLogger->log('application.notes', (string) $application->id);
+
+            $this->applicationRepository->updateStatusAndNotes($application->id, $status, $notes);
+            $this->activityLogger->log('application.status', (string) $application->id, ['status' => $status->value]);
+            $label = mb_strtolower($this->labels[$status->labelKey()] ?? $status->value, 'UTF-8');
+            $this->session->flash('admin_toast', str_replace('{status}', $label, $this->labels['admin.follow_up.status_saved'] ?? 'Statut enregistré : {status}.'));
+
+            return new RedirectResponse($redirectUrl);
         }
 
-        if ($request->isJson()) {
-            return new JsonResponse(['ok' => true, 'messageKey' => $messageKey]);
-        }
+        $this->applicationRepository->updateNotes($application->id, $notes);
+        $this->activityLogger->log('application.notes', (string) $application->id);
+        $this->session->flash('admin_toast', 'admin.follow_up.note_saved');
 
-        $this->session->flash('admin_toast', $messageKey);
-
-        return new RedirectResponse('/admin/candidatures/' . $application->id . $this->buildPostQueryString($request));
+        return new RedirectResponse($redirectUrl);
     }
 
     /**
@@ -105,15 +116,15 @@ final class JobApplicationController
 
     public function export(Request $request): Response
     {
-        $status = ApplicationStatus::tryFrom((string) $request->query('status', ''));
-        $search = trim((string) $request->query('q', ''));
+        $status = ApplicationStatus::tryFrom($this->queryString($request, 'status'));
+        $search = trim($this->queryString($request, 'q'));
         $applications = $this->applicationRepository->findAllFiltered($status, $search);
 
         $rows = [];
         foreach ($applications as $app) {
             $rows[] = [
                 $app->reference,
-                $app->createdAt,
+                $this->toParisDateTime($app->createdAt),
                 $app->offerTitle,
                 $app->offerRef ?? '',
                 $app->civility ?? '',
@@ -122,7 +133,7 @@ final class JobApplicationController
                 $app->email,
                 $app->phone,
                 $app->cvOriginalName,
-                $app->status->value,
+                $this->labels[$app->status->labelKey()] ?? $app->status->value,
                 $app->adminMailSent ? 'Oui' : 'Non',
                 $app->candidateMailSent ? 'Oui' : 'Non',
                 $app->message ?? '',
@@ -134,29 +145,30 @@ final class JobApplicationController
 
         return $this->csvExporter->toResponse(
             'candidatures-' . gmdate('Y-m-d') . '.csv',
-            ['reference', 'date_utc', 'poste', 'ref_offre', 'civilite', 'nom', 'prenom', 'email', 'telephone', 'fichier_cv', 'statut', 'email_rh_envoye', 'email_candidat_envoye', 'message', 'notes_internes'],
+            ['reference', 'date', 'poste', 'ref_offre', 'civilite', 'nom', 'prenom', 'email', 'telephone', 'fichier_cv', 'statut', 'email_rh_envoye', 'email_candidat_envoye', 'message', 'notes_internes'],
             $rows,
         );
     }
 
-    private function handleDelete(JobApplication $application): Response
+    private function handleDelete(Request $request, JobApplication $application): Response
     {
         $actor = $this->currentAccount->account();
         if ($actor === null || !$actor->role->includes(AccountRole::Admin)) {
             throw new HttpException(403, 'Accès refusé.');
         }
 
+        $filterQuery = $this->buildPostQueryString($request);
         if (!$this->cvStorage->delete($application->cvStoredName)) {
             $this->session->flash('admin_toast', 'admin.applications.error.cv_delete_failed');
 
-            return new RedirectResponse('/admin/candidatures/' . $application->id);
+            return new RedirectResponse('/admin/candidatures/' . $application->id . $filterQuery);
         }
 
         $this->applicationRepository->delete($application->id);
         $this->activityLogger->log('application.deleted', (string) $application->id);
         $this->session->flash('admin_toast', 'admin.applications.toast.deleted');
 
-        return new RedirectResponse('/admin/candidatures');
+        return new RedirectResponse('/admin/candidatures' . $filterQuery);
     }
 
     private function requireApplication(int $id): JobApplication
@@ -171,13 +183,13 @@ final class JobApplicationController
 
     private function renderList(Request $request, ?JobApplication $selected): Response
     {
-        $statusRaw = (string) $request->query('status', '');
+        $statusRaw = $this->queryString($request, 'status');
         $status = ApplicationStatus::tryFrom($statusRaw);
-        $search = trim((string) $request->query('q', ''));
+        $search = trim($this->queryString($request, 'q'));
 
         $totalFiltered = $this->applicationRepository->countFiltered($status, $search);
         $totalPages = max(1, (int) ceil($totalFiltered / JobApplicationRepository::PER_PAGE));
-        $page = min(max(1, (int) $request->query('page', 1)), $totalPages);
+        $page = min(max(1, $this->queryInt($request, 'page', 1)), $totalPages);
 
         $items = $this->applicationRepository->findPaginated($status, $search, $page);
         if ($selected === null && $items !== []) {
@@ -192,7 +204,7 @@ final class JobApplicationController
             'mode' => 'applications',
             'activeRoute' => 'admin_applications_index',
             'baseUrl' => '/admin/candidatures',
-            'exportUrl' => '/admin/candidatures/export' . $this->buildFilterQuery($statusRaw, $search),
+            'exportUrl' => '/admin/candidatures/export' . $this->buildFilterQuery($status?->value ?? '', $search),
             'statusFilter' => $status?->value ?? '',
             'search' => $search,
             'page' => $page,
@@ -205,19 +217,51 @@ final class JobApplicationController
             'selected' => $selected,
             'detailOpen' => $request->attribute('_route') === 'admin_applications_show',
             'canDelete' => $canDelete,
-            'confirmDelete' => $canDelete && $selected !== null && (string) $request->query('supprimer', '') === '1',
+            'confirmDelete' => $canDelete && $selected !== null && $this->queryString($request, 'supprimer') === '1',
             'toast' => $this->session->consumeFlash('admin_toast'),
         ]);
 
         return Response::html($html);
     }
 
+    private function toParisDateTime(string $utcDate): string
+    {
+        try {
+            return (new DateTimeImmutable($utcDate, new DateTimeZone('UTC')))
+                ->setTimezone(new DateTimeZone('Europe/Paris'))
+                ->format('Y-m-d H:i:s');
+        } catch (Throwable) {
+            return $utcDate;
+        }
+    }
+
+    private function queryString(Request $request, string $key): string
+    {
+        $value = $request->query($key, '');
+
+        return is_string($value) ? $value : '';
+    }
+
+    private function queryInt(Request $request, string $key, int $default): int
+    {
+        $value = $request->query($key, $default);
+
+        return (is_int($value) || (is_string($value) && ctype_digit($value))) ? (int) $value : $default;
+    }
+
+    private function postString(Request $request, string $key): string
+    {
+        $value = $request->post($key, '');
+
+        return is_string($value) ? $value : '';
+    }
+
     private function buildPostQueryString(Request $request): string
     {
         $query = array_filter([
-            'status' => trim((string) $request->post('filter_status', '')),
-            'q' => trim((string) $request->post('filter_q', '')),
-            'page' => trim((string) $request->post('filter_page', '')),
+            'status' => trim($this->postString($request, 'filter_status')),
+            'q' => trim($this->postString($request, 'filter_q')),
+            'page' => trim($this->postString($request, 'filter_page')),
         ], static fn (string $v): bool => $v !== '' && $v !== '1');
 
         return $query !== [] ? '?' . http_build_query($query) : '';

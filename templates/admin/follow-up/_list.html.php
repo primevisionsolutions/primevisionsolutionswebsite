@@ -30,9 +30,14 @@ $buildItemUrl = static function (int $id) use ($baseUrl, $statusFilter, $search,
     <?php foreach ($items as $item): ?>
     <?php
       $itemName = $isApps ? $item->fullName() : $item->name;
+      $leadLabel = $isApps
+          ? ''
+          : ($item->serviceCode !== null
+              ? html_entity_decode($v->t('admin.leads.service.' . $item->serviceCode), ENT_QUOTES, 'UTF-8')
+              : html_entity_decode($v->t('admin.leads.source.' . $item->source->value), ENT_QUOTES, 'UTF-8'));
       $itemSub = $isApps
           ? $item->offerTitle
-          : (($item->serviceCode ?? $item->source->value) . ($item->company !== null && $item->company !== '' ? ', ' . $item->company : ''));
+          : ($leadLabel . ($item->company !== null && $item->company !== '' ? ', ' . $item->company : ''));
       $isSelected = $item->id === $selectedId;
     ?>
     <li>
