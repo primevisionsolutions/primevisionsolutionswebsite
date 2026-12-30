@@ -151,6 +151,24 @@ final class AccountRepository
     }
 
     /**
+     * Active le secret TOTP seulement si aucune clé n'est encore enregistrée en base.
+     */
+    public function enableTotpIfNull(int $id, string $encryptedSecret, int $lastStep): bool
+    {
+        $affected = $this->database->execute(
+            'UPDATE account SET totp_secret = :secret, totp_last_step = :last_step, updated_at = UTC_TIMESTAMP()
+             WHERE id = :id AND (totp_secret IS NULL OR totp_secret = \'\')',
+            [
+                'id' => $id,
+                'secret' => $encryptedSecret,
+                'last_step' => $lastStep,
+            ],
+        );
+
+        return $affected === 1;
+    }
+
+    /**
      * Enregistre de façon atomique la période TOTP consommée et retourne vrai seulement si elle est strictement plus récente.
      */
     public function updateTotpLastStep(int $id, int $step): bool

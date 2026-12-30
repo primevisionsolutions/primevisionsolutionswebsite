@@ -52,7 +52,7 @@ final class LocaleForm
         $label = trim($this->input->postString($request, 'label'));
         $rawPosition = trim($this->input->postString($request, 'position'));
         $isActive = $isDefault ? true : ($this->input->postString($request, 'is_active') === '1');
-        $isIndexable = $this->input->postString($request, 'is_indexable') === '1';
+        $isIndexable = $isDefault ? true : ($this->input->postString($request, 'is_indexable') === '1');
 
         $errors = [];
         if ($fixedCode === null && !in_array($rawCode, self::ISO_639_1, true)) {

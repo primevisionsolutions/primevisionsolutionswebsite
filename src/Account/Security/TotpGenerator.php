@@ -60,7 +60,7 @@ final class TotpGenerator
             errorCorrectionLevel: ErrorCorrectionLevel::Medium,
             size: $size,
             margin: 0,
-            roundBlockSizeMode: RoundBlockSizeMode::Margin,
+            roundBlockSizeMode: RoundBlockSizeMode::None,
             foregroundColor: new Color(6, 18, 48),
             backgroundColor: new Color(255, 255, 255),
         );
@@ -71,6 +71,27 @@ final class TotpGenerator
         ]);
 
         return $result->getString();
+    }
+
+    public function qrCodeDataUri(string $provisioningUri, int $size = 200): string
+    {
+        $qrCode = new QrCode(
+            data: $provisioningUri,
+            encoding: new Encoding('UTF-8'),
+            errorCorrectionLevel: ErrorCorrectionLevel::Medium,
+            size: $size,
+            margin: 0,
+            roundBlockSizeMode: RoundBlockSizeMode::None,
+            foregroundColor: new Color(6, 18, 48),
+            backgroundColor: new Color(255, 255, 255),
+        );
+
+        $writer = new SvgWriter();
+        $result = $writer->write($qrCode, null, null, [
+            SvgWriter::WRITER_OPTION_EXCLUDE_XML_DECLARATION => true,
+        ]);
+
+        return $result->getDataUri();
     }
 
     /**

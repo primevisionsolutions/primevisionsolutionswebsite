@@ -39,11 +39,18 @@ final class PlanForm
         $raw = [];
         $errors = [];
 
+        $highlightedCount = 0;
         foreach ($plans as $plan) {
             $entry = is_array($postedMap[$plan->code] ?? null) ? $postedMap[$plan->code] : [];
             $parsed = $this->parseSinglePlan($plan, $entry, $isFrench, $errors);
+            if ($isFrench && $parsed['input']->isHighlighted === true) {
+                $highlightedCount++;
+            }
             $inputs[] = $parsed['input'];
             $raw[$plan->code] = $parsed['raw'];
+        }
+        if ($isFrench && $highlightedCount > 1) {
+            $errors[] = $this->translations->get('admin.catalog.error.highlighted_single');
         }
 
         return ['inputs' => $inputs, 'raw' => $raw, 'errors' => $errors];
@@ -62,29 +69,14 @@ final class PlanForm
         $featuresText = $this->cleanNewlines(is_string($entry['features'] ?? null) ? $entry['features'] : '');
         $features = $this->parseFeatures($featuresText);
         $label = $name !== '' ? $name : $plan->code;
-
         $this->validateText($label, $name, $tagline, $delay, $features, $isFrench, $errors);
 
-        $price = null;
-        $isHighlighted = null;
-        $rawPrice = '';
-        if ($isFrench) {
-            $rawPrice = trim(is_scalar($entry['price'] ?? null) ? (string) $entry['price'] : '');
-            $price = $this->validatePrice($label, $rawPrice, $errors);
-            $isHighlighted = ($entry['is_highlighted'] ?? '0') === '1';
-        }
+        $rawPrice = $isFrench ? trim(is_scalar($entry['price'] ?? null) ? (string) $entry['price'] : '') : '';
+        $price = $isFrench ? $this->validatePrice($label, $rawPrice, $errors) : null;
+        $isHighlighted = $isFrench ? (($entry['is_highlighted'] ?? '0') === '1') : null;
 
         return [
-            'input' => new PlanInput(
-                planId: $plan->id,
-                code: $plan->code,
-                price: $price,
-                isHighlighted: $isHighlighted,
-                name: $name,
-                tagline: $tagline,
-                delay: $delay,
-                features: $features,
-            ),
+            'input' => new PlanInput($plan->id, $plan->code, $price, $isHighlighted, $name, $tagline, $delay, $features),
             'raw' => [
                 'price' => $rawPrice,
                 'is_highlighted' => $isHighlighted ?? $plan->isHighlighted,

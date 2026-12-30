@@ -20,6 +20,7 @@ final class PasswordChanger
 {
     public const string RESULT_OK = 'ok';
     public const string RESULT_INVALID_CURRENT = 'invalid_current';
+    public const string RESULT_SAME_PASSWORD = 'same_password';
     public const string RESULT_RATE_LIMITED = 'rate_limited';
 
     public function __construct(
@@ -45,6 +46,10 @@ final class PasswordChanger
             $this->activityLogger->log('account.password.failed', (string) $account->id);
 
             return self::RESULT_INVALID_CURRENT;
+        }
+
+        if ($dto->newPassword === $dto->currentPassword) {
+            return self::RESULT_SAME_PASSWORD;
         }
 
         $this->loginLimiter->clear($ip, $normalizedEmail);

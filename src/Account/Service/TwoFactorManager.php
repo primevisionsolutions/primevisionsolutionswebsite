@@ -28,6 +28,7 @@ final class TwoFactorManager
     public const string RESULT_INVALID = 'invalid';
     public const string RESULT_RATE_LIMITED = 'rate_limited';
     public const string RESULT_KEY_INVALID = 'key_invalid';
+    public const string RESULT_ALREADY_ENABLED = 'already_enabled';
     public const string RESULT_FORBIDDEN = 'forbidden';
     public const string RESULT_NOT_FOUND = 'not_found';
 
@@ -56,7 +57,7 @@ final class TwoFactorManager
     }
 
     /**
-     * @return array{rawSecret: string, formattedSecret: string, provisioningUri: string, qrSvg: string}|null
+     * @return array{rawSecret: string, formattedSecret: string, provisioningUri: string, qrDataUri: string}|null
      */
     public function prepareSetup(Account $account): ?array
     {
@@ -78,7 +79,7 @@ final class TwoFactorManager
             'rawSecret' => $storedSecret,
             'formattedSecret' => $this->totpGenerator->formatSecret($storedSecret),
             'provisioningUri' => $uri,
-            'qrSvg' => $this->totpGenerator->qrCodeSvg($uri, 200),
+            'qrDataUri' => $this->totpGenerator->qrCodeDataUri($uri, 200),
         ];
     }
 
@@ -90,43 +91,49 @@ final class TwoFactorManager
 
     public function enable(Account $account, string $code, string $ip): string
     {
-        if (!$this->isEncryptionKeyValid()) {
-            return self::RESULT_KEY_INVALID;
+        $fresh = $this->accountRepository->findById($account->id);
+        if ($fresh !== null && $fresh->hasTotp()) {
+            return $this->rejectAlreadyEnabled($account->id);
         }
-
         $pendingSecret = $this->session->get(self::SESSION_SETUP_SECRET);
         $pendingAccount = (int) $this->session->get(self::SESSION_SETUP_ACCOUNT, 0);
         if (!is_string($pendingSecret) || $pendingSecret === '' || $pendingAccount !== $account->id) {
             return self::RESULT_INVALID;
         }
-
         $normalizedEmail = mb_strtolower(trim($account->email), 'UTF-8');
         if (!$this->loginLimiter->consume($ip, $normalizedEmail)) {
             $this->activityLogger->log('account.totp.rate_limited', (string) $account->id, ['action' => 'enable']);
 
             return self::RESULT_RATE_LIMITED;
         }
-
         $step = $this->totpGenerator->verify($pendingSecret, $code);
         if ($step === null) {
             $this->activityLogger->log('account.totp.enable_failed', (string) $account->id);
 
             return self::RESULT_INVALID;
         }
-
         try {
             $encrypted = $this->secretCipher->encrypt($pendingSecret);
         } catch (RuntimeException) {
             return self::RESULT_KEY_INVALID;
         }
-
-        $this->accountRepository->updateTotp($account->id, $encrypted, $step);
+        if (!$this->accountRepository->enableTotpIfNull($account->id, $encrypted, $step)) {
+            return $this->rejectAlreadyEnabled($account->id);
+        }
         $this->clearPendingSetup();
         $this->loginLimiter->clear($ip, $normalizedEmail);
         $this->refreshCurrentAccount($account->id);
         $this->activityLogger->log('account.totp.enabled', (string) $account->id);
 
         return self::RESULT_OK;
+    }
+
+    private function rejectAlreadyEnabled(int $accountId): string
+    {
+        $this->clearPendingSetup();
+        $this->refreshCurrentAccount($accountId);
+
+        return self::RESULT_ALREADY_ENABLED;
     }
 
     public function disable(Account $account, string $currentPassword, string $code, string $ip): string

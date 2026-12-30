@@ -196,7 +196,6 @@ final class ContentValueValidator
     }
 
     /** @return array<string, list<string>> */
-    /** @return array<string, list<string>> */
     private function collectAllowedEmptyAltFiles(FieldDefinition $field): array
     {
         $allowed = [];

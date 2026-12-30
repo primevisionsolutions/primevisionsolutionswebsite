@@ -82,6 +82,11 @@ final class CatalogManager
                 $this->repository->updatePlan($input->planId, (int) $input->price, (bool) $input->isHighlighted);
             }
             foreach ($trChanges as $input) {
+                $isEmpty = $input->name === '' && $input->tagline === '' && $input->delay === '' && $input->features === [];
+                if ($locale !== 'fr' && $isEmpty) {
+                    $this->repository->deletePlanTranslation($input->planId, $locale);
+                    continue;
+                }
                 $this->repository->upsertPlanTranslation($input->planId, $locale, $input->name, $input->tagline, $input->delay, $input->features);
             }
         });

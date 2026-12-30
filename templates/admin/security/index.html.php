@@ -17,6 +17,10 @@ $v->layout('admin/layout', [
   </div>
   <p class="admin-intro"><?= $v->t('admin.security.intro') ?></p>
 
+  <?php if (($totpBanner ?? '') !== ''): ?>
+    <p class="admin-sec-banner" role="alert"><i aria-hidden="true">!</i><span><?= $v->e($totpBanner) ?></span></p>
+  <?php endif; ?>
+
   <ul class="admin-toggle-list">
     <li class="admin-toggle-row">
       <span id="totp-switch-label">
@@ -64,8 +68,8 @@ $v->layout('admin/layout', [
                   <b><?= $v->t('admin.security.totp.step2.title') ?></b>
                   <span><?= $v->t('admin.security.totp.step2.desc') ?></span>
                   <p class="admin-sec-key" data-tf-key="<?= $v->attr($setup['rawSecret']) ?>"><?= $v->e($setup['formattedSecret']) ?></p>
-                  <div class="admin-sec-qrb" role="img" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.security.totp.qr_aria'), ENT_QUOTES, 'UTF-8')) ?>">
-                    <?= $v->raw($setup['qrSvg']) ?>
+                  <div class="admin-sec-qrb">
+                    <img class="admin-sec-qr" src="<?= $v->attr($setup['qrDataUri']) ?>" alt="<?= $v->attr(html_entity_decode($v->t('admin.security.totp.qr_aria'), ENT_QUOTES, 'UTF-8')) ?>" width="200" height="200">
                   </div>
                   <div class="admin-sec-links">
                     <button type="button" class="admin-link" data-tf-copy><?= $v->t('admin.security.totp.copy_key') ?></button>
@@ -184,6 +188,9 @@ $v->layout('admin/layout', [
           ]) ?></span>
           <?php if ($colActive): ?>
             <button type="button" class="admin-link admin-sec-reset-btn<?php if ($isOpen): ?> is-hidden<?php endif; ?>" data-tf-reset-open="<?= $v->attr((string) $colleague->id) ?>" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.security.reset.aria', ['name' => $colleague->displayName]), ENT_QUOTES, 'UTF-8')) ?>"><?= $v->t('admin.security.reset.button') ?></button>
+            <?php if (!$isOpen): ?>
+              <noscript><a class="admin-link admin-sec-reset-btn" href="<?= $v->attr('/admin/securite?reinitialiser=' . $colleague->id) ?>"><?= $v->t('admin.security.reset.button') ?></a></noscript>
+            <?php endif; ?>
             <form method="post" action="<?= $v->attr('/admin/securite/2fa/reinitialiser/' . $colleague->id) ?>" class="admin-sec-confirm<?php if (!$isOpen): ?> is-hidden<?php endif; ?>" data-tf-reset-form="<?= $v->attr((string) $colleague->id) ?>" novalidate>
               <?= $v->csrf('admin_security_totp_reset') ?>
               <label for="<?= $v->attr('reset-pw-' . $colleague->id) ?>"><?= $v->t('admin.security.current_password') ?></label>

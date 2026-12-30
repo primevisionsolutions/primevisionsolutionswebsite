@@ -19,16 +19,16 @@ $v->layout('admin/layout', [
   </div>
   <p class="admin-intro"><?= $v->e(html_entity_decode($v->t('admin.catalog.starting_price', ['price' => (string) ($startingPriceLabel ?? '')]), ENT_QUOTES, 'UTF-8')) ?></p>
 
-  <div class="admin-lang-tabs" role="group" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.publish.lang_aria'), ENT_QUOTES, 'UTF-8')) ?>">
+  <nav class="admin-lang-tabs" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.publish.lang.aria'), ENT_QUOTES, 'UTF-8')) ?>">
     <?php foreach ($locales as $loc): ?>
       <?php $isCurrent = $loc->code === $locale; ?>
       <?php $langUrl = '/admin/services/' . $service->code . ($loc->code !== 'fr' ? '?lang=' . rawurlencode($loc->code) : ''); ?>
-      <a href="<?= $v->attr($langUrl) ?>" class="<?= $v->attr($isCurrent ? 'is-active' : '') ?>"<?php if ($isCurrent): ?> aria-current="true"<?php endif; ?>><?= $v->e($loc->label) ?></a>
+      <a class="admin-lang-tab<?= $v->attr($isCurrent ? ' is-active' : '') ?>" href="<?= $v->attr($langUrl) ?>"<?php if ($isCurrent): ?> aria-current="page"<?php endif; ?>><?= $v->e($loc->label) ?></a>
     <?php endforeach; ?>
-  </div>
+  </nav>
 
   <?php if (!$isFrench): ?>
-    <p class="admin-intro"><?= $v->t('admin.publish.translation_hint') ?></p>
+    <p class="admin-intro"><?= $v->t('admin.publish.lang.notice') ?></p>
   <?php endif; ?>
 
   <?php foreach ($warnings ?? [] as $warning): ?>

@@ -57,6 +57,11 @@ final class SafeUrl
             return false;
         }
 
-        return strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https';
+        $parts = parse_url($url);
+        if (!is_array($parts) || isset($parts['user']) || isset($parts['pass'])) {
+            return false;
+        }
+
+        return strtolower((string) ($parts['scheme'] ?? '')) === 'https';
     }
 }

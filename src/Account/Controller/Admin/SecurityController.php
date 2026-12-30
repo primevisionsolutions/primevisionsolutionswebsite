@@ -58,24 +58,20 @@ final class SecurityController
         if ($account === null) {
             return new RedirectResponse('/admin/connexion');
         }
-
         $parsed = $this->passwordForm->parseAndValidate($request);
         if ($parsed['errors'] !== []) {
             return $this->render($request, $account, ['passwordErrors' => $parsed['errors']], 422);
         }
-
         $result = $this->passwordChanger->change($account, $parsed['dto'], $request->ip());
         if ($result === PasswordChanger::RESULT_RATE_LIMITED) {
-            return $this->render($request, $account, [
-                'passwordErrors' => [$this->translations->get('admin.login.rate_limited')],
-            ], 429);
+            return $this->render($request, $account, ['passwordErrors' => [$this->translations->get('admin.login.rate_limited')]], 429);
+        }
+        if ($result === PasswordChanger::RESULT_SAME_PASSWORD) {
+            return $this->render($request, $account, ['passwordErrors' => [$this->translations->get('admin.security.password.error.same_as_current')]], 422);
         }
         if ($result !== PasswordChanger::RESULT_OK) {
-            return $this->render($request, $account, [
-                'passwordErrors' => [$this->translations->get('admin.security.password.error.current_invalid')],
-            ], 401);
+            return $this->render($request, $account, ['passwordErrors' => [$this->translations->get('admin.security.password.error.current_invalid')]], 422);
         }
-
         $this->session->flash('admin_toast', 'admin.security.password.toast.changed');
 
         return $this->noStore(new RedirectResponse('/admin/securite'));
@@ -94,6 +90,14 @@ final class SecurityController
             $this->session->flash('admin_toast', 'admin.security.totp.toast.enabled');
 
             return $this->noStore(new RedirectResponse('/admin/securite'));
+        }
+
+        if ($result === TwoFactorManager::RESULT_ALREADY_ENABLED) {
+            $refreshed = $this->currentAccount->account() ?? $account;
+
+            return $this->render($request, $refreshed, [
+                'totpBanner' => $this->translations->get('admin.security.totp.error.already_enabled'),
+            ], 409);
         }
 
         $status = $result === TwoFactorManager::RESULT_RATE_LIMITED ? 429 : 422;
@@ -124,6 +128,14 @@ final class SecurityController
             $this->session->flash('admin_toast', 'admin.security.totp.toast.disabled');
 
             return $this->noStore(new RedirectResponse('/admin/securite'));
+        }
+
+        if ($result === TwoFactorManager::RESULT_ALREADY_ENABLED) {
+            $refreshed = $this->currentAccount->account() ?? $account;
+
+            return $this->render($request, $refreshed, [
+                'totpBanner' => $this->translations->get('admin.security.totp.error.already_enabled'),
+            ], 409);
         }
 
         $status = $result === TwoFactorManager::RESULT_RATE_LIMITED ? 429 : 422;
@@ -202,6 +214,7 @@ final class SecurityController
             'isAdmin' => $account->role === AccountRole::Admin,
             'openPanel' => (string) ($overrides['openPanel'] ?? ''),
             'passwordErrors' => $overrides['passwordErrors'] ?? [],
+            'totpBanner' => (string) ($overrides['totpBanner'] ?? ''),
             'totpError' => (string) ($overrides['totpError'] ?? ''),
             'disableError' => (string) ($overrides['disableError'] ?? ''),
             'totpCodeInvalid' => (bool) ($overrides['totpCodeInvalid'] ?? false),

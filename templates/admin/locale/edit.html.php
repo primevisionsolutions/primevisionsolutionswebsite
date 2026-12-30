@@ -33,8 +33,8 @@ $v->layout('admin/layout', [
     </div>
   <?php endif; ?>
 
-  <div class="admin-editor-grid">
-    <form id="locale-form" method="post" action="<?= $v->attr($formAction) ?>" class="admin-card admin-form" novalidate>
+  <div class="admin-editor">
+    <form id="locale-form" method="post" action="<?= $v->attr($formAction) ?>" class="admin-form" novalidate>
       <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true"><?= $v->t('admin.publish.save') ?></button>
       <?= $v->csrf($csrfName) ?>
 
@@ -54,6 +54,10 @@ $v->layout('admin/layout', [
         <input id="locale-position" class="admin-input" type="number" name="position" min="0" max="999" step="1" value="<?= $v->attr((string) ($values['position'] ?? '10')) ?>">
       </div>
 
+      <?php if (!$isNew && $locale->isDefault): ?>
+        <input type="hidden" name="is_indexable" value="1">
+        <p class="admin-help"><?= $v->t('admin.locales.default_indexable_help') ?></p>
+      <?php else: ?>
       <div>
         <input type="hidden" name="is_indexable" value="0">
         <label class="admin-checkbox-label" for="locale-indexable">
@@ -61,6 +65,7 @@ $v->layout('admin/layout', [
           <span><?= $v->t('admin.locales.field.indexable') ?></span>
         </label>
       </div>
+      <?php endif; ?>
 
       <?php if ($isNew): ?>
       <div>
@@ -76,25 +81,27 @@ $v->layout('admin/layout', [
     </form>
 
     <?php if (!$isNew): ?>
-    <div class="admin-card">
-      <h2><?= $v->t('admin.locales.state_title') ?></h2>
-      <p class="admin-status-line">
-        <?= $v->partial('admin/components/status', [
-            'label' => html_entity_decode($v->t($locale->isActive ? 'admin.locales.status.visible' : 'admin.locales.status.hidden'), ENT_QUOTES, 'UTF-8'),
-            'tone' => $locale->isActive ? 'active' : 'muted',
-        ]) ?>
-      </p>
-      <?php if ($locale->isDefault): ?>
-        <p class="admin-help"><?= $v->t('admin.locales.default_help') ?></p>
-      <?php else: ?>
-        <p class="admin-editor-links">
-          <button type="submit" form="locale-toggle-form" class="admin-link"><?= $v->t($locale->isActive ? 'admin.locales.action.hide' : 'admin.locales.action.show') ?></button>
+    <div class="admin-editor-side">
+      <div class="admin-card">
+        <h2><?= $v->t('admin.locales.state_title') ?></h2>
+        <p class="admin-card-status">
+          <?= $v->partial('admin/components/status', [
+              'label' => html_entity_decode($v->t($locale->isActive ? 'admin.locales.status.visible' : 'admin.locales.status.hidden'), ENT_QUOTES, 'UTF-8'),
+              'tone' => $locale->isActive ? 'active' : 'muted',
+          ]) ?>
         </p>
-        <form id="locale-toggle-form" method="post" action="<?= $v->attr($formAction) ?>">
-          <?= $v->csrf('admin_locales_update') ?>
-          <input type="hidden" name="action" value="<?= $v->attr($locale->isActive ? 'hide' : 'show') ?>">
-        </form>
-      <?php endif; ?>
+        <?php if ($locale->isDefault): ?>
+          <p class="admin-help"><?= $v->t('admin.locales.default_help') ?></p>
+        <?php else: ?>
+          <form id="locale-toggle-form" method="post" action="<?= $v->attr($formAction) ?>">
+            <?= $v->csrf('admin_locales_update') ?>
+            <input type="hidden" name="action" value="<?= $v->attr($locale->isActive ? 'hide' : 'show') ?>">
+          </form>
+          <div class="admin-card-links">
+            <button type="submit" form="locale-toggle-form" class="admin-link"><?= $v->t($locale->isActive ? 'admin.locales.action.hide' : 'admin.locales.action.show') ?></button>
+          </div>
+        <?php endif; ?>
+      </div>
     </div>
     <?php endif; ?>
   </div>

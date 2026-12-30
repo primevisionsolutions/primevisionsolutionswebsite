@@ -6,6 +6,7 @@ namespace App\Settings\Form;
 
 use App\Core\Http\Request;
 use App\Core\Security\SafeUrl;
+use App\Core\Validation\Validator;
 use App\Settings\Enum\SettingKey;
 use App\Shared\Http\RequestInput;
 use App\Shared\Text\AdminTranslations;
@@ -18,6 +19,7 @@ final class ContactDetailsForm
     public function __construct(
         private readonly RequestInput $input,
         private readonly AdminTranslations $translations,
+        private readonly Validator $validator,
     ) {
     }
 
@@ -36,7 +38,7 @@ final class ContactDetailsForm
         $localAddress = $this->input->postString($request, 'seo_local_address') === '1';
 
         $errors = [];
-        $this->validateRequired($phone, 40, 'phone', $errors);
+        $this->validatePhone($phone, $errors);
         $this->validateEmail($email, $errors);
         $this->validateMax($street, 190, 'street', $errors);
         $this->validateMax($city, 190, 'city', $errors);
@@ -60,14 +62,16 @@ final class ContactDetailsForm
     }
 
     /** @param list<string> $errors */
-    private function validateRequired(string $value, int $max, string $field, array &$errors): void
+    private function validatePhone(string $phone, array &$errors): void
     {
-        if ($value === '') {
-            $errors[] = $this->translations->get('admin.contact.error.' . $field . '_required');
+        if ($phone === '') {
+            $errors[] = $this->translations->get('admin.contact.error.phone_required');
 
             return;
         }
-        $this->validateMax($value, $max, $field, $errors);
+        if (!$this->validator->phone($phone)) {
+            $errors[] = $this->translations->get('admin.contact.error.phone_invalid');
+        }
     }
 
     /** @param list<string> $errors */

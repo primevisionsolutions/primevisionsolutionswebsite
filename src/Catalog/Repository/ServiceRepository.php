@@ -165,6 +165,14 @@ final class ServiceRepository
         );
     }
 
+    public function deletePlanTranslation(int $planId, string $locale): void
+    {
+        $this->database->execute(
+            'DELETE FROM service_plan_translation WHERE plan_id = :plan_id AND locale = :locale',
+            ['plan_id' => $planId, 'locale' => $locale],
+        );
+    }
+
     /** @param list<string> $features */
     public function upsertPlanTranslation(
         int $planId,

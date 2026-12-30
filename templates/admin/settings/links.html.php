@@ -23,8 +23,9 @@ $items = [
   </div>
   <p class="admin-intro"><?= $v->t('admin.links.intro') ?></p>
 
-  <form id="links-form" method="post" action="/admin/liens">
+  <form id="links-form" method="post" action="/admin/liens" data-focus-switch="<?= $v->attr((string) ($focusSwitch ?? '')) ?>">
     <?= $v->csrf('admin_internal_links_save') ?>
+    <input type="hidden" name="focus_switch" value="" data-focus-switch-input>
     <ul class="admin-toggle-list">
       <?php foreach ($items as [$key, $slug, $titleKey, $helpKey]): ?>
         <?php $enabled = (bool) ($values[$key->value] ?? false); ?>

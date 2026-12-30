@@ -47,9 +47,11 @@ final class LinksController
             $values[$key->value] = (bool) $this->settings->get($key);
         }
 
+        $focusSwitch = $this->session->consumeFlash('admin_links_focus');
         $html = $this->views->create($request)->render('admin/settings/links', [
             'values' => $values,
             'visibleLogosCount' => $this->clientLogos->countVisible(),
+            'focusSwitch' => is_string($focusSwitch) ? $focusSwitch : '',
             'activeRoute' => 'admin_internal_links_index',
             'toast' => $this->consumeToast(),
         ]);
@@ -72,6 +74,10 @@ final class LinksController
 
         if ($changed) {
             $this->activityLogger->log('settings.links.updated', 'links');
+        }
+        $focusSwitch = $this->input->postString($request, 'focus_switch');
+        if ($focusSwitch !== '') {
+            $this->session->flash('admin_links_focus', $focusSwitch);
         }
         $this->session->flash('admin_toast', 'admin.publish.toast.saved');
 

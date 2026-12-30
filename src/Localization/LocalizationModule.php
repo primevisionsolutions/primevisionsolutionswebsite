@@ -30,7 +30,7 @@ final class LocalizationModule implements ModuleInterface
         $routes->add('admin_locales_index', ['GET'], '/admin/langues', [LocaleController::class, 'index'], AccountRole::Admin);
         $routes->add('admin_locales_new', ['GET'], '/admin/langues/nouveau', [LocaleController::class, 'createForm'], AccountRole::Admin);
         $routes->add('admin_locales_create', ['POST'], '/admin/langues/nouveau', [LocaleController::class, 'create'], AccountRole::Admin);
-        $routes->add('admin_locales_edit', ['GET'], '/admin/langues/{code:[a-z]{2}}', [LocaleController::class, 'edit'], AccountRole::Admin);
-        $routes->add('admin_locales_update', ['POST'], '/admin/langues/{code:[a-z]{2}}', [LocaleController::class, 'update'], AccountRole::Admin);
+        $routes->add('admin_locales_edit', ['GET'], '/admin/langues/{code:[a-z][a-z]}', [LocaleController::class, 'edit'], AccountRole::Admin);
+        $routes->add('admin_locales_update', ['POST'], '/admin/langues/{code:[a-z][a-z]}', [LocaleController::class, 'update'], AccountRole::Admin);
     }
 }

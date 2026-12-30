@@ -41,6 +41,9 @@ final class LocaleManager
         if ($locale->isDefault && !$isActive) {
             return ['ok' => false, 'changed' => false, 'error' => 'admin.locales.error.default_required'];
         }
+        if ($locale->isDefault && !$isIndexable) {
+            return ['ok' => false, 'changed' => false, 'error' => 'admin.locales.error.default_indexable'];
+        }
         $unchanged = $locale->label === $label
             && $locale->isActive === $isActive
             && $locale->isIndexable === $isIndexable

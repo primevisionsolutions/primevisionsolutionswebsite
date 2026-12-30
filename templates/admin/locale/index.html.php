@@ -32,9 +32,9 @@ $countText = $totalCount === 0
       >
     </div>
     <div>
-      <label class="sr-only" for="locale-status"><?= $v->t('admin.publish.filter.status') ?></label>
+      <label class="sr-only" for="locale-status"><?= $v->t('admin.publish.col.status') ?></label>
       <select id="locale-status" class="admin-input" name="status">
-        <option value=""><?= $v->t('admin.publish.filter.all') ?></option>
+        <option value=""><?= $v->t('admin.publish.status.all') ?></option>
         <option value="active"<?php if (($statusFilter ?? '') === 'active'): ?> selected<?php endif; ?>><?= $v->t('admin.locales.status.visible') ?></option>
         <option value="hidden"<?php if (($statusFilter ?? '') === 'hidden'): ?> selected<?php endif; ?>><?= $v->t('admin.locales.status.hidden') ?></option>
       </select>
