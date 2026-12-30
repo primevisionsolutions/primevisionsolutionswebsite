@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Account\AccountModule;
 use App\Activity\ActivityModule;
 use App\Catalog\CatalogModule;
 use App\Chatbot\ChatbotModule;
 use App\Content\ContentModule;
+use App\Dashboard\DashboardModule;
 use App\Localization\LocalizationModule;
 use App\Media\MediaModule;
 use App\Settings\SettingsModule;
@@ -16,8 +18,10 @@ return [
     LocalizationModule::class,
     SettingsModule::class,
     MediaModule::class,
+    AccountModule::class,
     ActivityModule::class,
     CatalogModule::class,
     ContentModule::class,
     ChatbotModule::class,
+    DashboardModule::class,
 ];

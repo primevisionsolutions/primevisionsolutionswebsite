@@ -65,6 +65,34 @@ final class RateLimiter
         return true;
     }
 
+    /**
+     * Retire l'essai le plus récent enregistré pour ce couple limiteur / clé.
+     */
+    public function release(string $limiter, string $keyHash): void
+    {
+        $this->database->execute(
+            'DELETE FROM rate_limit_hit WHERE limiter = :limiter AND key_hash = :key_hash ORDER BY id DESC LIMIT 1',
+            [
+                'limiter' => $limiter,
+                'key_hash' => $keyHash,
+            ],
+        );
+    }
+
+    /**
+     * Retire tous les essais enregistrés pour ce couple limiteur / clé.
+     */
+    public function clear(string $limiter, string $keyHash): void
+    {
+        $this->database->execute(
+            'DELETE FROM rate_limit_hit WHERE limiter = :limiter AND key_hash = :key_hash',
+            [
+                'limiter' => $limiter,
+                'key_hash' => $keyHash,
+            ],
+        );
+    }
+
     private function purgeExpired(int $now): void
     {
         $maxWindow = 3600;

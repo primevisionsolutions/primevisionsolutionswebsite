@@ -15,6 +15,7 @@ final class RouteCollector
     /** @var list<string> */
     private const array PUBLIC_ADMIN_PATHS = [
         '/admin/connexion',
+        '/admin/connexion/code',
         '/admin/login',
     ];
 
