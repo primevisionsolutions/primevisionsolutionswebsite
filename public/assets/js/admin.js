@@ -10,6 +10,7 @@ import { initGooglePreviews, initSwitches } from './admin/google-preview.js';
 import { initMediaPickers, initGalleryPickers } from './admin/media-picker.js';
 import { initContentLists } from './admin/content-list.js';
 import { initSortables } from './admin/sortable.js';
+import { initTwoFactor } from './admin/two-factor.js';
 
 initNavigation();
 initToast();
@@ -26,3 +27,4 @@ initMediaPickers();
 initGalleryPickers();
 initContentLists();
 initSortables();
+initTwoFactor();
