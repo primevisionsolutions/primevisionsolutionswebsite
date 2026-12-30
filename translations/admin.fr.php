@@ -53,7 +53,6 @@ return [
     'admin.login.code_cancel' => 'Revenir à la connexion',
     'admin.login.code_help' => 'Téléphone perdu ? Un administrateur peut réinitialiser votre double authentification.',
     'admin.login.code_invalid' => 'Code incorrect ou déjà utilisé.',
-    'admin.login.code_incomplete' => 'Saisissez les six chiffres du code.',
 
     'admin.accounts.title' => 'Comptes',
     'admin.accounts.add' => 'Ajouter un compte',
@@ -87,7 +86,6 @@ return [
     'admin.accounts.field.password' => 'Mot de passe (12 caractères min.)',
     'admin.accounts.field.password_optional' => 'Nouveau mot de passe (facultatif)',
     'admin.accounts.field.password_confirm' => 'Confirmer le mot de passe',
-    'admin.accounts.field.active' => 'Compte actif',
     'admin.accounts.state_heading' => 'État',
     'admin.accounts.save' => 'Enregistrer',
     'admin.accounts.create' => 'Créer le compte',

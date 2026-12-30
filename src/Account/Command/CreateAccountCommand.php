@@ -99,7 +99,7 @@ final class CreateAccountCommand implements CommandInterface
     {
         if (DIRECTORY_SEPARATOR === '\\') {
             fwrite(STDOUT, $label);
-            $script = '[Console]::OutputEncoding=[Text.Encoding]::UTF8;$p = Read-Host -AsSecureString;'
+            $script = '$ProgressPreference="SilentlyContinue";[Console]::OutputEncoding=[Text.Encoding]::UTF8;$p = Read-Host -AsSecureString;'
                 . '$b=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($p);'
                 . 'try{[Runtime.InteropServices.Marshal]::PtrToStringBSTR($b)}'
                 . 'finally{[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b)}';

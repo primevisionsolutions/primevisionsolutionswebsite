@@ -581,21 +581,6 @@ select.admin-input {
   background: #F7931E;
 }
 
-.admin-checkbox-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.admin-checkbox-row input {
-  width: 20px;
-  height: 20px;
-  accent-color: #061230;
-}
-
 .admin-confirm {
   margin-top: 16px;
   padding: 18px 20px;

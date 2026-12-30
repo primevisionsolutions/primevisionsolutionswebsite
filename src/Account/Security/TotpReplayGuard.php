@@ -16,11 +16,6 @@ final class TotpReplayGuard
     ) {
     }
 
-    public function isReplayed(?int $lastUsedStep, int $step): bool
-    {
-        return $lastUsedStep !== null && $step <= $lastUsedStep;
-    }
-
     public function consumeStep(int $accountId, int $step): bool
     {
         return $this->accountRepository->updateTotpLastStep($accountId, $step);
