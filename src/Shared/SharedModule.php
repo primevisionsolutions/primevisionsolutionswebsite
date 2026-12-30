@@ -13,6 +13,7 @@ use App\Core\Routing\RouteCollector;
 use App\Shared\Security\ClientKey;
 use App\Shared\Security\HumanVerifierInterface;
 use App\Shared\Security\TurnstileVerifier;
+use App\Shared\Text\AdminTranslations;
 
 /**
  * Enregistre les services transverses partagés par l'ensemble des modules.
@@ -46,6 +47,15 @@ final class SharedModule implements ModuleInterface
                 secret: $config->string('secret', ''),
                 env: $config->string('env', 'production'),
             );
+        });
+
+        $container->factory(AdminTranslations::class, static function (Container $c): AdminTranslations {
+            /** @var Config $config */
+            $config = $c->get(Config::class);
+            $paths = $config->array('paths');
+            $dir = ltrim((string) ($paths['translations'] ?? 'translations'), '/\\');
+
+            return new AdminTranslations(dirname(__DIR__, 2) . '/' . $dir . '/admin.fr.php');
         });
     }
 
