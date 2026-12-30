@@ -62,14 +62,22 @@ $countText = $totalCount === 0
         <?php foreach ($rows as $row): ?>
         <li>
           <span class="admin-table-title">
+            <?php if (!empty($row['editUrl'])): ?>
             <a href="<?= $v->attr($row['editUrl']) ?>"><?= $v->e($row['title']) ?></a>
+            <?php else: ?>
+            <span><?= $v->e($row['title']) ?></span>
+            <?php endif; ?>
+            <?php if (($row['slugPath'] ?? '') !== ''): ?>
             <em><?= $v->e($row['slugPath']) ?></em>
+            <?php endif; ?>
           </span>
           <span><?= $v->e($row['subtitle']) ?></span>
           <span><?= $v->e($row['dateLabel']) ?></span>
           <span><?= $v->partial('admin/components/status', ['label' => html_entity_decode($v->t($row['statusLabelKey']), ENT_QUOTES, 'UTF-8'), 'tone' => $row['statusTone']]) ?></span>
           <span class="admin-table-action">
+            <?php if (!empty($row['editUrl'])): ?>
             <a class="admin-link" href="<?= $v->attr($row['editUrl']) ?>" aria-label="<?= $v->attr($row['editAriaLabel']) ?>"><?= $v->t('admin.publish.edit') ?></a>
+            <?php endif; ?>
           </span>
         </li>
         <?php endforeach; ?>

@@ -14,6 +14,7 @@ use App\Lead\LeadModule;
 use App\Localization\LocalizationModule;
 use App\Media\MediaModule;
 use App\Newsletter\NewsletterModule;
+use App\Page\PageModule;
 use App\Portfolio\PortfolioModule;
 use App\Seo\SeoModule;
 use App\Settings\SettingsModule;
@@ -31,6 +32,7 @@ return [
     SeoModule::class,
     BlogModule::class,
     PortfolioModule::class,
+    PageModule::class,
     LeadModule::class,
     CareerModule::class,
     NewsletterModule::class,
