@@ -7,7 +7,7 @@
 | 00 | Socle : installation et architecture | validé | `285fd54` |  |
 | 01 | Socle : contenus, réglages, langues, médias | validé | `ed013ef` |  |
 | 02 | Dashboard : connexion, comptes et navigation | validé | `e3eeace` |  |
-| 03 | Dashboard : accueil, demandes, candidatures, newsletter | à relire | |  |
+| 03 | Dashboard : accueil, demandes, candidatures, newsletter | validé | `9949b30` |  |
 | 04 | Dashboard : articles, réalisations, pages, offres, équipe, logos | à faire | |  |
 | 05 | Dashboard : textes et prix, services, langues, coordonnées, sécurité | à faire | |  |
 | 06 | Page d’accueil | à faire | |  |
