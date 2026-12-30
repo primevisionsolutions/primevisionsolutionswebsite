@@ -405,7 +405,7 @@ select.admin-input {
 
 .admin-toolbar {
   display: grid;
-  grid-template-columns: minmax(0, 360px) 220px auto 1fr;
+  grid-template-columns: minmax(0, 360px) 220px 1fr;
   gap: 12px;
   align-items: center;
   margin-bottom: 18px;
@@ -672,7 +672,7 @@ select.admin-input {
 }
 
 .admin-auth-cancel {
-  margin-top: 12px;
+  margin-top: 24px;
 }
 
 .admin-auth-subtitle {

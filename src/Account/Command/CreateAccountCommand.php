@@ -98,11 +98,14 @@ final class CreateAccountCommand implements CommandInterface
     private function promptHidden(string $label): string
     {
         if (DIRECTORY_SEPARATOR === '\\') {
-            $script = '$p = Read-Host -AsSecureString -Prompt ' . escapeshellarg(rtrim($label, ' ')) . ';'
-                . '$b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($p);'
-                . 'try { [Runtime.InteropServices.Marshal]::PtrToStringAuto($b) }'
-                . 'finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b) }';
-            $result = shell_exec('powershell -NoProfile -Command ' . escapeshellarg($script));
+            fwrite(STDOUT, $label);
+            $script = '[Console]::OutputEncoding=[Text.Encoding]::UTF8;$p = Read-Host -AsSecureString;'
+                . '$b=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($p);'
+                . 'try{[Runtime.InteropServices.Marshal]::PtrToStringBSTR($b)}'
+                . 'finally{[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b)}';
+            $encoded = base64_encode(mb_convert_encoding($script, 'UTF-16LE', 'UTF-8'));
+            $result = shell_exec('powershell -NoProfile -EncodedCommand ' . $encoded);
+            fwrite(STDOUT, PHP_EOL);
 
             return $result === null ? '' : rtrim($result, "\r\n");
         }

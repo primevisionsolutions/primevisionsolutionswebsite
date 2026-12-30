@@ -15,7 +15,6 @@ final readonly class AccountInput
         public string $displayName,
         public string $email,
         public AccountRole $role,
-        public bool $isActive,
         public ?string $password,
     ) {
     }

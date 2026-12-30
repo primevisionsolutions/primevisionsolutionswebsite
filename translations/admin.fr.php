@@ -73,6 +73,7 @@ return [
     'admin.accounts.count_empty' => 'Rien ne correspond',
     'admin.accounts.empty' => 'Aucun compte ne correspond à votre recherche.',
     'admin.accounts.never_logged' => 'Jamais connecté',
+    'admin.accounts.today' => 'Aujourd’hui',
 
     'admin.accounts.role.admin' => 'Administrateur',
     'admin.accounts.role.editor' => 'Éditeur',

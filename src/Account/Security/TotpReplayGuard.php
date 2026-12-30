@@ -21,8 +21,8 @@ final class TotpReplayGuard
         return $lastUsedStep !== null && $step <= $lastUsedStep;
     }
 
-    public function recordUsedStep(int $accountId, int $step): void
+    public function consumeStep(int $accountId, int $step): bool
     {
-        $this->accountRepository->updateTotpLastStep($accountId, $step);
+        return $this->accountRepository->updateTotpLastStep($accountId, $step);
     }
 }

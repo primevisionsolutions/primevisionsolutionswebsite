@@ -49,15 +49,26 @@ final class Authenticator
         }
 
         $account = $normalizedEmail !== '' ? $this->accountRepository->findByEmail($normalizedEmail) : null;
-        if ($account === null || !$account->isActive || !$this->passwordHasher->verify($password, $account->passwordHash)) {
-            $target = $account !== null ? (string) $account->id : 'inconnu';
-            $this->activityLogger->log('account.login.failed', $target, ['step' => 'password']);
+        if ($account === null) {
+            $this->passwordHasher->verify($password, $this->passwordHasher->dummyHash());
+            $this->activityLogger->log('account.login.failed', 'inconnu', ['step' => 'password']);
+
+            return self::RESULT_INVALID;
+        }
+
+        $passwordValid = $this->passwordHasher->verify($password, $account->passwordHash);
+        if (!$passwordValid || !$account->isActive) {
+            $this->activityLogger->log('account.login.failed', (string) $account->id, ['step' => 'password']);
 
             return self::RESULT_INVALID;
         }
 
         if ($this->passwordHasher->needsRehash($account->passwordHash)) {
             $this->accountRepository->updatePassword($account->id, $this->passwordHasher->hash($password));
+            $refreshed = $this->accountRepository->findById($account->id);
+            if ($refreshed !== null) {
+                $account = $refreshed;
+            }
         }
 
         if ($account->hasTotp()) {
@@ -129,13 +140,12 @@ final class Authenticator
 
         $secret = $this->secretCipher->decrypt((string) $account->totpSecret);
         $step = $this->totpGenerator->verify($secret, $code);
-        if ($step === null || $this->replayGuard->isReplayed($account->totpLastStep, $step)) {
+        if ($step === null || !$this->replayGuard->consumeStep($account->id, $step)) {
             $this->activityLogger->log('account.login.failed', (string) $account->id, ['step' => 'totp']);
 
             return self::RESULT_INVALID;
         }
 
-        $this->replayGuard->recordUsedStep($account->id, $step);
         $this->completeLogin($account, $ip, $normalizedEmail, true);
 
         return self::RESULT_AUTHENTICATED;

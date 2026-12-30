@@ -16,6 +16,7 @@ final class CurrentAccount implements CurrentAccountInterface
 {
     public const string SESSION_ACCOUNT_ID = '_auth_account_id';
     public const string SESSION_LAST_ACTIVITY = '_auth_last_activity';
+    public const string SESSION_PASSWORD_FINGERPRINT = '_auth_password_fingerprint';
     public const int IDLE_TIMEOUT_SECONDS = 7200;
 
     private bool $resolved = false;
@@ -65,6 +66,14 @@ final class CurrentAccount implements CurrentAccountInterface
             return null;
         }
 
+        $storedFingerprint = $this->session->get(self::SESSION_PASSWORD_FINGERPRINT);
+        $expectedFingerprint = hash('sha256', $account->passwordHash);
+        if (!is_string($storedFingerprint) || !hash_equals($expectedFingerprint, $storedFingerprint)) {
+            $this->clear();
+
+            return null;
+        }
+
         $this->session->set(self::SESSION_LAST_ACTIVITY, $now);
         $this->cached = $account;
 
@@ -75,6 +84,7 @@ final class CurrentAccount implements CurrentAccountInterface
     {
         $this->session->set(self::SESSION_ACCOUNT_ID, $account->id);
         $this->session->set(self::SESSION_LAST_ACTIVITY, time());
+        $this->session->set(self::SESSION_PASSWORD_FINGERPRINT, hash('sha256', $account->passwordHash));
         $this->cached = $account;
         $this->resolved = true;
     }
@@ -83,6 +93,7 @@ final class CurrentAccount implements CurrentAccountInterface
     {
         $this->session->remove(self::SESSION_ACCOUNT_ID);
         $this->session->remove(self::SESSION_LAST_ACTIVITY);
+        $this->session->remove(self::SESSION_PASSWORD_FINGERPRINT);
         $this->cached = null;
         $this->resolved = true;
     }

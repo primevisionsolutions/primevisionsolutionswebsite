@@ -61,7 +61,6 @@ final class AccountController
             'display_name' => '',
             'email' => '',
             'role' => AccountRole::Editor->value,
-            'is_active' => '1',
         ], []);
     }
 
@@ -80,7 +79,6 @@ final class AccountController
                 'display_name' => $input->displayName,
                 'email' => $input->email,
                 'role' => $input->role->value,
-                'is_active' => $input->isActive ? '1' : '0',
             ], ['email' => $outcome['error'] ?? 'account.error.generic'], 422);
         }
 
@@ -95,13 +93,14 @@ final class AccountController
     public function showEdit(Request $request, array $params): Response
     {
         $account = $this->requireAccount((int) ($params['id'] ?? 0));
+        $confirmDelete = $account->id !== $this->currentAccount->id()
+            && (string) $request->query('supprimer', '') === '1';
 
         return $this->renderEdit($request, $account, [
             'display_name' => $account->displayName,
             'email' => $account->email,
             'role' => $account->role->value,
-            'is_active' => $account->isActive ? '1' : '0',
-        ], []);
+        ], [], 200, $confirmDelete);
     }
 
     /**
@@ -133,8 +132,15 @@ final class AccountController
                 'display_name' => $input->displayName,
                 'email' => $input->email,
                 'role' => $input->role->value,
-                'is_active' => $input->isActive ? '1' : '0',
             ], ['form' => $outcome['error'] ?? 'account.error.generic'], 422);
+        }
+
+        if ($target->id === $actorId && $input->password !== null && $input->password !== '') {
+            $refreshed = $this->accountRepository->findById($target->id);
+            if ($refreshed !== null) {
+                $this->session->regenerate();
+                $this->currentAccount->set($refreshed);
+            }
         }
 
         $this->session->flash('admin_toast', 'account.toast.updated');
@@ -188,6 +194,7 @@ final class AccountController
         array $values,
         array $errors,
         int $status = 200,
+        bool $confirmDelete = false,
     ): Response {
         $html = $this->views->create($request)->render('admin/account/edit', [
             'account' => $account,
@@ -195,6 +202,7 @@ final class AccountController
             'errors' => $errors,
             'toast' => $this->session->consumeFlash('admin_toast'),
             'isSelf' => $account !== null && $account->id === $this->currentAccount->id(),
+            'confirmDelete' => $confirmDelete,
         ]);
 
         return Response::html($html, $status);

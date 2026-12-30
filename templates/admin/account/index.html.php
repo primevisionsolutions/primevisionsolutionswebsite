@@ -22,10 +22,10 @@ $countText = match (true) {
   </div>
   <p class="admin-intro"><?= $v->t('admin.accounts.intro') ?></p>
 
-  <form class="admin-toolbar" method="get" action="<?= $v->path('admin_accounts_index') ?>">
+  <form class="admin-toolbar" method="get" action="<?= $v->path('admin_accounts_index') ?>" data-list-filter>
     <div>
       <label class="sr-only" for="accounts-search"><?= $v->t('admin.accounts.search') ?></label>
-      <input id="accounts-search" class="admin-input" type="search" name="q" value="<?= $v->attr($search ?? '') ?>" placeholder="<?= $v->attr($v->t('admin.accounts.search')) ?>">
+      <input id="accounts-search" class="admin-input" type="search" name="q" value="<?= $v->attr($search ?? '') ?>" placeholder="<?= $v->attr(html_entity_decode($v->t('admin.accounts.search'), ENT_QUOTES, 'UTF-8')) ?>">
     </div>
     <div>
       <label class="sr-only" for="accounts-status"><?= $v->t('admin.accounts.col.status') ?></label>
@@ -35,8 +35,10 @@ $countText = match (true) {
         <option value="inactive"<?php if (($statusFilter ?? '') === 'inactive'): ?> selected<?php endif; ?>><?= $v->t('admin.accounts.status_inactive') ?></option>
       </select>
     </div>
-    <button type="submit" class="admin-btn admin-btn--secondary"><?= $v->t('admin.accounts.search') ?></button>
     <p role="status"><?= $v->e(html_entity_decode($countText, ENT_QUOTES, 'UTF-8')) ?></p>
+    <noscript>
+      <button type="submit" class="admin-btn admin-btn--secondary"><?= $v->t('admin.accounts.search') ?></button>
+    </noscript>
   </form>
 
   <?php if ($total === 0): ?>
@@ -63,9 +65,6 @@ $countText = match (true) {
           ? html_entity_decode($v->t('admin.accounts.status_active'), ENT_QUOTES, 'UTF-8')
           : html_entity_decode($v->t('admin.accounts.status_inactive'), ENT_QUOTES, 'UTF-8');
       $editAria = html_entity_decode($v->t('admin.accounts.edit_aria', ['name' => $item->displayName]), ENT_QUOTES, 'UTF-8');
-      $lastLogin = $item->lastLoginAt !== null
-          ? date('d/m/Y H:i', (int) strtotime($item->lastLoginAt))
-          : html_entity_decode($v->t('admin.accounts.never_logged'), ENT_QUOTES, 'UTF-8');
     ?>
     <li>
       <span class="admin-table-title">
@@ -73,7 +72,7 @@ $countText = match (true) {
         <em><?= $v->e($item->email) ?></em>
       </span>
       <span><?= $v->e($roleLabel) ?></span>
-      <span><?= $v->e($lastLogin) ?></span>
+      <span><?= $v->admin_date($item->lastLoginAt) ?></span>
       <span><?= $v->partial('admin/components/status', ['label' => $statusLabel, 'tone' => $item->isActive ? 'active' : 'default']) ?></span>
       <span class="admin-table-action">
         <a class="admin-link" href="<?= $v->path('admin_accounts_edit', ['id' => $item->id]) ?>" aria-label="<?= $v->attr($editAria) ?>"><?= $v->t('admin.accounts.edit') ?></a>

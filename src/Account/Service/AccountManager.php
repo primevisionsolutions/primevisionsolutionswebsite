@@ -45,7 +45,7 @@ final class AccountManager
             displayName: $input->displayName,
             passwordHash: $this->passwordHasher->hash($input->password),
             role: $input->role,
-            isActive: $input->isActive,
+            isActive: true,
         );
         $this->activityLogger->log('account.created', (string) $id, ['role' => $input->role->value]);
 
@@ -62,24 +62,19 @@ final class AccountManager
             return ['ok' => false, 'error' => 'account.error.email_taken'];
         }
 
-        if (!$input->isActive && $target->id === $actorId) {
-            return ['ok' => false, 'error' => 'account.error.cannot_disable_self'];
-        }
-
         $losesAdmin = $target->role === AccountRole::Admin
             && $target->isActive
-            && ($input->role !== AccountRole::Admin || !$input->isActive);
+            && $input->role !== AccountRole::Admin;
         if ($losesAdmin && $this->accountRepository->countActiveAdmins($target->id) === 0) {
             return ['ok' => false, 'error' => 'account.error.last_admin'];
         }
 
-        $this->accountRepository->update($target->id, $input->email, $input->displayName, $input->role, $input->isActive);
+        $this->accountRepository->update($target->id, $input->email, $input->displayName, $input->role, $target->isActive);
         if ($input->password !== null && $input->password !== '') {
             $this->accountRepository->updatePassword($target->id, $this->passwordHasher->hash($input->password));
         }
         $this->activityLogger->log('account.updated', (string) $target->id, [
             'role' => $input->role->value,
-            'active' => $input->isActive,
         ]);
 
         return ['ok' => true];
@@ -145,7 +140,7 @@ final class AccountManager
 
         $plainSecret = $this->secretCipher->decrypt((string) $account->totpSecret);
         $step = $this->totpGenerator->verify($plainSecret, $code);
-        if ($step === null || $this->replayGuard->isReplayed($account->totpLastStep, $step)) {
+        if ($step === null || !$this->replayGuard->consumeStep($account->id, $step)) {
             return false;
         }
 

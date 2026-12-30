@@ -28,7 +28,6 @@ final class AccountForm implements FormInterface
         $displayName = trim((string) $request->post('display_name', ''));
         $email = mb_strtolower(trim((string) $request->post('email', '')), 'UTF-8');
         $roleRaw = (string) $request->post('role', AccountRole::Editor->value);
-        $isActive = (string) $request->post('is_active', '0') === '1';
         $password = (string) $request->post('password', '');
         $passwordConfirm = (string) $request->post('password_confirm', '');
 
@@ -36,7 +35,6 @@ final class AccountForm implements FormInterface
             'display_name' => $displayName,
             'email' => $email,
             'role' => $roleRaw,
-            'is_active' => $isActive ? '1' : '0',
         ];
 
         $errors = $this->validateFields($displayName, $email, $roleRaw, $password, $passwordConfirm, $isNew);
@@ -50,7 +48,6 @@ final class AccountForm implements FormInterface
             displayName: $displayName,
             email: $email,
             role: $role,
-            isActive: $isActive,
             password: $password !== '' ? $password : null,
         ));
     }

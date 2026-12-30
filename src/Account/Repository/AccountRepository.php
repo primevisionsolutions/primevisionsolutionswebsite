@@ -91,18 +91,15 @@ final class AccountRepository
         AccountRole $role,
         bool $isActive = true,
     ): int {
-        $now = date('Y-m-d H:i:s');
         $this->database->execute(
             'INSERT INTO account (email, display_name, password, role, is_active, created_at, updated_at)
-             VALUES (:email, :display_name, :password, :role, :is_active, :created_at, :updated_at)',
+             VALUES (:email, :display_name, :password, :role, :is_active, UTC_TIMESTAMP(), UTC_TIMESTAMP())',
             [
                 'email' => mb_strtolower(trim($email), 'UTF-8'),
                 'display_name' => trim($displayName),
                 'password' => $passwordHash,
                 'role' => $role->value,
                 'is_active' => $isActive ? 1 : 0,
-                'created_at' => $now,
-                'updated_at' => $now,
             ],
         );
 
@@ -118,7 +115,7 @@ final class AccountRepository
     ): void {
         $this->database->execute(
             'UPDATE account
-             SET email = :email, display_name = :display_name, role = :role, is_active = :is_active, updated_at = :updated_at
+             SET email = :email, display_name = :display_name, role = :role, is_active = :is_active, updated_at = UTC_TIMESTAMP()
              WHERE id = :id',
             [
                 'id' => $id,
@@ -126,7 +123,6 @@ final class AccountRepository
                 'display_name' => trim($displayName),
                 'role' => $role->value,
                 'is_active' => $isActive ? 1 : 0,
-                'updated_at' => date('Y-m-d H:i:s'),
             ],
         );
     }
@@ -134,11 +130,10 @@ final class AccountRepository
     public function updatePassword(int $id, string $passwordHash): void
     {
         $this->database->execute(
-            'UPDATE account SET password = :password, updated_at = :updated_at WHERE id = :id',
+            'UPDATE account SET password = :password, updated_at = UTC_TIMESTAMP() WHERE id = :id',
             [
                 'id' => $id,
                 'password' => $passwordHash,
-                'updated_at' => date('Y-m-d H:i:s'),
             ],
         );
     }
@@ -146,37 +141,40 @@ final class AccountRepository
     public function updateTotp(int $id, ?string $encryptedSecret, ?int $lastStep = null): void
     {
         $this->database->execute(
-            'UPDATE account SET totp_secret = :secret, totp_last_step = :last_step, updated_at = :updated_at WHERE id = :id',
+            'UPDATE account SET totp_secret = :secret, totp_last_step = :last_step, updated_at = UTC_TIMESTAMP() WHERE id = :id',
             [
                 'id' => $id,
                 'secret' => $encryptedSecret,
                 'last_step' => $lastStep,
-                'updated_at' => date('Y-m-d H:i:s'),
             ],
         );
     }
 
-    public function updateTotpLastStep(int $id, int $step): void
+    /**
+     * Enregistre de façon atomique la période TOTP consommée et retourne vrai seulement si elle est strictement plus récente.
+     */
+    public function updateTotpLastStep(int $id, int $step): bool
     {
-        $this->database->execute(
-            'UPDATE account SET totp_last_step = :step, updated_at = :updated_at WHERE id = :id',
+        $affected = $this->database->execute(
+            'UPDATE account
+             SET totp_last_step = :step_value, updated_at = UTC_TIMESTAMP()
+             WHERE id = :id AND (totp_last_step IS NULL OR totp_last_step < :step_check)',
             [
                 'id' => $id,
-                'step' => $step,
-                'updated_at' => date('Y-m-d H:i:s'),
+                'step_value' => $step,
+                'step_check' => $step,
             ],
         );
+
+        return $affected === 1;
     }
 
     public function updateLastLogin(int $id): void
     {
-        $now = date('Y-m-d H:i:s');
         $this->database->execute(
-            'UPDATE account SET last_login_at = :last_login_at, updated_at = :updated_at WHERE id = :id',
+            'UPDATE account SET last_login_at = UTC_TIMESTAMP(), updated_at = UTC_TIMESTAMP() WHERE id = :id',
             [
                 'id' => $id,
-                'last_login_at' => $now,
-                'updated_at' => $now,
             ],
         );
     }
