@@ -13,8 +13,13 @@ export function initGooglePreviews() {
     const titleFallback = document.querySelector('[data-google-fallback="title"]');
     const summaryInput = document.querySelector('[data-google-input="summary"]');
     const slugInput = document.querySelector('[data-google-input="slug"]');
-    const switchInput = document.querySelector('[data-switch-input="article-indexable"]');
-    const switchButton = document.querySelector('[data-switch-button="article-indexable"]');
+    const switchInput = document.querySelector('[data-switch-input="publish-indexable"]');
+    const switchButton = document.querySelector('[data-switch-button="publish-indexable"]');
+    if (switchInput) {
+      switchInput.disabled = false;
+    }
+    const escapedPrefix = prefix.replace(/^\/+/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const prefixRegex = escapedPrefix ? new RegExp(`^\\/?${escapedPrefix}`, 'i') : null;
 
     const computeAdvice = (titleLen, summaryLen, isVisible) => {
       if (!isVisible) {
@@ -46,7 +51,9 @@ export function initGooglePreviews() {
         descEl.textContent = summary || box.dataset.fallbackDesc || '';
       }
       if (urlEl && slugInput) {
-        const cleanSlug = slugInput.value.trim().replace(/^\/?blog\//i, '').replace(/^\/+/, '');
+        const rawSlug = slugInput.value.trim();
+        const withoutPrefix = prefixRegex ? rawSlug.replace(prefixRegex, '') : rawSlug;
+        const cleanSlug = withoutPrefix.replace(/^\/+/, '');
         urlEl.textContent = `primevisionsolutions.fr${prefix}${cleanSlug || '…'}`;
       }
       if (adviceEl) {
@@ -63,12 +70,6 @@ export function initGooglePreviews() {
         update();
       };
       switchButton.addEventListener('click', toggle);
-      switchButton.addEventListener('keydown', (event) => {
-        if (event.key === ' ' || event.key === 'Enter') {
-          event.preventDefault();
-          toggle();
-        }
-      });
     }
 
     [seoTitleInput, titleFallback, summaryInput, slugInput].forEach((el) => {

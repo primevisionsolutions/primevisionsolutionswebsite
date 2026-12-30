@@ -1584,7 +1584,7 @@ select.admin-input {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .admin-lang-tab {
@@ -1592,11 +1592,15 @@ select.admin-input {
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 18px;
-  border-radius: 16px 16px 16px 0;
+  padding: 0 16px;
+  border-radius: 22px 22px 22px 0;
   background: #E8EDF7;
   color: #061230;
-  font-weight: 600;
+  font-weight: 400;
+}
+
+.admin-lang-tab:not(.is-active):hover {
+  background: #D5DFF2;
 }
 
 .admin-lang-tab.is-active {
@@ -1668,19 +1672,6 @@ select.admin-input {
 
 .admin-table-title a {
   display: block;
-  font-weight: 600;
-}
-
-.admin-table-title a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.admin-table-title em {
-  display: block;
-  color: #465069;
-  font-size: 14px;
-  line-height: 20px;
 }
 
 .admin-media-picker {
@@ -1750,12 +1741,16 @@ select.admin-input {
 
 .admin-rich-zone {
   min-height: 180px;
-  padding: 20px 24px;
+  padding: 22px 26px;
   border: 1px solid #6B7893;
   border-radius: 0 0 20px 0;
   background: #fff;
   font-size: 18px;
   line-height: 29px;
+}
+
+.admin-rich-zone:only-child {
+  min-height: 300px;
 }
 
 .admin-rich-zone + .admin-block-card,

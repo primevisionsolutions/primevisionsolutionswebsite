@@ -71,18 +71,73 @@ final class RichTextSplitter
      */
     private function collectBlocks(Element $container, array &$blocks): void
     {
+        $inlineBuffer = '';
         foreach ($container->childNodes as $child) {
             if (!$child instanceof Element) {
+                $inlineBuffer .= $container->ownerDocument->saveHtml($child);
                 continue;
             }
             $tag = strtolower($child->tagName);
+            if ($tag === 'table') {
+                $this->flushInlineBuffer($inlineBuffer, $blocks);
+                $this->tableElementToBlocks($child, $blocks);
+                continue;
+            }
             if ($tag === 'blockquote' || $this->containsBlockElement($child)) {
+                $this->flushInlineBuffer($inlineBuffer, $blocks);
                 $this->collectBlocks($child, $blocks);
                 continue;
             }
-            $block = $this->elementToBlock($child);
-            if ($block !== null) {
-                $blocks[] = $block;
+            if (in_array($tag, self::BLOCK_CHILDREN, true)) {
+                $this->flushInlineBuffer($inlineBuffer, $blocks);
+                $block = $this->elementToBlock($child);
+                if ($block !== null) {
+                    $blocks[] = $block;
+                }
+                continue;
+            }
+            $inlineBuffer .= $container->ownerDocument->saveHtml($child);
+        }
+        $this->flushInlineBuffer($inlineBuffer, $blocks);
+    }
+
+    /**
+     * @param list<ArticleBlockInterface> $blocks
+     */
+    private function flushInlineBuffer(string &$buffer, array &$blocks): void
+    {
+        $trimmed = trim($buffer);
+        $buffer = '';
+        if ($trimmed !== '' && trim(strip_tags($trimmed)) !== '') {
+            $blocks[] = new ParagraphBlock($trimmed);
+        }
+    }
+
+    /**
+     * @param list<ArticleBlockInterface> $blocks
+     */
+    private function tableElementToBlocks(Element $table, array &$blocks): void
+    {
+        foreach ($table->getElementsByTagName('tr') as $row) {
+            if (!$row instanceof Element) {
+                continue;
+            }
+            $cells = [];
+            foreach ($row->childNodes as $cell) {
+                if (!$cell instanceof Element) {
+                    continue;
+                }
+                $cellTag = strtolower($cell->tagName);
+                if ($cellTag !== 'th' && $cellTag !== 'td') {
+                    continue;
+                }
+                $text = trim(preg_replace('/\s+/u', ' ', $cell->textContent) ?? '');
+                if ($text !== '') {
+                    $cells[] = htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                }
+            }
+            if ($cells !== []) {
+                $blocks[] = new ParagraphBlock(implode(' ', $cells));
             }
         }
     }

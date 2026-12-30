@@ -154,7 +154,7 @@ final class ArticleForm
         $slug = $rawSlug !== '' ? $this->slugger->slugify($rawSlug) : $this->truncateSlug($this->slugger->slugify($title));
         $status = $this->resolveStatus($action, $existing);
         $publishedAtInput = trim($this->requestInput->postString($request, 'published_at'));
-        $publishedAtUtc = $this->resolvePublishedAtUtc($status, $publishedAtInput);
+        $publishedAtUtc = $this->resolvePublishedAtUtc($status, $publishedAtInput, $existing);
         $coverRaw = trim($this->requestInput->postString($request, 'cover_media_id'));
         $serviceRaw = trim($this->requestInput->postString($request, 'service_code'));
 
@@ -210,13 +210,19 @@ final class ArticleForm
         };
     }
 
-    private function resolvePublishedAtUtc(PublicationStatus $status, string $input): ?string
+    private function resolvePublishedAtUtc(PublicationStatus $status, string $input, ?Article $existing): ?string
     {
         if ($input !== '') {
             return $this->parisDate->parisInputToUtc($input);
         }
+        if ($status !== PublicationStatus::Published) {
+            return null;
+        }
+        if ($existing !== null && $existing->status === PublicationStatus::Published && $existing->publishedAt !== null) {
+            return $existing->publishedAt;
+        }
 
-        return $status === PublicationStatus::Published ? $this->parisDate->nowUtc() : null;
+        return $this->parisDate->nowUtc();
     }
 
     /**

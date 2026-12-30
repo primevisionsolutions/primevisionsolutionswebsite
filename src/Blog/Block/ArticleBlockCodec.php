@@ -87,10 +87,6 @@ final class ArticleBlockCodec
                 continue;
             }
             $data = is_array($entry['data'] ?? null) ? $entry['data'] : [];
-            if (!in_array($entry['type'], self::EDITOR_BLOCK_TYPES, true)) {
-                throw new InvalidArgumentException(sprintf('Type de bloc non autorisé : %s', $entry['type']));
-            }
-
             $block = $this->factory->build($entry['type'], $data);
             if ($block !== null) {
                 $blocks[] = $block;

@@ -44,14 +44,15 @@ $countText = $totalCount === 0
   </form>
 
   <?php if (empty($rows)): ?>
-    <?= $v->partial('admin/components/empty', ['message' => html_entity_decode($v->t($emptyLabelKey ?? 'admin.articles.empty'), ENT_QUOTES, 'UTF-8')]) ?>
+    <?php $emptyKey = !empty($hasFilters) ? 'admin.publish.empty_filtered' : ($emptyLabelKey ?? 'admin.articles.empty'); ?>
+    <?= $v->partial('admin/components/empty', ['message' => html_entity_decode($v->t($emptyKey), ENT_QUOTES, 'UTF-8')]) ?>
   <?php else: ?>
     <div class="admin-table">
       <ul>
         <li class="admin-table-head" aria-hidden="true">
           <span><?= $v->t('admin.publish.col.title') ?></span>
           <span><?= $v->t($categoryLabelKey ?? 'admin.articles.col.topic') ?></span>
-          <span><?= $v->t('admin.publish.col.date') ?></span>
+          <span><?= $v->t($col3LabelKey ?? 'admin.publish.col.date') ?></span>
           <span><?= $v->t('admin.publish.col.status') ?></span>
           <span></span>
         </li>

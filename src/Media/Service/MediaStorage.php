@@ -80,7 +80,15 @@ final class MediaStorage implements MediaStorageInterface
 
     public function saveAlt(int $mediaId, string $locale, string $alt): void
     {
-        $this->repository->upsertTranslation($mediaId, $locale, trim($alt));
+        $normalizedLocale = strtolower(trim($locale));
+        $trimmedAlt = trim($alt);
+        if ($trimmedAlt === '' && $normalizedLocale !== 'fr') {
+            $this->repository->deleteTranslation($mediaId, $normalizedLocale);
+
+            return;
+        }
+
+        $this->repository->upsertTranslation($mediaId, $normalizedLocale, $trimmedAlt);
     }
 
     public function delete(int $mediaId): void

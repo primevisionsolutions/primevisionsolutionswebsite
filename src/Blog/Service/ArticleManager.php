@@ -156,6 +156,10 @@ final class ArticleManager
             return $wasOnlineBefore ? 'offline' : 'saved';
         }
         if ($input->action === 'publish') {
+            if ($wasOnlineBefore) {
+                return 'saved';
+            }
+
             return $isOnlineNow ? 'online' : 'scheduled';
         }
 
@@ -181,7 +185,7 @@ final class ArticleManager
 
     private function syncCoverAlt(?int $mediaId, string $locale, string $alt): void
     {
-        if ($mediaId === null || $alt === '') {
+        if ($mediaId === null) {
             return;
         }
         $this->media->saveAlt($mediaId, $locale, $alt);

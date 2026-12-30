@@ -279,6 +279,7 @@ return [
     'admin.publish.no_date' => 'Sans date',
     'admin.publish.edit' => 'Modifier',
     'admin.publish.count_none' => 'Rien ne correspond',
+    'admin.publish.empty_filtered' => 'Rien ne correspond. Changez le filtre ou la recherche.',
     'admin.publish.count_one' => '{count} ligne',
     'admin.publish.count_many' => '{count} lignes',
     'admin.publish.lang.aria' => 'Langue du contenu',

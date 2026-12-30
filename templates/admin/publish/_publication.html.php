@@ -4,7 +4,8 @@
  */
 $isFrench = ($locale ?? 'fr') === 'fr';
 $targetForm = (string) ($formId ?? 'article-editor-form');
-$slugDisplay = ($slug ?? '') !== '' ? '/blog/' . $slug : '';
+$prefix = (string) ($googlePrefix ?? '/blog/');
+$slugDisplay = ($slug ?? '') !== '' ? $prefix . $slug : '';
 $isIndexableOn = !empty($isIndexable);
 ?>
 <section class="admin-card">
@@ -32,41 +33,43 @@ $isIndexableOn = !empty($isIndexable);
     </div>
 
     <div class="admin-field">
-      <label class="admin-label" for="article-slug"><?= $v->t('admin.publish.field.slug') ?></label>
+      <label class="admin-label" for="publish-slug"><?= $v->t('admin.publish.field.slug') ?></label>
       <input
-        id="article-slug"
+        id="publish-slug"
         class="admin-input"
         type="text"
         name="slug"
         form="<?= $v->attr($targetForm) ?>"
         value="<?= $v->attr($slugDisplay) ?>"
-        maxlength="166"
+        maxlength="<?= $v->attr((string) (160 + strlen($prefix))) ?>"
         data-google-input="slug"
       >
     </div>
 
     <div class="admin-toggle-row">
-      <span id="article-indexable-label"><?= $v->t('admin.publish.google.indexable') ?></span>
+      <span id="publish-indexable-label"><?= $v->t('admin.publish.google.indexable') ?></span>
       <input
         type="hidden"
         name="is_indexable"
         form="<?= $v->attr($targetForm) ?>"
         value="<?= $v->attr($isIndexableOn ? '1' : '0') ?>"
-        data-switch-input="article-indexable"
+        data-switch-input="publish-indexable"
+        disabled
       >
       <button
         type="button"
         role="switch"
         aria-checked="<?= $v->attr($isIndexableOn ? 'true' : 'false') ?>"
-        aria-labelledby="article-indexable-label"
+        aria-labelledby="publish-indexable-label"
         class="admin-switch<?= $v->attr($isIndexableOn ? ' is-on' : '') ?>"
-        data-switch-button="article-indexable"
+        data-switch-button="publish-indexable"
       ><i></i></button>
     </div>
     <noscript>
-      <label class="admin-toggle-row" for="article-indexable-fallback">
+      <label class="admin-toggle-row" for="publish-indexable-fallback">
         <span><?= $v->t('admin.publish.google.indexable') ?></span>
-        <input id="article-indexable-fallback" type="checkbox" name="is_indexable" value="1" form="<?= $v->attr($targetForm) ?>"<?php if ($isIndexableOn): ?> checked<?php endif; ?>>
+        <input type="hidden" name="is_indexable" value="0" form="<?= $v->attr($targetForm) ?>">
+        <input id="publish-indexable-fallback" type="checkbox" name="is_indexable" value="1" form="<?= $v->attr($targetForm) ?>"<?php if ($isIndexableOn): ?> checked<?php endif; ?>>
       </label>
     </noscript>
   </div>
