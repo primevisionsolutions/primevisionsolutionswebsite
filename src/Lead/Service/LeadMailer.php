@@ -13,6 +13,7 @@ use App\Core\View\ViewFactory;
 use App\Lead\Entity\Lead;
 use App\Settings\Contract\SettingsInterface;
 use App\Settings\Enum\SettingKey;
+use App\Shared\Text\AdminTranslations;
 use Throwable;
 
 /**
@@ -20,17 +21,14 @@ use Throwable;
  */
 final class LeadMailer
 {
-    /**
-     * @param array<string, string> $labels
-     */
     public function __construct(
         private readonly MailerInterface $mailer,
         private readonly ContentReaderInterface $content,
         private readonly SettingsInterface $settings,
         private readonly ViewFactory $views,
         private readonly Logger $logger,
+        private readonly AdminTranslations $translations,
         private readonly string $templatesDir,
-        private readonly array $labels = [],
     ) {
     }
 
@@ -43,29 +41,8 @@ final class LeadMailer
             return false;
         }
 
-        $subject = str_replace('{reference}', $lead->reference, $this->content->text('emails.demande.objet', 'fr'));
-        $intro = $this->content->text('emails.demande.introduction', 'fr');
-        $footer = $this->content->text('emails.demande.pied', 'fr');
-        $meta = $this->buildMetaLabels($lead);
-
         try {
-            $htmlBody = $this->views->create(new Request('GET', '/'))->render('email/lead_notification', [
-                'subject' => $subject,
-                'intro' => $intro,
-                'lead' => $lead,
-                'meta' => $meta,
-                'footer' => $footer,
-            ]);
-            $textBody = $this->renderTextTemplate($intro, $lead, $meta, $footer);
-
-            return $this->mailer->send(new Mail(
-                to: $recipient,
-                subject: $subject,
-                htmlBody: $htmlBody,
-                textBody: $textBody,
-                replyTo: $lead->email,
-                replyToName: $lead->name,
-            ));
+            return $this->mailer->send($this->buildMail($lead, $recipient));
         } catch (Throwable $exception) {
             $this->logger->error('Échec d’envoi de notification de demande.', [
                 'lead_id' => $lead->id,
@@ -76,25 +53,49 @@ final class LeadMailer
         }
     }
 
+    private function buildMail(Lead $lead, string $recipient): Mail
+    {
+        $subject = str_replace('{reference}', $lead->reference, $this->content->text('emails.demande.objet', 'fr'));
+        $intro = $this->content->text('emails.demande.introduction', 'fr');
+        $footer = $this->content->text('emails.demande.pied', 'fr');
+        $meta = $this->buildMetaLabels($lead);
+
+        $htmlBody = $this->views->create(new Request('GET', '/'))->render('email/lead_notification', [
+            'subject' => $subject,
+            'intro' => $intro,
+            'lead' => $lead,
+            'meta' => $meta,
+            'footer' => $footer,
+        ]);
+
+        return new Mail(
+            to: $recipient,
+            subject: $subject,
+            htmlBody: $htmlBody,
+            textBody: $this->renderTextTemplate($intro, $lead, $meta, $footer),
+            replyTo: $lead->email,
+            replyToName: $lead->name,
+        );
+    }
+
     /**
      * @return array{service: string, source: string, type: string, budget: string, delay: string}
      */
     private function buildMetaLabels(Lead $lead): array
     {
         $service = $lead->serviceCode !== null
-            ? ($this->labels['admin.leads.service.' . $lead->serviceCode] ?? $lead->serviceCode)
+            ? $this->translations->get('admin.leads.service.' . $lead->serviceCode, [], $lead->serviceCode)
             : '';
-        $source = $this->labels['admin.leads.source.' . $lead->source->value] ?? $lead->source->value;
         $typeCode = is_string($lead->details['type'] ?? null) ? $lead->details['type'] : '';
         $budgetCode = is_string($lead->details['budget'] ?? null) ? $lead->details['budget'] : '';
         $delayCode = is_string($lead->details['delai'] ?? null) ? $lead->details['delai'] : '';
 
         return [
             'service' => $service,
-            'source' => $source,
-            'type' => $typeCode !== '' ? ($this->labels['admin.leads.type.' . $typeCode] ?? '') : '',
-            'budget' => $budgetCode !== '' ? ($this->labels['admin.leads.budget.' . $budgetCode] ?? '') : '',
-            'delay' => $delayCode !== '' ? ($this->labels['admin.leads.delay.' . $delayCode] ?? '') : '',
+            'source' => $this->translations->get('admin.leads.source.' . $lead->source->value, [], $lead->source->value),
+            'type' => $typeCode !== '' ? $this->translations->get('admin.leads.type.' . $typeCode, [], '') : '',
+            'budget' => $budgetCode !== '' ? $this->translations->get('admin.leads.budget.' . $budgetCode, [], '') : '',
+            'delay' => $delayCode !== '' ? $this->translations->get('admin.leads.delay.' . $delayCode, [], '') : '',
         ];
     }
 

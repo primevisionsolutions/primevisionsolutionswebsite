@@ -37,31 +37,44 @@ final class CvStorage implements CvStorageInterface
         }
 
         $prefix = rtrim($baseDir, '/\\') . DIRECTORY_SEPARATOR;
-        if (!str_starts_with($candidate, $prefix)) {
-            return null;
-        }
 
-        return $candidate;
+        return str_starts_with($candidate, $prefix) ? $candidate : null;
     }
 
     public function delete(string $storedName): bool
     {
+        $state = $this->resolveDeletableTarget($storedName);
+        if ($state === null) {
+            return false;
+        }
+        if ($state === '') {
+            return true;
+        }
+
+        return $this->unlinkSafely($state);
+    }
+
+    /**
+     * Retourne le chemin absolu à supprimer, '' si déjà absent, ou null en cas d'erreur de sécurité/accès.
+     */
+    private function resolveDeletableTarget(string $storedName): ?string
+    {
         if (preg_match(self::NAME_PATTERN, $storedName) !== 1) {
             $this->logger->error('Suppression de CV refusée : format de nom invalide.');
 
-            return false;
+            return null;
         }
 
         $baseDir = realpath($this->storageDir);
         if ($baseDir === false || !is_dir($baseDir) || !is_writable($baseDir)) {
             $this->logger->error('Suppression de CV refusée : dossier de stockage inaccessible.');
 
-            return false;
+            return null;
         }
 
         $target = $baseDir . DIRECTORY_SEPARATOR . $storedName;
         if (!file_exists($target)) {
-            return true;
+            return '';
         }
 
         $realTarget = realpath($target);
@@ -69,17 +82,22 @@ final class CvStorage implements CvStorageInterface
         if ($realTarget === false || !is_file($realTarget) || !str_starts_with($realTarget, $prefix)) {
             $this->logger->error('Suppression de CV refusée : chemin invalide.');
 
-            return false;
+            return null;
         }
 
+        return $realTarget;
+    }
+
+    private function unlinkSafely(string $path): bool
+    {
         set_error_handler(static fn (): bool => true);
         try {
-            $deleted = unlink($realTarget);
+            $deleted = unlink($path);
         } finally {
             restore_error_handler();
         }
 
-        if (!$deleted || file_exists($realTarget)) {
+        if (!$deleted || file_exists($path)) {
             $this->logger->error('Échec de suppression physique d’un fichier CV.');
 
             return false;

@@ -18,9 +18,9 @@ use App\Newsletter\Enum\SubscriberStatus;
 use App\Newsletter\Repository\NewsletterSubscriberRepository;
 use App\Newsletter\Service\NewsletterMailer;
 use App\Shared\Export\CsvExporter;
-use DateTimeImmutable;
-use DateTimeZone;
-use Throwable;
+use App\Shared\Http\RequestInput;
+use App\Shared\Text\AdminTranslations;
+use App\Shared\Text\ParisDate;
 
 /**
  * Gère la liste, la fiche, la désinscription, le renvoi de confirmation et l'export CSV de la newsletter.
@@ -29,9 +29,6 @@ final class SubscriberController
 {
     private const int RESEND_COOLDOWN_SECONDS = 600;
 
-    /**
-     * @param array<string, string> $labels
-     */
     public function __construct(
         private readonly NewsletterSubscriberRepository $subscriberRepository,
         private readonly NewsletterMailer $newsletterMailer,
@@ -40,22 +37,22 @@ final class SubscriberController
         private readonly ActivityLoggerInterface $activityLogger,
         private readonly ViewFactory $views,
         private readonly Session $session,
-        private readonly array $labels = [],
+        private readonly RequestInput $input,
+        private readonly ParisDate $parisDate,
+        private readonly AdminTranslations $translations,
     ) {
     }
 
     public function index(Request $request): Response
     {
-        $status = SubscriberStatus::tryFrom($this->queryString($request, 'status'));
-        $search = trim($this->queryString($request, 'q'));
-
+        $status = SubscriberStatus::tryFrom($this->input->queryString($request, 'status'));
+        $search = trim($this->input->queryString($request, 'q'));
         $totalFiltered = $this->subscriberRepository->countFiltered($status, $search);
         $totalPages = max(1, (int) ceil($totalFiltered / NewsletterSubscriberRepository::PER_PAGE));
-        $page = min(max(1, $this->queryInt($request, 'page', 1)), $totalPages);
-        $subscribers = $this->subscriberRepository->findPaginated($status, $search, $page);
+        $page = min(max(1, $this->input->queryInt($request, 'page', 1)), $totalPages);
 
         $html = $this->views->create($request)->render('admin/newsletter/index', [
-            'subscribers' => $subscribers,
+            'subscribers' => $this->subscriberRepository->findPaginated($status, $search, $page),
             'statusFilter' => $status?->value ?? '',
             'search' => $search,
             'page' => $page,
@@ -70,13 +67,12 @@ final class SubscriberController
 
     public function export(Request $request): Response
     {
-        $subscribers = $this->subscriberRepository->findConfirmedForExport();
         $rows = [];
-        foreach ($subscribers as $subscriber) {
+        foreach ($this->subscriberRepository->findConfirmedForExport() as $subscriber) {
             $rows[] = [
                 $subscriber->email,
-                $subscriber->confirmedAt !== null ? $this->toParisDateTime($subscriber->confirmedAt) : '',
-                $this->labels['admin.newsletter.source.' . $subscriber->source] ?? $subscriber->source,
+                $subscriber->confirmedAt !== null ? $this->parisDate->toDateTime($subscriber->confirmedAt) : '',
+                $this->translations->get('admin.newsletter.source.' . $subscriber->source, [], $subscriber->source),
             ];
         }
 
@@ -101,7 +97,7 @@ final class SubscriberController
         $html = $this->views->create($request)->render('admin/newsletter/edit', [
             'subscriber' => $subscriber,
             'canDelete' => $canDelete,
-            'confirmDelete' => $canDelete && $this->queryString($request, 'supprimer') === '1',
+            'confirmDelete' => $canDelete && $this->input->queryString($request, 'supprimer') === '1',
             'toast' => $this->session->consumeFlash('admin_toast'),
         ]);
 
@@ -114,27 +110,30 @@ final class SubscriberController
     public function update(Request $request, array $params): Response
     {
         $subscriber = $this->requireSubscriber((int) ($params['id'] ?? 0));
-        $action = $this->postString($request, 'action');
+        $action = $this->input->postString($request, 'action');
 
         if ($action === 'unsubscribe') {
-            if ($subscriber->status !== SubscriberStatus::Unsubscribed) {
-                $this->subscriberRepository->markUnsubscribed($subscriber->id);
-                $this->activityLogger->log('newsletter.unsubscribed', (string) $subscriber->id);
-                $this->session->flash('admin_toast', 'admin.newsletter.toast.unsubscribed');
-            }
-
-            return new RedirectResponse('/admin/newsletter/' . $subscriber->id);
+            return $this->handleUnsubscribe($subscriber);
         }
-
         if ($action === 'resubscribe') {
             return $this->handleResubscribe($subscriber);
         }
-
         if ($action === 'delete') {
             return $this->handleDelete($subscriber);
         }
 
         return Response::text('Action invalide.', 400);
+    }
+
+    private function handleUnsubscribe(NewsletterSubscriber $subscriber): Response
+    {
+        if ($subscriber->status !== SubscriberStatus::Unsubscribed) {
+            $this->subscriberRepository->markUnsubscribed($subscriber->id);
+            $this->activityLogger->log('newsletter.unsubscribed', (string) $subscriber->id);
+            $this->session->flash('admin_toast', 'admin.newsletter.toast.unsubscribed');
+        }
+
+        return new RedirectResponse('/admin/newsletter/' . $subscriber->id);
     }
 
     private function handleResubscribe(NewsletterSubscriber $subscriber): Response
@@ -155,11 +154,9 @@ final class SubscriberController
         }
 
         $rawToken = bin2hex(random_bytes(24));
-        $tokenHash = hash('sha256', $rawToken);
-        $this->subscriberRepository->markPendingResubscribe($subscriber->id, $tokenHash);
+        $this->subscriberRepository->markPendingResubscribe($subscriber->id, hash('sha256', $rawToken));
 
-        $sent = $this->newsletterMailer->sendConfirmation($subscriber->id, $subscriber->email, $rawToken);
-        if ($sent) {
+        if ($this->newsletterMailer->sendConfirmation($subscriber->id, $subscriber->email, $rawToken)) {
             $this->subscriberRepository->markSentNow($subscriber->id);
             $this->activityLogger->log('newsletter.resubscribe_sent', (string) $subscriber->id);
             $this->session->flash('admin_toast', 'admin.newsletter.toast.resubscribe_sent');
@@ -194,37 +191,5 @@ final class SubscriberController
         }
 
         return $subscriber;
-    }
-
-    private function toParisDateTime(string $utcDate): string
-    {
-        try {
-            return (new DateTimeImmutable($utcDate, new DateTimeZone('UTC')))
-                ->setTimezone(new DateTimeZone('Europe/Paris'))
-                ->format('Y-m-d H:i:s');
-        } catch (Throwable) {
-            return $utcDate;
-        }
-    }
-
-    private function queryString(Request $request, string $key): string
-    {
-        $value = $request->query($key, '');
-
-        return is_string($value) ? $value : '';
-    }
-
-    private function queryInt(Request $request, string $key, int $default): int
-    {
-        $value = $request->query($key, $default);
-
-        return (is_int($value) || (is_string($value) && ctype_digit($value))) ? (int) $value : $default;
-    }
-
-    private function postString(Request $request, string $key): string
-    {
-        $value = $request->post($key, '');
-
-        return is_string($value) ? $value : '';
     }
 }

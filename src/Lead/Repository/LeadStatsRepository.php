@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Lead\Repository;
 
 use App\Core\Database\Database;
-use App\Lead\Contract\LeadSource;
 use App\Lead\Contract\LeadStatsInterface;
 use App\Lead\Entity\Lead;
 use App\Lead\Enum\LeadStatus;
@@ -19,6 +18,7 @@ final class LeadStatsRepository implements LeadStatsInterface
 {
     public function __construct(
         private readonly Database $database,
+        private readonly LeadHydrator $hydrator,
     ) {
     }
 
@@ -101,34 +101,6 @@ final class LeadStatsRepository implements LeadStatsInterface
             ],
         );
 
-        return array_map(fn (array $row): Lead => $this->hydrate($row), $rows);
-    }
-
-    /**
-     * @param array<string, mixed> $row
-     */
-    private function hydrate(array $row): Lead
-    {
-        $decodedDetails = json_decode((string) ($row['details'] ?? '{}'), true);
-
-        return new Lead(
-            id: (int) ($row['id'] ?? 0),
-            reference: (string) ($row['reference'] ?? ''),
-            source: LeadSource::tryFrom((string) ($row['source'] ?? '')) ?? LeadSource::Contact,
-            serviceCode: isset($row['service_code']) && $row['service_code'] !== '' ? (string) $row['service_code'] : null,
-            name: (string) ($row['name'] ?? ''),
-            email: (string) ($row['email'] ?? ''),
-            phone: isset($row['phone']) && $row['phone'] !== '' ? (string) $row['phone'] : null,
-            company: isset($row['company']) && $row['company'] !== '' ? (string) $row['company'] : null,
-            message: (string) ($row['message'] ?? ''),
-            details: is_array($decodedDetails) ? $decodedDetails : [],
-            status: LeadStatus::tryFrom((string) ($row['status'] ?? '')) ?? LeadStatus::New,
-            internalNotes: isset($row['internal_notes']) ? (string) $row['internal_notes'] : null,
-            mailSent: ((int) ($row['mail_sent'] ?? 0)) === 1,
-            consentAt: (string) ($row['consent_at'] ?? ''),
-            locale: (string) ($row['locale'] ?? 'fr'),
-            createdAt: (string) ($row['created_at'] ?? ''),
-            updatedAt: (string) ($row['updated_at'] ?? ''),
-        );
+        return array_map(fn (array $row): Lead => $this->hydrator->hydrate($row), $rows);
     }
 }

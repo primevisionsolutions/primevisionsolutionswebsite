@@ -1064,7 +1064,8 @@ select.admin-input {
   border: 0;
 }
 
-.admin-online-list a {
+.admin-online-list a,
+.admin-online-list dt > span {
   display: inline-flex;
   align-items: center;
   min-height: 50px;

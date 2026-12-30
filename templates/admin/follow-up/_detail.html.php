@@ -14,19 +14,24 @@ $cancelDeleteUrl = (string) $baseUrl . '/' . $selected->id . $querySuffix;
 $backUrl = (string) $baseUrl . $querySuffix;
 $itemUrl = (string) $baseUrl . '/' . $selected->id;
 $itemName = $isApps ? $selected->fullName() : $selected->name;
+$serviceKey = !$isApps && $selected->serviceCode !== null ? 'admin.leads.service.' . $selected->serviceCode : '';
+$sourceKey = !$isApps ? 'admin.leads.source.' . $selected->source->value : '';
 $leadLabel = $isApps
     ? ''
     : ($selected->serviceCode !== null
-        ? html_entity_decode($v->t('admin.leads.service.' . $selected->serviceCode), ENT_QUOTES, 'UTF-8')
-        : html_entity_decode($v->t('admin.leads.source.' . $selected->source->value), ENT_QUOTES, 'UTF-8'));
+        ? ($v->t_has($serviceKey) ? html_entity_decode($v->t($serviceKey), ENT_QUOTES, 'UTF-8') : $selected->serviceCode)
+        : ($v->t_has($sourceKey) ? html_entity_decode($v->t($sourceKey), ENT_QUOTES, 'UTF-8') : $selected->source->value));
 $itemSub = $isApps
     ? $selected->offerTitle
     : ($leadLabel . ($selected->company !== null && $selected->company !== '' ? ', ' . $selected->company : ''));
 $itemPhone = $selected->phone ?? '';
 $itemMessage = $isApps ? ($selected->message ?? '') : $selected->message;
-$detailType = !$isApps && is_string($selected->details['type'] ?? null) && $selected->details['type'] !== '' ? $selected->details['type'] : '';
-$detailBudget = !$isApps && is_string($selected->details['budget'] ?? null) && $selected->details['budget'] !== '' ? $selected->details['budget'] : '';
-$detailDelay = !$isApps && is_string($selected->details['delai'] ?? null) && $selected->details['delai'] !== '' ? $selected->details['delai'] : '';
+$rawType = !$isApps && is_string($selected->details['type'] ?? null) ? $selected->details['type'] : '';
+$detailType = $rawType !== '' && $v->t_has('admin.leads.type.' . $rawType) ? $rawType : '';
+$rawBudget = !$isApps && is_string($selected->details['budget'] ?? null) ? $selected->details['budget'] : '';
+$detailBudget = $rawBudget !== '' && $v->t_has('admin.leads.budget.' . $rawBudget) ? $rawBudget : '';
+$rawDelay = !$isApps && is_string($selected->details['delai'] ?? null) ? $selected->details['delai'] : '';
+$detailDelay = $rawDelay !== '' && $v->t_has('admin.leads.delay.' . $rawDelay) ? $rawDelay : '';
 ?>
 <article class="admin-detail" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.follow_up.detail_aria'), ENT_QUOTES, 'UTF-8')) ?>">
   <a class="admin-link admin-back-link" href="<?= $v->attr($backUrl) ?>"><?= $v->t('admin.follow_up.back') ?></a>

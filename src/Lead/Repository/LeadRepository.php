@@ -18,6 +18,7 @@ final class LeadRepository
 
     public function __construct(
         private readonly Database $database,
+        private readonly LeadHydrator $hydrator,
     ) {
     }
 
@@ -25,7 +26,7 @@ final class LeadRepository
     {
         $row = $this->database->fetchOne('SELECT * FROM `lead` WHERE id = :id LIMIT 1', ['id' => $id]);
 
-        return $row !== null ? $this->hydrate($row) : null;
+        return $row !== null ? $this->hydrator->hydrate($row) : null;
     }
 
     public function referenceExists(string $reference): bool
@@ -53,7 +54,7 @@ final class LeadRepository
             $params,
         );
 
-        return array_map(fn (array $row): Lead => $this->hydrate($row), $rows);
+        return array_map(fn (array $row): Lead => $this->hydrator->hydrate($row), $rows);
     }
 
     /**
@@ -79,7 +80,7 @@ final class LeadRepository
             $params,
         );
 
-        return array_map(fn (array $row): Lead => $this->hydrate($row), $rows);
+        return array_map(fn (array $row): Lead => $this->hydrator->hydrate($row), $rows);
     }
 
     /**
@@ -195,33 +196,5 @@ final class LeadRepository
         }
 
         return [$conditions !== [] ? ' WHERE ' . implode(' AND ', $conditions) : '', $params];
-    }
-
-    /**
-     * @param array<string, mixed> $row
-     */
-    private function hydrate(array $row): Lead
-    {
-        $decodedDetails = json_decode((string) ($row['details'] ?? '{}'), true);
-
-        return new Lead(
-            id: (int) ($row['id'] ?? 0),
-            reference: (string) ($row['reference'] ?? ''),
-            source: LeadSource::tryFrom((string) ($row['source'] ?? '')) ?? LeadSource::Contact,
-            serviceCode: isset($row['service_code']) && $row['service_code'] !== '' ? (string) $row['service_code'] : null,
-            name: (string) ($row['name'] ?? ''),
-            email: (string) ($row['email'] ?? ''),
-            phone: isset($row['phone']) && $row['phone'] !== '' ? (string) $row['phone'] : null,
-            company: isset($row['company']) && $row['company'] !== '' ? (string) $row['company'] : null,
-            message: (string) ($row['message'] ?? ''),
-            details: is_array($decodedDetails) ? $decodedDetails : [],
-            status: LeadStatus::tryFrom((string) ($row['status'] ?? '')) ?? LeadStatus::New,
-            internalNotes: isset($row['internal_notes']) ? (string) $row['internal_notes'] : null,
-            mailSent: ((int) ($row['mail_sent'] ?? 0)) === 1,
-            consentAt: (string) ($row['consent_at'] ?? ''),
-            locale: (string) ($row['locale'] ?? 'fr'),
-            createdAt: (string) ($row['created_at'] ?? ''),
-            updatedAt: (string) ($row['updated_at'] ?? ''),
-        );
     }
 }
