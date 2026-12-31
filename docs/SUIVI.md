@@ -13,7 +13,7 @@
 | 06 | Page d’accueil | validé | `204dcb3` | Lot 1 et Lot 2 validés |
 | 07 | Page Services | validé | `3d3692f` |  |
 | 08 | Service : création de site web | validé | `74dc00f` |  |
-| 09 | Service : boutique en ligne | à faire | |  |
+| 09 | Service : boutique en ligne | à relire | |  |
 | 10 | Service : application sur mesure | à faire | |  |
 | 11 | Service : application mobile | à faire | |  |
 | 12 | Service : design UI/UX | à faire | |  |

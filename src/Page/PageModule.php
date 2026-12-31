@@ -35,6 +35,7 @@ final class PageModule implements ModuleInterface
         $routes->add('site_home', ['GET', 'HEAD'], '/', [HomeController::class, 'index']);
         $routes->add('site_services', ['GET', 'HEAD'], '/services', [ServicesController::class, 'index']);
         $routes->add('site_service_web', ['GET', 'HEAD'], '/creation-site-web', [ServiceController::class, 'show']);
+        $routes->add('site_service_shop', ['GET', 'HEAD'], '/creation-boutique-en-ligne', [ServiceController::class, 'show']);
         $routes->add('admin_pages_index', ['GET'], '/admin/pages', [CustomPageController::class, 'index'], AccountRole::Editor);
         $routes->add('admin_pages_new', ['GET'], '/admin/pages/nouveau', [CustomPageController::class, 'createForm'], AccountRole::Editor);
         $routes->add('admin_pages_create', ['POST'], '/admin/pages/nouveau', [CustomPageController::class, 'store'], AccountRole::Editor);

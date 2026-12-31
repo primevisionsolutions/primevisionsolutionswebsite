@@ -54,6 +54,40 @@ final class ServicePages implements ServicePageInterface
                 ],
             ],
         ],
+        'shop' => [
+            'code' => 'shop',
+            'slug' => 'creation-boutique-en-ligne',
+            'contentPage' => 'service-shop',
+            'template' => 'site/pages/service/shop',
+            'stylesheet' => 'styles/pages/service-shop.css',
+            'leadTitleWithDot' => false,
+            'links' => [
+                'single' => [
+                    'cta_devis' => ['ouverture', 'cta_devis', '/contact?service=shop', 'Demander un devis'],
+                    'cta_tarifs' => ['ouverture', 'cta_tarifs', '#tarifs', 'Voir les prix'],
+                    'simulateur' => ['tarifs', 'lien_simulateur', '/simulateur?service=shop', 'Simuler mon budget'],
+                    'tous_tarifs' => ['tarifs', 'lien_tous_tarifs', '/tarifs#shop', 'Voir tous les tarifs'],
+                    'lien_maintenance' => ['suivi', 'lien_maintenance', '/maintenance-site-web', 'Tout savoir sur la maintenance'],
+                    'lien_comparer' => ['suivi', 'lien_comparer', '/tarifs#maint', 'Comparer les forfaits'],
+                    'carte_simu' => ['suite', 'carte_simu_lien', '/simulateur', 'Estimez votre budget'],
+                    'carte_ia' => ['suite', 'carte_ia_lien', '/demo-ia', 'Parlez à un vendeur IA'],
+                    'prototype' => ['suite', 'prototype', '/realisations/developpement-d-une-application-web-de-gestion-pour-restaurants', 'Un prototype : gérer ses commandes et ses marges'],
+                ],
+                'groups' => [
+                    'articles' => ['suite', 'article_', [
+                        1 => ['/blog/creer-boutique-en-ligne-etapes-budget', 'Créer une boutique en ligne : étapes, budget et pièges'],
+                        2 => ['/blog/prix-site-internet-tpe-pme', 'Combien coûte un site internet pour une petite entreprise ?'],
+                    ]],
+                    'services' => ['suite', 'service_', [
+                        1 => ['/creation-site-web', 'Site web'],
+                        2 => ['/maintenance-site-web', 'Maintenance'],
+                        3 => ['/chatbot-ia-et-automatisation', 'Chatbot IA'],
+                        4 => ['/services', 'Tous les services'],
+                        5 => ['/realisations', 'Nos réalisations'],
+                    ]],
+                ],
+            ],
+        ],
     ];
 
     public function __construct(
