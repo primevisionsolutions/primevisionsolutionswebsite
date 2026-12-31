@@ -23,15 +23,16 @@ final class HomeController
     private const int MIN_MARQUEE_ITEMS = 8;
 
     private const array BLADE_DEFAULTS = [
-        1 => '/creation-site-web', 2 => '/creation-boutique-en-ligne',
-        3 => '/application-sur-mesure', 4 => '/chatbot-ia-et-automatisation', 5 => '/design-ui-ux',
+        1 => ['label' => 'Sites web', 'url' => '/creation-site-web'], 2 => ['label' => 'Boutiques en ligne', 'url' => '/creation-boutique-en-ligne'],
+        3 => ['label' => 'Applications', 'url' => '/application-sur-mesure'], 4 => ['label' => 'Assistant IA', 'url' => '/chatbot-ia-et-automatisation'],
+        5 => ['label' => 'Design UI et UX', 'url' => '/design-ui-ux'],
     ];
 
     private const array SERVICE_DEFAULTS = [
-        1 => '/creation-site-web', 2 => '/creation-boutique-en-ligne',
-        3 => '/application-sur-mesure', 4 => '/developpement-application-mobile-ios-android',
-        5 => '/chatbot-ia-et-automatisation', 6 => '/analyse-ingenierie-donnees-data-science',
-        7 => '/design-ui-ux', 8 => '/maintenance-site-web',
+        1 => ['label' => 'Site web', 'url' => '/creation-site-web'], 2 => ['label' => 'Boutique en ligne', 'url' => '/creation-boutique-en-ligne'],
+        3 => ['label' => 'Application sur mesure', 'url' => '/application-sur-mesure'], 4 => ['label' => 'Application mobile', 'url' => '/developpement-application-mobile-ios-android'],
+        5 => ['label' => 'Chatbot et automatisation', 'url' => '/chatbot-ia-et-automatisation'], 6 => ['label' => 'Analyse de données', 'url' => '/analyse-ingenierie-donnees-data-science'],
+        7 => ['label' => 'Design UI et UX', 'url' => '/design-ui-ux'], 8 => ['label' => 'Maintenance', 'url' => '/maintenance-site-web'],
     ];
 
     public function __construct(
@@ -48,7 +49,7 @@ final class HomeController
     {
         $faqItems = $this->content->items('accueil.questions.liste');
         $lead = $this->content->text('accueil.ouverture.sous_titre');
-        $heroLead = (string) preg_replace('/(savoir)-(faire)/iu', "$1\u{2011}$2", $lead);
+        $heroLead = (string) preg_replace('/(savoir)-(faire)/iu', "$1\u{2060}-\u{2060}$2", $lead);
 
         $html = $this->views->create($request)->render('site/pages/home/index', [
             'currentPath' => '/',
@@ -138,8 +139,7 @@ final class HomeController
         }
         $address = ['@type' => 'PostalAddress', 'streetAddress' => $street];
         if (preg_match('/^(\d{5})\s+(.+)$/u', $city, $matches) === 1) {
-            $address['postalCode'] = $matches[1];
-            $address['addressLocality'] = trim($matches[2]);
+            [$address['postalCode'], $address['addressLocality']] = [$matches[1], trim($matches[2])];
         } else {
             $address['addressLocality'] = $city;
         }
@@ -170,15 +170,15 @@ final class HomeController
     }
 
     /**
-     * @param array<int, string> $defaults
+     * @param array<int, array{label: string, url: string}> $defaults
      * @return array<int, array{label: string, url: string}>
      */
     private function loadIndexedLinks(string $section, string $prefix, array $defaults): array
     {
         $fields = $this->content->section('accueil', $section);
         $links = [];
-        foreach ($defaults as $index => $fallbackUrl) {
-            $links[$index] = $this->extractLink($fields[$prefix . $index . '_lien'] ?? null, $fallbackUrl);
+        foreach ($defaults as $index => $default) {
+            $links[$index] = $this->extractLink($fields[$prefix . $index . '_lien'] ?? null, $default['url'], $default['label']);
         }
 
         return $links;
@@ -202,15 +202,17 @@ final class HomeController
     }
 
     /** @return array{label: string, url: string} */
-    private function extractLink(mixed $raw, string $fallbackUrl): array
+    private function extractLink(mixed $raw, string $fallbackUrl, string $fallbackLabel = ''): array
     {
         if (!is_array($raw)) {
-            return ['label' => '', 'url' => $fallbackUrl];
+            return ['label' => $fallbackLabel, 'url' => $fallbackUrl];
         }
         $label = trim((string) ($raw['label'] ?? ''));
-        $url = SafeUrl::sanitize(is_string($raw['url'] ?? null) ? $raw['url'] : null) ?? $fallbackUrl;
 
-        return ['label' => $label, 'url' => $url];
+        return [
+            'label' => $label !== '' ? $label : $fallbackLabel,
+            'url' => SafeUrl::sanitize(is_string($raw['url'] ?? null) ? $raw['url'] : null) ?? $fallbackUrl,
+        ];
     }
 
     /** @return list<string> */
