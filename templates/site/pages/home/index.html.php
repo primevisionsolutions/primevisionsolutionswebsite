@@ -5,6 +5,9 @@
 $clientLogos = is_array($clientLogos ?? null) ? $clientLogos : [];
 $faqItems = is_array($faqItems ?? null) ? $faqItems : [];
 $homeLinks = is_array($homeLinks ?? null) ? $homeLinks : [];
+$bladeLinks = is_array($bladeLinks ?? null) ? $bladeLinks : [];
+$serviceLinks = is_array($serviceLinks ?? null) ? $serviceLinks : [];
+$heroLead = is_string($heroLead ?? null) ? $heroLead : '';
 
 $v->layout('site/layout', [
     'currentPath' => $currentPath ?? '/',
@@ -15,12 +18,12 @@ $v->layout('site/layout', [
     'structuredData' => is_array($structuredData ?? null) ? $structuredData : [],
 ]);
 ?>
-<?= $v->partial('site/pages/home/_hero', ['homeLinks' => $homeLinks]) ?>
+<?= $v->partial('site/pages/home/_hero', ['homeLinks' => $homeLinks, 'bladeLinks' => $bladeLinks, 'heroLead' => $heroLead]) ?>
 <?= $v->partial('site/pages/home/_tools') ?>
 <?php if ($clientLogos !== []): ?>
 <?= $v->partial('site/pages/home/_clients', ['clientLogos' => $clientLogos]) ?>
 <?php endif; ?>
-<?= $v->partial('site/pages/home/_services') ?>
+<?= $v->partial('site/pages/home/_services', ['serviceLinks' => $serviceLinks]) ?>
 <?= $v->partial('site/pages/home/_journey', ['homeLinks' => $homeLinks]) ?>
 <?= $v->partial('site/pages/home/_screens', ['homeLinks' => $homeLinks]) ?>
 <?= $v->partial('site/pages/home/_sketch', ['homeLinks' => $homeLinks]) ?>

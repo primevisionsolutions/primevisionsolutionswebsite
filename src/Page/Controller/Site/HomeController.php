@@ -22,6 +22,18 @@ final class HomeController
 {
     private const int MIN_MARQUEE_ITEMS = 8;
 
+    private const array BLADE_DEFAULTS = [
+        1 => '/creation-site-web', 2 => '/creation-boutique-en-ligne',
+        3 => '/application-sur-mesure', 4 => '/chatbot-ia-et-automatisation', 5 => '/design-ui-ux',
+    ];
+
+    private const array SERVICE_DEFAULTS = [
+        1 => '/creation-site-web', 2 => '/creation-boutique-en-ligne',
+        3 => '/application-sur-mesure', 4 => '/developpement-application-mobile-ios-android',
+        5 => '/chatbot-ia-et-automatisation', 6 => '/analyse-ingenierie-donnees-data-science',
+        7 => '/design-ui-ux', 8 => '/maintenance-site-web',
+    ];
+
     public function __construct(
         private readonly ContentReaderInterface $content,
         private readonly SettingsInterface $settings,
@@ -35,7 +47,8 @@ final class HomeController
     public function index(Request $request): Response
     {
         $faqItems = $this->content->items('accueil.questions.liste');
-        $logos = $this->loadMarqueeLogos();
+        $lead = $this->content->text('accueil.ouverture.sous_titre');
+        $heroLead = (string) preg_replace('/(savoir)-(faire)/iu', "$1\u{2011}$2", $lead);
 
         $html = $this->views->create($request)->render('site/pages/home/index', [
             'currentPath' => '/',
@@ -44,60 +57,43 @@ final class HomeController
             'hasTurnstile' => true,
             'pageStyles' => ['styles/pages/home.css'],
             'structuredData' => $this->buildStructuredData($faqItems),
-            'clientLogos' => $logos,
+            'clientLogos' => $this->loadMarqueeLogos(),
             'faqItems' => $faqItems,
+            'heroLead' => $heroLead,
             'homeLinks' => $this->loadHomeLinks(),
+            'bladeLinks' => $this->loadIndexedLinks('ouverture', 'lame_', self::BLADE_DEFAULTS),
+            'serviceLinks' => $this->loadIndexedLinks('services', 'item_', self::SERVICE_DEFAULTS),
         ]);
 
         return Response::html($html);
     }
 
-    /**
-     * @return list<array{name: string, src: string, srcset: string, width: int, height: int, url: ?string, repeated: bool}>
-     */
+    /** @return list<array{name: string, src: string, srcset: string, width: int, height: int, url: ?string, repeated: bool}> */
     private function loadMarqueeLogos(): array
     {
         if (!$this->settings->get(SettingKey::LinksClientLogos)) {
             return [];
         }
-
-        $baseLogos = [];
+        $base = [];
         foreach ($this->clientLogos->listVisible() as $logo) {
-            if ($logo->logoMediaId === null) {
-                continue;
-            }
-            $media = $this->media->find($logo->logoMediaId);
+            $media = $logo->logoMediaId !== null ? $this->media->find($logo->logoMediaId) : null;
             if ($media === null) {
                 continue;
             }
-            $cleanPath = ltrim($media->path, '/');
-            $url = is_string($logo->websiteUrl) && SafeUrl::isHttps($logo->websiteUrl)
-                ? trim($logo->websiteUrl)
-                : null;
-
-            $baseLogos[] = [
-                'name' => $logo->name,
-                'src' => '/media/' . $cleanPath,
-                'srcset' => $this->media->srcset($media->path, $media->width),
-                'width' => $media->width,
-                'height' => $media->height,
-                'url' => $url,
-                'repeated' => false,
+            $srcset = $this->media->srcset($media->path, $media->width);
+            $base[] = [
+                'name' => $logo->name, 'src' => '/media/' . ltrim($media->path, '/'),
+                'srcset' => str_contains($srcset, ',') ? $srcset : '',
+                'width' => $media->width, 'height' => $media->height,
+                'url' => $this->sanitizeHttpUrl($logo->websiteUrl), 'repeated' => false,
             ];
         }
-
-        if ($baseLogos === []) {
+        if ($base === []) {
             return [];
         }
-
-        $result = $baseLogos;
-        $count = count($baseLogos);
-        $index = 0;
-        while (count($result) < self::MIN_MARQUEE_ITEMS) {
-            $clone = $baseLogos[$index % $count];
-            $clone['repeated'] = true;
-            $result[] = $clone;
-            $index++;
+        $result = $base;
+        for ($i = 0; count($result) < self::MIN_MARQUEE_ITEMS; $i++) {
+            $result[] = [...$base[$i % count($base)], 'repeated' => true];
         }
 
         return $result;
@@ -118,44 +114,41 @@ final class HomeController
             'telephone' => (string) $this->settings->get(SettingKey::ContactPhone),
             'email' => (string) $this->settings->get(SettingKey::ContactEmail),
         ];
-
-        $sameAs = $this->socialLinks();
-        if ($sameAs !== []) {
+        if (($sameAs = $this->socialLinks()) !== []) {
             $organization['sameAs'] = $sameAs;
         }
-
-        if ($this->settings->get(SettingKey::SeoLocalAddress)) {
-            $street = trim((string) $this->settings->get(SettingKey::ContactStreet));
-            $city = trim((string) $this->settings->get(SettingKey::ContactCity));
-            if ($street !== '' || $city !== '') {
-                $organization['address'] = [
-                    '@type' => 'PostalAddress',
-                    'streetAddress' => $street,
-                    'addressLocality' => $city,
-                    'addressCountry' => 'FR',
-                ];
-            }
+        if ($this->settings->get(SettingKey::SeoLocalAddress) && ($address = $this->buildPostalAddress()) !== null) {
+            $organization['address'] = $address;
         }
-
         $graph = [$organization];
-        $entities = $this->faqEntities($faqItems);
-        if ($entities !== []) {
-            $graph[] = [
-                '@type' => 'FAQPage',
-                '@id' => $baseUrl . '/#faq',
-                'mainEntity' => $entities,
-            ];
+        if (($entities = $this->faqEntities($faqItems)) !== []) {
+            $graph[] = ['@type' => 'FAQPage', '@id' => $baseUrl . '/#faq', 'mainEntity' => $entities];
         }
 
-        return [
-            '@context' => 'https://schema.org',
-            '@graph' => $graph,
-        ];
+        return ['@context' => 'https://schema.org', '@graph' => $graph];
     }
 
-    /**
-     * @return array<string, array{label: string, url: string}>
-     */
+    /** @return array<string, string>|null */
+    private function buildPostalAddress(): ?array
+    {
+        $street = trim((string) $this->settings->get(SettingKey::ContactStreet));
+        $city = trim((string) preg_replace('/,\s*France$/i', '', trim((string) $this->settings->get(SettingKey::ContactCity))));
+        if ($street === '' && $city === '') {
+            return null;
+        }
+        $address = ['@type' => 'PostalAddress', 'streetAddress' => $street];
+        if (preg_match('/^(\d{5})\s+(.+)$/u', $city, $matches) === 1) {
+            $address['postalCode'] = $matches[1];
+            $address['addressLocality'] = trim($matches[2]);
+        } else {
+            $address['addressLocality'] = $city;
+        }
+        $address['addressCountry'] = 'FR';
+
+        return $address;
+    }
+
+    /** @return array<string, array{label: string, url: string}> */
     private function loadHomeLinks(): array
     {
         $ouverture = $this->content->section('accueil', 'ouverture');
@@ -177,8 +170,38 @@ final class HomeController
     }
 
     /**
-     * @return array{label: string, url: string}
+     * @param array<int, string> $defaults
+     * @return array<int, array{label: string, url: string}>
      */
+    private function loadIndexedLinks(string $section, string $prefix, array $defaults): array
+    {
+        $fields = $this->content->section('accueil', $section);
+        $links = [];
+        foreach ($defaults as $index => $fallbackUrl) {
+            $links[$index] = $this->extractLink($fields[$prefix . $index . '_lien'] ?? null, $fallbackUrl);
+        }
+
+        return $links;
+    }
+
+    private function sanitizeHttpUrl(?string $raw): ?string
+    {
+        if (!is_string($raw)) {
+            return null;
+        }
+        $url = trim($raw);
+        if ($url === '' || str_contains($url, '\\') || preg_match('/[\x00-\x1F\x7F]/', $url) === 1 || filter_var($url, FILTER_VALIDATE_URL) === false) {
+            return null;
+        }
+        $parts = parse_url($url);
+        if (!is_array($parts) || isset($parts['user']) || isset($parts['pass']) || ($parts['host'] ?? '') === '') {
+            return null;
+        }
+
+        return in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true) ? $url : null;
+    }
+
+    /** @return array{label: string, url: string} */
     private function extractLink(mixed $raw, string $fallbackUrl): array
     {
         if (!is_array($raw)) {
@@ -190,9 +213,7 @@ final class HomeController
         return ['label' => $label, 'url' => $url];
     }
 
-    /**
-     * @return list<string>
-     */
+    /** @return list<string> */
     private function socialLinks(): array
     {
         $links = [];
@@ -216,17 +237,9 @@ final class HomeController
         foreach ($faqItems as $item) {
             $question = trim((string) ($item['question'] ?? ''));
             $answer = trim((string) ($item['reponse'] ?? ''));
-            if ($question === '' || $answer === '') {
-                continue;
+            if ($question !== '' && $answer !== '') {
+                $entities[] = ['@type' => 'Question', 'name' => $question, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $answer]];
             }
-            $entities[] = [
-                '@type' => 'Question',
-                'name' => $question,
-                'acceptedAnswer' => [
-                    '@type' => 'Answer',
-                    'text' => $answer,
-                ],
-            ];
         }
 
         return $entities;

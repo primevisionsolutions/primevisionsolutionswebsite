@@ -3,6 +3,8 @@
  * Section 1 : ouverture avec cinq lames photo et leurs vignettes animées.
  */
 $homeLinks = is_array($homeLinks ?? null) ? $homeLinks : [];
+$bladeLinks = is_array($bladeLinks ?? null) ? $bladeLinks : [];
+$heroLead = is_string($heroLead ?? null) ? $heroLead : html_entity_decode($v->txt('accueil.ouverture.sous_titre'), ENT_QUOTES, 'UTF-8');
 $devis = is_array($homeLinks['cta_devis'] ?? null) ? $homeLinks['cta_devis'] : ['label' => '', 'url' => '/contact'];
 $realisations = is_array($homeLinks['cta_realisations'] ?? null) ? $homeLinks['cta_realisations'] : ['label' => '', 'url' => '/realisations'];
 $discoverPrefix = html_entity_decode($v->txt('accueil.ouverture.decouvrir_prefixe'), ENT_QUOTES, 'UTF-8');
@@ -19,7 +21,7 @@ $blades = [
   <?= $v->partial('site/components/motion_toggle') ?>
   <div class="home-hero-copy">
     <h1 class="site-title home-hero-title"><?= $v->txt('accueil.ouverture.titre_ligne_1') ?> <span><?= $v->txt('accueil.ouverture.titre_ligne_2') ?><b class="site-dot" aria-hidden="true"></b></span></h1>
-    <p class="home-hero-lead"><?= $v->txt('accueil.ouverture.sous_titre') ?></p>
+    <p class="home-hero-lead"><?= $v->e($heroLead) ?></p>
     <div class="home-hero-actions">
       <?= $v->partial('site/components/button', [
           'href' => (string) ($devis['url'] ?? '/contact'),
@@ -35,9 +37,10 @@ $blades = [
       <?php
       $k = $blade['key'];
       $isActive = $index === 0;
-      $titleRaw = html_entity_decode($v->txt('accueil.ouverture.lame_' . $k . '_titre'), ENT_QUOTES, 'UTF-8');
+      $bladeLink = is_array($bladeLinks[$k] ?? null) ? $bladeLinks[$k] : ['label' => '', 'url' => '/'];
+      $titleRaw = (string) ($bladeLink['label'] ?? '');
       $textRaw = html_entity_decode($v->txt('accueil.ouverture.lame_' . $k . '_texte'), ENT_QUOTES, 'UTF-8');
-      $url = html_entity_decode($v->txt('accueil.ouverture.lame_' . $k . '_url'), ENT_QUOTES, 'UTF-8');
+      $url = (string) ($bladeLink['url'] ?? '/');
       ?>
     <div class="home-blade home-blade--<?= $v->attr((string) $index) ?><?php if ($isActive): ?> is-active<?php endif; ?>" data-blade="<?= $v->attr((string) $index) ?>">
       <?= $v->site_image($blade['img'], ['eager' => $blade['eager']]) ?>

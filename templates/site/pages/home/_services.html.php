@@ -2,6 +2,7 @@
 /**
  * Section 4 : accordéon des huit savoir-faire de l'agence.
  */
+$serviceLinks = is_array($serviceLinks ?? null) ? $serviceLinks : [];
 $titleText = html_entity_decode($v->txt('accueil.services.titre'), ENT_QUOTES, 'UTF-8');
 $btnLabel = html_entity_decode($v->txt('accueil.services.bouton'), ENT_QUOTES, 'UTF-8');
 ?>
@@ -21,11 +22,13 @@ $btnLabel = html_entity_decode($v->txt('accueil.services.bouton'), ENT_QUOTES, '
         <?php
         $isActive = $i === 1;
         $idx = $i - 1;
-        $url = html_entity_decode($v->txt('accueil.services.item_' . $i . '_url'), ENT_QUOTES, 'UTF-8');
+        $serviceLink = is_array($serviceLinks[$i] ?? null) ? $serviceLinks[$i] : ['label' => '', 'url' => '/'];
+        $title = (string) ($serviceLink['label'] ?? '');
+        $url = (string) ($serviceLink['url'] ?? '/');
         ?>
       <li class="home-service-item<?php if ($isActive): ?> is-active<?php endif; ?>" data-service-item="<?= $v->attr((string) $idx) ?>">
         <button type="button" data-service-trigger="<?= $v->attr((string) $idx) ?>" aria-expanded="<?= $v->attr($isActive ? 'true' : 'false') ?>">
-          <span><?= $v->txt('accueil.services.item_' . $i . '_titre') ?></span>
+          <span><?= $v->e($title) ?></span>
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
         </button>
         <div class="home-service-panel">
