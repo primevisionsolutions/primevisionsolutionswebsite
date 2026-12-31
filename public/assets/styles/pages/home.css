@@ -1065,7 +1065,6 @@ body .home-btn-outline:hover{background:#061230;
 @media(prefers-reduced-motion:no-preference){.home-team-logo .site-logo-letter{animation:vague12 6s calc(var(--n)*70ms) ease-in-out infinite;
     animation-play-state:var(--jeu,running);}}
 @media(prefers-reduced-motion:no-preference){@keyframes vague12{0%,24%,100%{translate:0 0}12%{translate:0 -9px}}}
-@media(prefers-reduced-motion:no-preference){@keyframes tangue12{from{rotate:-2.5deg;translate:0 3px}to{rotate:2.5deg;translate:0 -3px}}}
 @media(prefers-reduced-motion:no-preference){.home-agency-photo::after{animation:tourne11 8s cubic-bezier(.65,0,.15,1) infinite,nage12 3.2s ease-in-out infinite alternate;
     animation-play-state:var(--jeu,running);}}
 @media(prefers-reduced-motion:no-preference){.home-agency-caption{animation:nage12 3.8s ease-in-out infinite alternate;
