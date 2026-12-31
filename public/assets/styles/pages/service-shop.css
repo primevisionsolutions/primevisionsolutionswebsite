@@ -24,8 +24,8 @@
  */
 
 /* Ordre propre à la maquette 05 : légende à gauche, bouton pause à droite */
-.service-hero-foot {
-  flex-direction: row-reverse;
+.service-hero-foot .service-caption {
+  order: -1;
 }
 
 /* Ouverture : téléphone défilant Grès d'Ourcq et photo d'équipe */
@@ -275,6 +275,7 @@
 
 .service-story--shop .site-step h3 {
   margin-top: 10px;
+  letter-spacing: -.03em;
 }
 
 .shop-scene {
@@ -1486,6 +1487,15 @@
   .shop-tracking li:nth-child(3) .service-drop { animation-delay: 1s; }
   .shop-tracking li:nth-child(4) .service-drop { animation-delay: 1.5s; }
 
+  .shop-next-simu u {
+    animation: msaut 5s infinite;
+    animation-play-state: var(--jeu, running);
+  }
+
+  .shop-next-simu u:nth-of-type(2) {
+    animation-delay: .25s;
+  }
+
   .shop-next-simu u::after {
     animation: gli18 6s ease-in-out infinite;
     animation-play-state: var(--jeu, running);
@@ -1916,7 +1926,7 @@
 
   .shop-process-box ol {
     grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
+    gap: 32px;
     margin-top: 36px;
   }
 

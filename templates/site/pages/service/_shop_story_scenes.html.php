@@ -56,8 +56,7 @@ $stepIndex = (int) ($stepIndex ?? 0);
     </p>
   </div>
   <div class="shop-bank-check">
-    <b class="service-drop"></b>
-    <b><?= $v->txt($contentPage . '.etapes.visuel_2_banque_titre') ?></b>
+    <b class="service-drop"></b><b><?= $v->txt($contentPage . '.etapes.visuel_2_banque_titre') ?></b>
     <span><?= $v->txt($contentPage . '.etapes.visuel_2_banque_texte') ?></span>
     <p>
       <em><?= $v->txt($contentPage . '.etapes.visuel_2_banque_avant') ?></em>
