@@ -1741,10 +1741,16 @@ body .home-btn-outline:hover{background:#061230;
 .home-service-photo--6 { --o: 55% 50%; }
 .home-service-photo--7 { --o: 66% 50%; }
 
-.home-services-list.is-manual > .is-active > button::after,
 .site-blades.is-manual > .is-active > .home-blade-bar::after {
   animation: none !important;
   transform: scaleX(1);
+}
+
+@media (min-width: 901px) {
+  .home-services-list.is-manual > .is-active > button::after {
+    animation: none !important;
+    transform: scaleX(1);
+  }
 }
 
 /* Logos clients réels (décision Q12) */

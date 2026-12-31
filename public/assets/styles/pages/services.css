@@ -344,6 +344,6 @@
 .services-step--0 { --i: 0; }
 .services-step--1 { --i: 1; }
 .services-step--2 { --i: 2; }
-.services-needs.is-manual .is-active button::after { animation: none; transform: scaleX(1); }
+@media(min-width:901px) { .services-needs.is-manual .is-active button::after { animation: none; transform: scaleX(1); } }
 .services-btn-outline.services-btn-outline--light { color: #fff; border-color: #7F90BD; }
 .services-btn-outline.services-btn-outline--light:hover { background: #2A3E72; }
