@@ -8,8 +8,10 @@ use App\Core\Container;
 use App\Core\ModuleInterface;
 use App\Core\Routing\RouteCollector;
 use App\Core\Security\AccountRole;
+use App\Core\View\ViewHelperInterface;
 use App\Page\Controller\Admin\CustomPageController;
 use App\Page\Service\ReservedPageSlugs;
+use App\Page\View\SiteViewHelper;
 
 /**
  * Enregistre la gestion des pages principales et ajoutées dans le dashboard.
@@ -22,6 +24,7 @@ final class PageModule implements ModuleInterface
             ReservedPageSlugs::class,
             static fn (Container $c): ReservedPageSlugs => new ReservedPageSlugs($c->get(RouteCollector::class)),
         );
+        $container->tag(ViewHelperInterface::class, SiteViewHelper::class);
     }
 
     public function routes(RouteCollector $routes): void

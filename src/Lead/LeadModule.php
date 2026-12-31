@@ -16,6 +16,7 @@ use App\Core\View\ViewFactory;
 use App\Lead\Contract\LeadRecorderInterface;
 use App\Lead\Contract\LeadStatsInterface;
 use App\Lead\Controller\Admin\LeadController;
+use App\Lead\Controller\Site\PageLeadController;
 use App\Lead\Repository\LeadStatsRepository;
 use App\Lead\Service\LeadMailer;
 use App\Lead\Service\LeadRecorder;
@@ -40,6 +41,7 @@ final class LeadModule implements ModuleInterface
         $routes->add('admin_leads_export', ['GET'], '/admin/demandes/export', [LeadController::class, 'export'], AccountRole::Editor, 10);
         $routes->add('admin_leads_show', ['GET'], '/admin/demandes/{id:\d+}', [LeadController::class, 'show'], AccountRole::Editor);
         $routes->add('admin_leads_update', ['POST'], '/admin/demandes/{id:\d+}', [LeadController::class, 'update'], AccountRole::Editor);
+        $routes->add('site_page_lead', ['POST'], '/demande', [PageLeadController::class, 'submit']);
     }
 
     private static function createMailer(Container $c): LeadMailer

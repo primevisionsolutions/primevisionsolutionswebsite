@@ -15,6 +15,7 @@ use App\Core\Security\AccountRole;
 use App\Core\View\ViewFactory;
 use App\Newsletter\Contract\SubscriberStatsInterface;
 use App\Newsletter\Controller\Admin\SubscriberController;
+use App\Newsletter\Controller\Site\SubscribeController;
 use App\Newsletter\Repository\NewsletterSubscriberRepository;
 use App\Newsletter\Service\NewsletterMailer;
 
@@ -35,6 +36,7 @@ final class NewsletterModule implements ModuleInterface
         $routes->add('admin_newsletter_export', ['GET'], '/admin/newsletter/export', [SubscriberController::class, 'export'], AccountRole::Editor, 10);
         $routes->add('admin_newsletter_edit', ['GET'], '/admin/newsletter/{id:\d+}', [SubscriberController::class, 'showEdit'], AccountRole::Editor);
         $routes->add('admin_newsletter_update', ['POST'], '/admin/newsletter/{id:\d+}', [SubscriberController::class, 'update'], AccountRole::Editor);
+        $routes->add('site_newsletter_subscribe', ['POST'], '/newsletter', [SubscribeController::class, 'subscribe']);
     }
 
     private static function createMailer(Container $c): NewsletterMailer

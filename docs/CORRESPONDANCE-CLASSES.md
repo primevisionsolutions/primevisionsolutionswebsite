@@ -1,6 +1,88 @@
-# Correspondance des classes CSS
+# Correspondance des classes CSS communes
 
-Tableau de correspondance entre les noms courts des maquettes et les noms lisibles du site.
+Répartition de `reference/maquettes/_commun/commun.css` (638 lignes) et des composants communs extraits de `02-accueil/propre.css` et `04-service-site-web/propre.css`.
 
-| Maquette | Site | Rôle |
-|---|---|---|
+## Règles de priorité et fusions
+
+- `tokens.css` conserve ses 4 `@font-face` et ses 6 variables `:root` d’origine (compatibilité dashboard). Seuls `--gt`, `--bord`, `--bord-fort`, `--bord-champ`, `--bord-nuit`, `--texte-nuit`, `--courbe` et `--courbe-lame` sont ajoutés.
+- Dans `commun.css`, plusieurs règles étaient redéfinies plus bas (surcharges successives) : seule la valeur finale active est reprise, à la même place logique :
+  - `body` : `18px/28px` (ligne 4) → `17px/27px` (ligne 277) ; mobile `17px/27px` (ligne 249) → `16px/26px` (ligne 366).
+  - `.w` : `max-width: 1440px` (ligne 37) → `1360px` (ligne 279).
+  - `.t` : `font-weight: 600; letter-spacing: -.022em` (ligne 33) → `font-weight: 400; letter-spacing: -.035em` (ligne 280).
+  - `.h2` : `56px/60px` (ligne 41) → `62px/64px` (ligne 282) ; mobile `36px/40px` (ligne 247) → `38px/40px` (ligne 368).
+  - `.hd .in` : `84px` (ligne 70) → `72px` (ligne 302) ; mobile `72px` (ligne 235) → `68px` (ligne 370).
+  - `.pan` : `top: 84px` (ligne 94) → `72px` (ligne 303), `border-radius: 0 0 36px 36px` (ligne 394) → `0 0 36px 0` (ligne 464) ; mobile `top: 72px` (ligne 236) → `68px` (ligne 371).
+  - `.bf i` : `border-radius: 50%` (ligne 388) → `var(--gt)` (ligne 458).
+  - `.ch` : `border-radius: 8px 8px 8px 0` (ligne 148) → `99px` (ligne 391) → `99px 99px 99px 0` (issu de `02-accueil/propre.css` ligne 468, sans `!important`).
+  - `.bt` et `.bf` : `border-radius: 12px 12px 12px 0` (ligne 48) → `99px 99px 99px 0` (issu de `02-accueil/propre.css` lignes 465-466, sans `!important`).
+  - `.ip` / `textarea.ip` : `border-radius: 10px 10px 10px 0` → `16px` / `20px` → `16px 16px 16px 0` / `20px 20px 20px 0` (lignes 461-462, sans `!important`).
+  - `.la` : fusions des versions desktop et mobile successives vers la version verticale finale sur mobile (`flex-direction: column; height: 610px; gap: 6px; padding: 0 12px`).
+  - `.fq li.f` : `border-radius: 30px` (ligne 410) → `30px 30px 30px 0` (ligne 465) ; mobile `24px 24px 24px 0` (issu de `02-accueil/propre.css` ligne 611).
+  - `.fq li > button` : `min-height: 80px; font-weight: 500` → `min-height: 82px; font-weight: 400; letter-spacing: -.015em`.
+  - `.p7 footer` : `border-radius: 44px` (ligne 417) → `44px 44px 44px 0` (issu de `02-accueil/propre.css` ligne 488) ; mobile `32px 32px 32px 0` (ligne 608).
+  - `.pi` : 4 colonnes (ligne 202) → 5 colonnes `minmax(0,4fr) minmax(0,3fr) repeat(3,minmax(0,2fr))` (ligne 497).
+  - `@keyframes lame7` : `round 38px` (ligne 396) → `round 38px 38px 38px 0` (ligne 463).
+  - `!important` conservés uniquement dans `@media (prefers-reduced-motion: reduce)` pour garantir l’arrêt total des animations et le masquage de `.site-page-progress`.
+- Les styles en ligne présents dans `02-accueil/structure.html` pour l’en-tête, le pied de page, le logo (`--n`), les titres découpés (`--i`) et le formulaire de bas de page ont été convertis en classes CSS nommées (aucun attribut `style=""` dans les gabarits).
+- Aucune règle de `commun.css` n’est laissée de côté.
+
+## Table de correspondance
+
+| Maquette | Nouveau nom | Fichier CSS | Remarque |
+|---|---|---|---|
+| `.t` | `.site-title` | `base.css` | Valeur finale (`400`, `-.035em`) |
+| `.h2` | `.site-h2` | `base.css` | Valeur finale (`62px/64px`) |
+| `.rac` | `.site-root` | `base.css` | `overflow: clip` (style inline maquette) |
+| (nouveau) | `.site-nowrap` | `base.css` | Remplace `style="white-space:nowrap"` |
+| (nouveau) | `.site-honeypot` | `base.css` | Champ piège accessible hors écran |
+| `.w` | `.site-wrap` | `layout.css` | `max-width: 1360px` |
+| `.sec` | `.site-section` | `layout.css` | Extrait de `02-accueil/propre.css` |
+| `.fl8` | `.site-section--watermark` | `layout.css` | Extrait de `02-accueil/propre.css` |
+| `.hd` | `.site-header` | `layout.css` | |
+| `.hd.cache` | `.site-header.is-hidden` | `layout.css` | |
+| `.hd .in` | `.site-header-inner` | `layout.css` | `72px` / `68px` mobile |
+| (style inline) | `.site-brand` | `layout.css` | Logo en-tête `176px` |
+| `.nl` | `.site-nav` | `layout.css` | |
+| `.nl` (droite) | `.site-nav-actions` | `layout.css` | `gap: 20px` |
+| (style inline) | `.site-lang-switcher`, `.site-lang-link` | `layout.css` | Boutons FR/EN/IT |
+| `.tel` | `.site-nav-phone` | `layout.css` | Masqué entre 901 et 1240 px |
+| (style inline) | `.site-nav-chevron` | `layout.css` | `margin-left: 8px` |
+| `.nb` | `.site-nav-toggle` | `layout.css` | Bouton Menu mobile |
+| `.pan` | `.site-panel` | `layout.css` | `[hidden]` ajouté pour accessibilité |
+| `.pan.desk` | `.site-panel--desktop` | `layout.css` | Masqué ≤ 900 px |
+| `.pan .g` | `.site-panel-grid` | `layout.css` | Grille 3 colonnes |
+| `.mob` | `.site-mobile-menu` | `layout.css` | |
+| `.sv`, `.sv li.x` | `.site-split`, `.site-split-item` | `layout.css` | |
+| `.pile` | `.site-stack` | `layout.css` | |
+| `.en` | `.site-grid-3` | `layout.css` | |
+| `.ou` | `.site-grid-2` | `layout.css` | |
+| `.nuit` | `.site-dark` | `layout.css` / `base.css` | Focus ambre clair + filigrane sombre |
+| `.pas`, `.pas.off` | `.site-step`, `.site-step.is-dimmed` | `layout.css` / `motion.css` | |
+| `.p7` | `.site-footer-shell` | `layout.css` | |
+| `.p7 footer` | `.site-footer` | `layout.css` | |
+| `.pi` | `.site-footer-grid` | `layout.css` | Grille 5 colonnes finale |
+| (style inline) | `.site-footer-intro`, `.site-footer-brand`, `.site-footer-col-title`, `.site-footer-newsletter`, `.site-footer-newsletter-row`, `.site-footer-status`, `.site-footer-bottom`, `.site-footer-legal-note` | `layout.css` | Styles inline du pied de page |
+| `.bt` | `.site-btn` | `components.css` | |
+| `.am` | `.site-btn--amber`, `.site-btn-arrow--amber` | `components.css` | |
+| `.bf` | `.site-btn-arrow`, `.site-btn-arrow--dark-icon` | `components.css` | |
+| `.li` | `.site-link-underline` | `components.css` | |
+| `.lk` | `.site-link` | `components.css` | |
+| `.f` | `.site-rule` | `components.css` | |
+| `.ch` | `.site-chip` | `components.css` | |
+| `.au` | `.site-card-amber` | `components.css` | |
+| `.ip` | `.site-input` | `components.css` | |
+| `.la`, `.la .on`, `.la .n`, `.la .v` | `.site-blades`, `.is-active`, `.site-blade-caption`, `.site-blade-label` | `components.css` | |
+| `.b10` | `.site-sandbox` | `components.css` | |
+| `.mt` | `.site-meta-row` | `components.css` | |
+| `.fa16` | `.site-breadcrumb` | `components.css` | Extrait de `04-service-site-web/propre.css` |
+| `.fq`, `.fq li.f`, `.pm`, `.rep` | `.site-faq`, `.site-faq-item`, `.site-faq-plus`, `.site-faq-answer` | `components.css` | Réponses visibles sans JS (`.js` requis pour fermer) |
+| `.c6`, `.fo`, `.l`, `.k` | `.site-lead-section`, `.site-lead-box`, `.site-lead-intro`, `.site-lead-address`, `.site-lead-form`, `.site-lead-full`, `.site-lead-consent`, `.site-lead-actions`, `.site-lead-status`, `.site-lead-error`, `.site-turnstile` | `components.css` | Extrait de `02-accueil/propre.css` |
+| `.pz11` | `.site-motion-toggle` | `components.css` | |
+| `.fil`, `.fil .fg` | `.site-watermark`, `.site-watermark-drop` | `components.css` | |
+| `.pt` | `.site-dot` | `components.css` | |
+| `.lg8`, `.le`, `.go` | `.site-logo`, `.site-logo-letter`, `.site-logo-drop`, `.site-logo-drop--0`, `.site-logo-drop--1` | `components.css` | Index `--n` en CSS via `nth-of-type` |
+| `.mo` | `.site-word`, `.site-word--0` .. `--24` | `components.css` | Index `--i` en CSS |
+| `.pg12` | `.site-page-progress` | `components.css` / `motion.css` | |
+| (nouveau) | `.site-price` | `components.css` | `white-space: nowrap` pour prix HT |
+| `.fige` | `.site-is-paused` | `motion.css` | |
+| `.hors` | `.is-offscreen` | `motion.css` | |

@@ -1,0 +1,111 @@
+/* Remise à zéro et typographie commune du site (issue de commun.css) */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  font: 400 17px/27px 'Public Sans', sans-serif;
+  color: var(--marine);
+}
+
+body a,
+body a:hover {
+  color: inherit;
+}
+
+a {
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--bleu);
+  outline-offset: 3px;
+}
+
+.site-dark :focus-visible {
+  outline-color: var(--ambre-clair);
+}
+
+.site-root {
+  overflow: clip;
+}
+
+.site-nowrap {
+  white-space: nowrap;
+}
+
+.site-title {
+  font-family: Outfit, sans-serif;
+  font-weight: 400;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.site-h2 {
+  font-size: 62px;
+  line-height: 64px;
+}
+
+.site-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@media (max-width: 1240px) and (min-width: 901px) {
+  .site-h2 {
+    font-size: 48px;
+    line-height: 51px;
+  }
+}
+
+@media (max-width: 900px) {
+  body {
+    font-size: 16px;
+    line-height: 26px;
+  }
+
+  .site-h2 {
+    font-size: 38px;
+    line-height: 40px;
+  }
+}

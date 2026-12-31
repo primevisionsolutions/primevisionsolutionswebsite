@@ -1,0 +1,283 @@
+/* Animations communes du site et des 16 @keyframes (issue de commun.css) */
+
+@keyframes ouvre {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes lame {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes lame7 {
+  from { clip-path: inset(100% 0 0 0 round 38px 38px 38px 0); }
+  to { clip-path: inset(0 round 38px 38px 38px 0); }
+}
+
+@keyframes pose8 {
+  0% { opacity: 0; transform: translateY(-1.5em); }
+  12% { opacity: 1; }
+  52% { transform: none; }
+  62% { transform: scale(1.25, .68); }
+  80% { transform: translateY(-.13em); }
+  100% { transform: none; }
+}
+
+@keyframes lettre8 {
+  from { opacity: 0; transform: translateY(60%); }
+}
+
+@keyframes goutte8 {
+  0% { transform: translateY(-260%); }
+  52% { transform: none; }
+  62% { transform: scale(1.2, .68); }
+  80% { transform: translateY(-34%); }
+  100% { transform: none; }
+}
+
+@keyframes saut8 {
+  0%, 100% { transform: none; }
+  12% { transform: scale(1.2, .7); }
+  42% { transform: translateY(-80%) rotate(180deg); }
+  75% { transform: rotate(360deg); }
+  85% { transform: rotate(360deg) scale(1.18, .72); }
+  99% { transform: rotate(360deg); }
+}
+
+/* États d'apparition commandés par la classe .anim */
+.anim [data-v]:not([data-vu]) .site-word i {
+  transform: translateY(115%);
+}
+
+[data-v="m"] {
+  transition: opacity .7s, transform .8s var(--courbe);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+
+.anim [data-v="m"]:not([data-vu]) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+.anim .site-rule[data-v]:not([data-vu])::before {
+  transform: scaleX(0);
+}
+
+.anim .site-step {
+  min-height: 520px;
+}
+
+.anim .site-step.is-dimmed {
+  opacity: .55;
+}
+
+.anim .site-blades button {
+  animation: lame 1s var(--courbe-lame) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+.anim [data-v="t"]:not([data-vu]) .site-dot {
+  opacity: 0;
+}
+
+.anim [data-v="t"][data-vu] .site-dot {
+  animation: pose8 .75s cubic-bezier(.4, 0, .6, 1) .55s backwards;
+}
+
+.anim .site-header .site-logo-letter {
+  animation: lettre8 .6s var(--courbe) calc(var(--n, 0) * 28ms) backwards;
+}
+
+.anim .site-header:not(.is-hidden) .site-logo-drop {
+  animation: goutte8 .75s cubic-bezier(.4, 0, .6, 1) calc(.45s + var(--n, 0) * .22s) backwards;
+}
+
+.site-header a:hover .site-logo-drop {
+  animation: saut8 .8s cubic-bezier(.4, 0, .6, 1) calc(var(--n, 0) * .14s);
+}
+
+.anim > .site-page-progress {
+  display: block;
+  position: fixed;
+  z-index: 70;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--ambre);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+.site-is-paused {
+  --jeu: paused;
+}
+
+.is-offscreen {
+  --jeu: paused;
+  --jb: paused;
+}
+
+@media (max-width: 900px) {
+  .anim .site-step {
+    min-height: 0;
+  }
+
+  .anim .site-step.is-dimmed {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes zoom11 {
+    from { scale: 1; }
+    to { scale: 1.1; }
+  }
+
+  @keyframes tourne11 {
+    0%, 14% { border-radius: 50% 50% 50% 0; }
+    25%, 39% { border-radius: 0 50% 50% 50%; }
+    50%, 64% { border-radius: 50% 0 50% 50%; }
+    75%, 89% { border-radius: 50% 50% 0 50%; }
+    100% { border-radius: 50% 50% 50% 0; }
+  }
+
+  @keyframes pousse11 {
+    0%, 62%, 100% { translate: 0 0; }
+    74% { translate: 4px -4px; }
+    86% { translate: -1px 1px; }
+  }
+
+  @keyframes saute11 {
+    0%, 72%, 100% { transform: none; }
+    75% { transform: scale(1.25, .7); }
+    82% { transform: translateY(-1.5em) rotate(180deg); }
+    89% { transform: rotate(360deg); }
+    92% { transform: rotate(360deg) scale(1.22, .72); }
+    96% { transform: rotate(360deg) translateY(-.1em); }
+    99.9% { transform: rotate(360deg); }
+  }
+
+  @keyframes signe11 {
+    0%, 84%, 100% { transform: none; }
+    86% { transform: scale(1.2, .7); }
+    91% { transform: translateY(-75%); }
+    95% { transform: none; }
+    96.5% { transform: scale(1.18, .74); }
+  }
+
+  @keyframes vogue11 {
+    from { transform: rotate(-2deg) translateY(-10px); }
+    to { transform: rotate(3deg) translateY(16px); }
+  }
+
+  @keyframes orbite11 {
+    0%, 12% { transform: none; }
+    38%, 50% { transform: translateY(-34px) rotate(180deg); }
+    88%, 100% { transform: rotate(360deg); }
+  }
+
+  @keyframes nage12 {
+    from { translate: 0 0; }
+    to { translate: 0 -10px; }
+  }
+
+  @keyframes quart12 {
+    0%, 8%, 100% { rotate: 0deg; }
+    4% { rotate: 90deg; }
+    8% { rotate: 180deg; }
+    99.9% { rotate: 180deg; }
+  }
+
+  .site-blades:hover,
+  .site-blades:focus-within {
+    --jb: paused;
+  }
+
+  .site-blades img {
+    animation: zoom11 11s ease-in-out infinite alternate;
+    animation-play-state: var(--jeu, running);
+  }
+
+  .site-dot {
+    animation: saute11 6s 2.4s infinite;
+    animation-play-state: var(--jeu, running);
+  }
+
+  .anim [data-v="t"][data-vu] .site-dot {
+    animation: pose8 .75s cubic-bezier(.4, 0, .6, 1) .55s backwards, saute11 6s 3s infinite;
+    animation-play-state: running, var(--jeu, running);
+  }
+
+  .site-header .site-logo-drop,
+  .anim .site-header:not(.is-hidden) .site-logo-drop {
+    animation: goutte8 .75s cubic-bezier(.4, 0, .6, 1) calc(.45s + var(--n, 0) * .22s) backwards, signe11 7s calc(3s + var(--n, 0) * .18s) infinite;
+    animation-play-state: running, var(--jeu, running);
+  }
+
+  .site-watermark {
+    animation: vogue11 13s ease-in-out infinite alternate;
+    animation-play-state: var(--jeu, running);
+  }
+
+  .site-watermark .site-watermark-drop {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: orbite11 9s var(--courbe-lame) infinite;
+    animation-play-state: var(--jeu, running);
+  }
+
+  .site-btn-arrow--amber > i {
+    animation: tourne11 7s var(--courbe-lame) infinite;
+    animation-play-state: var(--jeu, running);
+  }
+
+  .site-faq-item > button svg,
+  .site-faq-item > button > :last-child:not(:first-child) {
+    animation: quart12 8s ease-in-out infinite;
+    animation-play-state: var(--jeu, running);
+  }
+
+  .site-faq-item:nth-child(2) > button > :last-child { animation-delay: .3s; }
+  .site-faq-item:nth-child(3) > button > :last-child { animation-delay: .6s; }
+  .site-faq-item:nth-child(4) > button > :last-child { animation-delay: .9s; }
+  .site-faq-item:nth-child(5) > button > :last-child { animation-delay: 1.2s; }
+  .site-faq-item:nth-child(6) > button > :last-child { animation-delay: 1.5s; }
+  .site-faq-item:nth-child(7) > button > :last-child { animation-delay: 1.8s; }
+  .site-faq-item:nth-child(8) > button > :last-child { animation-delay: 2.1s; }
+
+  .site-footer-shell .site-logo-drop {
+    animation: signe11 6s calc(1s + var(--n, 0) * .18s) infinite;
+    animation-play-state: var(--jeu, running);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
+  .site-sandbox:hover,
+  .site-sandbox:focus-within {
+    --jb: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .site-logo path,
+  .site-dot {
+    animation: none !important;
+  }
+
+  .site-motion-toggle {
+    display: none;
+  }
+
+  .site-page-progress {
+    display: none !important;
+  }
+}
