@@ -1297,12 +1297,6 @@
     animation-play-state: var(--jeu, running);
   }
 
-  @keyframes gt20 {
-    0% { scale: 0; }
-    9%, 94% { scale: 1; }
-    100% { scale: 0; }
-  }
-
   .mobile-notif-stack .mobile-notif--1 {
     animation: n120 10s cubic-bezier(.2, .8, .2, 1) infinite;
     animation-play-state: var(--jeu, running);
@@ -1330,10 +1324,6 @@
   .mobile-approach-photo > img {
     animation: zoom20 16s ease-in-out infinite alternate;
     animation-play-state: var(--jeu, running);
-  }
-
-  @keyframes zoom20 {
-    to { transform: scale(1.03); }
   }
 
   .mobile-hero-center .mobile-phone {

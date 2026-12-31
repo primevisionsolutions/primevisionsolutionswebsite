@@ -312,6 +312,16 @@
     to { transform: none; }
   }
 
+  @keyframes gt20 {
+    0% { scale: 0; }
+    9%, 94% { scale: 1; }
+    100% { scale: 0; }
+  }
+
+  @keyframes zoom20 {
+    to { transform: scale(1.03); }
+  }
+
   .site-sandbox:hover,
   .site-sandbox:focus-within {
     --jb: paused;
