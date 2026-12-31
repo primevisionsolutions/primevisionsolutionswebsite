@@ -448,18 +448,18 @@
   color: #465069;
 }
 
-.web-sitemap-root {
+.web-sitemap > .web-sitemap-root {
   grid-column: 1 / -1;
   justify-self: center;
   text-align: center;
   padding: 1.3em 2.2em;
 }
 
-.web-sitemap-node--accent {
+.web-sitemap > .web-sitemap-node--accent {
   background: #F7931E;
 }
 
-.web-sitemap-node--accent small {
+.web-sitemap > .web-sitemap-node--accent small {
   color: #061230;
 }
 
@@ -467,7 +467,7 @@
   margin-top: -2.3em;
 }
 
-.web-sitemap-root::after {
+.web-sitemap > .web-sitemap-root::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -656,6 +656,12 @@
   display: block;
 }
 
+@media (min-width: 901px) {
+  .service-story--web .service-story-frame img {
+    object-position: 70% 50%;
+  }
+}
+
 /* Grille des cinq tuiles incluses */
 .web-tiles {
   display: grid;
@@ -675,27 +681,27 @@
   min-height: 430px;
 }
 
-.web-tile--a {
+.web-tiles > .web-tile--a {
   grid-column: span 7;
 }
 
-.web-tile--b {
+.web-tiles > .web-tile--b {
   grid-column: span 5;
   grid-row: span 2;
   background: #061230;
   color: #fff;
 }
 
-.web-tile--c {
+.web-tiles > .web-tile--c {
   grid-column: span 7;
 }
 
-.web-tile--d {
+.web-tiles > .web-tile--d {
   grid-column: span 5;
   min-height: 400px;
 }
 
-.web-tile--e {
+.web-tiles > .web-tile--e {
   grid-column: span 7;
   min-height: 400px;
 }
@@ -1512,6 +1518,10 @@
     top: 2em;
   }
 
+  .service-story--web .service-story-mobile .web-scene--design img {
+    object-position: 46% 25%;
+  }
+
   .service-story-mobile .web-cursor {
     left: 14.5em;
     top: 24.5em;
@@ -1543,8 +1553,8 @@
   }
 
   .web-tiles > li,
-  .web-tile--d,
-  .web-tile--e {
+  .web-tiles > .web-tile--d,
+  .web-tiles > .web-tile--e {
     grid-column: auto !important;
     min-height: 0;
     border-radius: 32px 32px 32px 0;

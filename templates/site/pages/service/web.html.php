@@ -79,4 +79,5 @@ $v->stop();
     'pageStyles' => is_array($pageStyles ?? null) ? $pageStyles : ['styles/pages/service.css', 'styles/pages/service-web.css'],
     'structuredData' => is_array($structuredData ?? null) ? $structuredData : [],
     'faqItems' => $faqItems,
+    'leadTitleWithDot' => (bool) ($leadTitleWithDot ?? true),
 ]) ?>

@@ -51,7 +51,7 @@ return [
                 'nav_4' => ['type' => 'text', 'label' => 'Menu 4', 'max' => 30, 'default' => 'Journal'],
                 'nav_cta' => ['type' => 'text', 'label' => 'Bouton du menu', 'max' => 30, 'default' => 'Prendre rendez-vous'],
                 'hero_image' => ['type' => 'image', 'label' => 'Photo d’ouverture du site fictif', 'default' => ['file' => 'services/web/sv27.webp', 'alt' => '']],
-                'hero_titre' => ['type' => 'text', 'label' => 'Titre d’ouverture du site fictif', 'max' => 60, 'default' => 'Des intérieurs à vivre'],
+                'hero_titre' => ['type' => 'text', 'label' => 'Titre d’ouverture du site fictif', 'max' => 60, 'default' => "Des intérieurs à\u{00A0}vivre"],
                 'hero_texte' => ['type' => 'text', 'label' => 'Sous-titre du site fictif', 'max' => 120, 'default' => 'Architecture d’intérieur et mobilier sur mesure, à Paris.'],
                 'hero_cta' => ['type' => 'text', 'label' => 'Bouton d’ouverture du site fictif', 'max' => 30, 'default' => 'Voir les projets'],
                 'point_1' => ['type' => 'text', 'label' => 'Point fort 1', 'max' => 50, 'default' => 'Première visite chez vous'],
@@ -106,7 +106,7 @@ return [
                 'etape_2_livrable' => ['type' => 'text', 'label' => 'Étape 2 : livrable', 'max' => 100, 'default' => 'Vous recevez : les textes de chaque page'],
                 'visuel_2_etiquette' => ['type' => 'text', 'label' => 'Visuel 2 : étiquette', 'max' => 60, 'default' => 'Page d’accueil, titre principal'],
                 'visuel_2_barre' => ['type' => 'text', 'label' => 'Visuel 2 : texte barré', 'max' => 80, 'default' => 'Bienvenue sur notre site internet'],
-                'visuel_2_titre' => ['type' => 'text', 'label' => 'Visuel 2 : nouveau titre', 'max' => 60, 'default' => 'Des intérieurs à vivre'],
+                'visuel_2_titre' => ['type' => 'text', 'label' => 'Visuel 2 : nouveau titre', 'max' => 60, 'default' => "Des intérieurs à\u{00A0}vivre"],
                 'visuel_2_texte' => ['type' => 'textarea', 'label' => 'Visuel 2 : paragraphe', 'max' => 220, 'default' => 'Architecture d’intérieur et mobilier sur mesure, à Paris. Vous parlez à la même personne, du premier plan à la remise des clés.'],
                 'visuel_2_cta' => ['type' => 'text', 'label' => 'Visuel 2 : bouton', 'max' => 40, 'default' => 'Voir les projets'],
                 'visuel_2_comm_1_auteur' => ['type' => 'text', 'label' => 'Visuel 2 : commentaire 1 auteur', 'max' => 30, 'default' => 'Prime Vision'],
@@ -291,7 +291,7 @@ return [
         'contact' => [
             'label' => 'Bloc de demande',
             'fields' => [
-                'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 60, 'default' => 'Parlons de votre site'],
+                'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 60, 'default' => "Parlons de\u{00A0}votre site"],
                 'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 200, 'default' => 'Dites-nous ce que vous faites et ce que le site doit changer. Vous recevez un devis écrit, sans engagement.'],
             ],
         ],

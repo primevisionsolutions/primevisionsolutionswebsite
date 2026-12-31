@@ -18,7 +18,7 @@ final class ServicePages implements ServicePageInterface
     private const string NBSP = "\u{00A0}";
 
     /**
-     * @var array<string, array{code: string, slug: string, contentPage: string, template: string, stylesheet: string}>
+     * @var array<string, array{code: string, slug: string, contentPage: string, template: string, stylesheet: string, leadTitleWithDot: bool, links: array{single: array<string, array{0: string, 1: string, 2: string, 3: string}>, groups: array<string, array{0: string, 1: string, 2: array<int, array{0: string, 1: string}>}>}}>
      */
     private const array PAGES = [
         'web' => [
@@ -27,6 +27,32 @@ final class ServicePages implements ServicePageInterface
             'contentPage' => 'service-web',
             'template' => 'site/pages/service/web',
             'stylesheet' => 'styles/pages/service-web.css',
+            'leadTitleWithDot' => true,
+            'links' => [
+                'single' => [
+                    'cta_devis' => ['ouverture', 'cta_devis', '/contact?service=web', 'Demander un devis'],
+                    'cta_tarifs' => ['ouverture', 'cta_tarifs', '#tarifs', 'Voir les tarifs'],
+                    'cta_audit' => ['refonte', 'cta_audit', '/audit-gratuit', 'Auditer mon site gratuitement'],
+                    'simulateur' => ['tarifs', 'lien_simulateur', '/simulateur?service=web', 'Simuler mon budget'],
+                    'tous_tarifs' => ['tarifs', 'lien_tous_tarifs', '/tarifs#web', 'Voir tous les tarifs'],
+                    'carte_style' => ['suite', 'carte_style_lien', '/configurateur-style', 'Trouvez votre style'],
+                    'carte_prototype' => ['suite', 'carte_prototype_lien', '/realisations/conception-d-une-plateforme-web-premium-pour-un-cabinet-d-architecture', 'Visitez un prototype'],
+                ],
+                'groups' => [
+                    'articles' => ['suite', 'article_', [
+                        1 => ['/blog/prix-site-internet-tpe-pme', 'Combien coûte un site internet pour une petite entreprise ?'],
+                        2 => ['/blog/agence-web-paris-choisir-son-agence', 'Comment choisir son agence web à Paris'],
+                        3 => ['/blog/audit-seo-performance-site-web-guide', 'Pourquoi un site amène trop peu de contacts'],
+                    ]],
+                    'services' => ['suite', 'service_', [
+                        1 => ['/maintenance-site-web', 'Maintenance'],
+                        2 => ['/design-ui-ux', 'Design UI et UX'],
+                        3 => ['/creation-boutique-en-ligne', 'Boutique en ligne'],
+                        4 => ['/chatbot-ia-et-automatisation', 'Chatbot IA'],
+                        5 => ['/services', 'Tous les services'],
+                    ]],
+                ],
+            ],
         ],
     ];
 

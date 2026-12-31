@@ -49,7 +49,8 @@ final class ServiceController
             'pageStyles' => ['styles/pages/service.css', $page['stylesheet']],
             'plans' => $plans,
             'faqItems' => $faqItems,
-            'links' => $this->loadLinks($contentPage, $page['code']),
+            'leadTitleWithDot' => $page['leadTitleWithDot'],
+            'links' => $this->loadLinks($contentPage, $page['links']),
             'structuredData' => $this->buildStructuredData($currentPath, $contentPage, $plans, $faqItems),
         ]);
 
@@ -57,36 +58,30 @@ final class ServiceController
     }
 
     /**
+     * @param array{single: array<string, array{0: string, 1: string, 2: string, 3: string}>, groups: array<string, array{0: string, 1: string, 2: array<int, array{0: string, 1: string}>}>} $linkDefinitions
      * @return array<string, mixed>
      */
-    private function loadLinks(string $contentPage, string $serviceCode): array
+    private function loadLinks(string $contentPage, array $linkDefinitions): array
     {
-        $ouverture = $this->content->section($contentPage, 'ouverture');
-        $refonte = $this->content->section($contentPage, 'refonte');
-        $tarifs = $this->content->section($contentPage, 'tarifs');
-        $suite = $this->content->section($contentPage, 'suite');
+        $sections = [];
+        $loadSection = function (string $name) use ($contentPage, &$sections): array {
+            if (!isset($sections[$name])) {
+                $sections[$name] = $this->content->section($contentPage, $name);
+            }
 
-        return [
-            'cta_devis' => $this->extractLink($ouverture['cta_devis'] ?? null, '/contact?service=' . $serviceCode, 'Demander un devis'),
-            'cta_tarifs' => $this->extractLink($ouverture['cta_tarifs'] ?? null, '#tarifs', 'Voir les tarifs'),
-            'cta_audit' => $this->extractLink($refonte['cta_audit'] ?? null, '/audit-gratuit', 'Auditer mon site gratuitement'),
-            'simulateur' => $this->extractLink($tarifs['lien_simulateur'] ?? null, '/simulateur?service=' . $serviceCode, 'Simuler mon budget'),
-            'tous_tarifs' => $this->extractLink($tarifs['lien_tous_tarifs'] ?? null, '/tarifs#' . $serviceCode, 'Voir tous les tarifs'),
-            'carte_style' => $this->extractLink($suite['carte_style_lien'] ?? null, '/configurateur-style', 'Trouvez votre style'),
-            'carte_prototype' => $this->extractLink($suite['carte_prototype_lien'] ?? null, '/realisations/conception-d-une-plateforme-web-premium-pour-un-cabinet-d-architecture', 'Visitez un prototype'),
-            'articles' => $this->loadLinkGroup($suite, 'article_', [
-                1 => ['/blog/prix-site-internet-tpe-pme', 'Combien coûte un site internet pour une petite entreprise ?'],
-                2 => ['/blog/agence-web-paris-choisir-son-agence', 'Comment choisir son agence web à Paris'],
-                3 => ['/blog/audit-seo-performance-site-web-guide', 'Pourquoi un site amène trop peu de contacts'],
-            ]),
-            'services' => $this->loadLinkGroup($suite, 'service_', [
-                1 => ['/maintenance-site-web', 'Maintenance'],
-                2 => ['/design-ui-ux', 'Design UI et UX'],
-                3 => ['/creation-boutique-en-ligne', 'Boutique en ligne'],
-                4 => ['/chatbot-ia-et-automatisation', 'Chatbot IA'],
-                5 => ['/services', 'Tous les services'],
-            ]),
-        ];
+            return $sections[$name];
+        };
+
+        $links = [];
+        foreach ($linkDefinitions['single'] as $key => [$section, $field, $fallbackUrl, $fallbackLabel]) {
+            $data = $loadSection($section);
+            $links[$key] = $this->extractLink($data[$field] ?? null, $fallbackUrl, $fallbackLabel);
+        }
+        foreach ($linkDefinitions['groups'] as $key => [$section, $prefix, $defaults]) {
+            $links[$key] = $this->loadLinkGroup($loadSection($section), $prefix, $defaults);
+        }
+
+        return $links;
     }
 
     /**

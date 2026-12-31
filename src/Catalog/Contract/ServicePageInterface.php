@@ -10,12 +10,12 @@ namespace App\Catalog\Contract;
 interface ServicePageInterface
 {
     /**
-     * @return array{code: string, slug: string, contentPage: string, template: string, stylesheet: string}|null
+     * @return array{code: string, slug: string, contentPage: string, template: string, stylesheet: string, leadTitleWithDot: bool, links: array{single: array<string, array{0: string, 1: string, 2: string, 3: string}>, groups: array<string, array{0: string, 1: string, 2: array<int, array{0: string, 1: string}>}>}}|null
      */
     public function findBySlug(string $slug): ?array;
 
     /**
-     * @return array{code: string, slug: string, contentPage: string, template: string, stylesheet: string}|null
+     * @return array{code: string, slug: string, contentPage: string, template: string, stylesheet: string, leadTitleWithDot: bool, links: array{single: array<string, array{0: string, 1: string, 2: string, 3: string}>, groups: array<string, array{0: string, 1: string, 2: array<int, array{0: string, 1: string}>}>}}|null
      */
     public function findByCode(string $code): ?array;
 

@@ -49,5 +49,5 @@ $v->layout('site/layout', [
     'idPrefix' => 'service-' . $serviceCode . '-lead',
     'titleText' => $leadTitle,
     'subtitleText' => $leadSubtitle,
-    'titleWithDot' => true,
+    'titleWithDot' => (bool) ($leadTitleWithDot ?? false),
 ]) ?>
