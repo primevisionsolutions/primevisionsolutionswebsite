@@ -16,12 +16,12 @@ $idPrefix = is_string($idPrefix ?? null) ? $idPrefix : 'faq';
     ?>
   <li class="site-rule site-faq-item" data-accordion-item>
     <button type="button" data-accordion-trigger aria-expanded="<?= $v->attr($isOpen ? 'true' : 'false') ?>" aria-controls="<?= $v->attr($panelId) ?>">
-      <span><?= $v->e($question) ?></span>
+      <span><?= $v->typo($question) ?></span>
       <span class="site-faq-plus" aria-hidden="true"></span>
     </button>
     <div id="<?= $v->attr($panelId) ?>" class="site-faq-answer<?= $v->e($isOpen ? ' is-open' : '') ?>" data-accordion-panel>
       <div>
-        <p><?= $v->e($answer) ?></p>
+        <p><?= $v->typo($answer) ?></p>
       </div>
     </div>
   </li>

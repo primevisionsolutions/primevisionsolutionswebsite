@@ -23,11 +23,6 @@
  * .st16 -> .shop-next-preview, .si18 -> .shop-next-simu, .ch18 -> .shop-next-chat
  */
 
-/* Ordre propre à la maquette 05 : légende à gauche, bouton pause à droite */
-.service-hero-foot .service-caption {
-  order: -1;
-}
-
 /* Ouverture : téléphone défilant Grès d'Ourcq et photo d'équipe */
 .shop-hero-visual {
   display: grid;
@@ -275,7 +270,6 @@
 
 .service-story--shop .site-step h3 {
   margin-top: 10px;
-  letter-spacing: -.03em;
 }
 
 .shop-scene {
@@ -1411,20 +1405,13 @@
   }
 }
 
-/* Animations propres à la page boutique en ligne (bou18, coc18, gli18 uniquement) */
+/* Animations propres à la page boutique en ligne (bou18, gli18 uniquement) */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes bou18 {
     0%, 12% { transform: none; }
     40%, 56% { transform: translateY(-26em); }
     78%, 88% { transform: translateY(calc(560px - 100%)); }
     100% { transform: none; }
-  }
-
-  @keyframes coc18 {
-    0%, 8% { scale: 0; }
-    14% { scale: 1.15; }
-    18%, 94% { scale: 1; }
-    100% { scale: 0; }
   }
 
   @keyframes gli18 {

@@ -29,7 +29,7 @@ $blades = [
           'variant' => 'amber',
           'arrow' => true,
       ]) ?>
-      <a class="home-btn-outline" href="<?= $v->attr((string) ($realisations['url'] ?? '/realisations')) ?>"><?= $v->e((string) ($realisations['label'] ?? '')) ?></a>
+      <a class="home-btn-outline" href="<?= $v->attr((string) ($realisations['url'] ?? '/realisations')) ?>"><?= $v->typo((string) ($realisations['label'] ?? '')) ?></a>
     </div>
   </div>
   <div class="site-blades" role="group" aria-label="<?= $v->txt('accueil.ouverture.lames_aria') ?>" data-module="home-blades">

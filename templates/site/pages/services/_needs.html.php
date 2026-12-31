@@ -40,12 +40,12 @@ $titleText = html_entity_decode($v->txt('services.besoins.titre'), ENT_QUOTES, '
                 'variant' => 'amber',
                 'arrow' => true,
             ]) ?>
-            <a class="services-btn-outline services-btn-outline--light" href="<?= $v->attr((string) ($devis['url'] ?? '/contact')) ?>"><?= $v->e((string) ($devis['label'] ?? '')) ?></a>
+            <a class="services-btn-outline services-btn-outline--light" href="<?= $v->attr((string) ($devis['url'] ?? '/contact')) ?>"><?= $v->typo((string) ($devis['label'] ?? '')) ?></a>
           </div>
           <p class="services-need-related">
             <span><?= $v->txt('services.besoins.associe_prefixe') ?></span>
             <?php foreach ($related as $rel): ?>
-            <a href="<?= $v->attr((string) ($rel['url'] ?? '/services')) ?>"><?= $v->e((string) ($rel['label'] ?? '')) ?></a>
+            <a href="<?= $v->attr((string) ($rel['url'] ?? '/services')) ?>"><?= $v->typo((string) ($rel['label'] ?? '')) ?></a>
             <?php endforeach; ?>
           </p>
         </div>

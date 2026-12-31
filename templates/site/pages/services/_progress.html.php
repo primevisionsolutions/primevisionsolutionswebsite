@@ -38,7 +38,7 @@ $titleText = html_entity_decode($v->txt('services.progression.titre'), ENT_QUOTE
             'variant' => 'amber',
             'arrow' => true,
         ]) ?>
-        <a class="services-btn-outline" href="<?= $v->attr((string) ($realisations['url'] ?? '/realisations')) ?>"><?= $v->e((string) ($realisations['label'] ?? '')) ?></a>
+        <a class="services-btn-outline" href="<?= $v->attr((string) ($realisations['url'] ?? '/realisations')) ?>"><?= $v->typo((string) ($realisations['label'] ?? '')) ?></a>
       </div>
     </div>
   </div>

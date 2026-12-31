@@ -50,14 +50,14 @@ $hasReadingList = ($showArticles && $articles !== []) || ($showProjects && ($pro
         <?php if ($showArticles): ?>
         <?php foreach ($articles as $article): ?>
         <a href="<?= $v->attr((string) ($article['url'] ?? '/blog')) ?>">
-          <span><?= $v->e((string) ($article['label'] ?? '')) ?></span>
+          <span><?= $v->typo((string) ($article['label'] ?? '')) ?></span>
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
         </a>
         <?php endforeach; ?>
         <?php endif; ?>
         <?php if ($showProjects && ($prototypeLink['url'] ?? '') !== ''): ?>
         <a href="<?= $v->attr((string) $prototypeLink['url']) ?>">
-          <span><?= $v->e((string) ($prototypeLink['label'] ?? '')) ?></span>
+          <span><?= $v->typo((string) ($prototypeLink['label'] ?? '')) ?></span>
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
         </a>
         <?php endif; ?>
@@ -68,7 +68,7 @@ $hasReadingList = ($showArticles && $articles !== []) || ($showProjects && ($pro
     <div class="service-pills">
       <span class="service-pills-label"><?= $v->txt($contentPage . '.suite.services_label') ?></span>
       <?php foreach ($relatedServices as $serviceLink): ?>
-      <a href="<?= $v->attr((string) ($serviceLink['url'] ?? '/services')) ?>"><?= $v->e((string) ($serviceLink['label'] ?? '')) ?></a>
+      <a href="<?= $v->attr((string) ($serviceLink['url'] ?? '/services')) ?>"><?= $v->typo((string) ($serviceLink['label'] ?? '')) ?></a>
       <?php endforeach; ?>
     </div>
     <?php endif; ?>

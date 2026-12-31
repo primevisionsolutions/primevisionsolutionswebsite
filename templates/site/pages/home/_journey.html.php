@@ -41,7 +41,7 @@ $steps = [
           <p class="home-journey-kicker"><?= $v->txt('accueil.parcours.etape_' . $step['k'] . '_surtitre') ?></p>
           <h3 class="site-title home-journey-title"><?= $v->txt('accueil.parcours.etape_' . $step['k'] . '_titre') ?></h3>
           <p class="home-journey-text"><?= $v->txt('accueil.parcours.etape_' . $step['k'] . '_texte') ?></p>
-          <p class="home-journey-link"><a class="site-link" href="<?= $v->attr((string) ($step['link']['url'] ?? '/')) ?>"><span class="site-link-underline"><?= $v->e((string) ($step['link']['label'] ?? '')) ?></span></a></p>
+          <p class="home-journey-link"><a class="site-link" href="<?= $v->attr((string) ($step['link']['url'] ?? '/')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($step['link']['label'] ?? '')) ?></span></a></p>
           <div class="home-journey-mobile">
             <?= $v->site_image('accueil.parcours.etape_' . $step['k'] . '_image') ?>
             <div class="home-badge">
