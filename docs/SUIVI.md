@@ -16,7 +16,7 @@
 | 09 | Service : boutique en ligne | validé | `0208c7a` |  |
 | 10 | Service : application sur mesure | validé | `aab2fa4` |  |
 | 11 | Service : application mobile | validé | `a5d3bac` |  |
-| 12 | Service : design UI/UX | à relire | |  |
+| 12 | Service : design UI/UX | validé | `1dbc30b` |  |
 | 13 | Service : assistant IA et automatisation | à faire | |  |
 | 14 | Service : analyse de données | à faire | |  |
 | 15 | Service : maintenance | à faire | |  |
