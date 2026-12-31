@@ -44,7 +44,7 @@ $v->start('service_sections');
 <?= $v->partial('site/pages/service/_app_integrations', [
     'contentPage' => $contentPage,
 ]) ?>
-<?= $v->partial('site/pages/service/_app_included', [
+<?= $v->partial('site/pages/service/_included_grid', [
     'contentPage' => $contentPage,
 ]) ?>
 <?= $v->partial('site/pages/service/_app_approach', [
@@ -56,7 +56,7 @@ $v->start('service_sections');
     'plans' => $plans,
     'simulateurLink' => $links['simulateur'] ?? [],
     'tousTarifsLink' => $links['tous_tarifs'] ?? [],
-    'afterGridPartial' => 'site/pages/service/_app_followup_strip',
+    'afterGridPartial' => 'site/pages/service/_followup_strip',
     'afterGridData' => ['contentPage' => $contentPage],
 ]) ?>
 <?php

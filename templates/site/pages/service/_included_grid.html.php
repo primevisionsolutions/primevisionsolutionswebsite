@@ -1,11 +1,11 @@
 <?php
 /**
- * Section « Compris dans votre application » : six garanties livrées de base.
+ * Grille « Compris dans… » commune aux pages de service : six garanties livrées de base.
  */
-$contentPage = is_string($contentPage ?? null) ? $contentPage : 'service-app';
+$contentPage = is_string($contentPage ?? null) ? $contentPage : '';
 $sectionTitle = html_entity_decode($v->txt($contentPage . '.compris.titre'), ENT_QUOTES, 'UTF-8');
 ?>
-<section class="app-included">
+<section class="service-included-grid">
   <div class="site-wrap">
     <div class="service-head-grid">
       <?= $v->partial('site/components/animated_title', [
@@ -17,7 +17,7 @@ $sectionTitle = html_entity_decode($v->txt($contentPage . '.compris.titre'), ENT
     </div>
     <ul>
       <?php for ($i = 1; $i <= 6; $i++): ?>
-      <li class="app-delay--<?= $v->attr((string) (($i - 1) % 3)) ?>" data-v="m">
+      <li class="service-delay--<?= $v->attr((string) (($i - 1) % 3)) ?>" data-v="m">
         <b class="service-drop" aria-hidden="true"></b>
         <h3 class="site-title"><?= $v->txt($contentPage . '.compris.point_' . $i . '_titre') ?></h3>
         <p><?= $v->txt($contentPage . '.compris.point_' . $i . '_texte') ?></p>

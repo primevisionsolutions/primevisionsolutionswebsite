@@ -120,6 +120,40 @@ final class ServicePages implements ServicePageInterface
                 ],
             ],
         ],
+        'mobile' => [
+            'code' => 'mobile',
+            'slug' => 'developpement-application-mobile-ios-android',
+            'contentPage' => 'service-mobile',
+            'template' => 'site/pages/service/mobile',
+            'stylesheet' => 'styles/pages/service-mobile.css',
+            'leadTitleWithDot' => false,
+            'links' => [
+                'single' => [
+                    'cta_devis' => ['ouverture', 'cta_devis', '/contact?service=mobile', 'Demander un devis'],
+                    'cta_tarifs' => ['ouverture', 'cta_tarifs', '/simulateur-mobile', 'Essayer le simulateur'],
+                    'need_site' => ['besoin', 'site_lien', '/creation-site-web', 'Voir la création de site'],
+                    'need_simu' => ['besoin', 'app_lien', '/simulateur-mobile', 'Dessiner la vôtre dans le simulateur'],
+                    'simulateur' => ['tarifs', 'lien_simulateur', '/simulateur?service=mobile', 'Simuler mon budget'],
+                    'tous_tarifs' => ['tarifs', 'lien_tous_tarifs', '/tarifs#mobile', 'Voir tous les tarifs'],
+                    'card_simu' => ['suite', 'carte_simu_lien', '/simulateur-mobile', 'Le simulateur mobile'],
+                    'card_garage' => ['suite', 'carte_garage_lien', '/realisations/automatisation-des-demandes-clients-et-chatbot-ia-pour-un-centre-automobile', "Le rendez\u{2060}-\u{2060}vous au garage"],
+                    'suite_simulateur' => ['suite', 'lien_simulateur', '/simulateur?service=mobile', 'Estimer un projet complet'],
+                    'suite_realisations' => ['suite', 'lien_realisations', '/realisations', 'Toutes nos réalisations'],
+                ],
+                'groups' => [
+                    'articles' => ['suite', 'article_', [
+                        1 => ['/blog/application-mobile-pme-cout-etapes', 'Application mobile : quel budget pour une PME ?'],
+                    ]],
+                    'services' => ['suite', 'service_', [
+                        1 => ['/design-ui-ux', 'Design d’interface'],
+                        2 => ['/application-sur-mesure', 'Application sur mesure'],
+                        3 => ['/analyse-ingenierie-donnees-data-science', 'Données'],
+                        4 => ['/maintenance-site-web', 'Maintenance'],
+                        5 => ['/services', 'Tous les services'],
+                    ]],
+                ],
+            ],
+        ],
     ];
 
     public function __construct(
