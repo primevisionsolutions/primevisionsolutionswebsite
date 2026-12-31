@@ -1679,3 +1679,9 @@
     gap: 5px !important;
   }
 }
+
+@media (max-width: 900px) {
+  .mobile-preview--garage + h3 {
+    letter-spacing: -.032em;
+  }
+}

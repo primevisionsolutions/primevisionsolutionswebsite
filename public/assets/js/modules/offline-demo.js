@@ -21,7 +21,7 @@ export default function initOfflineDemo(container) {
     badgeOn: d.badgeOn ?? '',
     badgeWait: d.badgeWait ?? '',
     badgeOff: d.badgeOff ?? '',
-    taskTodo: [d.taskTodo0 ?? '', d.taskTodo1 ?? '', d.taskTodo2 ?? ''],
+    taskTodo: [d['taskTodo-0'] ?? '', d['taskTodo-1'] ?? '', d['taskTodo-2'] ?? ''],
     taskSaved: d.taskSaved ?? '',
     taskSent: d.taskSent ?? '',
     officeNone: d.officeNone ?? '',

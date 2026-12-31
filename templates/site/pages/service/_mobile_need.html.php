@@ -14,6 +14,7 @@ $sectionTitle = html_entity_decode($v->txt($contentPage . '.besoin.titre'), ENT_
           'tag' => 'h2',
           'class' => 'site-title site-h2 service-title-720',
           'text' => $sectionTitle,
+          'withDot' => false,
       ]) ?>
       <p class="service-muted"><?= $v->txt($contentPage . '.besoin.introduction') ?></p>
     </div>
