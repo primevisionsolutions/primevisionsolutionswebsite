@@ -6,8 +6,10 @@ namespace App\Catalog;
 
 use App\Catalog\Command\SeedCatalogCommand;
 use App\Catalog\Contract\PriceProviderInterface;
+use App\Catalog\Contract\ServicePageInterface;
 use App\Catalog\Controller\Admin\CatalogController;
 use App\Catalog\Service\PriceProvider;
+use App\Catalog\Service\ServicePages;
 use App\Catalog\View\PriceHelper;
 use App\Core\Console\CommandInterface;
 use App\Core\Container;
@@ -24,6 +26,7 @@ final class CatalogModule implements ModuleInterface
     public function register(Container $container): void
     {
         $container->bind(PriceProviderInterface::class, PriceProvider::class);
+        $container->bind(ServicePageInterface::class, ServicePages::class);
         $container->tag(ViewHelperInterface::class, PriceHelper::class);
         $container->tag(CommandInterface::class, SeedCatalogCommand::class);
     }
