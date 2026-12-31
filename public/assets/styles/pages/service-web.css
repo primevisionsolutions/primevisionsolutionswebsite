@@ -1228,30 +1228,6 @@
 
 /* Animations propres à la page création de site web */
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes mbat {
-    0%, 34%, 100% { scale: 1; }
-    39% { scale: .93; }
-    46% { scale: 1.04; }
-    52% { scale: 1; }
-  }
-
-  @keyframes mavant {
-    0%, 40% { opacity: 1; }
-    43%, 95% { opacity: 0; }
-    100% { opacity: 1; }
-  }
-
-  @keyframes mapres {
-    0%, 40% { opacity: 0; }
-    43%, 95% { opacity: 1; }
-    100% { opacity: 0; }
-  }
-
-  @keyframes msaut {
-    0%, 40%, 56%, 100% { scale: 1; }
-    46% { scale: 1.45; }
-  }
-
   @keyframes def16 {
     0%, 12% { transform: none; }
     34%, 42% { transform: translateY(-27em); }
@@ -1287,12 +1263,6 @@
     42%, 70% { transform: none; }
     48% { transform: scale(.8); }
     54% { transform: none; }
-  }
-
-  @keyframes mel16 {
-    0% { opacity: 0; transform: translateY(-18px); }
-    9%, 94% { opacity: 1; transform: none; }
-    100% { opacity: 0; transform: none; }
   }
 
   @keyframes inv16 {

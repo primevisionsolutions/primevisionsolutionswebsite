@@ -26,7 +26,6 @@
 .services-anchor-links a:hover { background:#F7931E; border-radius:99px 0 99px 99px; }
 @media(max-width:900px) { .services-anchor-links { margin-top:36px; gap:8px; } }
 @media(max-width:900px) { .services-anchor-links a { padding:0 18px; font-size:16px; } }
-@media(prefers-reduced-motion:no-preference) and (min-width:901px) { @keyframes file13 { to{transform:none} } }
 @media(prefers-reduced-motion:no-preference) { .services-anchor-links a { animation:relais12 9s ease-in-out infinite; animation-play-state:var(--jeu,running); } }
 @media(prefers-reduced-motion:no-preference) { .services-anchor-links a:nth-child(2) { animation-delay:1.1s; } }
 @media(prefers-reduced-motion:no-preference) { .services-anchor-links a:nth-child(3) { animation-delay:2.2s; } }
@@ -38,10 +37,6 @@
 .services-phone-cta { position:relative; margin:.65em .8em .8em; height:2.45em; border-radius:99px 99px 99px 0; background:#F7931E; font:500 .95em/2.45 Outfit,sans-serif; text-align:center; }
 .services-phone-cta span { position:absolute; inset:0; }
 .services-phone-cta span+span { opacity:0; }
-@media(prefers-reduced-motion:no-preference) { @keyframes mbat { 0%,34%,100%{scale:1}39%{scale:.93}46%{scale:1.04}52%{scale:1} } }
-@media(prefers-reduced-motion:no-preference) { @keyframes mavant { 0%,40%{opacity:1}43%,95%{opacity:0}100%{opacity:1} } }
-@media(prefers-reduced-motion:no-preference) { @keyframes mapres { 0%,40%{opacity:0}43%,95%{opacity:1}100%{opacity:0} } }
-@media(prefers-reduced-motion:no-preference) { @keyframes msaut { 0%,40%,56%,100%{scale:1}46%{scale:1.45} } }
 .services-drop { display:inline-block; flex:none; width:.72em; height:.72em; border-radius:50% 50% 50% 0; background:#F7931E; }
 .services-hero { padding:34px 0 0; }
 .services-hero-grid { display:grid; grid-template-columns:minmax(0,7.4fr) minmax(0,4.6fr); gap:56px; align-items:end; margin-top:18px; }
@@ -240,7 +235,6 @@
 @media(prefers-reduced-motion:no-preference) { @keyframes rou17 { 0%,10%{transform:none}12.5%,22.5%{transform:translateY(-32px)}25%,35%{transform:translateY(-64px)}37.5%,47.5%{transform:translateY(-96px)}50%,60%{transform:translateY(-128px)}62.5%,72.5%{transform:translateY(-160px)}75%,85%{transform:translateY(-192px)}87.5%,97.5%{transform:translateY(-224px)}100%{transform:translateY(-256px)} } }
 @media(prefers-reduced-motion:no-preference) { .services-stage>img { animation:zoom11 16s ease-in-out infinite alternate; animation-play-state:var(--jeu,running); } }
 @media(prefers-reduced-motion:no-preference) { .services-toast--web { animation:pop17 8s infinite; animation-play-state:var(--jeu,running); } }
-@media(prefers-reduced-motion:no-preference) { @keyframes pop17 { 0%,18%{scale:0;opacity:0}24%{scale:1.06;opacity:1}28%,94%{scale:1;opacity:1}100%{scale:0;opacity:0} } }
 @media(prefers-reduced-motion:no-preference) { .services-cart-cta span, .services-phone-sync span { animation:mapres 5.5s infinite; animation-play-state:var(--jeu,running); } }
 @media(prefers-reduced-motion:no-preference) { .services-cart-cta span:first-child, .services-phone-sync span:first-child { animation-name:mavant; } }
 @media(prefers-reduced-motion:no-preference) { .services-design-screen .services-design-cta { animation:mbat 5s ease-in-out infinite; animation-play-state:var(--jeu,running); } }

@@ -1003,7 +1003,6 @@ body .home-btn-outline:hover{background:#061230;
     animation-play-state:var(--jb,var(--jeu,running));}}
 @media(prefers-reduced-motion:no-preference) and (min-width:901px){.home-services-list:hover,
   .home-services-list:focus-within{--jb:paused;}}
-@media(prefers-reduced-motion:no-preference) and (min-width:901px){@keyframes file13{to{transform:none}}}
 @media(prefers-reduced-motion:no-preference) and (min-width:901px){.site-sandbox:not(.is-picked) .home-sketch-phrase{animation:file14 4.2s linear infinite;
     animation-play-state:var(--jb,var(--jeu,running));}}
 @media(prefers-reduced-motion:no-preference) and (min-width:901px){@keyframes file14{to{outline-color:transparent}}}
@@ -1243,17 +1242,13 @@ body .home-btn-outline:hover{background:#061230;
     animation-play-state:var(--jeu,running);}}
 @media(prefers-reduced-motion:no-preference){.is-active~.home-mock .home-mock-btn{animation:mbat 5s ease-in-out infinite;
     animation-play-state:var(--jeu,running);}}
-@media(prefers-reduced-motion:no-preference){@keyframes mbat{0%,34%,100%{scale:1}39%{scale:.93}46%{scale:1.04}52%{scale:1}}}
 @media(prefers-reduced-motion:no-preference){.is-active~.home-mock .home-mock-btn span,
   .is-active~.home-mock .home-mock-cart u{animation:mapres 5s infinite;
     animation-play-state:var(--jeu,running);}}
 @media(prefers-reduced-motion:no-preference){.is-active~.home-mock .home-mock-btn span:first-child,
   .is-active~.home-mock .home-mock-cart u:first-child{animation-name:mavant;}}
-@media(prefers-reduced-motion:no-preference){@keyframes mavant{0%,40%{opacity:1}43%,95%{opacity:0}100%{opacity:1}}}
-@media(prefers-reduced-motion:no-preference){@keyframes mapres{0%,40%{opacity:0}43%,95%{opacity:1}100%{opacity:0}}}
 @media(prefers-reduced-motion:no-preference){.is-active~.home-mock .home-mock-cart i{animation:msaut 5s infinite;
     animation-play-state:var(--jeu,running);}}
-@media(prefers-reduced-motion:no-preference){@keyframes msaut{0%,40%,56%,100%{scale:1}46%{scale:1.45}}}
 .home-mock--app{left:auto;
   right:92px;
   top:3.5%;
