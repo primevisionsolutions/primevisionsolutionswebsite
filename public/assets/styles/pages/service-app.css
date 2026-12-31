@@ -12,9 +12,9 @@
  * .m19 -> .app-calc, .mg19 -> .app-calc-grid, .cu19 -> .app-slider, .re19 -> .app-calc-result, .f-22 -> .app-wm-calc,
  * .r1..r5 -> .app-calc-kicker/-big/-bars/-months/-note,
  * .x19 -> .app-integrations, .cx19 -> .app-diagram, .q19 -> .app-pulse, .d -> .is-right, .co19 -> .app-hub,
- * .nb19 -> .app-diagram-note, .c18.c19 -> .app-included,
+ * .nb19 -> .app-diagram-note,
  * .p19 -> .app-approach, .pg19 -> .app-approach-grid, .pi19 -> .app-approach-img,
- * .sv19 -> .app-followup, .st16.pr19 -> .app-preview--room, .st16.ag19 -> .app-preview--agenda
+ * .st16.pr19 -> .app-preview--room, .st16.ag19 -> .app-preview--agenda
  */
 
 /* Ouverture : comparateur animé tableur / application et photo d'équipe */
@@ -979,37 +979,6 @@
   text-align: center;
 }
 
-/* Section 5 : compris dans votre application */
-.app-included {
-  padding: 136px 0 0;
-}
-
-.app-included ul {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 56px 48px;
-  margin-top: 64px;
-}
-
-.app-included li .service-drop {
-  display: block;
-  width: 22px;
-  height: 22px;
-}
-
-.app-included h3 {
-  font-size: 27px;
-  line-height: 32px;
-  font-weight: 400;
-  letter-spacing: -.03em;
-  margin: 20px 0 8px;
-}
-
-.app-included li p {
-  color: #465069;
-  max-width: 360px;
-}
-
 /* Section 6 : méthode en quatre étapes */
 .app-approach {
   padding: 136px 0;
@@ -1085,76 +1054,6 @@
   margin-top: 6px;
   color: #465069;
   max-width: 500px;
-}
-
-/* Section 7 : bandeau « Et après la livraison » sous les formules */
-.app-followup {
-  display: grid;
-  grid-template-columns: minmax(0, 3.4fr) minmax(0, 8.6fr);
-  gap: 40px;
-  align-items: center;
-  margin-top: 56px;
-  padding-top: 44px;
-  border-top: 1px solid #D3DBEA;
-}
-
-.app-followup h3 {
-  font-size: 30px;
-  line-height: 35px;
-  font-weight: 400;
-  letter-spacing: -.03em;
-}
-
-.app-followup > div p {
-  color: #465069;
-  margin-top: 8px;
-}
-
-.app-followup ul {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.app-followup a {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  background: #E8EDF7;
-  border-radius: 26px 26px 26px 0;
-  padding: 20px 22px;
-  transition: background-color .3s;
-}
-
-.app-followup a:hover {
-  background: #DAE2F1;
-}
-
-.app-followup b {
-  font: 500 20px/26px Outfit, sans-serif;
-}
-
-.app-followup a span {
-  color: #465069;
-  line-height: 23px;
-  margin-bottom: 14px;
-}
-
-.app-followup em {
-  margin-top: auto;
-  font: 400 34px/38px Outfit, sans-serif;
-  letter-spacing: -.04em;
-  white-space: nowrap;
-}
-
-.app-followup small {
-  font: 400 15px/20px 'Public Sans', sans-serif;
-  letter-spacing: 0;
-  color: #465069;
-  margin-left: 8px;
 }
 
 /* Section 9 : aperçus restaurant et cabinet médical */
@@ -1362,14 +1261,6 @@
     animation-play-state: var(--jeu, running);
   }
 
-  .app-included .service-drop {
-    animation: msaut 6s infinite;
-    animation-play-state: var(--jeu, running);
-  }
-
-  .app-included li:nth-child(3n+2) .service-drop { animation-delay: .4s; }
-  .app-included li:nth-child(3n) .service-drop { animation-delay: .8s; }
-
   .app-approach li .service-drop {
     animation: msaut 6s infinite;
     animation-play-state: var(--jeu, running);
@@ -1469,10 +1360,6 @@
     font-size: 12.6px;
   }
 
-  .app-included ul {
-    gap: 44px 32px;
-  }
-
   .app-calc-grid,
   .app-approach-grid {
     gap: 44px;
@@ -1505,11 +1392,6 @@
 
   .app-hub .site-watermark {
     height: 56px;
-  }
-
-  .app-followup {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
   }
 }
 
@@ -1636,7 +1518,6 @@
 
   .app-calc,
   .app-integrations,
-  .app-included,
   .app-approach {
     padding-top: 84px;
   }
@@ -1726,32 +1607,6 @@
     margin-top: 22px;
   }
 
-  .app-included ul {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    margin-top: 34px;
-  }
-
-  .app-included li {
-    position: relative;
-    padding: 20px 0 20px 40px;
-    border-top: 1px solid #D3DBEA;
-  }
-
-  .app-included li .service-drop {
-    position: absolute;
-    left: 0;
-    top: 27px;
-    width: 18px;
-    height: 18px;
-  }
-
-  .app-included h3 {
-    margin: 0 0 6px;
-    font-size: 24px;
-    line-height: 30px;
-  }
-
   .app-approach-img {
     aspect-ratio: 1;
     border-radius: 32px 32px 32px 0;
@@ -1764,18 +1619,6 @@
   .app-approach h3 {
     font-size: 24px;
     line-height: 29px;
-  }
-
-  .app-followup {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-    margin-top: 40px;
-    padding-top: 32px;
-  }
-
-  .app-followup ul {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
   }
 }
 

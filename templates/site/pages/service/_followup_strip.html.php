@@ -1,15 +1,15 @@
 <?php
 /**
- * Bandeau « Et après la livraison » : prix lus du catalogue maint, accroches propres à la page application.
+ * Bandeau « Et après la livraison » commun aux pages de service : prix du catalogue maint, accroches propres à la page.
  */
-$contentPage = is_string($contentPage ?? null) ? $contentPage : 'service-app';
+$contentPage = is_string($contentPage ?? null) ? $contentPage : '';
 $items = [
     ['code' => 'essentiel', 'key' => 'essentiel'],
     ['code' => 'equilibre', 'key' => 'equilibre'],
     ['code' => 'premium', 'key' => 'premium'],
 ];
 ?>
-<div class="app-followup">
+<div class="service-followup-strip">
   <div>
     <h3 class="site-title"><?= $v->txt($contentPage . '.tarifs.suivi_titre') ?></h3>
     <p><?= $v->txt($contentPage . '.tarifs.suivi_texte') ?></p>
@@ -23,7 +23,7 @@ $items = [
     ?>
     <li>
       <a href="<?= $v->attr($url) ?>">
-        <b><?= $v->e($name) ?></b>
+        <b><?= $v->typo($name) ?></b>
         <span><?= $v->txt($contentPage . '.tarifs.suivi_' . $item['key'] . '_accroche') ?></span>
         <em><?= $v->e($price) ?><small><?= $v->txt($contentPage . '.tarifs.suivi_unite') ?></small></em>
       </a>

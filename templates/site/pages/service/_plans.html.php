@@ -34,16 +34,16 @@ $ctaLabel = html_entity_decode($v->txt($contentPage . '.tarifs.cta_devis'), ENT_
       ]);
       ?>
       <li class="<?= $v->attr($cardClass) ?>" data-v="m">
-        <h3 class="site-title"><?= $v->e((string) ($plan['name'] ?? '')) ?></h3>
-        <p class="service-plan-tagline"><?= $v->e((string) ($plan['tagline'] ?? '')) ?></p>
+        <h3 class="site-title"><?= $v->typo((string) ($plan['name'] ?? '')) ?></h3>
+        <p class="service-plan-tagline"><?= $v->typo((string) ($plan['tagline'] ?? '')) ?></p>
         <p class="service-plan-price">
           <small><?= $v->txt($contentPage . '.tarifs.prefixe_prix') ?></small>
           <b><?= $v->e((string) ($plan['formattedPrice'] ?? '')) ?></b>
-          <small><?= $v->txt($contentPage . '.tarifs.suffixe_prix') ?><?php if (!empty($plan['delay'])): ?> <?= $v->e((string) $plan['delay']) ?><?php endif; ?></small>
+          <small><?= $v->txt($contentPage . '.tarifs.suffixe_prix') ?><?php if (!empty($plan['delay'])): ?> <?= $v->typo((string) $plan['delay']) ?><?php endif; ?></small>
         </p>
         <ul>
           <?php foreach ($features as $feature): ?>
-          <li><b class="service-drop" aria-hidden="true"></b><?= $v->e((string) $feature) ?></li>
+          <li><b class="service-drop" aria-hidden="true"></b><?= $v->typo((string) $feature) ?></li>
           <?php endforeach; ?>
         </ul>
         <?php if ($highlighted): ?>
