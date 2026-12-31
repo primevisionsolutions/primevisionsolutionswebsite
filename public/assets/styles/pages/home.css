@@ -970,8 +970,7 @@ body .home-btn-outline:hover{background:#061230;
 @media(prefers-reduced-motion:no-preference){.site-blades .is-active .home-blade-link{animation:tourne11 9s cubic-bezier(.65,0,.15,1) infinite;
     animation-play-state:var(--jeu,running);}}
 @media(prefers-reduced-motion:no-preference){.site-blades .is-active .home-blade-link:hover{animation:none;}}
-@media(prefers-reduced-motion:no-preference){.site-btn-arrow i svg,
-  .site-blades .home-blade-link svg{animation:pousse11 4.2s ease-in-out infinite;
+@media(prefers-reduced-motion:no-preference){.site-blades .home-blade-link svg{animation:pousse11 4.2s ease-in-out infinite;
     animation-play-state:var(--jeu,running);}}
 @media(prefers-reduced-motion:no-preference){.home-hero .site-btn-arrow.site-btn-arrow--amber{animation:onde11 3.4s ease-out infinite;
     animation-play-state:var(--jeu,running);}}
