@@ -7,6 +7,8 @@ $serviceCode = is_string($serviceCode ?? null) ? $serviceCode : '';
 $plans = is_array($plans ?? null) ? $plans : [];
 $simulateurLink = is_array($simulateurLink ?? null) ? $simulateurLink : ['label' => '', 'url' => '/simulateur'];
 $tousTarifsLink = is_array($tousTarifsLink ?? null) ? $tousTarifsLink : ['label' => '', 'url' => '/tarifs'];
+$afterGridPartial = is_string($afterGridPartial ?? null) ? $afterGridPartial : '';
+$afterGridData = is_array($afterGridData ?? null) ? $afterGridData : [];
 $plansTitle = html_entity_decode($v->txt($contentPage . '.tarifs.titre'), ENT_QUOTES, 'UTF-8');
 $ctaLabel = html_entity_decode($v->txt($contentPage . '.tarifs.cta_devis'), ENT_QUOTES, 'UTF-8');
 ?>
@@ -63,6 +65,9 @@ $ctaLabel = html_entity_decode($v->txt($contentPage . '.tarifs.cta_devis'), ENT_
       </li>
       <?php endforeach; ?>
     </ul>
+    <?php if ($afterGridPartial !== ''): ?>
+    <?= $v->partial($afterGridPartial, $afterGridData) ?>
+    <?php endif; ?>
     <p class="service-plans-note">
       <?= $v->txt($contentPage . '.tarifs.aide_texte') ?>
       <a class="site-link" href="<?= $v->attr((string) ($simulateurLink['url'] ?? '/simulateur')) ?>"><span class="site-link-underline"><?= $v->e((string) ($simulateurLink['label'] ?? '')) ?></span></a>

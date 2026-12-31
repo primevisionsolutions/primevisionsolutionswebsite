@@ -88,6 +88,38 @@ final class ServicePages implements ServicePageInterface
                 ],
             ],
         ],
+        'app' => [
+            'code' => 'app',
+            'slug' => 'application-sur-mesure',
+            'contentPage' => 'service-app',
+            'template' => 'site/pages/service/app',
+            'stylesheet' => 'styles/pages/service-app.css',
+            'leadTitleWithDot' => false,
+            'links' => [
+                'single' => [
+                    'cta_devis' => ['ouverture', 'cta_devis', '/contact?service=app', 'Demander un devis'],
+                    'cta_tarifs' => ['ouverture', 'cta_tarifs', '#tarifs', 'Voir les prix'],
+                    'simulateur' => ['tarifs', 'lien_simulateur', '/simulateur?service=app', 'Simuler mon budget'],
+                    'tous_tarifs' => ['tarifs', 'lien_tous_tarifs', '/tarifs#app', 'Voir tous les tarifs'],
+                    'proto_1' => ['suite', 'proto_1_lien', '/realisations/developpement-d-une-application-web-de-gestion-pour-restaurants', 'La salle d’un restaurant'],
+                    'proto_2' => ['suite', 'proto_2_lien', '/realisations/refonte-ux-ui-d-une-plateforme-de-gestion-pour-cabinets-medicaux', 'L’agenda d’un cabinet'],
+                    'suite_simulateur' => ['suite', 'lien_simulateur', '/simulateur?service=app', 'Estimer le budget de votre application'],
+                    'suite_realisations' => ['suite', 'lien_realisations', '/realisations', 'Toutes nos réalisations'],
+                ],
+                'groups' => [
+                    'articles' => ['suite', 'article_', [
+                        1 => ['/blog/application-sur-mesure-entreprise', 'Quand remplacer vos tableurs par un outil métier ?'],
+                    ]],
+                    'services' => ['suite', 'service_', [
+                        1 => ['/design-ui-ux', 'Design d’interface'],
+                        2 => ['/chatbot-ia-et-automatisation', 'IA et automatisation'],
+                        3 => ['/developpement-application-mobile-ios-android', 'Application mobile'],
+                        4 => ['/maintenance-site-web', 'Maintenance'],
+                        5 => ['/services', 'Tous les services'],
+                    ]],
+                ],
+            ],
+        ],
     ];
 
     public function __construct(

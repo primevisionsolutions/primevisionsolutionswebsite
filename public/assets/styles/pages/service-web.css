@@ -374,8 +374,16 @@
 }
 
 /* Récit par étapes */
+.service-hero-foot .service-caption {
+  order: 0;
+}
+
 .service-story--web {
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.service-story--web .site-step h3 {
+  letter-spacing: -.035em;
 }
 
 .service-story--web h3 {

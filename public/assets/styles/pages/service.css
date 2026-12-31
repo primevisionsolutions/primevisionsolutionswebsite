@@ -132,6 +132,7 @@
 
 .service-hero-foot .service-caption {
   margin: 0;
+  order: -1;
 }
 
 /* Section récit sombre */
@@ -155,6 +156,7 @@
 .service-night .site-step h3 {
   font-size: 36px !important;
   line-height: 39px !important;
+  letter-spacing: -.03em;
 }
 
 .service-wm-story {
