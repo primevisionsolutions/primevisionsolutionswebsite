@@ -14,7 +14,7 @@
 | 07 | Page Services | validé | `3d3692f` |  |
 | 08 | Service : création de site web | validé | `74dc00f` |  |
 | 09 | Service : boutique en ligne | validé | `0208c7a` |  |
-| 10 | Service : application sur mesure | à relire | |  |
+| 10 | Service : application sur mesure | validé | `aab2fa4` |  |
 | 11 | Service : application mobile | à faire | |  |
 | 12 | Service : design UI/UX | à faire | |  |
 | 13 | Service : assistant IA et automatisation | à faire | |  |
