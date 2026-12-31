@@ -17,7 +17,7 @@
 | 10 | Service : application sur mesure | validé | `aab2fa4` |  |
 | 11 | Service : application mobile | validé | `a5d3bac` |  |
 | 12 | Service : design UI/UX | validé | `1dbc30b` |  |
-| 13 | Service : assistant IA et automatisation | à faire | |  |
+| 13 | Service : assistant IA et automatisation | à relire | |  |
 | 14 | Service : analyse de données | à faire | |  |
 | 15 | Service : maintenance | à faire | |  |
 | 16 | Page Tarifs | à faire | |  |

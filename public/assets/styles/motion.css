@@ -244,6 +244,20 @@
     100% { scale: 0; }
   }
 
+  @keyframes fx21 {
+    0%, 12%, 100% { scale: 1; }
+    5% { scale: 1.45; }
+  }
+
+  @keyframes fx21b {
+    0%, 14%, 100% { scale: 1; }
+    7% { scale: 1.12; }
+  }
+
+  @keyframes bt21 {
+    to { scale: 1.03; }
+  }
+
   .site-blades:hover,
   .site-blades:focus-within {
     --jb: paused;

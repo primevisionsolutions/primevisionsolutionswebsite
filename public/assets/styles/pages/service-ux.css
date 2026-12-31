@@ -1802,7 +1802,7 @@
   }
 }
 
-/* Animations propres à cette page (gt20 et zoom20 viennent de motion.css) */
+/* Animations propres à cette page (gt20, zoom20, fx21, fx21b et bt21 viennent de motion.css) */
 @media (prefers-reduced-motion: no-preference) {
   .ux-board--b .ux-cta span,
   .ux-selection,
@@ -1879,11 +1879,6 @@
     animation-play-state: var(--jeu, running);
   }
 
-  @keyframes fx21 {
-    0%, 12%, 100% { scale: 1; }
-    5% { scale: 1.45; }
-  }
-
   .ux-swatches i {
     animation: fx21b 6s infinite;
     animation-delay: calc(var(--i, 0) * .2s);
@@ -1893,19 +1888,10 @@
   .ux-swatches i:nth-child(2) { animation-delay: .3s; }
   .ux-swatches i:nth-child(3) { animation-delay: .6s; }
 
-  @keyframes fx21b {
-    0%, 14%, 100% { scale: 1; }
-    7% { scale: 1.12; }
-  }
-
   .ux-app:not(.is-wireframe):not(.is-proto) .ux-cta span,
   .ux-app.is-wireframe .ux-cta span {
     animation: bt21 2.4s ease-in-out infinite alternate;
     animation-play-state: var(--jeu, running);
-  }
-
-  @keyframes bt21 {
-    to { scale: 1.03; }
   }
 
   .is-proto .ux-seats .is-on {
