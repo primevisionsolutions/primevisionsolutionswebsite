@@ -15,6 +15,7 @@ $street = $v->setting('contact.street');
 $city = $v->setting('contact.city');
 $turnstileKey = $v->site_turnstile_key();
 $titleText = is_string($titleText ?? null) ? $titleText : '';
+$titleWithDot = (bool) ($titleWithDot ?? true);
 $subtitleText = is_string($subtitleText ?? null) ? $subtitleText : '';
 ?>
 <section id="demande" class="site-lead-section">
@@ -27,6 +28,7 @@ $subtitleText = is_string($subtitleText ?? null) ? $subtitleText : '';
               'tag' => 'h2',
               'class' => 'site-title site-h2',
               'text' => $titleText !== '' ? $titleText : html_entity_decode($v->txt('formulaires.demande_page.titre'), ENT_QUOTES, 'UTF-8'),
+              'withDot' => $titleWithDot,
           ]) ?>
           <p><?= $v->e($subtitleText !== '' ? $subtitleText : html_entity_decode($v->txt('formulaires.demande_page.sous_titre'), ENT_QUOTES, 'UTF-8')) ?></p>
         </div>

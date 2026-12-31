@@ -149,6 +149,11 @@
     86% { translate: -1px 1px; }
   }
 
+  .site-btn-arrow i svg {
+    animation: pousse11 4.2s ease-in-out infinite;
+    animation-play-state: var(--jeu, running);
+  }
+
   @keyframes saute11 {
     0%, 72%, 100% { transform: none; }
     75% { transform: scale(1.25, .7); }
