@@ -1,0 +1,149 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Catalog\Service;
+
+use App\Catalog\Contract\ServicePageInterface;
+use App\Catalog\Entity\ServicePlan;
+use App\Catalog\Entity\ServicePlanTranslation;
+use App\Catalog\Repository\ServiceRepository;
+use App\Localization\Contract\LocaleProviderInterface;
+
+/**
+ * Associe les codes de service à leurs gabarits et assemble les formules depuis le catalogue.
+ */
+final class ServicePages implements ServicePageInterface
+{
+    private const string NBSP = "\u{00A0}";
+
+    /**
+     * @var array<string, array{code: string, slug: string, contentPage: string, template: string, stylesheet: string, leadTitleWithDot: bool, links: array{single: array<string, array{0: string, 1: string, 2: string, 3: string}>, groups: array<string, array{0: string, 1: string, 2: array<int, array{0: string, 1: string}>}>}}>
+     */
+    private const array PAGES = [
+        'web' => [
+            'code' => 'web',
+            'slug' => 'creation-site-web',
+            'contentPage' => 'service-web',
+            'template' => 'site/pages/service/web',
+            'stylesheet' => 'styles/pages/service-web.css',
+            'leadTitleWithDot' => true,
+            'links' => [
+                'single' => [
+                    'cta_devis' => ['ouverture', 'cta_devis', '/contact?service=web', 'Demander un devis'],
+                    'cta_tarifs' => ['ouverture', 'cta_tarifs', '#tarifs', 'Voir les tarifs'],
+                    'cta_audit' => ['refonte', 'cta_audit', '/audit-gratuit', 'Auditer mon site gratuitement'],
+                    'simulateur' => ['tarifs', 'lien_simulateur', '/simulateur?service=web', 'Simuler mon budget'],
+                    'tous_tarifs' => ['tarifs', 'lien_tous_tarifs', '/tarifs#web', 'Voir tous les tarifs'],
+                    'carte_style' => ['suite', 'carte_style_lien', '/configurateur-style', 'Trouvez votre style'],
+                    'carte_prototype' => ['suite', 'carte_prototype_lien', '/realisations/conception-d-une-plateforme-web-premium-pour-un-cabinet-d-architecture', 'Visitez un prototype'],
+                ],
+                'groups' => [
+                    'articles' => ['suite', 'article_', [
+                        1 => ['/blog/prix-site-internet-tpe-pme', 'Combien coûte un site internet pour une petite entreprise ?'],
+                        2 => ['/blog/agence-web-paris-choisir-son-agence', 'Comment choisir son agence web à Paris'],
+                        3 => ['/blog/audit-seo-performance-site-web-guide', 'Pourquoi un site amène trop peu de contacts'],
+                    ]],
+                    'services' => ['suite', 'service_', [
+                        1 => ['/maintenance-site-web', 'Maintenance'],
+                        2 => ['/design-ui-ux', 'Design UI et UX'],
+                        3 => ['/creation-boutique-en-ligne', 'Boutique en ligne'],
+                        4 => ['/chatbot-ia-et-automatisation', 'Chatbot IA'],
+                        5 => ['/services', 'Tous les services'],
+                    ]],
+                ],
+            ],
+        ],
+    ];
+
+    public function __construct(
+        private readonly ServiceRepository $repository,
+        private readonly LocaleProviderInterface $locales,
+    ) {
+    }
+
+    public function findBySlug(string $slug): ?array
+    {
+        $clean = trim($slug, '/');
+        foreach (self::PAGES as $page) {
+            if ($page['slug'] === $clean) {
+                return $page;
+            }
+        }
+
+        return null;
+    }
+
+    public function findByCode(string $code): ?array
+    {
+        return self::PAGES[$code] ?? null;
+    }
+
+    public function plansForService(string $serviceCode, ?string $locale = null): array
+    {
+        $service = $this->repository->findByCode($serviceCode);
+        if ($service === null) {
+            return [];
+        }
+
+        $targetLocale = $locale !== null && $locale !== '' ? $locale : $this->locales->current();
+        $result = [];
+        foreach ($this->repository->findPlansByServiceId($service->id) as $plan) {
+            $result[] = $this->formatPlan($plan, $targetLocale);
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return array{code: string, price: int, formattedPrice: string, isMonthly: bool, isHighlighted: bool, name: string, tagline: string, delay: string, features: list<string>}
+     */
+    private function formatPlan(ServicePlan $plan, string $locale): array
+    {
+        $fallback = $this->repository->findPlanTranslation($plan->id, 'fr');
+        $current = $locale !== 'fr' ? $this->repository->findPlanTranslation($plan->id, $locale) : $fallback;
+
+        $name = $this->pickText($current?->name, $fallback?->name, $plan->code);
+        $tagline = $this->pickText($current?->tagline, $fallback?->tagline, '');
+        $delay = $this->pickText($current?->delay, $fallback?->delay, '');
+        $features = $this->pickFeatures($current, $fallback);
+
+        return [
+            'code' => $plan->code,
+            'price' => $plan->price,
+            'formattedPrice' => number_format($plan->price, 0, ',', self::NBSP) . self::NBSP . '€',
+            'isMonthly' => $plan->isMonthly,
+            'isHighlighted' => $plan->isHighlighted,
+            'name' => $name,
+            'tagline' => $tagline,
+            'delay' => $delay,
+            'features' => $features,
+        ];
+    }
+
+    private function pickText(?string $primary, ?string $fallback, string $default): string
+    {
+        $value = trim((string) $primary);
+        if ($value !== '') {
+            return $value;
+        }
+        $fb = trim((string) $fallback);
+
+        return $fb !== '' ? $fb : $default;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function pickFeatures(?ServicePlanTranslation $current, ?ServicePlanTranslation $fallback): array
+    {
+        if ($current !== null && $current->features !== []) {
+            return array_values(array_filter(array_map('trim', $current->features), static fn (string $f): bool => $f !== ''));
+        }
+        if ($fallback !== null && $fallback->features !== []) {
+            return array_values(array_filter(array_map('trim', $fallback->features), static fn (string $f): bool => $f !== ''));
+        }
+
+        return [];
+    }
+}

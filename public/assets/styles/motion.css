@@ -195,6 +195,11 @@
     99.9% { rotate: 180deg; }
   }
 
+  @keyframes relais12 {
+    0%, 14%, 100% { background-color: #E8EDF7; translate: 0 0; }
+    5%, 9% { background-color: #F7931E; translate: 0 -5px; }
+  }
+
   .site-blades:hover,
   .site-blades:focus-within {
     --jb: paused;
