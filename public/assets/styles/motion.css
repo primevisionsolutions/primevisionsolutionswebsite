@@ -244,6 +244,30 @@
     100% { scale: 0; }
   }
 
+  @keyframes gt20 {
+    0% { scale: 0; }
+    9%, 94% { scale: 1; }
+    100% { scale: 0; }
+  }
+
+  @keyframes zoom20 {
+    to { transform: scale(1.03); }
+  }
+
+  @keyframes fx21 {
+    0%, 12%, 100% { scale: 1; }
+    5% { scale: 1.45; }
+  }
+
+  @keyframes fx21b {
+    0%, 14%, 100% { scale: 1; }
+    7% { scale: 1.12; }
+  }
+
+  @keyframes bt21 {
+    to { scale: 1.03; }
+  }
+
   .site-blades:hover,
   .site-blades:focus-within {
     --jb: paused;
@@ -310,16 +334,6 @@
 @media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
   @keyframes file13 {
     to { transform: none; }
-  }
-
-  @keyframes gt20 {
-    0% { scale: 0; }
-    9%, 94% { scale: 1; }
-    100% { scale: 0; }
-  }
-
-  @keyframes zoom20 {
-    to { transform: scale(1.03); }
   }
 
   .site-sandbox:hover,

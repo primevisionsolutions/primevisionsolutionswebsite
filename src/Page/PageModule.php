@@ -39,6 +39,7 @@ final class PageModule implements ModuleInterface
         $routes->add('site_service_app', ['GET', 'HEAD'], '/application-sur-mesure', [ServiceController::class, 'show']);
         $routes->add('site_service_mobile', ['GET', 'HEAD'], '/developpement-application-mobile-ios-android', [ServiceController::class, 'show']);
         $routes->add('site_service_ux', ['GET', 'HEAD'], '/design-ui-ux', [ServiceController::class, 'show']);
+        $routes->add('site_service_ai', ['GET', 'HEAD'], '/chatbot-ia-et-automatisation', [ServiceController::class, 'show']);
         $routes->add('admin_pages_index', ['GET'], '/admin/pages', [CustomPageController::class, 'index'], AccountRole::Editor);
         $routes->add('admin_pages_new', ['GET'], '/admin/pages/nouveau', [CustomPageController::class, 'createForm'], AccountRole::Editor);
         $routes->add('admin_pages_create', ['POST'], '/admin/pages/nouveau', [CustomPageController::class, 'store'], AccountRole::Editor);

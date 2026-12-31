@@ -186,6 +186,38 @@ final class ServicePages implements ServicePageInterface
                 ],
             ],
         ],
+        'ai' => [
+            'code' => 'ai',
+            'slug' => 'chatbot-ia-et-automatisation',
+            'contentPage' => 'service-ai',
+            'template' => 'site/pages/service/ai',
+            'stylesheet' => 'styles/pages/service-ai.css',
+            'leadTitleWithDot' => false,
+            'links' => [
+                'single' => [
+                    'cta_devis' => ['ouverture', 'cta_devis', '/contact?service=ai', 'Demander un devis'],
+                    'cta_tarifs' => ['ouverture', 'cta_tarifs', '/demo-ia', 'Essayer la démo'],
+                    'simulateur' => ['tarifs', 'lien_simulateur', '/simulateur?service=ai', 'Simuler mon budget'],
+                    'tous_tarifs' => ['tarifs', 'lien_tous_tarifs', '/tarifs#ai', 'Voir tous les tarifs'],
+                    'card_demo' => ['suite', 'carte_demo_lien', '/demo-ia', 'La démo en direct'],
+                    'card_garage' => ['suite', 'carte_garage_lien', '/realisations/automatisation-des-demandes-clients-et-chatbot-ia-pour-un-centre-automobile', 'Le centre automobile'],
+                    'suite_simulateur' => ['suite', 'lien_simulateur', '/simulateur?service=ai', 'Le simulateur de budget'],
+                    'suite_realisations' => ['suite', 'lien_realisations', '/realisations', 'Toutes nos réalisations'],
+                ],
+                'groups' => [
+                    'articles' => ['suite', 'article_', [
+                        1 => ['/blog/chatbot-ia-automatisation-pme', 'Que peut faire l’IA pour une PME ?'],
+                    ]],
+                    'services' => ['suite', 'service_', [
+                        1 => ['/creation-site-web', 'Site web'],
+                        2 => ['/application-sur-mesure', 'Application sur mesure'],
+                        3 => ['/maintenance-site-web', 'Maintenance'],
+                        4 => ['/design-ui-ux', 'Design UI/UX'],
+                        5 => ['/services', 'Tous les services'],
+                    ]],
+                ],
+            ],
+        ],
     ];
 
     public function __construct(
