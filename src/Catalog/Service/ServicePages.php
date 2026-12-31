@@ -154,6 +154,38 @@ final class ServicePages implements ServicePageInterface
                 ],
             ],
         ],
+        'ux' => [
+            'code' => 'ux',
+            'slug' => 'design-ui-ux',
+            'contentPage' => 'service-ux',
+            'template' => 'site/pages/service/ux',
+            'stylesheet' => 'styles/pages/service-ux.css',
+            'leadTitleWithDot' => false,
+            'links' => [
+                'single' => [
+                    'cta_devis' => ['ouverture', 'cta_devis', '/contact?service=ux', 'Demander un devis'],
+                    'cta_tarifs' => ['ouverture', 'cta_tarifs', '/configurateur-style', 'Composer un style'],
+                    'simulateur' => ['tarifs', 'lien_simulateur', '/simulateur?service=ux', 'Simuler mon budget'],
+                    'tous_tarifs' => ['tarifs', 'lien_tous_tarifs', '/tarifs#ux', 'Voir tous les tarifs'],
+                    'card_style' => ['suite', 'carte_style_lien', '/configurateur-style', 'Le configurateur de style'],
+                    'card_agenda' => ['suite', 'carte_agenda_lien', '/realisations/refonte-ux-ui-d-une-plateforme-de-gestion-pour-cabinets-medicaux', 'L’agenda d’un cabinet'],
+                    'proto_archi' => ['suite', 'lien_archi', '/realisations/conception-d-une-plateforme-web-premium-pour-un-cabinet-d-architecture', 'Le prototype d’un cabinet d’architecture'],
+                    'suite_realisations' => ['suite', 'lien_realisations', '/realisations', 'Toutes nos réalisations'],
+                ],
+                'groups' => [
+                    'articles' => ['suite', 'article_', [
+                        1 => ['/blog/design-ui-ux-site-application', 'À quoi servent un audit et des maquettes ?'],
+                    ]],
+                    'services' => ['suite', 'service_', [
+                        1 => ['/creation-site-web', 'Site web'],
+                        2 => ['/creation-boutique-en-ligne', 'Boutique en ligne'],
+                        3 => ['/application-sur-mesure', 'Application sur mesure'],
+                        4 => ['/developpement-application-mobile-ios-android', 'Application mobile'],
+                        5 => ['/services', 'Tous les services'],
+                    ]],
+                ],
+            ],
+        ],
     ];
 
     public function __construct(

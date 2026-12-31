@@ -1,0 +1,2409 @@
+/* Styles propres à la page Design UI/UX (correspondance 08-service-design/propre.css + .k0/.k4 de page.html)
+ * .op21 -> .ux-hero-grid, .ed21 -> .ux-editor, .to21 -> .ux-toolbar, .ca21 -> .ux-canvas,
+ * .pl21 -> .ux-board, .fe21 -> .ux-phone-card, .fl21 -> .ux-film-row, .af21 -> .ux-poster,
+ * .mq21 -> .ux-brand, .gd21 -> .ux-headline, .ec21 -> .ux-screen-arc, .sg21 -> .ux-seats,
+ * .rc21 -> .ux-summary-bar, .bo21 -> .ux-cta, .se21 -> .ux-selection, .cm21 -> .ux-comment,
+ * .cu21 -> .ux-cursor, .ph21 -> .ux-hero-photo, .r21 -> .ux-audit, .at21 -> .ux-audit-stage,
+ * .mt21 -> .ux-audit-meta, .cp5 -> .ux-progress, .fo21 -> .ux-form, .er21 -> .ux-error,
+ * .rs21 -> .ux-summary, .cs21 -> .ux-fields, .cf21 -> .ux-field, .to2 -> .ux-total,
+ * .ac21 -> .ux-actions, .ht21 -> .ux-hotspot, .k0..k4 -> .is-fixed-0..4,
+ * .s16.s21 -> .ux-scene, .fx21 -> .ux-flow, .et16 -> .ux-card-head, .pi21 -> .ux-flow-total,
+ * .so21 -> .ux-stage-wrap, .tl20.n21 -> .ux-phone, .hr20 -> .ux-phone-status, .fm21 -> .ux-app,
+ * .fw21 -> .is-wireframe, .q1 -> .is-proto, .mb21 -> .is-themed, .gp21 -> .ux-poster-box,
+ * .if21 -> .ux-meta, .cp21 -> .ux-chips, .an21 -> .ux-note, .nu21 -> .ux-swatches,
+ * .ty21 -> .ux-specimen, .bi21 -> .ux-ticket, .tk21 -> .ux-ticket-card, .qs21 -> .ux-ticket-qr,
+ * .tp21 -> .ux-tap, .d21 -> .ux-rules, .sn21 -> .ux-rules-stage, .ou21 -> .ux-rules-bar,
+ * .ap21 -> .ux-rules-preview, .si21 -> .ux-site-mock, .nv21 -> .ux-site-nav,
+ * .he21 -> .ux-site-hero, .hp21 -> .ux-site-sub, .dd21 -> .ux-site-btns, .fi21 -> .ux-site-films,
+ * .p20.p21 -> .ux-approach, .pg20 -> .ux-approach-grid, .pv21 -> .ux-approach-visual,
+ * .pi20 -> .ux-approach-photo, .do21 -> .ux-deliverables,
+ * .st16 -> .ux-preview, .cy21 -> .ux-preview--style, .me21 -> .ux-preview--agenda
+ */
+
+/* Indices de décalage d'animation */
+.ux-delay--0 { --i: 0; }
+.ux-delay--1 { --i: 1; }
+.ux-delay--2 { --i: 2; }
+.ux-delay--3 { --i: 3; }
+.ux-delay--4 { --i: 4; }
+.ux-delay--5 { --i: 5; }
+.ux-delay--6 { --i: 6; }
+
+/* Écarts de blocs communs propres à la maquette 08 */
+.service-story--ux {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.service-story--ux h3 {
+  margin-top: 10px;
+}
+
+/* Styles partagés Cinéma Ondine */
+.ux-brand {
+  font-weight: 600;
+  color: #2F56A6;
+}
+
+.ux-headline {
+  font: 400 1.9em/1.12 Outfit, sans-serif;
+  letter-spacing: -.035em;
+  color: #061230;
+}
+
+.ux-poster {
+  position: relative;
+  overflow: hidden;
+  background: #061230;
+  color: #fff;
+  border-radius: 1.2em 1.2em 1.2em 0;
+}
+
+.ux-poster i {
+  position: absolute;
+  display: block;
+}
+
+.ux-poster b,
+.ux-ticket-card .ux-poster b {
+  position: absolute;
+  left: 7%;
+  bottom: 7%;
+  right: 20%;
+  font: 500 1.7em/1.02 Outfit, sans-serif;
+  letter-spacing: -.03em;
+  color: #fff;
+}
+
+.ux-poster--1 i:first-child {
+  width: 46%;
+  aspect-ratio: 1;
+  right: 12%;
+  top: 12%;
+  border-radius: 50% 50% 50% 0;
+  background: #F7931E;
+}
+
+.ux-poster--1 i:nth-child(2) {
+  width: 22%;
+  aspect-ratio: 1;
+  left: 14%;
+  top: 16%;
+  border-radius: 50% 50% 50% 0;
+  background: #2F56A6;
+}
+
+.ux-poster--2 {
+  background: #2F56A6;
+}
+
+.ux-poster--2 i:first-child {
+  width: 90%;
+  aspect-ratio: 1;
+  left: -20%;
+  bottom: -34%;
+  border-radius: 50%;
+  background: #E8EDF7;
+}
+
+.ux-poster--2 i:nth-child(2) {
+  width: 26%;
+  aspect-ratio: 1;
+  right: 14%;
+  top: 14%;
+  border-radius: 50%;
+  background: #F7931E;
+}
+
+.ux-poster--3 {
+  background: #F7931E;
+}
+
+.ux-poster--3 i {
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50% 50% 50% 0;
+  background: #061230;
+  left: 12%;
+  bottom: 12%;
+}
+
+.ux-poster--3 i:nth-child(2) {
+  left: auto;
+  right: 12%;
+  bottom: auto;
+  top: 12%;
+  background: #fff;
+}
+
+.ux-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #465069;
+}
+
+.ux-card-head b {
+  font: 500 20px/26px Outfit, sans-serif;
+  color: #061230;
+  white-space: nowrap;
+}
+
+/* Téléphone factice (récit et design system) */
+.ux-phone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 20.5em;
+  height: 41.5em;
+  border: .7em solid #000A20;
+  border-radius: 3.4em;
+  background: #fff;
+  color: #061230;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.4;
+  flex: none;
+}
+
+.ux-phone p {
+  margin: 0;
+}
+
+.ux-phone-status {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .8em 1.8em .4em;
+  font: 500 1em/1.4 Outfit, sans-serif;
+}
+
+.ux-phone-status i {
+  width: 1.7em;
+  height: .8em;
+  border-radius: .3em;
+  background: currentColor;
+  opacity: .85;
+}
+
+/* Section 1 : ouverture (éditeur collaboratif + photo) */
+.ux-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px;
+  height: 640px;
+  margin-top: 52px;
+}
+
+.ux-hero-photo {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 44px 44px 44px 0;
+  background: #061230;
+}
+
+.ux-hero-photo:has(> img) {
+  background: none;
+}
+
+.ux-hero-photo > img,
+.ux-approach-photo > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ux-editor {
+  position: relative;
+  overflow: hidden;
+  border-radius: 44px 44px 44px 0;
+  background: #061230;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #061230;
+}
+
+.ux-editor p {
+  margin: 0;
+}
+
+.ux-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1.4em;
+  padding: 1.3em 2em;
+  color: #C3CCE0;
+}
+
+.ux-toolbar b:not(.service-drop) {
+  display: flex;
+  align-items: center;
+  gap: .6em;
+  font: 500 1.25em/1.3 Outfit, sans-serif;
+  color: #fff;
+}
+
+.ux-toolbar em {
+  margin-left: auto;
+  display: flex;
+  font-style: normal;
+}
+
+.ux-toolbar u {
+  text-decoration: none;
+  min-width: 2.5em;
+  height: 2.5em;
+  padding: 0 .8em;
+  line-height: 2.5em;
+  text-align: center;
+  border-radius: 99px 99px 99px 0;
+  font-weight: 600;
+  background: #2F56A6;
+  color: #fff;
+  margin-left: .4em;
+}
+
+.ux-toolbar u:last-child {
+  background: #F7931E;
+  color: #061230;
+}
+
+.ux-canvas {
+  position: relative;
+  flex: 1;
+  margin: 0 10px 10px;
+  border-radius: 34px 34px 34px 0;
+  background: #DCE4F3 radial-gradient(#B9C6DF 1.3px, transparent 1.6px) 0 0 / 22px 22px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3.4em;
+}
+
+.ux-board {
+  position: relative;
+}
+
+.ux-board > small {
+  position: absolute;
+  left: 0;
+  top: -1.9em;
+  font-size: 1em;
+  color: #465069;
+  white-space: nowrap;
+}
+
+.ux-phone-card {
+  width: 18.5em;
+  height: 33.4em;
+  background: #fff;
+  border-radius: 2em 2em 2em 0;
+  padding: 1.6em 1.4em 1.4em;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 1em 2.6em rgba(6, 18, 48, .12);
+}
+
+.ux-film-row {
+  display: grid;
+  grid-template-columns: 5.4em minmax(0, 1fr);
+  gap: .9em;
+  align-items: center;
+  margin-top: 1.1em;
+}
+
+.ux-film-row .ux-poster {
+  height: 7em;
+  border-radius: 1em 1em 1em 0;
+}
+
+.ux-film-row b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.ux-film-row p > span {
+  color: #465069;
+}
+
+.ux-film-row em {
+  display: flex;
+  gap: .35em;
+  margin-top: .45em;
+}
+
+.ux-film-row u {
+  text-decoration: none;
+  font-style: normal;
+  font-size: .92em;
+  padding: .25em .55em;
+  border-radius: .8em .8em .8em 0;
+  background: #E8EDF7;
+  white-space: nowrap;
+}
+
+.ux-film-row u.is-on {
+  background: #061230;
+  color: #fff;
+}
+
+.ux-screen-arc {
+  text-align: center;
+  color: #465069;
+  font-size: .92em;
+  margin: 1.1em 0 .9em !important;
+}
+
+.ux-screen-arc span {
+  display: block;
+  border-top: 3px solid #061230;
+  border-radius: 50% 50% 0 0 / 14px 14px 0 0;
+  padding-top: .5em;
+}
+
+.ux-seats {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: .45em;
+}
+
+.ux-seats i {
+  aspect-ratio: 1;
+  border-radius: 50% 50% 50% 0;
+  background: #C3D1EC;
+}
+
+.ux-seats .is-taken {
+  background: #EDF1F8;
+}
+
+.ux-seats .is-on {
+  background: #F7931E;
+}
+
+.ux-summary-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: auto !important;
+  padding-top: 1em;
+}
+
+.ux-summary-bar b {
+  font: 500 1.35em/1.2 Outfit, sans-serif;
+}
+
+.ux-summary-bar span {
+  color: #465069;
+}
+
+.ux-cta {
+  margin-top: .9em !important;
+}
+
+.ux-cta span {
+  display: block;
+  text-align: center;
+  background: #F7931E;
+  color: #061230;
+  border-radius: 99px 99px 99px 0;
+  font: 500 1.15em/2.9 Outfit, sans-serif;
+}
+
+.ux-selection {
+  position: absolute;
+  left: .9em;
+  right: .9em;
+  bottom: .95em;
+  height: 4.3em;
+  border: 2px solid #2F56A6;
+  opacity: 0;
+}
+
+.ux-selection i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: #fff;
+  border: 2px solid #2F56A6;
+}
+
+.ux-selection i:nth-child(1) { left: -5px; top: -5px; }
+.ux-selection i:nth-child(2) { right: -5px; top: -5px; }
+.ux-selection i:nth-child(3) { left: -5px; bottom: -5px; }
+.ux-selection i:nth-child(4) { right: -5px; bottom: -5px; }
+
+.ux-comment {
+  position: absolute;
+  right: .7em;
+  top: 51.5%;
+  width: 14.5em;
+  background: #061230;
+  color: #fff;
+  border-radius: 1.6em 1.6em 1.6em 0;
+  padding: 1em 1.2em;
+  box-shadow: 0 1em 2.6em rgba(6, 18, 48, .28);
+}
+
+.ux-comment > b {
+  font-weight: 600;
+  color: #FFA62B;
+}
+
+.ux-comment small {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  margin-top: .5em;
+  font-size: 1em;
+  color: #C3CCE0;
+}
+
+.ux-comment small i {
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50% 50% 50% 0;
+  background: #F7931E;
+  color: #061230;
+}
+
+.ux-comment small i i {
+  width: 1em;
+  height: 1em;
+}
+
+.ux-comment small svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+.ux-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  color: #F7931E;
+}
+
+.ux-cursor svg {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+
+.ux-cursor span {
+  margin: 18px 0 0 -4px;
+  background: #F7931E;
+  color: #061230;
+  font-weight: 600;
+  border-radius: 2px 99px 99px 99px;
+  padding: .3em .9em;
+  white-space: nowrap;
+}
+
+.ux-cursor.ux-cursor--you {
+  left: 84%;
+  top: 40%;
+}
+
+.ux-cursor.ux-cursor--lea {
+  color: #2F56A6;
+  left: 62%;
+  top: 89%;
+}
+
+.ux-cursor.ux-cursor--lea span {
+  background: #2F56A6;
+  color: #fff;
+}
+
+/* Section 2 : corrigez cet écran vous-même */
+.ux-audit {
+  padding: 136px 0 136px;
+}
+
+.ux-audit-stage {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 40px;
+  align-items: center;
+  margin-top: 52px;
+  min-height: 720px;
+  padding: 56px 88px 56px 64px;
+  border-radius: 44px 44px 44px 0;
+  background: #E8EDF7;
+}
+
+.ux-audit-stage > * {
+  position: relative;
+}
+
+.ux-audit-stage > .ux-wm-audit {
+  position: absolute;
+  left: -7%;
+  bottom: -24%;
+  height: 92%;
+  width: auto;
+  color: #DCE4F3;
+  fill: #DCE4F3;
+}
+
+.ux-audit-meta {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.ux-audit-meta > div {
+  min-height: 216px;
+}
+
+.ux-audit-meta h3 {
+  font-size: 52px;
+  line-height: 54px;
+  font-weight: 400;
+  letter-spacing: -.035em;
+}
+
+.ux-audit-meta > div p {
+  margin: 16px 0 0;
+  max-width: 23em;
+  color: #465069;
+  font-size: 20px;
+  line-height: 30px;
+}
+
+.ux-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 26px;
+}
+
+.ux-progress i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50% 50% 50% 0;
+  box-shadow: inset 0 0 0 2px #8A9BC0;
+  transition: background-color .3s, scale .4s cubic-bezier(.2, 1.4, .4, 1);
+}
+
+.ux-progress i.is-on {
+  background: #F7931E;
+  box-shadow: none;
+  scale: 1.12;
+}
+
+.ux-progress span {
+  margin-left: 16px;
+  color: #465069;
+}
+
+.ux-audit-meta .service-btn-outline {
+  background: none;
+  color: #061230;
+  cursor: pointer;
+}
+
+.ux-audit-meta .service-btn-outline:hover {
+  background: #fff;
+}
+
+.ux-form {
+  width: min(100%, 470px);
+  margin: auto 0;
+  background: #fff;
+  color: #061230;
+  border-radius: 34px 34px 34px 0;
+  padding: 30px 32px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.ux-audit-stage .ux-form {
+  justify-self: end;
+  width: 100%;
+  max-width: 490px;
+  margin: 0;
+  box-shadow: 0 26px 60px rgba(6, 18, 48, .12);
+}
+
+.ux-form p {
+  margin: 0;
+}
+
+.ux-error,
+.ux-summary,
+.ux-fields,
+.ux-total,
+.ux-actions,
+.ux-field.is-mail {
+  position: relative;
+}
+
+.ux-summary {
+  margin-top: 12px !important;
+  color: #C2C8D4;
+  transition: color .4s;
+}
+
+.ux-form .ux-field span {
+  display: block;
+  font-size: 15px;
+  color: #C2C8D4;
+  transition: color .4s;
+}
+
+.ux-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  margin: 14px 0;
+}
+
+.ux-field i {
+  display: block;
+  height: 42px;
+  line-height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid #D5DAE4;
+  border-radius: 12px 12px 12px 0;
+  font-style: normal;
+  color: #8C95A8;
+  transition: border-color .4s, color .4s;
+}
+
+.ux-field > i {
+  white-space: nowrap;
+}
+
+.ux-field.is-mail {
+  grid-column: 1 / -1;
+}
+
+.ux-field small {
+  display: none;
+  font-size: 15px;
+  color: #A3290F;
+  margin-top: 5px;
+}
+
+.ux-error {
+  margin-top: 12px !important;
+  padding: 8px 12px;
+  border-radius: 10px 10px 10px 0;
+  background: #FBE3DD;
+  color: #A3290F;
+}
+
+.ux-total {
+  font-size: 16px;
+}
+
+.ux-total .is-before {
+  color: #C2C8D4;
+}
+
+.ux-total .is-after {
+  display: none;
+  justify-content: space-between;
+  border-top: 1px solid #D3DBEA;
+  padding-top: 12px;
+  font: 500 21px/28px Outfit, sans-serif;
+}
+
+.ux-total .is-after b {
+  font-weight: 500;
+}
+
+.ux-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px !important;
+}
+
+.ux-actions span {
+  border-radius: 10px 10px 10px 0;
+  padding: 9px 18px;
+  background: #E4E7ED;
+  color: #5A6275;
+}
+
+.ux-actions .is-after {
+  display: none;
+}
+
+/* États corrigés .k0 à .k4 (page.html de la maquette 08) */
+.ux-form.is-fixed-0 .ux-summary,
+.ux-form.is-fixed-0 .ux-field span {
+  color: #465069 !important;
+}
+
+.ux-form.is-fixed-0 .ux-field > i {
+  border-color: #7C8BB0;
+  color: #061230;
+}
+
+.ux-form.is-fixed-0 .ux-total .is-before {
+  color: #465069;
+}
+
+.ux-form.is-fixed-1 .is-extra {
+  display: none;
+}
+
+.ux-form.is-fixed-1 .ux-fields {
+  grid-template-columns: 1fr;
+}
+
+.ux-form.is-fixed-2 .ux-total .is-before {
+  display: none;
+}
+
+.ux-form.is-fixed-2 .ux-total .is-after {
+  display: flex;
+}
+
+.ux-form.is-fixed-3 .ux-error {
+  display: none;
+}
+
+.ux-form.is-fixed-3 .ux-field small {
+  display: block;
+}
+
+.ux-form.is-fixed-3 .ux-field.is-mail i {
+  border-color: #A3290F;
+}
+
+.ux-form.is-fixed-4 .ux-actions {
+  flex-direction: column-reverse;
+  gap: 6px;
+}
+
+.ux-form.is-fixed-4 .ux-actions .is-before {
+  display: none;
+}
+
+.ux-form.is-fixed-4 .ux-actions .is-cancel {
+  background: none;
+  text-align: center;
+  color: #2F56A6;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+  padding: 6px;
+}
+
+.ux-form.is-fixed-4 .ux-actions .is-after {
+  display: block;
+  text-align: center;
+  background: #F7931E;
+  color: #061230;
+  border-radius: 99px 99px 99px 0;
+  font: 500 19px/36px Outfit, sans-serif;
+}
+
+/* Gouttes interactives */
+.ux-hotspot {
+  position: absolute;
+  z-index: 3;
+  right: -52px;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  padding: 0;
+  border: 3px solid #E8EDF7;
+  border-radius: 50% 50% 50% 0;
+  background: #F7931E;
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background-color .3s, scale .3s;
+}
+
+.ux-hotspot::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.ux-hotspot:hover {
+  scale: 1.12;
+}
+
+.ux-hotspot > b {
+  width: 10px;
+  height: 10px;
+  border-radius: 50% 50% 50% 0;
+  background: #061230;
+}
+
+.ux-form .ux-hotspot i,
+.ux-form .ux-hotspot svg {
+  display: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: #fff;
+  line-height: 0;
+}
+
+.ux-hotspot.is-on {
+  background: #061230;
+}
+
+.ux-hotspot.is-on > b {
+  display: none;
+}
+
+.ux-form .ux-hotspot.is-on i,
+.ux-form .ux-hotspot.is-on svg {
+  display: block;
+}
+
+.ux-fields > .ux-hotspot {
+  top: 20px;
+}
+
+.ux-hotspot.is-after {
+  display: none;
+}
+
+.ux-form.is-fixed-3 .ux-hotspot.is-after {
+  display: grid;
+  top: 45px;
+}
+
+/* Section 3 : scènes du récit */
+.ux-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #061230;
+  background: #E8EDF7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.ux-scene p {
+  margin: 0;
+}
+
+.ux-stage-wrap {
+  position: relative;
+}
+
+.ux-scene .ux-phone {
+  font-size: .92em;
+  box-shadow: 0 1.6em 4em rgba(6, 18, 48, .16);
+}
+
+.ux-flow {
+  width: min(100%, 27em);
+  background: #fff;
+  border-radius: 2em 2em 2em 0;
+  padding: 1.9em 2em;
+  box-shadow: 0 1.6em 4em rgba(6, 18, 48, .12);
+}
+
+.ux-flow ol {
+  list-style: none;
+  margin: 1.3em 0 1.4em;
+  padding: 0;
+}
+
+.ux-flow li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  height: 3.5em;
+  font-size: 1.05em;
+}
+
+.ux-flow li b {
+  font: 500 1.15em/1.3 Outfit, sans-serif;
+  flex: 1;
+}
+
+.ux-flow li > i {
+  position: relative;
+  z-index: 1;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50% 50% 50% 0;
+  background: #2F56A6;
+}
+
+.ux-flow li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: .7em;
+  top: 50%;
+  height: 100%;
+  width: 2px;
+  background: #B8C5DF;
+}
+
+.ux-flow .is-removed {
+  color: #5E6883;
+}
+
+.ux-flow .is-removed b {
+  text-decoration: line-through;
+  font-weight: 400;
+}
+
+.ux-flow .is-removed > i {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #A9B6D2;
+}
+
+.ux-flow li:last-child > i {
+  background: #F7931E;
+}
+
+.ux-flow-total {
+  display: flex;
+  align-items: center;
+  gap: .8em;
+  background: #061230;
+  color: #fff;
+  border-radius: 1.4em 1.4em 1.4em 0;
+  padding: 1em 1.3em;
+}
+
+.ux-flow-total b:not(.service-drop) {
+  font: 500 1.15em/1.3 Outfit, sans-serif;
+}
+
+.ux-flow-total .service-drop {
+  width: 1em;
+  height: 1em;
+}
+
+.ux-app {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: .5em 1.4em 1.5em;
+}
+
+.ux-poster-box {
+  position: relative;
+  margin: .7em 0 1em;
+}
+
+.ux-poster-box .ux-poster {
+  height: 15.5em;
+}
+
+.ux-poster-box .ux-poster b {
+  font-size: 2.2em;
+  right: 30%;
+}
+
+.ux-poster-box .ux-poster--1 i:first-child,
+.ux-ticket-card .ux-poster--1 i:first-child {
+  width: auto;
+  height: 54%;
+  top: 9%;
+  right: 8%;
+}
+
+.ux-poster-box .ux-poster--1 i:nth-child(2),
+.ux-ticket-card .ux-poster--1 i:nth-child(2) {
+  width: auto;
+  height: 24%;
+  top: 11%;
+  left: 7%;
+}
+
+.ux-poster-box em {
+  display: none;
+}
+
+.ux-meta {
+  color: #465069;
+  margin-top: .3em !important;
+}
+
+.ux-chips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .5em;
+  margin-top: .7em !important;
+}
+
+.ux-chips span {
+  text-align: center;
+  line-height: 2.5em;
+  border-radius: 1em 1em 1em 0;
+  background: #E8EDF7;
+  border: 1.5px solid transparent;
+}
+
+.ux-chips .is-on {
+  background: #061230;
+  color: #fff;
+  font-weight: 600;
+}
+
+.ux-app .ux-cta {
+  margin-top: auto !important;
+}
+
+/* Wireframe */
+.is-wireframe .ux-brand {
+  color: #061230;
+}
+
+.ux-app.is-wireframe .ux-poster {
+  visibility: hidden;
+}
+
+.is-wireframe .ux-poster-box {
+  border: 1.5px solid #061230;
+  border-radius: 1.2em 1.2em 1.2em 0;
+  background:
+    linear-gradient(to top right, transparent calc(50% - .8px), #A9B6D2 0, #A9B6D2 calc(50% + .8px), transparent 0),
+    linear-gradient(to bottom right, transparent calc(50% - .8px), #A9B6D2 0, #A9B6D2 calc(50% + .8px), transparent 0);
+}
+
+.is-wireframe .ux-poster-box em {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  font-style: normal;
+  background: #fff;
+  padding: .2em .7em;
+  white-space: nowrap;
+}
+
+.is-wireframe .ux-chips span {
+  background: #fff;
+  border-color: #A9B6D2;
+}
+
+.is-wireframe .ux-chips .is-on {
+  color: #061230;
+  border: 2.5px solid #061230;
+}
+
+.is-wireframe .ux-cta span {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #061230;
+}
+
+.ux-note {
+  position: absolute;
+  white-space: nowrap;
+  background: #061230;
+  color: #fff;
+  border-radius: 1.2em 1.2em 1.2em 0;
+  padding: .6em 1em;
+}
+
+.ux-note::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 2em;
+  height: 2px;
+  background: #061230;
+}
+
+.ux-note--0 { right: calc(100% - .8em); top: 22%; }
+.ux-note--2 { right: calc(100% - .8em); top: 86%; }
+.ux-note--0::before,
+.ux-note--2::before { left: 100%; }
+.ux-note--1 { left: calc(100% - .8em); top: 66%; }
+.ux-note--1::before { right: 100%; }
+
+.ux-swatches {
+  position: absolute;
+  right: calc(100% + 1.4em);
+  top: 20%;
+  display: grid;
+  gap: .8em;
+}
+
+.ux-swatches i {
+  width: 4.4em;
+  height: 4.4em;
+  border-radius: 50% 50% 50% 0;
+  background: #061230;
+}
+
+.ux-swatches i:nth-child(2) { background: #2F56A6; }
+.ux-swatches i:nth-child(3) { background: #F7931E; }
+
+.ux-specimen {
+  position: absolute;
+  left: calc(100% + 1.4em);
+  top: 52%;
+}
+
+.ux-specimen b {
+  display: block;
+  font: 400 6em/1 Outfit, sans-serif;
+  letter-spacing: -.05em;
+}
+
+.ux-specimen span {
+  color: #465069;
+}
+
+.ux-ticket {
+  position: absolute;
+  inset: 0;
+  background: #061230;
+  color: #fff;
+  padding: 4em 1.4em 1.4em;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+}
+
+.ux-ticket .ux-brand { color: #FFA62B; }
+.ux-ticket .ux-headline { color: #fff; }
+
+.ux-ticket-card {
+  margin-top: 1.4em;
+  background: #fff;
+  color: #061230;
+  border-radius: 2em 2em 2em 0;
+  padding: 1em;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.ux-ticket-card .ux-poster { height: 9.5em; }
+.ux-ticket-card .ux-poster b { font-size: 1.5em; }
+.ux-ticket-card .ux-poster--1 i:first-child { height: 50%; }
+
+.ux-ticket-card > div:nth-child(2) p {
+  display: flex;
+  justify-content: space-between;
+  padding: .7em .2em;
+  border-bottom: 1px solid #E1E7F2;
+}
+
+.ux-ticket-card span { color: #465069; }
+.ux-ticket-card p b { font-weight: 600; }
+
+.ux-ticket-qr {
+  margin: auto;
+  width: 9.5em;
+}
+
+.ux-ticket-qr svg {
+  display: block;
+  width: 100%;
+}
+
+.ux-tap {
+  position: absolute;
+  left: 50%;
+  bottom: 2.5em;
+  width: 3.2em;
+  height: 3.2em;
+  margin-left: -1.6em;
+  border-radius: 50%;
+  background: rgba(6, 18, 48, .35);
+  box-shadow: 0 0 0 2px #fff;
+  opacity: 0;
+}
+
+/* Section 4 : changez une règle, tout suit (design system) */
+.ux-rules {
+  padding: 136px 0 0;
+}
+
+.ux-rules-stage {
+  --k: #2F56A6;
+  --e: #FFFFFF;
+  --r: 1.5em 1.5em 1.5em 0;
+  --z: 1;
+  position: relative;
+  overflow: hidden;
+  margin-top: 52px;
+  padding: 32px 40px 0;
+  border-radius: 44px 44px 44px 0;
+  background: #E8EDF7;
+  color: #061230;
+}
+
+.ux-rules-stage > .ux-wm-rules {
+  position: absolute;
+  right: -6%;
+  top: -10%;
+  height: 74%;
+  width: auto;
+  color: #DCE4F3;
+  fill: #DCE4F3;
+}
+
+.ux-rules-bar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 10px 12px;
+  border-radius: 99px 99px 99px 0;
+  background: #061230;
+  color: #fff;
+}
+
+.ux-rules-bar > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 18px;
+}
+
+.ux-rules-bar > div + div {
+  border-left: 1px solid #33426B;
+}
+
+.ux-rules-bar span {
+  margin-right: 8px;
+  font: 500 17px/1 Outfit, sans-serif;
+  color: #C3CCE0;
+}
+
+.ux-rules-bar button {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50% 50% 50% 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background-color .25s;
+}
+
+.ux-rules-bar button:hover {
+  background: #1A2A55;
+}
+
+.ux-rules-bar button.is-on {
+  background: #fff;
+  color: #061230;
+}
+
+.ux-rules-bar i {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50% 50% 50% 0;
+  box-shadow: 0 0 0 1.5px #fff;
+}
+
+.ux-rules-bar .ux-swatch--blue i { background: #2F56A6; }
+.ux-rules-bar .ux-swatch--navy i { background: #061230; }
+.ux-rules-bar .ux-swatch--amber i { background: #F7931E; }
+
+.ux-rules-bar .ux-radius i {
+  width: 20px;
+  height: 20px;
+  box-shadow: inset 0 0 0 2.5px currentColor;
+  border-radius: 9px 9px 9px 0;
+}
+
+.ux-rules-bar .ux-radius--round i { border-radius: 9px; }
+.ux-rules-bar .ux-radius--sharp i { border-radius: 1px; }
+
+.ux-rules-bar .ux-size i {
+  width: auto;
+  height: auto;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.ux-rules-bar .ux-size i::after {
+  content: "Aa";
+  font: 500 17px/1 Outfit, sans-serif;
+}
+
+.ux-rules-bar .ux-size--large i::after {
+  font-size: 24px;
+}
+
+.ux-rules-preview {
+  position: relative;
+  height: 590px;
+  margin-top: 32px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.ux-rules-preview p {
+  margin: 0;
+}
+
+.ux-rules-preview u,
+.ux-rules-preview em {
+  text-decoration: none;
+  font-style: normal;
+}
+
+.ux-rules-preview u,
+.ux-rules-preview em,
+.ux-rules-preview .ux-poster,
+.ux-rules-preview .ux-chips span,
+.ux-rules-preview .ux-cta span,
+.ux-site-hero {
+  border-radius: var(--r);
+  transition: border-radius .5s cubic-bezier(.2, .8, .2, 1), background-color .4s, color .4s;
+}
+
+.ux-site-mock {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% - 150px);
+  height: 640px;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 28px 28px 0 0;
+  padding: 1.5em 2em;
+  font-size: calc(1em * var(--z));
+  box-shadow: 0 26px 60px rgba(6, 18, 48, .12);
+}
+
+.ux-site-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.7em;
+  white-space: nowrap;
+}
+
+.ux-site-nav b {
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.ux-site-nav u {
+  padding: .55em 1.1em;
+  box-shadow: inset 0 0 0 1.5px #061230;
+}
+
+.ux-site-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2em;
+  align-items: center;
+  margin-top: 1.3em;
+  padding: 1.6em 1.6em 1.6em 2.2em;
+  background: var(--k);
+  color: var(--e);
+}
+
+.ux-site-hero .ux-headline {
+  font-size: 3.2em;
+  line-height: 1.05;
+  color: inherit;
+  max-width: 9em;
+}
+
+.ux-site-sub {
+  margin-top: .7em !important;
+}
+
+.ux-site-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6em;
+}
+
+.ux-site-hero .ux-site-btns {
+  margin-top: 1.4em;
+}
+
+.ux-site-hero u,
+.ux-site-hero em {
+  padding: .8em 1.3em;
+  font-family: Outfit, sans-serif;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ux-site-hero u {
+  background: var(--e);
+  color: var(--k);
+}
+
+.ux-site-hero em {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.ux-site-films {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.2em;
+  margin-top: 1.3em;
+  padding-right: 9.5em;
+}
+
+.ux-site-films .ux-poster {
+  height: 9.5em;
+}
+
+.ux-site-films .ux-poster b {
+  display: none;
+}
+
+.ux-site-films .ux-poster--1 i:first-child,
+.ux-site-films .ux-poster--1 i:nth-child(2),
+.ux-site-films .ux-poster--3 i {
+  width: auto !important;
+  height: 46%;
+}
+
+.ux-site-films .ux-poster--1 i:nth-child(2) { height: 26%; }
+.ux-site-films .ux-poster--2 i:first-child { width: 62%; }
+.ux-site-films .ux-poster--2 i:nth-child(2) { width: auto; height: 34%; }
+
+.ux-site-films p {
+  display: flex;
+  justify-content: space-between;
+  gap: .6em;
+  margin-top: .6em;
+}
+
+.ux-site-films p b {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ux-site-films p span {
+  color: #465069;
+  white-space: nowrap;
+}
+
+.ux-rules-preview .ux-phone {
+  position: absolute;
+  right: 0;
+  top: 20px;
+  font-size: calc(.92em * var(--z));
+  box-shadow: 0 26px 60px rgba(6, 18, 48, .24);
+}
+
+.is-themed .ux-chips .is-on,
+.is-themed .ux-cta span {
+  background: var(--k);
+  color: var(--e);
+}
+
+.is-themed .ux-chips span {
+  border-radius: calc(1em);
+}
+
+.ux-rules-preview .is-themed .ux-chips span {
+  border-radius: var(--r);
+}
+
+.is-themed .ux-poster-box .ux-poster b {
+  font-size: calc(2.2em / var(--z));
+}
+
+.is-themed .ux-poster-box .ux-poster {
+  height: calc(15.5em / var(--z));
+}
+
+/* Section 6 : dessiné avec vous, pas pour vous */
+.ux-approach {
+  padding: 136px 0;
+}
+
+.ux-approach-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5.4fr) minmax(0, 6.6fr);
+  gap: 72px;
+  align-items: center;
+}
+
+.ux-approach ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ux-approach .service-drop + div {
+  flex: 1;
+}
+
+.ux-approach-grid > div > ol {
+  margin-top: 36px;
+}
+
+.ux-approach-grid > div > ol > li {
+  display: flex;
+  gap: 24px;
+  padding: 22px 0;
+  border-top: 1px solid #D3DBEA;
+}
+
+.ux-approach-grid > div > ol > li > .service-drop {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 5px;
+}
+
+.ux-approach h3 {
+  font-size: 27px;
+  line-height: 32px;
+  font-weight: 400;
+  letter-spacing: -.03em;
+}
+
+.ux-approach-grid li p {
+  margin-top: 5px;
+  color: #465069;
+}
+
+.ux-approach-visual {
+  position: relative;
+  padding-bottom: 84px;
+}
+
+.ux-approach-photo {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 44px 44px 44px 0;
+  background: #E8EDF7;
+}
+
+.ux-deliverables {
+  position: absolute;
+  right: -28px;
+  bottom: 0;
+  width: 400px;
+  max-width: 92%;
+  background: #fff;
+  border-radius: 32px 32px 32px 0;
+  padding: 24px 26px 14px;
+  box-shadow: 0 24px 60px rgba(6, 18, 48, .2);
+}
+
+.ux-deliverables p {
+  margin: 0;
+}
+
+.ux-approach .ux-deliverables ol {
+  margin: 12px 0 0;
+}
+
+.ux-deliverables li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #E1E7F2;
+}
+
+.ux-deliverables li b {
+  font-weight: 600;
+}
+
+.ux-deliverables li span {
+  margin-left: auto;
+  color: #465069;
+}
+
+.ux-deliverables li > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50% 50% 50% 0;
+  background: #F7931E;
+  color: #061230;
+}
+
+.ux-deliverables li i i,
+.ux-deliverables li svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+/* Section 9 : aperçus configurateur et agenda (cumul exact de .st16 + .cy21 / .me21) */
+.ux-preview {
+  height: 220px;
+  border-radius: 26px 26px 26px 0;
+  margin: -8px -10px 26px;
+  object-fit: cover;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ux-preview span {
+  font: 400 92px/1 Outfit, sans-serif;
+  letter-spacing: -.05em;
+  margin-right: 10px;
+}
+
+.ux-preview u {
+  width: 38px;
+  height: 38px;
+  border-radius: 50% 50% 50% 0;
+  background: #061230;
+}
+
+.ux-preview.ux-preview--style {
+  position: relative;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 26px 24px;
+  overflow: hidden;
+}
+
+.service-next-grid .ux-preview--style .ux-headline {
+  font-size: 38px;
+  color: #061230;
+  margin: 0;
+  padding: 0;
+}
+
+.ux-preview.ux-preview--style u {
+  width: auto;
+  height: auto;
+  text-decoration: none;
+  white-space: nowrap;
+  background: #2F56A6;
+  color: #fff;
+  font: 500 16px/20px Outfit, sans-serif;
+  padding: 11px 18px;
+  border-radius: 99px 99px 99px 0;
+  animation: cy21 6s infinite;
+  animation-play-state: var(--jeu, running);
+}
+
+.service-next-grid .ux-preview--style .ux-mini-swatches {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 9px;
+  margin: 0;
+  padding: 10px 14px;
+  background: #061230;
+  border-radius: 99px 99px 99px 0;
+}
+
+.service-next-grid .ux-preview--style .ux-mini-swatches i {
+  position: static;
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50% 50% 50% 0;
+  background: #2F56A6;
+  box-shadow: 0 0 0 1.5px #fff;
+}
+
+.service-next-grid .ux-preview--style .ux-mini-swatches i:nth-child(2) { background: #061230; }
+.service-next-grid .ux-preview--style .ux-mini-swatches i:nth-child(3) { background: #F7931E; }
+
+.ux-preview.ux-preview--agenda {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 18px;
+  align-content: center;
+}
+
+.service-next-grid .ux-preview--agenda p {
+  margin: 0;
+  padding: 14px 16px;
+  background: #E8EDF7;
+  border-radius: 20px 20px 20px 0;
+  color: #061230;
+}
+
+.service-next-grid .ux-preview--agenda .is-on {
+  background: #F7931E;
+}
+
+.ux-preview--agenda small {
+  display: block;
+  font-size: 16px;
+  color: #465069;
+}
+
+.ux-preview--agenda .is-on small {
+  color: #061230;
+}
+
+.ux-preview--agenda b {
+  font: 400 31px/36px Outfit, sans-serif;
+  letter-spacing: -.04em;
+  white-space: nowrap;
+}
+
+.ux-preview.ux-preview--agenda span {
+  grid-column: 1 / -1;
+  font: 400 17px/24px 'Public Sans', sans-serif;
+  letter-spacing: 0;
+  margin: 0;
+  color: #061230;
+}
+
+@keyframes cy21 {
+  0%, 30% { background: #2F56A6; color: #fff; border-radius: 99px 99px 99px 0; }
+  36%, 63% { background: #061230; color: #fff; border-radius: 12px; }
+  69%, 96% { background: #F7931E; color: #061230; border-radius: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ux-preview.ux-preview--style u {
+    animation: none;
+  }
+}
+
+/* Animations propres à cette page (gt20 et zoom20 viennent de motion.css) */
+@media (prefers-reduced-motion: no-preference) {
+  .ux-board--b .ux-cta span,
+  .ux-selection,
+  .ux-comment,
+  .ux-comment small,
+  .ux-cursor {
+    animation-duration: 12s;
+    animation-iteration-count: infinite;
+    animation-timing-function: cubic-bezier(.5, 0, .2, 1);
+    animation-play-state: var(--jeu, running);
+  }
+
+  .ux-board--b .ux-cta span { animation-name: b121; }
+
+  @keyframes b121 {
+    0%, 50% { background: #E8EDF7; color: #465069; scale: .8 .72; }
+    60%, 96% { background: #F7931E; color: #061230; scale: 1; }
+    100% { background: #E8EDF7; color: #465069; scale: .8 .72; }
+  }
+
+  .ux-selection { animation-name: s121; }
+
+  @keyframes s121 {
+    0%, 42% { opacity: 0; }
+    45%, 66% { opacity: 1; }
+    69%, 100% { opacity: 0; }
+  }
+
+  .ux-comment {
+    animation-name: c121;
+    transform-origin: 0 100%;
+  }
+
+  @keyframes c121 {
+    0%, 16% { opacity: 0; scale: .8; }
+    21%, 92% { opacity: 1; scale: 1; }
+    97%, 100% { opacity: 0; scale: .95; }
+  }
+
+  .ux-comment small { animation-name: c221; }
+
+  @keyframes c221 {
+    0%, 66% { opacity: 0; translate: 0 6px; }
+    71%, 100% { opacity: 1; translate: 0; }
+  }
+
+  .ux-cursor--you { animation-name: v121; }
+
+  @keyframes v121 {
+    0% { left: 34%; top: 70%; }
+    12%, 24% { left: 72%; top: 82%; }
+    38%, 86% { left: 84%; top: 40%; }
+    100% { left: 34%; top: 70%; }
+  }
+
+  .ux-cursor--lea { animation-name: l121; }
+
+  @keyframes l121 {
+    0%, 30% { left: 12%; top: 8%; }
+    43%, 50% { left: 58%; top: 88%; }
+    60%, 72% { left: 62%; top: 89%; }
+    90%, 100% { left: 12%; top: 8%; }
+  }
+
+  .ux-hero-photo > img,
+  .ux-approach-photo > img {
+    animation: zoom20 16s ease-in-out infinite alternate;
+    animation-play-state: var(--jeu, running);
+  }
+
+  .ux-flow li > i {
+    animation: fx21 7s infinite;
+    animation-delay: calc(var(--i) * .35s);
+    animation-play-state: var(--jeu, running);
+  }
+
+  @keyframes fx21 {
+    0%, 12%, 100% { scale: 1; }
+    5% { scale: 1.45; }
+  }
+
+  .ux-swatches i {
+    animation: fx21b 6s infinite;
+    animation-delay: calc(var(--i, 0) * .2s);
+    animation-play-state: var(--jeu, running);
+  }
+
+  .ux-swatches i:nth-child(2) { animation-delay: .3s; }
+  .ux-swatches i:nth-child(3) { animation-delay: .6s; }
+
+  @keyframes fx21b {
+    0%, 14%, 100% { scale: 1; }
+    7% { scale: 1.12; }
+  }
+
+  .ux-app:not(.is-wireframe):not(.is-proto) .ux-cta span,
+  .ux-app.is-wireframe .ux-cta span {
+    animation: bt21 2.4s ease-in-out infinite alternate;
+    animation-play-state: var(--jeu, running);
+  }
+
+  @keyframes bt21 {
+    to { scale: 1.03; }
+  }
+
+  .is-proto .ux-seats .is-on {
+    animation: sg21 8s infinite;
+    animation-play-state: var(--jeu, running);
+  }
+
+  @keyframes sg21 {
+    0%, 8% { background: #C3D1EC; scale: 1; }
+    12% { background: #F7931E; scale: 1.35; }
+    18%, 96% { background: #F7931E; scale: 1; }
+    100% { background: #C3D1EC; }
+  }
+
+  .ux-tap {
+    animation: tp21 8s infinite;
+    animation-play-state: var(--jeu, running);
+  }
+
+  @keyframes tp21 {
+    0%, 30% { opacity: 0; scale: 1.6; }
+    36% { opacity: 1; scale: 1; }
+    40% { opacity: 1; scale: .75; }
+    46%, 100% { opacity: 0; scale: 1.3; }
+  }
+
+  .ux-ticket {
+    animation: bi21 8s cubic-bezier(.2, .8, .2, 1) infinite;
+    animation-play-state: var(--jeu, running);
+  }
+
+  @keyframes bi21 {
+    0%, 41% { opacity: 1; translate: 0 101%; }
+    50%, 94% { opacity: 1; translate: 0; }
+    98% { opacity: 0; translate: 0; }
+    100% { opacity: 0; translate: 0 101%; }
+  }
+
+  .ux-deliverables li > i {
+    animation: gt20 7s cubic-bezier(.2, 1.4, .4, 1) infinite;
+    animation-delay: calc(var(--i) * .7s);
+    animation-play-state: var(--jeu, running);
+  }
+
+  .ux-hotspot:not(.is-on) > b {
+    animation: ht21 2s ease-in-out infinite alternate;
+    animation-play-state: var(--jeu, running);
+  }
+
+  @keyframes ht21 {
+    to { scale: 1.5; }
+  }
+}
+
+/* Ordinateur et tablette (>= 901px) */
+@media (min-width: 901px) {
+  .ux-rules-preview {
+    height: 660px;
+  }
+
+  .ux-site-mock {
+    height: 720px;
+  }
+
+  .ux-site-nav,
+  .ux-site-hero,
+  .ux-site-films {
+    padding-right: 190px;
+  }
+
+  .ux-site-nav {
+    padding-right: 176px;
+  }
+
+  .ux-site-hero {
+    padding-top: 2.4em;
+    padding-bottom: 2.4em;
+  }
+
+  .ux-rules-preview .ux-phone {
+    font-size: .92em;
+  }
+
+  .is-themed {
+    font-size: calc(1em * var(--z));
+  }
+
+  .is-themed .ux-chips span {
+    white-space: nowrap;
+  }
+}
+
+/* <= 1240px */
+@media (max-width: 1240px) {
+  .ux-audit-stage {
+    padding: 44px 64px 44px 40px;
+    gap: 28px;
+  }
+
+  .ux-audit-meta h3 {
+    font-size: 42px;
+    line-height: 45px;
+  }
+
+  .ux-site-mock {
+    width: calc(100% - 100px);
+  }
+
+  .ux-rules-preview {
+    font-size: 14.5px;
+    height: 540px;
+  }
+
+  .ux-rules-stage {
+    padding: 28px 28px 0;
+  }
+
+  .ux-site-films p {
+    display: block;
+  }
+
+  .ux-site-films p b,
+  .ux-site-films p span {
+    display: block;
+  }
+
+  .ux-site-films .ux-poster {
+    height: 8.5em;
+  }
+}
+
+/* Tablette (901px à 1240px) */
+@media (max-width: 1240px) and (min-width: 901px) {
+  .ux-hero-grid {
+    height: 540px;
+    gap: 14px;
+  }
+
+  .ux-editor {
+    font-size: 12px;
+  }
+
+  .ux-canvas {
+    gap: 1.8em;
+  }
+
+  .ux-comment {
+    width: 12.5em;
+  }
+
+  .ux-scene {
+    font-size: 13.6px;
+  }
+
+  .ux-note {
+    font-size: .92em;
+  }
+
+  .ux-deliverables {
+    right: -16px;
+  }
+
+  .ux-rules-preview {
+    height: 600px;
+  }
+
+  .ux-site-nav {
+    gap: 1.2em;
+  }
+
+  .ux-approach-grid {
+    gap: 52px;
+  }
+}
+
+/* Petite tablette (901px à 1080px) */
+@media (max-width: 1080px) and (min-width: 901px) {
+  .ux-editor .ux-board--a {
+    display: none;
+  }
+
+  .ux-hero-grid {
+    height: 520px;
+  }
+
+  .ux-scene {
+    font-size: 12.6px;
+  }
+
+  .ux-specimen b {
+    font-size: 4.4em;
+  }
+
+  .ux-note {
+    font-size: .88em;
+    padding: .55em .8em;
+  }
+
+  .ux-canvas {
+    padding-top: 1.5em;
+  }
+}
+
+/* Téléphone (<= 900px) */
+@media (max-width: 900px) {
+  .site-dark .service-story--ux {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .service-story--ux h3 {
+    margin-top: 6px;
+  }
+
+  .ux-card-head {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .ux-card-head b {
+    white-space: normal;
+  }
+
+  .ux-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    gap: 12px;
+    margin-top: 34px;
+  }
+
+  .ux-hero-photo {
+    height: auto;
+    width: 100%;
+    border-radius: 32px 32px 32px 0;
+  }
+
+  .ux-editor {
+    height: 650px;
+    border-radius: 32px 32px 32px 0;
+    order: 2;
+  }
+
+  .ux-canvas {
+    border-radius: 24px 24px 24px 0;
+  }
+
+  .ux-audit {
+    padding: 84px 0;
+  }
+
+  .ux-audit-stage {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    margin-top: 28px;
+    padding: 26px 20px 28px;
+    gap: 22px;
+    border-radius: 32px 32px 32px 0;
+  }
+
+  .ux-audit-meta > div {
+    min-height: 112px;
+  }
+
+  .ux-audit-meta h3 {
+    font-size: 31px;
+    line-height: 35px;
+  }
+
+  .ux-audit-meta > div p {
+    margin-top: 6px;
+    font-size: 17px;
+    line-height: 25px;
+  }
+
+  .ux-progress {
+    margin: 14px 0 0;
+  }
+
+  .ux-progress span {
+    display: none;
+  }
+
+  .ux-audit-meta .service-btn-outline {
+    position: absolute;
+    right: 0;
+    bottom: -6px;
+    min-height: 44px;
+    padding: 0 16px;
+    white-space: nowrap;
+  }
+
+  .ux-form {
+    border-radius: 26px 26px 26px 0;
+    padding: 24px 20px;
+  }
+
+  .ux-audit-stage .ux-form {
+    justify-self: center;
+    width: calc(100% - 24px);
+    margin-right: 24px;
+  }
+
+  .ux-hotspot {
+    right: -40px;
+  }
+
+  .service-story-mobile .ux-scene {
+    position: relative;
+    inset: auto;
+    height: auto;
+    padding: 24px 0;
+    font-size: 14.5px;
+    display: flex;
+  }
+
+  .ux-scene .ux-phone {
+    max-width: 92vw;
+  }
+
+  .service-story-mobile .ux-note,
+  .service-story-mobile .ux-swatches,
+  .service-story-mobile .ux-specimen {
+    display: none;
+  }
+
+  .ux-flow {
+    width: auto;
+    margin: 0 16px;
+    flex: 1;
+    padding: 1.5em 1.4em;
+  }
+
+  .ux-rules {
+    padding-top: 84px;
+  }
+
+  .ux-rules-stage {
+    margin-top: 28px;
+    padding: 14px 14px 0;
+    border-radius: 32px 32px 32px 0;
+  }
+
+  .ux-rules-bar {
+    width: auto;
+    display: grid;
+    gap: 2px;
+    padding: 12px 16px;
+    border-radius: 26px 26px 26px 0;
+  }
+
+  .ux-rules-bar > div {
+    padding: 0;
+  }
+
+  .ux-rules-bar > div + div {
+    border: 0;
+  }
+
+  .ux-rules-bar span {
+    margin-right: auto;
+  }
+
+  .ux-rules-preview {
+    height: auto;
+    margin-top: 14px;
+    padding-bottom: 24px;
+  }
+
+  .ux-site-mock {
+    position: static;
+    width: auto;
+    height: auto;
+    border-radius: 24px 24px 24px 0;
+    padding: 1.2em;
+  }
+
+  .ux-site-nav span,
+  .ux-site-films {
+    display: none;
+  }
+
+  .ux-rules-preview .ux-phone {
+    position: relative;
+    margin: -30px auto 0;
+  }
+
+  .ux-approach {
+    padding: 84px 0;
+  }
+
+  .ux-approach-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .ux-approach h3 {
+    font-size: 24px;
+    line-height: 29px;
+  }
+
+  .ux-approach-photo {
+    border-radius: 32px 32px 32px 0;
+  }
+
+  .ux-approach-visual {
+    padding-bottom: 140px;
+    order: 2;
+  }
+
+  .ux-deliverables {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-width: 440px;
+    padding: 20px 20px 10px;
+  }
+}
+
+/* Grande tablette / paysage téléphone (560px à 900px) */
+@media (min-width: 560px) and (max-width: 900px) {
+  .ux-rules-bar {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .ux-rules-bar span {
+    margin-right: 4px;
+  }
+
+  .ux-rules-bar button {
+    width: 42px;
+  }
+}
+
+/* Petit téléphone (<= 559px) */
+@media (max-width: 559px) {
+  .ux-editor .ux-board--a,
+  .ux-toolbar > span {
+    display: none;
+  }
+
+  .ux-comment {
+    width: 13.5em;
+  }
+
+  .ux-editor {
+    height: 640px !important;
+  }
+
+  .ux-toolbar {
+    padding: 1.2em 1.4em;
+    gap: .8em;
+  }
+
+  .ux-toolbar b:not(.service-drop) {
+    white-space: nowrap;
+  }
+
+  .ux-toolbar u:nth-child(2) {
+    display: none;
+  }
+
+  .ux-canvas {
+    align-items: flex-end;
+    padding-bottom: 2.6em;
+  }
+
+  .ux-cursor.ux-cursor--you span {
+    margin-left: -58px;
+  }
+
+  .ux-cursor.ux-cursor--you span,
+  .ux-cursor.ux-cursor--lea span {
+    font-size: 13px;
+  }
+
+  .ux-deliverables li span {
+    font-size: 16px;
+  }
+
+  .ux-site-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.6em 1.4em 3.4em;
+  }
+
+  .ux-site-hero .ux-headline {
+    font-size: 2.3em;
+  }
+
+  .ux-site-btns {
+    gap: .5em;
+  }
+
+  .ux-site-hero u,
+  .ux-site-hero em {
+    padding: .75em 1em;
+  }
+
+  .ux-field > i {
+    padding: 0 8px;
+  }
+}
