@@ -34,7 +34,7 @@ $firstAnchor = is_array($anchorLinks[0] ?? null) ? (string) ($anchorLinks[0]['la
               'variant' => 'amber',
               'arrow' => true,
           ]) ?>
-          <a class="services-btn-outline" href="<?= $v->attr((string) ($tarifs['url'] ?? '/tarifs')) ?>"><?= $v->e((string) ($tarifs['label'] ?? '')) ?></a>
+          <a class="services-btn-outline" href="<?= $v->attr((string) ($tarifs['url'] ?? '/tarifs')) ?>"><?= $v->typo((string) ($tarifs['label'] ?? '')) ?></a>
         </div>
       </div>
     </div>
@@ -42,13 +42,13 @@ $firstAnchor = is_array($anchorLinks[0] ?? null) ? (string) ($anchorLinks[0]['la
       <?= $v->site_image('services.ouverture.image', ['eager' => true]) ?>
       <div class="services-ticker" aria-hidden="true">
         <b class="services-drop"></b>
-        <span><span><?php foreach ($anchorLinks as $anchor): ?><b><?= $v->e((string) ($anchor['label'] ?? '')) ?></b><?php endforeach; ?><b><?= $v->e($firstAnchor) ?></b></span></span>
+        <span><span><?php foreach ($anchorLinks as $anchor): ?><b><?= $v->typo((string) ($anchor['label'] ?? '')) ?></b><?php endforeach; ?><b><?= $v->typo($firstAnchor) ?></b></span></span>
       </div>
     </div>
     <div class="services-anchor-row">
       <div class="services-anchor-links">
         <?php foreach ($anchorLinks as $anchor): ?>
-        <a href="<?= $v->attr((string) ($anchor['url'] ?? '#')) ?>"><?= $v->e((string) ($anchor['label'] ?? '')) ?></a>
+        <a href="<?= $v->attr((string) ($anchor['url'] ?? '#')) ?>"><?= $v->typo((string) ($anchor['label'] ?? '')) ?></a>
         <?php endforeach; ?>
       </div>
       <?= $v->partial('site/components/motion_toggle') ?>

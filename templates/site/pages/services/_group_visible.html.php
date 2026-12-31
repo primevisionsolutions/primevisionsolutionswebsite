@@ -38,7 +38,7 @@ $uxScreens = [
           <div class="services-toast services-toast--web"><b class="services-drop"></b><span><?= $v->txt('services.groupe_visible.web_scene_notif_titre') ?><small><?= $v->txt('services.groupe_visible.web_scene_notif_texte') ?></small></span></div>
         </div>
         <div class="services-card-body">
-          <h3 class="site-title"><a href="<?= $v->attr((string) ($web['link']['url'] ?? '/creation-site-web')) ?>"><?= $v->e((string) ($web['link']['label'] ?? '')) ?></a></h3>
+          <h3 class="site-title"><a href="<?= $v->attr((string) ($web['link']['url'] ?? '/creation-site-web')) ?>"><?= $v->typo((string) ($web['link']['label'] ?? '')) ?></a></h3>
           <p><?= $v->txt('services.groupe_visible.web_texte') ?></p>
           <ul>
             <li><b class="services-drop"></b><?= $v->txt('services.groupe_visible.web_point_1') ?></li>
@@ -47,8 +47,8 @@ $uxScreens = [
           </ul>
           <p class="services-card-links">
             <?= $v->partial('site/components/button', ['href' => (string) ($web['link']['url'] ?? '/creation-site-web'), 'label' => $moreLabel, 'variant' => 'plain', 'arrow' => true, 'extraClass' => 'services-btn-light']) ?>
-            <a class="site-link" href="<?= $v->attr((string) ($web['devis']['url'] ?? '/contact?service=web')) ?>"><span class="site-link-underline"><?= $v->e((string) ($web['devis']['label'] ?? '')) ?></span></a>
-            <a class="site-link" href="<?= $v->attr((string) ($web['tarifs']['url'] ?? '/tarifs#web')) ?>"><span class="site-link-underline"><?= $v->e((string) ($web['tarifs']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($web['devis']['url'] ?? '/contact?service=web')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($web['devis']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($web['tarifs']['url'] ?? '/tarifs#web')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($web['tarifs']['label'] ?? '')) ?></span></a>
           </p>
         </div>
       </li>
@@ -64,7 +64,7 @@ $uxScreens = [
           </div>
         </div>
         <div class="services-card-body">
-          <h3 class="site-title"><a href="<?= $v->attr((string) ($shop['link']['url'] ?? '/creation-boutique-en-ligne')) ?>"><?= $v->e((string) ($shop['link']['label'] ?? '')) ?></a></h3>
+          <h3 class="site-title"><a href="<?= $v->attr((string) ($shop['link']['url'] ?? '/creation-boutique-en-ligne')) ?>"><?= $v->typo((string) ($shop['link']['label'] ?? '')) ?></a></h3>
           <p><?= $v->txt('services.groupe_visible.shop_texte') ?></p>
           <ul>
             <li><b class="services-drop"></b><?= $v->txt('services.groupe_visible.shop_point_1') ?></li>
@@ -73,8 +73,8 @@ $uxScreens = [
           </ul>
           <p class="services-card-links">
             <?= $v->partial('site/components/button', ['href' => (string) ($shop['link']['url'] ?? '/creation-boutique-en-ligne'), 'label' => $moreLabel, 'variant' => 'plain', 'arrow' => true, 'extraClass' => 'services-btn-light']) ?>
-            <a class="site-link" href="<?= $v->attr((string) ($shop['devis']['url'] ?? '/contact?service=shop')) ?>"><span class="site-link-underline"><?= $v->e((string) ($shop['devis']['label'] ?? '')) ?></span></a>
-            <a class="site-link" href="<?= $v->attr((string) ($shop['tarifs']['url'] ?? '/tarifs#shop')) ?>"><span class="site-link-underline"><?= $v->e((string) ($shop['tarifs']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($shop['devis']['url'] ?? '/contact?service=shop')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($shop['devis']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($shop['tarifs']['url'] ?? '/tarifs#shop')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($shop['tarifs']['label'] ?? '')) ?></span></a>
           </p>
         </div>
       </li>
@@ -97,7 +97,7 @@ $uxScreens = [
           </div>
         </div>
         <div class="services-card-body">
-          <h3 class="site-title"><a href="<?= $v->attr((string) ($ux['link']['url'] ?? '/design-ui-ux')) ?>"><?= $v->e((string) ($ux['link']['label'] ?? '')) ?></a></h3>
+          <h3 class="site-title"><a href="<?= $v->attr((string) ($ux['link']['url'] ?? '/design-ui-ux')) ?>"><?= $v->typo((string) ($ux['link']['label'] ?? '')) ?></a></h3>
           <p><?= $v->txt('services.groupe_visible.ux_texte') ?></p>
           <ul>
             <li><b class="services-drop"></b><?= $v->txt('services.groupe_visible.ux_point_1') ?></li>
@@ -106,10 +106,10 @@ $uxScreens = [
           </ul>
           <p class="services-card-links">
             <?= $v->partial('site/components/button', ['href' => (string) ($ux['link']['url'] ?? '/design-ui-ux'), 'label' => $moreLabel, 'variant' => 'plain', 'arrow' => true, 'extraClass' => 'services-btn-light']) ?>
-            <a class="site-link" href="<?= $v->attr((string) ($ux['devis']['url'] ?? '/contact?service=ux')) ?>"><span class="site-link-underline"><?= $v->e((string) ($ux['devis']['label'] ?? '')) ?></span></a>
-            <a class="site-link" href="<?= $v->attr((string) ($ux['tarifs']['url'] ?? '/tarifs#ux')) ?>"><span class="site-link-underline"><?= $v->e((string) ($ux['tarifs']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($ux['devis']['url'] ?? '/contact?service=ux')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($ux['devis']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($ux['tarifs']['url'] ?? '/tarifs#ux')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($ux['tarifs']['label'] ?? '')) ?></span></a>
             <?php if (is_array($ux['extra'] ?? null)): ?>
-            <a class="site-link" href="<?= $v->attr((string) ($ux['extra']['url'] ?? '/configurateur-style')) ?>"><span class="site-link-underline"><?= $v->e((string) ($ux['extra']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($ux['extra']['url'] ?? '/configurateur-style')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($ux['extra']['label'] ?? '')) ?></span></a>
             <?php endif; ?>
           </p>
         </div>

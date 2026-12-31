@@ -56,6 +56,7 @@ final class SiteViewHelper implements ViewHelperInterface
             'site_words' => fn (string $text): array => $this->splitWords($text),
             'site_json_ld' => fn (array $data): string => $this->encodeJsonLd($data),
             'site_setting_bool' => fn (string $key): bool => (bool) $this->settings->get(SettingKey::from($key)),
+            'typo' => fn (string $text): string => $this->escape($this->typography->apply($text)),
         ];
     }
 

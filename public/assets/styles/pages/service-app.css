@@ -259,6 +259,7 @@
   background: #fff;
   border-radius: 1em 1em 1em 0;
   padding: .9em .9em .8em;
+  margin-top: 8px;
   margin-bottom: .6em;
   box-shadow: 0 2px 6px rgba(6, 18, 48, .07);
   line-height: 21px;
@@ -749,8 +750,8 @@
 }
 
 .app-slider b {
-  font: 500 28px/34px Outfit, sans-serif;
-  letter-spacing: -.02em;
+  font: 500 18px/26px Outfit, sans-serif;
+  letter-spacing: -.56px;
   white-space: nowrap;
 }
 
@@ -1438,6 +1439,10 @@
   .app-main .app-screen-head span {
     white-space: nowrap;
   }
+
+  .app-main .app-screen-head em {
+    font-size: 1em;
+  }
 }
 
 /* Tablette (901px à 1240px) */
@@ -1462,10 +1467,6 @@
 
   .app-scene {
     font-size: 12.6px;
-  }
-
-  .app-kanban-card {
-    padding: 9px 8px;
   }
 
   .app-included ul {

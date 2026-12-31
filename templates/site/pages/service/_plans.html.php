@@ -70,8 +70,8 @@ $ctaLabel = html_entity_decode($v->txt($contentPage . '.tarifs.cta_devis'), ENT_
     <?php endif; ?>
     <p class="service-plans-note">
       <?= $v->txt($contentPage . '.tarifs.aide_texte') ?>
-      <a class="site-link" href="<?= $v->attr((string) ($simulateurLink['url'] ?? '/simulateur')) ?>"><span class="site-link-underline"><?= $v->e((string) ($simulateurLink['label'] ?? '')) ?></span></a>
-      <a class="site-link" href="<?= $v->attr((string) ($tousTarifsLink['url'] ?? '/tarifs')) ?>"><span class="site-link-underline"><?= $v->e((string) ($tousTarifsLink['label'] ?? '')) ?></span></a>
+      <a class="site-link" href="<?= $v->attr((string) ($simulateurLink['url'] ?? '/simulateur')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($simulateurLink['label'] ?? '')) ?></span></a>
+      <a class="site-link" href="<?= $v->attr((string) ($tousTarifsLink['url'] ?? '/tarifs')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($tousTarifsLink['label'] ?? '')) ?></span></a>
     </p>
   </div>
 </section>

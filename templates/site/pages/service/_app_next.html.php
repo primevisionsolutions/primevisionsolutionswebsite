@@ -53,18 +53,18 @@ $slotClasses = [1 => '', 2 => 'is-dark', 3 => '', 4 => 'is-free'];
         <?php if ($showArticles): ?>
         <?php foreach ($articles as $article): ?>
         <a href="<?= $v->attr((string) ($article['url'] ?? '/blog')) ?>">
-          <span><?= $v->e((string) ($article['label'] ?? '')) ?></span>
+          <span><?= $v->typo((string) ($article['label'] ?? '')) ?></span>
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
         </a>
         <?php endforeach; ?>
         <?php endif; ?>
         <a href="<?= $v->attr((string) ($simuLink['url'] ?? '/simulateur?service=app')) ?>">
-          <span><?= $v->e((string) ($simuLink['label'] ?? '')) ?></span>
+          <span><?= $v->typo((string) ($simuLink['label'] ?? '')) ?></span>
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
         </a>
         <?php if ($showProjects): ?>
         <a href="<?= $v->attr((string) ($allProjectsLink['url'] ?? '/realisations')) ?>">
-          <span><?= $v->e((string) ($allProjectsLink['label'] ?? '')) ?></span>
+          <span><?= $v->typo((string) ($allProjectsLink['label'] ?? '')) ?></span>
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
         </a>
         <?php endif; ?>
@@ -74,7 +74,7 @@ $slotClasses = [1 => '', 2 => 'is-dark', 3 => '', 4 => 'is-free'];
     <div class="service-pills">
       <span class="service-pills-label"><?= $v->txt($contentPage . '.suite.services_label') ?></span>
       <?php foreach ($relatedServices as $serviceLink): ?>
-      <a href="<?= $v->attr((string) ($serviceLink['url'] ?? '/services')) ?>"><?= $v->e((string) ($serviceLink['label'] ?? '')) ?></a>
+      <a href="<?= $v->attr((string) ($serviceLink['url'] ?? '/services')) ?>"><?= $v->typo((string) ($serviceLink['label'] ?? '')) ?></a>
       <?php endforeach; ?>
     </div>
     <?php endif; ?>

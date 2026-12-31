@@ -33,7 +33,7 @@ $breadcrumbItems = [
               'variant' => 'amber',
               'arrow' => true,
           ]) ?>
-          <a class="service-btn-outline" href="<?= $v->attr((string) ($ctaTarifs['url'] ?? '#tarifs')) ?>"><?= $v->e((string) ($ctaTarifs['label'] ?? '')) ?></a>
+          <a class="service-btn-outline" href="<?= $v->attr((string) ($ctaTarifs['url'] ?? '#tarifs')) ?>"><?= $v->typo((string) ($ctaTarifs['label'] ?? '')) ?></a>
         </div>
       </div>
     </div>

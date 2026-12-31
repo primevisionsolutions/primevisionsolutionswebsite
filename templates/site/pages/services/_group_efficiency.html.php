@@ -50,7 +50,7 @@ $moreLabel = html_entity_decode($v->txt('services.groupe_efficacite.cta_plus'), 
           </div>
         </div>
         <div class="services-card-body">
-          <h3 class="site-title"><a href="<?= $v->attr((string) ($app['link']['url'] ?? '/application-sur-mesure')) ?>"><?= $v->e((string) ($app['link']['label'] ?? '')) ?></a></h3>
+          <h3 class="site-title"><a href="<?= $v->attr((string) ($app['link']['url'] ?? '/application-sur-mesure')) ?>"><?= $v->typo((string) ($app['link']['label'] ?? '')) ?></a></h3>
           <p><?= $v->txt('services.groupe_efficacite.app_texte') ?></p>
           <ul>
             <li><b class="services-drop"></b><?= $v->txt('services.groupe_efficacite.app_point_1') ?></li>
@@ -59,8 +59,8 @@ $moreLabel = html_entity_decode($v->txt('services.groupe_efficacite.cta_plus'), 
           </ul>
           <p class="services-card-links">
             <?= $v->partial('site/components/button', ['href' => (string) ($app['link']['url'] ?? '/application-sur-mesure'), 'label' => $moreLabel, 'variant' => 'amber', 'arrow' => true]) ?>
-            <a class="site-link" href="<?= $v->attr((string) ($app['devis']['url'] ?? '/contact?service=app')) ?>"><span class="site-link-underline"><?= $v->e((string) ($app['devis']['label'] ?? '')) ?></span></a>
-            <a class="site-link" href="<?= $v->attr((string) ($app['tarifs']['url'] ?? '/tarifs#app')) ?>"><span class="site-link-underline"><?= $v->e((string) ($app['tarifs']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($app['devis']['url'] ?? '/contact?service=app')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($app['devis']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($app['tarifs']['url'] ?? '/tarifs#app')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($app['tarifs']['label'] ?? '')) ?></span></a>
           </p>
         </div>
       </li>
@@ -79,7 +79,7 @@ $moreLabel = html_entity_decode($v->txt('services.groupe_efficacite.cta_plus'), 
           </div>
         </div>
         <div class="services-card-body">
-          <h3 class="site-title"><a href="<?= $v->attr((string) ($mobile['link']['url'] ?? '/developpement-application-mobile-ios-android')) ?>"><?= $v->e((string) ($mobile['link']['label'] ?? '')) ?></a></h3>
+          <h3 class="site-title"><a href="<?= $v->attr((string) ($mobile['link']['url'] ?? '/developpement-application-mobile-ios-android')) ?>"><?= $v->typo((string) ($mobile['link']['label'] ?? '')) ?></a></h3>
           <p><?= $v->txt('services.groupe_efficacite.mobile_texte') ?></p>
           <ul>
             <li><b class="services-drop"></b><?= $v->txt('services.groupe_efficacite.mobile_point_1') ?></li>
@@ -88,10 +88,10 @@ $moreLabel = html_entity_decode($v->txt('services.groupe_efficacite.cta_plus'), 
           </ul>
           <p class="services-card-links">
             <?= $v->partial('site/components/button', ['href' => (string) ($mobile['link']['url'] ?? '/developpement-application-mobile-ios-android'), 'label' => $moreLabel, 'variant' => 'amber', 'arrow' => true]) ?>
-            <a class="site-link" href="<?= $v->attr((string) ($mobile['devis']['url'] ?? '/contact?service=mobile')) ?>"><span class="site-link-underline"><?= $v->e((string) ($mobile['devis']['label'] ?? '')) ?></span></a>
-            <a class="site-link" href="<?= $v->attr((string) ($mobile['tarifs']['url'] ?? '/tarifs#mobile')) ?>"><span class="site-link-underline"><?= $v->e((string) ($mobile['tarifs']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($mobile['devis']['url'] ?? '/contact?service=mobile')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($mobile['devis']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($mobile['tarifs']['url'] ?? '/tarifs#mobile')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($mobile['tarifs']['label'] ?? '')) ?></span></a>
             <?php if (is_array($mobile['extra'] ?? null)): ?>
-            <a class="site-link" href="<?= $v->attr((string) ($mobile['extra']['url'] ?? '/simulateur-mobile')) ?>"><span class="site-link-underline"><?= $v->e((string) ($mobile['extra']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($mobile['extra']['url'] ?? '/simulateur-mobile')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($mobile['extra']['label'] ?? '')) ?></span></a>
             <?php endif; ?>
           </p>
         </div>
@@ -105,7 +105,7 @@ $moreLabel = html_entity_decode($v->txt('services.groupe_efficacite.cta_plus'), 
           </ol>
         </div>
         <div class="services-card-body">
-          <h3 class="site-title"><a href="<?= $v->attr((string) ($ai['link']['url'] ?? '/chatbot-ia-et-automatisation')) ?>"><?= $v->e((string) ($ai['link']['label'] ?? '')) ?></a></h3>
+          <h3 class="site-title"><a href="<?= $v->attr((string) ($ai['link']['url'] ?? '/chatbot-ia-et-automatisation')) ?>"><?= $v->typo((string) ($ai['link']['label'] ?? '')) ?></a></h3>
           <p><?= $v->txt('services.groupe_efficacite.ai_texte') ?></p>
           <ul>
             <li><b class="services-drop"></b><?= $v->txt('services.groupe_efficacite.ai_point_1') ?></li>
@@ -114,10 +114,10 @@ $moreLabel = html_entity_decode($v->txt('services.groupe_efficacite.cta_plus'), 
           </ul>
           <p class="services-card-links">
             <?= $v->partial('site/components/button', ['href' => (string) ($ai['link']['url'] ?? '/chatbot-ia-et-automatisation'), 'label' => $moreLabel, 'variant' => 'amber', 'arrow' => true]) ?>
-            <a class="site-link" href="<?= $v->attr((string) ($ai['devis']['url'] ?? '/contact?service=ai')) ?>"><span class="site-link-underline"><?= $v->e((string) ($ai['devis']['label'] ?? '')) ?></span></a>
-            <a class="site-link" href="<?= $v->attr((string) ($ai['tarifs']['url'] ?? '/tarifs#ai')) ?>"><span class="site-link-underline"><?= $v->e((string) ($ai['tarifs']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($ai['devis']['url'] ?? '/contact?service=ai')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($ai['devis']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($ai['tarifs']['url'] ?? '/tarifs#ai')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($ai['tarifs']['label'] ?? '')) ?></span></a>
             <?php if (is_array($ai['extra'] ?? null)): ?>
-            <a class="site-link" href="<?= $v->attr((string) ($ai['extra']['url'] ?? '/demo-ia')) ?>"><span class="site-link-underline"><?= $v->e((string) ($ai['extra']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($ai['extra']['url'] ?? '/demo-ia')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($ai['extra']['label'] ?? '')) ?></span></a>
             <?php endif; ?>
           </p>
         </div>

@@ -79,6 +79,6 @@ $btnUrl = (string) ($btnLink['url'] ?? '/realisations');
     </div>
   </div>
   <div class="site-wrap home-screens-more">
-    <a class="home-btn-outline" href="<?= $v->attr($btnUrl) ?>"><?= $v->e($btnLabel) ?></a>
+    <a class="home-btn-outline" href="<?= $v->attr($btnUrl) ?>"><?= $v->typo($btnLabel) ?></a>
   </div>
 </section>

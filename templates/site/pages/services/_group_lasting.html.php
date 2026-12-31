@@ -33,7 +33,7 @@ $moreLabel = html_entity_decode($v->txt('services.groupe_duree.cta_plus'), ENT_Q
           </div>
         </div>
         <div class="services-card-body">
-          <h3 class="site-title"><a href="<?= $v->attr((string) ($data['link']['url'] ?? '/analyse-ingenierie-donnees-data-science')) ?>"><?= $v->e((string) ($data['link']['label'] ?? '')) ?></a></h3>
+          <h3 class="site-title"><a href="<?= $v->attr((string) ($data['link']['url'] ?? '/analyse-ingenierie-donnees-data-science')) ?>"><?= $v->typo((string) ($data['link']['label'] ?? '')) ?></a></h3>
           <p><?= $v->txt('services.groupe_duree.data_texte') ?></p>
           <ul>
             <li><b class="services-drop"></b><?= $v->txt('services.groupe_duree.data_point_1') ?></li>
@@ -42,8 +42,8 @@ $moreLabel = html_entity_decode($v->txt('services.groupe_duree.cta_plus'), ENT_Q
           </ul>
           <p class="services-card-links">
             <?= $v->partial('site/components/button', ['href' => (string) ($data['link']['url'] ?? '/analyse-ingenierie-donnees-data-science'), 'label' => $moreLabel, 'variant' => 'plain', 'arrow' => true, 'extraClass' => 'services-btn-light']) ?>
-            <a class="site-link" href="<?= $v->attr((string) ($data['devis']['url'] ?? '/contact?service=data')) ?>"><span class="site-link-underline"><?= $v->e((string) ($data['devis']['label'] ?? '')) ?></span></a>
-            <a class="site-link" href="<?= $v->attr((string) ($data['tarifs']['url'] ?? '/tarifs#data')) ?>"><span class="site-link-underline"><?= $v->e((string) ($data['tarifs']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($data['devis']['url'] ?? '/contact?service=data')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($data['devis']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($data['tarifs']['url'] ?? '/tarifs#data')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($data['tarifs']['label'] ?? '')) ?></span></a>
           </p>
         </div>
       </li>
@@ -57,7 +57,7 @@ $moreLabel = html_entity_decode($v->txt('services.groupe_duree.cta_plus'), ENT_Q
           <p class="services-log-ok"><b class="services-drop"></b><?= $v->txt('services.groupe_duree.maint_scene_ok') ?></p>
         </div>
         <div class="services-card-body">
-          <h3 class="site-title"><a href="<?= $v->attr((string) ($maint['link']['url'] ?? '/maintenance-site-web')) ?>"><?= $v->e((string) ($maint['link']['label'] ?? '')) ?></a></h3>
+          <h3 class="site-title"><a href="<?= $v->attr((string) ($maint['link']['url'] ?? '/maintenance-site-web')) ?>"><?= $v->typo((string) ($maint['link']['label'] ?? '')) ?></a></h3>
           <p><?= $v->txt('services.groupe_duree.maint_texte') ?></p>
           <ul>
             <li><b class="services-drop"></b><?= $v->txt('services.groupe_duree.maint_point_1') ?></li>
@@ -66,8 +66,8 @@ $moreLabel = html_entity_decode($v->txt('services.groupe_duree.cta_plus'), ENT_Q
           </ul>
           <p class="services-card-links">
             <?= $v->partial('site/components/button', ['href' => (string) ($maint['link']['url'] ?? '/maintenance-site-web'), 'label' => $moreLabel, 'variant' => 'plain', 'arrow' => true, 'extraClass' => 'services-btn-light']) ?>
-            <a class="site-link" href="<?= $v->attr((string) ($maint['devis']['url'] ?? '/contact?service=maint')) ?>"><span class="site-link-underline"><?= $v->e((string) ($maint['devis']['label'] ?? '')) ?></span></a>
-            <a class="site-link" href="<?= $v->attr((string) ($maint['tarifs']['url'] ?? '/tarifs#maint')) ?>"><span class="site-link-underline"><?= $v->e((string) ($maint['tarifs']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($maint['devis']['url'] ?? '/contact?service=maint')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($maint['devis']['label'] ?? '')) ?></span></a>
+            <a class="site-link" href="<?= $v->attr((string) ($maint['tarifs']['url'] ?? '/tarifs#maint')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($maint['tarifs']['label'] ?? '')) ?></span></a>
           </p>
         </div>
       </li>

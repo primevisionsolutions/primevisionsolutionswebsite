@@ -382,10 +382,6 @@
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
 }
 
-.service-story--web .site-step h3 {
-  letter-spacing: -.035em;
-}
-
 .service-story--web h3 {
   font-size: 38px;
   line-height: 42px;

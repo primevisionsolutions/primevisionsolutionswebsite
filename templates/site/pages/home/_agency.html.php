@@ -35,7 +35,7 @@ $city = $v->setting('contact.city');
         $url = (string) ($link['url'] ?? '');
         ?>
         <?php if ($label !== '' && $url !== ''): ?>
-      <a href="<?= $v->attr($url) ?>"><?= $v->e($label) ?></a>
+      <a href="<?= $v->attr($url) ?>"><?= $v->typo($label) ?></a>
         <?php endif; ?>
       <?php endforeach; ?>
     </div>
