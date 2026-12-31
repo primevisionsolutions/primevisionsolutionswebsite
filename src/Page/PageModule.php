@@ -10,6 +10,7 @@ use App\Core\Routing\RouteCollector;
 use App\Core\Security\AccountRole;
 use App\Core\View\ViewHelperInterface;
 use App\Page\Controller\Admin\CustomPageController;
+use App\Page\Controller\Site\HomeController;
 use App\Page\Service\ReservedPageSlugs;
 use App\Page\View\SiteViewHelper;
 
@@ -29,6 +30,7 @@ final class PageModule implements ModuleInterface
 
     public function routes(RouteCollector $routes): void
     {
+        $routes->add('site_home', ['GET', 'HEAD'], '/', [HomeController::class, 'index']);
         $routes->add('admin_pages_index', ['GET'], '/admin/pages', [CustomPageController::class, 'index'], AccountRole::Editor);
         $routes->add('admin_pages_new', ['GET'], '/admin/pages/nouveau', [CustomPageController::class, 'createForm'], AccountRole::Editor);
         $routes->add('admin_pages_create', ['POST'], '/admin/pages/nouveau', [CustomPageController::class, 'store'], AccountRole::Editor);

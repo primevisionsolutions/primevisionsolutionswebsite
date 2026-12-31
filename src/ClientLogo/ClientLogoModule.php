@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ClientLogo;
 
+use App\ClientLogo\Contract\ClientLogoReaderInterface;
 use App\ClientLogo\Contract\ClientLogoStatsInterface;
 use App\ClientLogo\Controller\Admin\ClientLogoController;
 use App\ClientLogo\Repository\ClientLogoRepository;
@@ -20,6 +21,7 @@ final class ClientLogoModule implements ModuleInterface
     public function register(Container $container): void
     {
         $container->bind(ClientLogoStatsInterface::class, ClientLogoRepository::class);
+        $container->bind(ClientLogoReaderInterface::class, ClientLogoRepository::class);
     }
 
     public function routes(RouteCollector $routes): void

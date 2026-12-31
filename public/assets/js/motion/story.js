@@ -30,6 +30,15 @@ export function createStoryController(root) {
       step.classList.toggle('is-dimmed', index !== activeIndex);
     });
 
+    root.querySelectorAll('[data-story-stage]').forEach((stage) => {
+      stage.querySelectorAll('[data-story-img]').forEach((img, index) => {
+        img.classList.toggle('is-active', index <= activeIndex);
+      });
+      stage.querySelectorAll('[data-story-badge]').forEach((badge, index) => {
+        badge.hidden = index !== activeIndex;
+      });
+    });
+
     root.dispatchEvent(new CustomEvent('site:story-step', { detail: { index: activeIndex } }));
   };
 }
