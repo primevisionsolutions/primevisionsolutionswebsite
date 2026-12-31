@@ -17,17 +17,17 @@ $classes = $arrow
 <?php if ($href !== null): ?>
 <a class="<?= $v->attr($classes) ?>" href="<?= $v->attr($href) ?>">
   <?php if ($arrow): ?>
-  <span><?= $v->e($label) ?></span><i><svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i>
+  <span><?= $v->typo($label) ?></span><i><svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i>
   <?php else: ?>
-  <?= $v->e($label) ?>
+  <?= $v->typo($label) ?>
   <?php endif; ?>
 </a>
 <?php else: ?>
 <button class="<?= $v->attr($classes) ?>" type="<?= $v->attr($type) ?>">
   <?php if ($arrow): ?>
-  <span><?= $v->e($label) ?></span><i><svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i>
+  <span><?= $v->typo($label) ?></span><i><svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i>
   <?php else: ?>
-  <?= $v->e($label) ?>
+  <?= $v->typo($label) ?>
   <?php endif; ?>
 </button>
 <?php endif; ?>
