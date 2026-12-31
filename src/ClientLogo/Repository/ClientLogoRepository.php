@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace App\ClientLogo\Repository;
 
+use App\ClientLogo\Contract\ClientLogoReaderInterface;
 use App\ClientLogo\Contract\ClientLogoStatsInterface;
 use App\ClientLogo\Entity\ClientLogo;
 use App\Core\Database\Database;
 
 /**
- * Accède aux logos clients en base de données et expose leur compteur visible.
+ * Accède aux logos clients en base de données et expose leur lecture et compteur visibles.
  */
-final class ClientLogoRepository implements ClientLogoStatsInterface
+final class ClientLogoRepository implements ClientLogoStatsInterface, ClientLogoReaderInterface
 {
     public function __construct(
         private readonly Database $database,
@@ -34,6 +35,21 @@ final class ClientLogoRepository implements ClientLogoStatsInterface
         $row = $this->database->fetchOne('SELECT COUNT(*) AS total FROM client_logo WHERE is_visible = 1');
 
         return (int) ($row['total'] ?? 0);
+    }
+
+    /**
+     * @return list<ClientLogo>
+     */
+    public function listVisible(): array
+    {
+        $rows = $this->database->fetchAll(
+            'SELECT id, name, logo_media_id, website_url, sort_order, is_visible, version, created_at, updated_at
+             FROM client_logo
+             WHERE is_visible = 1 AND logo_media_id IS NOT NULL
+             ORDER BY sort_order ASC, name ASC, id DESC',
+        );
+
+        return array_map(fn (array $row): ClientLogo => $this->hydrate($row), $rows);
     }
 
     /**

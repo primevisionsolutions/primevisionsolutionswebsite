@@ -28,7 +28,7 @@ enum SettingKey: string
             self::ContactPhone => '01 88 31 89 12',
             self::ContactEmail => 'contact@primevisionsolutions.fr',
             self::ContactStreet => '25 rue de Ponthieu',
-            self::ContactCity => '75008 Paris, France',
+            self::ContactCity => '75008 Paris',
             self::SocialFacebook => 'https://facebook.com/primevisionsolutions.fr',
             self::SocialInstagram => 'https://instagram.com/prime_vision_solutions',
             self::SocialLinkedin => 'https://linkedin.com/company/prime-vision-solutions-france',

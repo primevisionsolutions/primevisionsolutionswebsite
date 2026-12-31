@@ -31,6 +31,42 @@ final class NewsletterSubscriberRepository implements SubscriberStatsInterface
         return $row !== null ? $this->hydrate($row) : null;
     }
 
+    public function findByEmail(string $email): ?NewsletterSubscriber
+    {
+        $row = $this->database->fetchOne(
+            'SELECT * FROM newsletter_subscriber WHERE email = :email LIMIT 1',
+            ['email' => mb_strtolower(trim($email), 'UTF-8')],
+        );
+
+        return $row !== null ? $this->hydrate($row) : null;
+    }
+
+    public function insertPending(string $email, string $tokenHash, string $source): int
+    {
+        $this->database->execute(
+            'INSERT INTO newsletter_subscriber (email, token_hash, status, source, consent_at, created_at, updated_at)
+             VALUES (:email, :token_hash, :status, :source, NULL, UTC_TIMESTAMP(), UTC_TIMESTAMP())',
+            [
+                'email' => mb_strtolower(trim($email), 'UTF-8'),
+                'token_hash' => $tokenHash,
+                'status' => SubscriberStatus::Pending->value,
+                'source' => $source,
+            ],
+        );
+
+        return $this->database->lastInsertId();
+    }
+
+    public function purgeExpiredPending(): void
+    {
+        $this->database->execute(
+            'DELETE FROM newsletter_subscriber
+             WHERE status = :status
+               AND COALESCE(last_sent_at, updated_at) < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 7 DAY)',
+            ['status' => SubscriberStatus::Pending->value],
+        );
+    }
+
     /**
      * @return list<NewsletterSubscriber>
      */

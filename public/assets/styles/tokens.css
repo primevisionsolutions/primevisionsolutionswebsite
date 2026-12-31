@@ -47,4 +47,12 @@
   --bleu: #2F56A6;
   --ardoise: #465069;
   --brume: #E8EDF7;
+  --gt: 50% 50% 50% 0;
+  --bord: #D3DBEA;
+  --bord-fort: #B4C0D8;
+  --bord-champ: #6B7893;
+  --bord-nuit: #33426B;
+  --texte-nuit: #C3CCE0;
+  --courbe: cubic-bezier(.2, .8, .2, 1);
+  --courbe-lame: cubic-bezier(.65, 0, .15, 1);
 }

@@ -99,7 +99,7 @@ final class LocaleMiddleware implements MiddlewareInterface
         $cleanQuery = http_build_query($params);
         $destination = $request->path() . ($cleanQuery !== '' ? '?' . $cleanQuery : '');
 
-        return (new RedirectResponse($destination, 301))
+        return (new RedirectResponse($destination, 302))
             ->withCookie($this->buildCookie($localeCode, $request->isHttps()));
     }
 
