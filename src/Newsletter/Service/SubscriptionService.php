@@ -6,6 +6,7 @@ namespace App\Newsletter\Service;
 
 use App\Newsletter\Enum\SubscriberStatus;
 use App\Newsletter\Repository\NewsletterSubscriberRepository;
+use PDOException;
 
 /**
  * Enregistre ou relance une inscription newsletter en double confirmation sans révéler l'existence de l'adresse.
@@ -27,24 +28,45 @@ final class SubscriptionService
         $email = mb_strtolower(trim($rawEmail), 'UTF-8');
         $existing = $this->repository->findByEmail($email);
 
-        if ($existing !== null && $existing->status === SubscriberStatus::Confirmed) {
-            return;
-        }
+        if ($existing !== null) {
+            $this->resubscribeExisting($existing->id, $existing->status, $existing->lastSentAt, $email);
 
-        if ($existing !== null && $this->isInCooldown($existing->lastSentAt)) {
             return;
         }
 
         $rawToken = bin2hex(random_bytes(24));
         $tokenHash = hash('sha256', $rawToken);
 
-        if ($existing !== null) {
-            $this->repository->markPendingResubscribe($existing->id, $tokenHash);
-            $subscriberId = $existing->id;
-        } else {
+        try {
             $subscriberId = $this->repository->insertPending($email, $tokenHash, $source);
+        } catch (PDOException $exception) {
+            if ((string) $exception->getCode() !== '23000') {
+                throw $exception;
+            }
+            $concurrent = $this->repository->findByEmail($email);
+            if ($concurrent !== null) {
+                $this->resubscribeExisting($concurrent->id, $concurrent->status, $concurrent->lastSentAt, $email);
+            }
+
+            return;
         }
 
+        $this->sendAndTrack($subscriberId, $email, $rawToken);
+    }
+
+    private function resubscribeExisting(int $id, SubscriberStatus $status, ?string $lastSentAt, string $email): void
+    {
+        if ($status === SubscriberStatus::Confirmed || $this->isInCooldown($lastSentAt)) {
+            return;
+        }
+
+        $rawToken = bin2hex(random_bytes(24));
+        $this->repository->markPendingResubscribe($id, hash('sha256', $rawToken));
+        $this->sendAndTrack($id, $email, $rawToken);
+    }
+
+    private function sendAndTrack(int $subscriberId, string $email, string $rawToken): void
+    {
         if ($this->mailer->sendConfirmation($subscriberId, $email, $rawToken)) {
             $this->repository->markSentNow($subscriberId);
         } else {

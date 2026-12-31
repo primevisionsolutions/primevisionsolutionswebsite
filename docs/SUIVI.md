@@ -10,7 +10,7 @@
 | 03 | Dashboard : accueil, demandes, candidatures, newsletter | validé | `9949b30` |  |
 | 04 | Dashboard : articles, réalisations, pages, offres, équipe, logos | validé | `137b0cc` |  |
 | 05 | Dashboard : textes et prix, services, langues, coordonnées, sécurité | validé | `61c5c8f` | les pages publiques devront reprendre le français champ par champ pour les traductions partielles de formules |
-| 06 | Page d’accueil | en cours | | Lot 1 (éléments communs) en attente de relecture |
+| 06 | Page d’accueil | en cours | | Lot 1 corrigé, en attente de relecture |
 | 07 | Page Services | à faire | |  |
 | 08 | Service : création de site web | à faire | |  |
 | 09 | Service : boutique en ligne | à faire | |  |

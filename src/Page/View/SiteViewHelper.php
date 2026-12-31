@@ -43,6 +43,9 @@ final class SiteViewHelper implements ViewHelperInterface
             'site_lang_url' => fn (string $path, string $code, bool $absolute = false): string => $this->escape(
                 $this->langUrl($path, $code, $absolute),
             ),
+            'site_switch_lang_url' => fn (string $path, string $code): string => $this->escape(
+                '/' . ltrim($path, '/') . '?lang=' . rawurlencode($code),
+            ),
             'site_tel_href' => fn (): string => $this->escape(
                 Navigation::phoneHref((string) $this->settings->get(SettingKey::ContactPhone)),
             ),

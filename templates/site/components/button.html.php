@@ -4,7 +4,8 @@
  */
 $label = is_string($label ?? null) ? $label : '';
 $href = is_string($href ?? null) ? $href : null;
-$type = in_array($type ?? 'button', ['button', 'submit'], true) ? $type : 'button';
+$rawType = is_string($type ?? null) ? $type : 'button';
+$type = in_array($rawType, ['button', 'submit'], true) ? $rawType : 'button';
 $variant = is_string($variant ?? null) ? $variant : 'amber';
 $arrow = (bool) ($arrow ?? true);
 $darkIcon = (bool) ($darkIcon ?? false);

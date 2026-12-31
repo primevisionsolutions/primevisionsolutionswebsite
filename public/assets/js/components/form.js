@@ -32,6 +32,13 @@ export function initForms(root) {
       form.querySelectorAll('[aria-invalid="true"]').forEach((el) => {
         el.removeAttribute('aria-invalid');
       });
+      form.querySelectorAll('[aria-describedby]').forEach((el) => {
+        const current = el.getAttribute('aria-describedby') || '';
+        const errorId = form.querySelector(`[id="${current}"][data-field-error]`);
+        if (errorId) {
+          el.removeAttribute('aria-describedby');
+        }
+      });
       form.querySelectorAll('[data-field-error]').forEach((el) => {
         el.textContent = '';
         el.hidden = true;
@@ -65,29 +72,34 @@ export function initForms(root) {
           return;
         }
 
-        if (payload && typeof payload.message === 'string') {
-          setStatus(payload.message);
-        } else if (!response.ok) {
-          setStatus(form.getAttribute('data-error-network') || '');
-        }
-
         if (response.ok && payload && payload.ok) {
+          if (typeof payload.message === 'string') {
+            setStatus(payload.message);
+          }
           form.reset();
           resetTurnstile();
           return;
         }
 
-        if (payload && payload.field) {
+        const errorEl = payload && payload.field
+          ? form.querySelector(`[data-field-error="${payload.field}"]`)
+          : null;
+
+        if (errorEl && typeof payload.message === 'string') {
+          errorEl.textContent = payload.message;
+          errorEl.hidden = false;
           const field = form.elements.namedItem(payload.field);
           if (field && typeof field.focus === 'function') {
             field.setAttribute('aria-invalid', 'true');
+            if (errorEl.id) {
+              field.setAttribute('aria-describedby', errorEl.id);
+            }
             field.focus();
           }
-          const errorEl = form.querySelector(`[data-field-error="${payload.field}"]`);
-          if (errorEl && typeof payload.message === 'string') {
-            errorEl.textContent = payload.message;
-            errorEl.hidden = false;
-          }
+        } else if (payload && typeof payload.message === 'string') {
+          setStatus(payload.message);
+        } else if (!response.ok) {
+          setStatus(form.getAttribute('data-error-network') || '');
         }
         resetTurnstile();
       } catch {

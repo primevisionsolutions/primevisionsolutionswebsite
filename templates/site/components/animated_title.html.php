@@ -2,7 +2,8 @@
 /**
  * Titre animé mot par mot avec point goutte ambre sur le dernier mot.
  */
-$tag = in_array($tag ?? 'h2', ['h1', 'h2', 'h3'], true) ? $tag : 'h2';
+$rawTag = is_string($tag ?? null) ? $tag : 'h2';
+$tag = in_array($rawTag, ['h1', 'h2', 'h3'], true) ? $rawTag : 'h2';
 $class = is_string($class ?? null) ? $class : 'site-title site-h2';
 $text = is_string($text ?? null) ? $text : '';
 $words = $v->site_words($text);

@@ -114,7 +114,7 @@ final class PageLeadController
 
         $this->session->flash('lead_form_feedback', [
             'ok' => false,
-            'message' => $message,
+            'message' => $errors !== [] ? '' : $message,
             'old' => $old,
             'errors' => $errors,
         ]);

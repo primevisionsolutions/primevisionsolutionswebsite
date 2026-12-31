@@ -79,6 +79,7 @@ Répartition de `reference/maquettes/_commun/commun.css` (638 lignes) et des com
 | `.c6`, `.fo`, `.l`, `.k` | `.site-lead-section`, `.site-lead-box`, `.site-lead-intro`, `.site-lead-address`, `.site-lead-form`, `.site-lead-full`, `.site-lead-consent`, `.site-lead-actions`, `.site-lead-status`, `.site-lead-error`, `.site-turnstile` | `components.css` | Extrait de `02-accueil/propre.css` |
 | `.pz11` | `.site-motion-toggle` | `components.css` | |
 | `.fil`, `.fil .fg` | `.site-watermark`, `.site-watermark-drop` | `components.css` | |
+| `.f-co` | `.site-watermark--lead` | `components.css` | Filigrane du bloc de demande (`02-accueil/propre.css`) |
 | `.pt` | `.site-dot` | `components.css` | |
 | `.lg8`, `.le`, `.go` | `.site-logo`, `.site-logo-letter`, `.site-logo-drop`, `.site-logo-drop--0`, `.site-logo-drop--1` | `components.css` | Index `--n` en CSS via `nth-of-type` |
 | `.mo` | `.site-word`, `.site-word--0` .. `--24` | `components.css` | Index `--i` en CSS |
@@ -86,3 +87,4 @@ Répartition de `reference/maquettes/_commun/commun.css` (638 lignes) et des com
 | (nouveau) | `.site-price` | `components.css` | `white-space: nowrap` pour prix HT |
 | `.fige` | `.site-is-paused` | `motion.css` | |
 | `.hors` | `.is-offscreen` | `motion.css` | |
+| `.anim` | `.anim` | `motion.css` | Nom inchangé (active les animations si autorisées) |

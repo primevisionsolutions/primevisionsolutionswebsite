@@ -600,6 +600,13 @@ textarea.site-input {
   translate: 0 calc((var(--p, .5) - .5) * 150px);
 }
 
+.site-watermark--lead {
+  left: 210px;
+  bottom: -110px;
+  width: 470px;
+  fill: #F9A137;
+}
+
 .site-dark > .site-watermark {
   fill: #0C1B41;
 }
@@ -819,7 +826,6 @@ textarea.site-input {
   .site-faq-item > button {
     font-size: 19px;
     line-height: 25px;
-    min-height: 72px;
   }
 
   .site-faq-answer p {
@@ -847,5 +853,13 @@ textarea.site-input {
     padding: 24px 16px;
     gap: 18px;
     border-radius: 24px 24px 24px 0;
+  }
+
+  .site-watermark--lead {
+    width: 300px;
+    left: auto;
+    right: -40px;
+    top: 30px;
+    bottom: auto;
   }
 }

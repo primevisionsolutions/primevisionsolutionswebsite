@@ -22,7 +22,7 @@ $telHref = $v->site_tel_href();
       <?php if (count($activeLocales) > 1): ?>
       <div class="site-lang-switcher" role="group" aria-label="<?= $v->txt('commun.entete.lang_aria') ?>">
         <?php foreach ($activeLocales as $loc): ?>
-        <a class="site-lang-link" href="<?= $v->site_lang_url($currentPath, $loc->code) ?>"<?php if ($loc->code === $currentLocale): ?> aria-current="true"<?php endif; ?> aria-label="<?= $v->attr($loc->label) ?>"><?= $v->e(strtoupper($loc->code)) ?></a>
+        <a class="site-lang-link" href="<?= $v->site_switch_lang_url($currentPath, $loc->code) ?>"<?php if ($loc->code === $currentLocale): ?> aria-current="true"<?php endif; ?> aria-label="<?= $v->attr($loc->label) ?>"><?= $v->e(strtoupper($loc->code)) ?></a>
         <?php endforeach; ?>
       </div>
       <?php endif; ?>

@@ -40,6 +40,12 @@ export function initAccordions(root) {
       setOpen(alreadyOpen ? null : item);
     };
 
+    const initialOpen = items.find((item) => {
+      const button = item.querySelector('[data-accordion-trigger]');
+      return button && button.getAttribute('aria-expanded') === 'true';
+    }) || null;
+    setOpen(initialOpen);
+
     group.addEventListener('click', onClick);
     cleanups.push(() => group.removeEventListener('click', onClick));
   });

@@ -20,7 +20,7 @@ $idPrefix = is_string($idPrefix ?? null) ? $idPrefix : 'faq';
       <span class="site-faq-plus" aria-hidden="true"></span>
     </button>
     <div id="<?= $v->attr($panelId) ?>" class="site-faq-answer<?= $v->e($isOpen ? ' is-open' : '') ?>" data-accordion-panel>
-      <div aria-hidden="<?= $v->attr($isOpen ? 'false' : 'true') ?>">
+      <div>
         <p><?= $v->e($answer) ?></p>
       </div>
     </div>
