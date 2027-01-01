@@ -223,7 +223,7 @@ final class ProjectRepository
              SET related_article_ids = :ids, version = version + 1, updated_at = UTC_TIMESTAMP()
              WHERE slug = :slug
                AND (related_article_ids IS NULL OR TRIM(related_article_ids) IN ('', '[]'))",
-            ['slug' => $slug, 'ids' => json_encode(array_values($articleIds), JSON_THROW_ON_ERROR)],
+            ['slug' => $slug, 'ids' => json_encode($articleIds, JSON_THROW_ON_ERROR)],
         );
 
         return $affected === 1;

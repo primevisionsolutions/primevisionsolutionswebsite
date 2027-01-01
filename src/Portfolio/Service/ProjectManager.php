@@ -73,10 +73,10 @@ final class ProjectManager
         $previous = $this->translations->findTranslation($existing->id, $input->locale);
         $contextHtml = $input->contextHtml !== null
             ? $this->sanitizeAndValidate($input->contextHtml)
-            : ($previous?->contextHtml ?? '');
+            : ($previous !== null ? $previous->contextHtml : '');
         $approachHtml = $input->approachHtml !== null
             ? $this->sanitizeAndValidate($input->approachHtml)
-            : ($previous?->approachHtml ?? '');
+            : ($previous !== null ? $previous->approachHtml : '');
         $this->assertAllTokens($input);
 
         $wasOnlineBefore = $existing->status->isOnline($existing->publishedAt);

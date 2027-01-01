@@ -67,11 +67,11 @@ final class ProjectViewBuilder
 
         return new ProjectInput(
             locale: $locale, action: 'save', version: $project->version,
-            name: $tr?->name ?? '', title: $tr?->title ?? '', sector: $tr?->sector ?? '',
-            duration: $tr?->duration ?? '', summary: $tr?->summary ?? '', cardText: $tr?->cardText ?? '', seoTitle: $tr?->seoTitle ?? '',
-            contextHtml: $tr?->contextHtml ?? '', approachHtml: $tr?->approachHtml ?? '',
-            approachPoints: $tr?->approachPoints ?? [], solution: $tr?->solution ?? [],
-            contents: $tr?->contents ?? [], disclaimer: $tr?->disclaimer ?? '',
+            name: $tr !== null ? $tr->name : '', title: $tr !== null ? $tr->title : '', sector: $tr !== null ? $tr->sector : '',
+            duration: $tr !== null ? $tr->duration : '', summary: $tr !== null ? $tr->summary : '', cardText: $tr !== null ? $tr->cardText : '', seoTitle: $tr !== null ? ($tr->seoTitle ?? '') : '',
+            contextHtml: $tr !== null ? $tr->contextHtml : '', approachHtml: $tr !== null ? $tr->approachHtml : '',
+            approachPoints: $tr !== null ? $tr->approachPoints : [], solution: $tr !== null ? $tr->solution : [],
+            contents: $tr !== null ? $tr->contents : [], disclaimer: $tr !== null ? $tr->disclaimer : '',
             coverAlt: $coverAlt, galleryAlts: $galleryAlts,
             slug: $project->slug, kind: $project->kind, kindInput: $project->kind->value,
             serviceCode: $project->serviceCode, year: $project->year,
@@ -117,8 +117,8 @@ final class ProjectViewBuilder
         string $toast,
         bool $useSubmittedAlts,
     ): array {
-        $status = $project?->status ?? $input->status;
-        $publishedAt = $project?->publishedAt ?? $input->publishedAtUtc;
+        $status = $project !== null ? $project->status : $input->status;
+        $publishedAt = $project !== null ? $project->publishedAt : $input->publishedAtUtc;
 
         return [
             'title' => $this->resolveHeading($isNew, $project, $input),
@@ -199,7 +199,7 @@ final class ProjectViewBuilder
             }
         }
 
-        return $project?->slug ?? $this->translations->get('admin.projects.new_title');
+        return $project !== null ? $project->slug : $this->translations->get('admin.projects.new_title');
     }
 
     private function resolveRichHtml(?Project $project, ProjectInput $input, string $field): string
@@ -213,7 +213,7 @@ final class ProjectViewBuilder
         }
         $tr = $this->projectTranslations->findTranslation($project->id, $input->locale);
 
-        return $field === 'context' ? ($tr?->contextHtml ?? '') : ($tr?->approachHtml ?? '');
+        return $tr !== null ? ($field === 'context' ? $tr->contextHtml : $tr->approachHtml) : '';
     }
 
     private function googleAdvice(ProjectInput $input): string
