@@ -53,6 +53,8 @@ final class EstimateCalculatorTest extends TestCase
             ['service' => 'ai', 'tier' => 0, 'elements' => 1, 'options' => ['integrations'], 'plan' => 'none', 'priority' => false, 'exp' => [1580, 2120, 1, 3]],
             ['service' => 'web', 'tier' => 0, 'elements' => 6, 'options' => [], 'plan' => 'none', 'priority' => false, 'exp' => [1490, 1840, 1, 3]],
             ['service' => 'web', 'tier' => 0, 'elements' => 1, 'options' => [], 'plan' => 'none', 'priority' => true, 'exp' => [910, 1100, 1, 2]],
+            ['service' => 'mobile', 'tier' => 3, 'elements' => 20, 'options' => [], 'plan' => 'none', 'priority' => false, 'exp' => [14900, 18480, 14, 20]],
+            ['service' => 'mobile', 'tier' => 3, 'elements' => 20, 'options' => [], 'plan' => 'none', 'priority' => true, 'exp' => [17140, 21250, 10, 15]],
         ];
 
         $jsInputs = array_map(static fn (array $c): array => [
