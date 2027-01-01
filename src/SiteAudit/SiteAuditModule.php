@@ -11,8 +11,8 @@ use App\Core\Config\Config;
 use App\Core\Container;
 use App\Core\ModuleInterface;
 use App\Core\Routing\RouteCollector;
-use App\Core\View\ViewFactory;
 use App\Settings\Contract\SettingsInterface;
+use App\Shared\Pdf\PdfRenderer;
 use App\Shared\Text\ParisDate;
 use App\SiteAudit\Check\AfterHoursCheck;
 use App\SiteAudit\Check\AiReadabilityCheck;
@@ -128,20 +128,11 @@ final class SiteAuditModule implements ModuleInterface
 
     private static function createPdf(Container $c): AuditPdf
     {
-        /** @var Config $config */
-        $config = $c->get(Config::class);
-        $paths = $config->array('paths');
-        $root = dirname(__DIR__, 2);
-        $templatesDir = $root . '/' . ltrim((string) ($paths['templates'] ?? 'templates'), '/\\');
-        $cacheDir = $root . '/' . ltrim((string) ($paths['cache'] ?? 'var/cache'), '/\\') . '/dompdf';
-
         return new AuditPdf(
-            $c->get(ViewFactory::class),
+            $c->get(PdfRenderer::class),
             $c->get(ContentReaderInterface::class),
             $c->get(SettingsInterface::class),
             $c->get(ParisDate::class),
-            $templatesDir,
-            $cacheDir,
         );
     }
 
