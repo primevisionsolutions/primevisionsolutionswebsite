@@ -72,8 +72,8 @@ final class ClientLogoViewBuilder
         string $toast,
     ): array {
         $media = $input->logoMediaId !== null ? $this->media->find($input->logoMediaId) : null;
-        $isVisible = $logo?->isVisible ?? $input->isVisible;
-        $heading = $isNew ? $this->translations->get('admin.logos.new_title') : ($logo?->name ?? $this->translations->get('admin.logos.new_title'));
+        $isVisible = $logo !== null ? $logo->isVisible : $input->isVisible;
+        $heading = $isNew ? $this->translations->get('admin.logos.new_title') : ($logo !== null ? $logo->name : $this->translations->get('admin.logos.new_title'));
 
         return [
             'title' => $heading, 'activeRoute' => 'admin_client_logos_index',
