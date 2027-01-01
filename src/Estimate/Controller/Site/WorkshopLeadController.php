@@ -49,7 +49,13 @@ final class WorkshopLeadController
         $locale = $this->locales->current();
         $source = $this->handler->findSource($request);
         if ($source === null) {
-            return JsonResult::error($this->tokens->replace($this->content->text('formulaires.erreurs.echec_envoi', $locale)), 'source', 422);
+            $message = $this->tokens->replace($this->content->text('formulaires.erreurs.echec_envoi', $locale));
+            if ($request->isJson()) {
+                return JsonResult::error($message, 'source', 422);
+            }
+            $this->session->flash('atelier_lead_feedback', ['ok' => false, 'message' => $message, 'old' => $this->form->read($request), 'errors' => []]);
+
+            return new RedirectResponse('/', 303);
         }
         if ($this->isBodyTooLarge($request)) {
             return $this->respondError($request, $source, $this->tokens->replace($this->content->text('formulaires.erreurs.echec_envoi', $locale)), null, 413);
@@ -120,7 +126,8 @@ final class WorkshopLeadController
             return JsonResult::error($message, $field, $statusCode);
         }
 
-        $this->session->flash('atelier_lead_feedback', ['ok' => false, 'message' => $errors !== [] ? '' : $message, 'old' => $old, 'errors' => $errors]);
+        $displayMessage = ($errors !== [] && !isset($errors['source'])) ? '' : $message;
+        $this->session->flash('atelier_lead_feedback', ['ok' => false, 'message' => $displayMessage, 'old' => $old, 'errors' => $errors]);
 
         return new RedirectResponse($source->returnUrl(), 303);
     }
