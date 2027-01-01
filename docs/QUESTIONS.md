@@ -47,7 +47,7 @@ Le client répond dans la colonne « Réponse ».
 | C11 | Audit gratuit en production (IONOS) : créer la clé `AUDIT_SIGNING_KEY` (64 caractères hexadécimaux), vérifier l’autorisation des connexions sortantes sur les ports 80 et 443, et vérifier une durée maximale d’exécution PHP (`max_execution_time`) d’au moins 30 s |
 | C12 | Image de partage par défaut (réseaux sociaux) pour les pages sans image propre : absente des sources. En attendant, ces pages sont partagées sans image |
 | C13 | Date d’expiration de `security.txt` : 1er novembre 2027, reprise du site actuel, à confirmer |
-| C14 | Icônes : le dossier du logo ne contient que le SVG et le PNG de 512 px. Les tailles 192, 180 et 32 px et `favicon.ico` manquent ; accord à donner pour les tirer du fichier de 512 px |
+| C14 | Icônes : réglé le 2027-01-01. Nouvelle icône « p dans la goutte » choisie par l'utilisateur, en SVG, 32, 180, 192, 512 px et `favicon.ico` |
 | C15 | Confidentialité : durées de conservation à confirmer, dont deux ans pour les candidatures. Aucune suppression automatique n’existe, elle se fait depuis le dashboard |
 | C16 | Newsletter : aucun e-mail envoyé par le site ne contient encore de lien de désinscription. À prévoir avec l’outil d’envoi choisi |
 

@@ -7,7 +7,8 @@
   "background_color": "#061230",
   "theme_color": "#061230",
   "icons": [
-    { "src": "/assets/images/icones/icone-nuit.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "/assets/images/icones/icone-nuit.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    { "src": "/assets/images/icones/icone-goutte.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/assets/images/icones/icone-goutte-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/images/icones/icone-goutte-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }
