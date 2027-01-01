@@ -32,6 +32,8 @@ $rawBudget = !$isApps && is_string($selected->details['budget'] ?? null) ? $sele
 $detailBudget = $rawBudget !== '' && $v->t_has('admin.leads.budget.' . $rawBudget) ? $rawBudget : '';
 $rawDelay = !$isApps && is_string($selected->details['delai'] ?? null) ? $selected->details['delai'] : '';
 $detailDelay = $rawDelay !== '' && $v->t_has('admin.leads.delay.' . $rawDelay) ? $rawDelay : '';
+$detailSite = !$isApps && is_string($selected->details['site'] ?? null) ? $selected->details['site'] : '';
+$detailOffer = !$isApps && is_string($selected->details['offre'] ?? null) ? $selected->details['offre'] : '';
 ?>
 <article class="admin-detail" aria-label="<?= $v->attr(html_entity_decode($v->t('admin.follow_up.detail_aria'), ENT_QUOTES, 'UTF-8')) ?>">
   <a class="admin-link admin-back-link" href="<?= $v->attr($backUrl) ?>"><?= $v->t('admin.follow_up.back') ?></a>
@@ -62,6 +64,18 @@ $detailDelay = $rawDelay !== '' && $v->t_has('admin.leads.delay.' . $rawDelay) ?
     <div>
       <dt><?= $v->t('admin.leads.meta_delay') ?></dt>
       <dd><?= $v->t('admin.leads.delay.' . $detailDelay) ?></dd>
+    </div>
+    <?php endif; ?>
+    <?php if ($detailOffer !== ''): ?>
+    <div>
+      <dt><?= $v->t('admin.leads.meta_offer') ?></dt>
+      <dd><?= $v->e($detailOffer) ?></dd>
+    </div>
+    <?php endif; ?>
+    <?php if ($detailSite !== ''): ?>
+    <div>
+      <dt><?= $v->t('admin.leads.meta_site') ?></dt>
+      <dd><?= $v->e($detailSite) ?></dd>
     </div>
     <?php endif; ?>
     <div>

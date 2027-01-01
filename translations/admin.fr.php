@@ -118,6 +118,8 @@ return [
     'admin.leads.meta_type' => 'Type',
     'admin.leads.meta_budget' => 'Budget hors taxes',
     'admin.leads.meta_delay' => 'Délai',
+    'admin.leads.meta_site' => 'Site actuel',
+    'admin.leads.meta_offer' => 'Formule',
     'admin.leads.type.new' => 'Nouveau projet',
     'admin.leads.type.refonte' => 'Refonte',
     'admin.leads.type.evol' => 'Évolution ou maintenance',

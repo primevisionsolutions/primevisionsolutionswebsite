@@ -31,6 +31,12 @@ if (($meta['budget'] ?? '') !== '') {
 if (($meta['delay'] ?? '') !== '') {
     $lines[] = 'Délai : ' . $meta['delay'];
 }
+if (($meta['offer'] ?? '') !== '') {
+    $lines[] = 'Formule : ' . $meta['offer'];
+}
+if (($meta['site'] ?? '') !== '') {
+    $lines[] = 'Site actuel : ' . $meta['site'];
+}
 $lines[] = 'Source : ' . ($meta['source'] ?? $lead->source->value);
 $lines[] = '';
 $lines[] = $lead->message;
