@@ -27,7 +27,8 @@ final class HttpTestServer
         $router = $root . '/public/index.php';
         $dbName = (string) ($_SERVER['DB_NAME'] ?? getenv('DB_NAME'));
 
-        $env = array_merge($_ENV, [
+        $systemEnv = getenv();
+        $env = array_merge(is_array($systemEnv) ? $systemEnv : [], $_ENV, [
             'APP_ENV' => 'local',
             'APP_URL' => $this->baseUrl,
             'APP_SECRET' => (string) ($_SERVER['APP_SECRET'] ?? bin2hex(random_bytes(32))),
@@ -56,7 +57,7 @@ final class HttpTestServer
         stream_set_blocking($pipes[1], false);
         stream_set_blocking($pipes[2], false);
 
-        $this->waitUntilReady($port);
+        $this->waitUntilReady($port, $pipes[2]);
     }
 
     public function stop(): void
@@ -145,7 +146,10 @@ final class HttpTestServer
         return (int) substr($name, (int) strrpos($name, ':') + 1);
     }
 
-    private function waitUntilReady(int $port): void
+    /**
+     * @param resource $stderrPipe
+     */
+    private function waitUntilReady(int $port, $stderrPipe): void
     {
         $deadline = microtime(true) + 5.0;
         while (microtime(true) < $deadline) {
@@ -157,6 +161,7 @@ final class HttpTestServer
             }
             usleep(50_000);
         }
-        throw new RuntimeException('Le serveur php -S ne répond pas sur le port ' . $port);
+        $err = (string) stream_get_contents($stderrPipe);
+        throw new RuntimeException('Le serveur php -S ne répond pas sur le port ' . $port . ($err !== '' ? ' : ' . trim($err) : ''));
     }
 }
