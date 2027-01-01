@@ -26,7 +26,7 @@
 | 19 | Modèle d’une réalisation | validé | `0dacc37` | liens des articles des 4 réalisations : validés (`12c5402`) |
 | 20 | Page Blog | validé | `33d1aee` | lancer `app:seed:articles` en local ; `/blog/{slug}` attendu au prompt 21 |
 | 21 | Modèle d’un article | validé | `415e775` | liens des 4 réalisations : validés (`12c5402`) |
-| 22 | Page Carrières | à relire | | lancer `app:seed:job-offers` en local ; `/carrieres/{slug}` attendu au prompt 23 ; avantages à confirmer (C1) |
+| 22 | Page Carrières | validé | `f0ed60c` | lancer `app:seed:job-offers` en local ; `/carrieres/{slug}` attendu au prompt 23 ; avantages à confirmer (C1) |
 | 23 | Modèle d’une offre d’emploi | à faire | |  |
 | 24 | Page Audit gratuit | à faire | |  |
 | 25 | Page Simulateur de budget | à faire | |  |
