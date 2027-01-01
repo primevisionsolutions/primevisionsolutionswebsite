@@ -115,7 +115,7 @@ final class MobileEstimatePageData
 
     /**
      * @param list<array{question: string, answer: string}> $faq
-     * @return list<array<string, mixed>>
+     * @return array<string, mixed>
      */
     private function buildStructuredData(string $locale, array $faq): array
     {

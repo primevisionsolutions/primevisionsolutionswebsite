@@ -46,7 +46,7 @@ final class MobileEstimateCalculator
             appName: $input->appName !== '' ? $input->appName : ($idea['application'] ?? ''),
             ideaName: $idea['nom'] ?? '',
             tierName: $tier['name'],
-            featureNames: array_values(array_column($selected, 'name')),
+            featureNames: array_column($selected, 'name'),
             minHt: self::roundedShare($cents, self::MIN_PERCENT),
             maxHt: self::roundedShare($cents, self::MAX_PERCENT),
             minWeeks: $weeks,
