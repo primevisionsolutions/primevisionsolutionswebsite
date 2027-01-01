@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Admin;
 
 use App\Chatbot\Controller\Admin\ChatbotController;
+use App\Chatbot\Controller\Admin\ConversationController;
+use App\Chatbot\Controller\Admin\KnowledgeController;
 use App\Chatbot\Controller\Admin\ProviderController;
+use App\Chatbot\Repository\ChatConversationRepository;
 use App\Core\Http\JsonPosterInterface;
 use App\Core\Http\Request;
 use App\Core\Security\AccountRole;
@@ -196,6 +199,35 @@ final class AdminChatbotTest extends AdminFunctionalTestCase
         $controller->toggle($this->post_('/x', ['enabled' => '1']));
 
         self::assertTrue((bool) $this->container->get(SettingsInterface::class)->get(SettingKey::ChatbotEnabled));
+    }
+
+    public function testKnowledgeLimitsAndConversationsAreManagedFromTheTab(): void
+    {
+        $knowledge = $this->container->get(KnowledgeController::class);
+        $knowledge->rebuild($this->post_('/x', []));
+        $knowledge->limits($this->post_('/x', ['per_session' => '7', 'per_ip' => '9']));
+        $knowledge->limits($this->post_('/x', ['per_session' => '0', 'per_ip' => '9']));
+        $settings = $this->container->get(SettingsInterface::class);
+        $saved = [$settings->get(SettingKey::ChatbotHourlySession), $settings->get(SettingKey::ChatbotHourlyIp)];
+        $settings->set(SettingKey::ChatbotHourlySession, '15');
+        $settings->set(SettingKey::ChatbotHourlyIp, '40');
+
+        self::assertSame(['7', '9'], $saved);
+        self::assertStringContainsString('passages, reconstruits le', $this->page());
+
+        $repository = $this->container->get(ChatConversationRepository::class);
+        $id = $repository->create(bin2hex(random_bytes(16)), str_repeat('a', 64), 'fr');
+        $repository->addMessage($id, 'visitor', 'Question <script>alert(1)</script>');
+        $screen = $this->container->get(ConversationController::class)
+            ->show($this->makeRequest('GET', '/x'), ['id' => (string) $id])->content();
+        $this->db->execute('DELETE FROM chat_conversation WHERE id = :id', ['id' => $id]);
+
+        self::assertStringContainsString('Question &lt;script&gt;', $screen);
+        self::assertStringNotContainsString('<script>alert', $screen);
+        foreach (['admin_chatbot_rebuild', 'admin_chatbot_limits', 'admin_chatbot_conversations', 'admin_chatbot_conversation'] as $route) {
+            $this->assertRouteRole($route, AccountRole::Admin);
+        }
+        $this->assertUnauthenticatedRedirects('GET', '/admin/chatbot/conversations');
     }
 
     /** @param array<string, string> $query */

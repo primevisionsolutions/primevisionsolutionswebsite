@@ -100,6 +100,24 @@ final class AiProviderRepository
         });
     }
 
+    /** Garde la dernière erreur et, le cas échéant, met le fournisseur de côté jusqu'à l'instant indiqué (UTC). */
+    public function recordFailure(int $id, string $failure, ?string $cooldownUntilUtc): void
+    {
+        $this->database->execute(
+            'UPDATE ai_provider SET last_failure = :failure, failed_at = UTC_TIMESTAMP(), cooldown_until = :cooldown
+             WHERE id = :id',
+            ['id' => $id, 'failure' => $failure, 'cooldown' => $cooldownUntilUtc],
+        );
+    }
+
+    public function clearFailure(int $id): void
+    {
+        $this->database->execute(
+            'UPDATE ai_provider SET last_failure = NULL, failed_at = NULL, cooldown_until = NULL WHERE id = :id',
+            ['id' => $id],
+        );
+    }
+
     /** @return array<int, int> identifiant du fournisseur => réponses données depuis l'instant indiqué */
     public function countAnswersSince(string $sinceUtc): array
     {
@@ -131,6 +149,9 @@ final class AiProviderRepository
             isActive: (int) $row['is_active'] === 1,
             position: (int) $row['position'],
             dailyLimit: $row['daily_limit'] !== null ? (int) $row['daily_limit'] : null,
+            cooldownUntil: $row['cooldown_until'] !== null ? (string) $row['cooldown_until'] : null,
+            lastFailure: $row['last_failure'] !== null ? (string) $row['last_failure'] : null,
+            failedAt: $row['failed_at'] !== null ? (string) $row['failed_at'] : null,
         );
     }
 }

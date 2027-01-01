@@ -7,6 +7,7 @@ namespace App\Chatbot\Controller\Admin;
 use App\Activity\Contract\ActivityLoggerInterface;
 use App\Chatbot\Entity\AiProvider;
 use App\Chatbot\Service\ChatbotScreen;
+use App\Chatbot\Service\KnowledgeBuilder;
 use App\Chatbot\Service\ProviderManager;
 use App\Core\Http\RedirectResponse;
 use App\Core\Http\Request;
@@ -26,6 +27,7 @@ final class ChatbotController
         private readonly SettingsInterface $settings,
         private readonly ActivityLoggerInterface $activityLogger,
         private readonly RequestInput $input,
+        private readonly KnowledgeBuilder $builder,
     ) {
     }
 
@@ -47,6 +49,10 @@ final class ChatbotController
     {
         $enabled = $this->input->postString($request, 'enabled') === '1';
         $this->settings->set(SettingKey::ChatbotEnabled, $enabled);
+        // La mémoire n'est pas tenue à jour pendant que le chatbot est masqué.
+        if ($enabled) {
+            $this->builder->rebuild();
+        }
         $this->activityLogger->log($enabled ? 'chatbot.enabled' : 'chatbot.disabled', 'chatbot');
 
         return new RedirectResponse('/admin/chatbot');

@@ -7,6 +7,7 @@ namespace App\Content;
 use App\Account\Contract\CurrentAccountInterface;
 use App\Activity\Contract\ActivityLoggerInterface;
 use App\Catalog\Contract\PriceProviderInterface;
+use App\Chatbot\Contract\KnowledgeSourceInterface;
 use App\Content\Contract\ContentReaderInterface;
 use App\Content\Contract\ContentSchemaProviderInterface;
 use App\Content\Contract\TokenReplacerInterface;
@@ -14,6 +15,7 @@ use App\Content\Contract\TokenValidatorInterface;
 use App\Content\Controller\Admin\ContentController;
 use App\Content\Repository\ContentValueRepository;
 use App\Content\Schema\SchemaLoader;
+use App\Content\Service\ContentKnowledgeSource;
 use App\Content\Service\ContentReader;
 use App\Content\Service\ContentValueValidator;
 use App\Content\Service\ContentWriter;
@@ -41,6 +43,13 @@ final class ContentModule implements ModuleInterface
 {
     public function register(Container $container): void
     {
+        $container->factory(ContentKnowledgeSource::class, static function (Container $c): ContentKnowledgeSource {
+            /** @var array<string, array<int|string, string|list<string>>> $sources */
+            $sources = require dirname(__DIR__, 2) . '/config/chatbot_sources.php';
+
+            return new ContentKnowledgeSource($c->get(SchemaLoader::class), $c->get(ContentValueRepository::class), $c->get(TokenReplacer::class), $sources);
+        });
+        $container->tag(KnowledgeSourceInterface::class, ContentKnowledgeSource::class);
         $container->factory(SchemaLoader::class, static function (Container $c): SchemaLoader {
             /** @var Config $config */
             $config = $c->get(Config::class);

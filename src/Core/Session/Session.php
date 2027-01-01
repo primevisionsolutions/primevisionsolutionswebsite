@@ -86,6 +86,15 @@ final class Session
         return $value;
     }
 
+    /** Libère le verrou du fichier de session avant un long appel externe ; plus rien n'y est écrit ensuite. */
+    public function close(): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE && !headers_sent()) {
+            session_write_close();
+        }
+        $this->started = false;
+    }
+
     public function destroy(): void
     {
         if (session_status() !== PHP_SESSION_ACTIVE) {

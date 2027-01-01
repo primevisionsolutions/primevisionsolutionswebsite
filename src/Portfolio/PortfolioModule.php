@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Portfolio;
 
+use App\Chatbot\Contract\KnowledgeSourceInterface;
 use App\Core\Console\CommandInterface;
 use App\Core\Container;
 use App\Core\ModuleInterface;
@@ -16,6 +17,7 @@ use App\Portfolio\Controller\Site\ProjectController as SiteProjectController;
 use App\Portfolio\Controller\Site\ProjectListController;
 use App\Portfolio\Repository\ProjectStatsRepository;
 use App\Portfolio\Service\PortfolioSitemapProvider;
+use App\Portfolio\Service\ProjectKnowledgeSource;
 use App\Seo\Contract\SitemapProviderInterface;
 
 /**
@@ -25,6 +27,7 @@ final class PortfolioModule implements ModuleInterface
 {
     public function register(Container $container): void
     {
+        $container->tag(KnowledgeSourceInterface::class, ProjectKnowledgeSource::class);
         $container->bind(ProjectStatsInterface::class, ProjectStatsRepository::class);
         $container->tag(CommandInterface::class, SeedProjectsCommand::class);
         $container->tag(SitemapProviderInterface::class, PortfolioSitemapProvider::class);

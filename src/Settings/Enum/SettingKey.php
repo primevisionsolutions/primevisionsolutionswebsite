@@ -22,6 +22,8 @@ enum SettingKey: string
     case LinksTrustBanner = 'links.trust_banner';
     case LinksClientLogos = 'links.client_logos';
     case ChatbotEnabled = 'chatbot.enabled';
+    case ChatbotHourlySession = 'chatbot.hourly_session';
+    case ChatbotHourlyIp = 'chatbot.hourly_ip';
 
     public function defaultValue(): string|bool
     {
@@ -39,6 +41,8 @@ enum SettingKey: string
             self::LinksTrustBanner => true,
             self::LinksClientLogos => false,
             self::ChatbotEnabled => false,
+            self::ChatbotHourlySession => '15',
+            self::ChatbotHourlyIp => '40',
         };
     }
 }

@@ -27,6 +27,9 @@ $usageKey = ($provider->dailyLimit === null ? 'usage' : 'usage_limit') . ($card-
       <?php endif; ?>
       <span><?= $v->t('admin.chatbot.' . $usageKey, ['count' => $card->questionsToday, 'limit' => (int) $provider->dailyLimit]) ?></span>
     </div>
+    <?php if ($provider->lastFailure !== null): ?>
+      <p class="admin-bot-meta admin-bot-error"><?= $v->t('admin.chatbot.last_error_at') ?> <?= $v->admin_date_long($provider->failedAt) ?> : <?= $v->t('admin.chatbot.last_error.' . $provider->lastFailure) ?></p>
+    <?php endif; ?>
   </div>
   <div class="admin-bot-commands">
     <form method="post" action="<?= $v->path('admin_chatbot_provider_toggle', ['id' => $id]) ?>">

@@ -16,7 +16,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 final class ContentEditableTest extends FunctionalTestCase
 {
     /** @var list<string> */
-    private const array SKIPPED_PAGES = ['emails', 'erreurs', 'formulaires', 'newsletter'];
+    private const array SKIPPED_PAGES = ['chatbot', 'emails', 'erreurs', 'formulaires', 'newsletter'];
 
     /**
      * Sections explicitement ignorées sur le GET initial avec leur raison. Toute autre section non vérifiable fait échouer le test.

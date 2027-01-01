@@ -17,6 +17,8 @@ use App\Career\Repository\JobOfferStatsRepository;
 use App\Career\Service\ApplicationMailer;
 use App\Career\Service\CareerSitemapProvider;
 use App\Career\Service\CvStorage;
+use App\Career\Service\JobOfferKnowledgeSource;
+use App\Chatbot\Contract\KnowledgeSourceInterface;
 use App\Content\Contract\ContentReaderInterface;
 use App\Core\Config\Config;
 use App\Core\Console\CommandInterface;
@@ -37,6 +39,7 @@ final class CareerModule implements ModuleInterface
 {
     public function register(Container $container): void
     {
+        $container->tag(KnowledgeSourceInterface::class, JobOfferKnowledgeSource::class);
         $container->bind(ApplicationStatsInterface::class, JobApplicationRepository::class);
         $container->bind(JobOfferStatsInterface::class, JobOfferStatsRepository::class);
         $container->factory(CvStorageInterface::class, static fn (Container $c): CvStorageInterface => self::createCvStorage($c));

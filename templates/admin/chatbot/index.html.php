@@ -44,6 +44,8 @@ $total = count($cards);
       <a class="admin-btn admin-btn--primary" href="<?= $v->path('admin_chatbot_index') ?>?fournisseur=nouveau"><?= $v->t('admin.chatbot.add') ?></a>
     </div>
   <?php endif; ?>
+
+  <?= $v->partial('admin/chatbot/_settings', ['knowledge' => $knowledge, 'perSession' => $perSession, 'perIp' => $perIp]) ?>
 </section>
 <?php if ($panel !== null): ?>
   <?= $v->partial('admin/chatbot/_panel', ['panel' => $panel]) ?>

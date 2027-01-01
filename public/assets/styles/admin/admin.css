@@ -2735,3 +2735,11 @@ select.admin-input {
     transition: none !important;
   }
 }
+
+/* Chatbot : mémoire et limites */
+.admin-bot-settings { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; margin: 14px 0 28px; padding: 22px 24px; border-radius: 32px 32px 32px 0; background: #fff; }
+form.admin-bot-settings { justify-content: flex-start; }
+.admin-bot-settings p { margin: 0; align-self: center; }
+.admin-bot-settings label { display: grid; gap: 6px; font-weight: 600; }
+.admin-bot-settings input { width: 220px; max-width: 100%; }
+.admin-bot-error { color: #7A1C10; }

@@ -58,7 +58,17 @@ final class SafeHttpClient implements JsonPosterInterface
             $options += $this->pinningOptions($url, $pinnedIp);
         }
 
-        return $this->execute($url, $options);
+        $retryAfter = null;
+        $options[CURLOPT_HEADERFUNCTION] = static function (\CurlHandle $handle, string $header) use (&$retryAfter): int {
+            if (preg_match('/^retry-after:\s*(.+?)\s*$/i', $header, $match) === 1) {
+                $date = ctype_digit($match[1]) ? false : strtotime($match[1]);
+                $retryAfter = ctype_digit($match[1]) ? (int) $match[1] : ($date !== false ? max(0, $date - time()) : null);
+            }
+
+            return strlen($header);
+        };
+
+        return [...$this->execute($url, $options), 'retryAfter' => $retryAfter];
     }
 
     /**

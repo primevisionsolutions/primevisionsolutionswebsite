@@ -17,11 +17,12 @@ final readonly class CompletionResult
         public int $durationMs,
         public ?int $tokensSent = null,
         public ?int $tokensReceived = null,
+        public ?int $retryAfter = null,
     ) {
     }
 
-    public static function failed(ProviderFailure $failure, int $durationMs = 0): self
+    public static function failed(ProviderFailure $failure, int $durationMs = 0, ?int $retryAfter = null): self
     {
-        return new self('', $failure, $durationMs);
+        return new self('', $failure, $durationMs, retryAfter: $retryAfter);
     }
 }

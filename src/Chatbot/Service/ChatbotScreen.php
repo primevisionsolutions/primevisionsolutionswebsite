@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Chatbot\Service;
 
+use App\Chatbot\Repository\ChatPassageRepository;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Session\Session;
@@ -21,6 +22,8 @@ final class ChatbotScreen
         private readonly SettingsInterface $settings,
         private readonly ViewFactory $views,
         private readonly Session $session,
+        private readonly ChatPassageRepository $passages,
+        private readonly ChatLimits $limits,
     ) {
     }
 
@@ -40,6 +43,9 @@ final class ChatbotScreen
             'notice' => is_array($notice) ? $notice : null,
             'test' => is_array($test) ? $test : null,
             'activeRoute' => 'admin_chatbot_index',
+            'knowledge' => $this->passages->stats(),
+            'perSession' => $this->limits->perSession(),
+            'perIp' => $this->limits->perIp(),
         ]);
 
         return Response::html($html, $status);

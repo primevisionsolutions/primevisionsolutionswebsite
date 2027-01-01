@@ -56,10 +56,10 @@ final class ChatCompletionClient
             return CompletionResult::failed($failure, $this->elapsed($start));
         }
 
-        return $this->read($response['status'], $response['body'], $this->elapsed($start));
+        return $this->read($response['status'], $response['body'], $this->elapsed($start), $response['retryAfter'] ?? null);
     }
 
-    private function read(int $status, string $body, int $durationMs): CompletionResult
+    private function read(int $status, string $body, int $durationMs, ?int $retryAfter): CompletionResult
     {
         $failure = match (true) {
             $status === 401, $status === 403 => ProviderFailure::Unauthorized,
@@ -71,7 +71,7 @@ final class ChatCompletionClient
         };
         $data = $failure === null ? json_decode($body, true) : null;
         if ($failure !== null || !is_array($data) || !is_array($data['choices'] ?? null)) {
-            return CompletionResult::failed($failure ?? ProviderFailure::Unusable, $durationMs);
+            return CompletionResult::failed($failure ?? ProviderFailure::Unusable, $durationMs, $retryAfter);
         }
 
         $content = $data['choices'][0]['message']['content'] ?? null;

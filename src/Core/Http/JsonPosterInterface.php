@@ -13,7 +13,7 @@ interface JsonPosterInterface
      * @param array<string, mixed> $payload
      * @param array<string, string> $headers
      * @param ?string $pinnedIp adresse déjà contrôlée à laquelle la connexion est imposée
-     * @return array{status: int, body: string}
+     * @return array{status: int, body: string, retryAfter?: ?int} retryAfter en secondes
      * @throws \RuntimeException en cas d'échec réseau ; le code est le numéro d'erreur cURL
      */
     public function postJson(

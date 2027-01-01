@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Account\Middleware\AccessMiddleware;
+use App\Chatbot\Middleware\KnowledgeRefreshMiddleware;
 use App\Core\Error\ErrorMiddleware;
 use App\Core\Security\CsrfMiddleware;
 use App\Core\Security\SecurityHeadersMiddleware;
@@ -62,5 +63,6 @@ return [
         LocaleMiddleware::class,
         AccessMiddleware::class,
         CsrfMiddleware::class,
+        KnowledgeRefreshMiddleware::class,
     ],
 ];

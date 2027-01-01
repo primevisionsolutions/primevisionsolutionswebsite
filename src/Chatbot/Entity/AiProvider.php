@@ -19,6 +19,9 @@ final readonly class AiProvider
         public bool $isActive,
         public int $position,
         public ?int $dailyLimit,
+        public ?string $cooldownUntil = null,
+        public ?string $lastFailure = null,
+        public ?string $failedAt = null,
     ) {
     }
 }
