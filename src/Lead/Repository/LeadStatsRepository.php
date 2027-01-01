@@ -80,7 +80,7 @@ final class LeadStatsRepository implements LeadStatsInterface
             }
         }
 
-        return $buckets;
+        return array_values($buckets);
     }
 
     /**

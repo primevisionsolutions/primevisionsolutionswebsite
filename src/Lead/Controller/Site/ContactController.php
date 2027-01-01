@@ -85,7 +85,8 @@ final class ContactController
         $result = $this->form->handle($request);
         $contactRequest = $result->data();
         if (!$contactRequest instanceof ContactRequest) {
-            $step = self::FIELD_STEPS[array_key_first($result->errors())] ?? self::LAST_STEP;
+            $firstKey = array_key_first($result->errors());
+            $step = $firstKey !== null ? (self::FIELD_STEPS[$firstKey] ?? self::LAST_STEP) : self::LAST_STEP;
 
             return $this->render($request, $result->old(), $result->errors(), '', $step, 422);
         }
