@@ -256,6 +256,8 @@ interface AuditCheckInterface {
     public function maxPoints(): int;
     public function evaluate(PageSnapshot $page): CheckResult;
 }
+// PageSnapshot : url, statusCode, headers, html, size, responseTime, redirects,
+// ?PageDocument $document = null, bool $hasSitemap = false, bool $httpRedirectsToHttps = false.
 
 namespace App\Chatbot\Contract;
 interface ChatbotInterface {
