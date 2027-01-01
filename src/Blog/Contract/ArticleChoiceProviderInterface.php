@@ -19,4 +19,12 @@ interface ArticleChoiceProviderInterface
      * @return list<int>
      */
     public function filterExistingIds(array $ids, ?int $excludeId = null, int $limit = 3): array;
+
+    /**
+     * Retourne la correspondance slug => id pour les articles existants (publiés ou brouillons).
+     *
+     * @param list<string> $slugs
+     * @return array<string, int>
+     */
+    public function findIdsBySlugs(array $slugs): array;
 }

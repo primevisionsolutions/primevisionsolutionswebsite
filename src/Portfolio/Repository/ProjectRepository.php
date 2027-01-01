@@ -211,6 +211,24 @@ final class ProjectRepository
         return $affected === 1;
     }
 
+    /**
+     * Renseigne related_article_ids seulement si la liste est vide, sans modifier d'autre champ que version et updated_at.
+     *
+     * @param list<int> $articleIds
+     */
+    public function linkArticlesIfEmpty(string $slug, array $articleIds): bool
+    {
+        $affected = $this->database->execute(
+            "UPDATE project
+             SET related_article_ids = :ids, version = version + 1, updated_at = UTC_TIMESTAMP()
+             WHERE slug = :slug
+               AND (related_article_ids IS NULL OR TRIM(related_article_ids) IN ('', '[]'))",
+            ['slug' => $slug, 'ids' => json_encode(array_values($articleIds), JSON_THROW_ON_ERROR)],
+        );
+
+        return $affected === 1;
+    }
+
     public function delete(int $id): void
     {
         $this->database->execute('DELETE FROM project WHERE id = :id', ['id' => $id]);
