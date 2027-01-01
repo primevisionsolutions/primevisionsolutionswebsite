@@ -8,7 +8,7 @@ use App\Seo\Contract\SitemapEntry;
 use App\Seo\Contract\SitemapProviderInterface;
 
 /**
- * Déclare l'accueil, les services et les tarifs au plan du site. Aucune date : aucune n'est connue avec certitude.
+ * Déclare l'accueil, les services, les tarifs et l'agence au plan du site. Aucune date : aucune n'est connue avec certitude.
  */
 final class PageSitemapProvider implements SitemapProviderInterface
 {
@@ -24,6 +24,7 @@ final class PageSitemapProvider implements SitemapProviderInterface
         'site_service_data',
         'site_service_maint',
         'site_pricing',
+        'site_about',
     ];
 
     public function entries(): iterable
