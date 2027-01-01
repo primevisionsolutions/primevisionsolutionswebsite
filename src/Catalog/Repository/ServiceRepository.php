@@ -182,7 +182,7 @@ final class ServiceRepository
         string $delay,
         array $features,
     ): void {
-        $encoded = json_encode(array_values($features), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        $encoded = json_encode($features, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         $this->database->execute(
             'INSERT INTO service_plan_translation (plan_id, locale, name, tagline, delay, features, created_at, updated_at)
              VALUES (:plan_id, :locale, :name, :tagline, :delay, :features, UTC_TIMESTAMP(), UTC_TIMESTAMP())
