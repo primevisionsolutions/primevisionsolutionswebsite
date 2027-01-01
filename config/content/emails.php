@@ -225,6 +225,14 @@ return [
                 'note_visiteur' => ['type' => 'text', 'label' => 'Libellé des précisions', 'max' => 60, 'default' => 'Précisions du visiteur'],
             ],
         ],
+        'demo_resume' => [
+            'label' => 'Résumé de la démonstration IA dans la demande',
+            'fields' => [
+                'titre' => ['type' => 'text', 'label' => 'Titre du résumé', 'max' => 100, 'default' => 'Demande d’assistant, depuis la démonstration IA'],
+                'metier' => ['type' => 'text', 'label' => 'Libellé du métier', 'max' => 60, 'default' => 'Métier'],
+                'note_visiteur' => ['type' => 'text', 'label' => 'Libellé des précisions', 'max' => 60, 'default' => 'Questions de ses clients'],
+            ],
+        ],
         'style_resume' => [
             'label' => 'Résumé de style dans la demande',
             'fields' => [

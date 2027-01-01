@@ -8,7 +8,7 @@ Le client répond dans la colonne « Réponse ».
 | N° | Question | Bloque | Réponse |
 |---|---|---|---|
 | B1 | **Polices.** Outfit, Manrope, Playfair Display, Space Grotesk et Nunito manquent dans le projet et doivent être hébergées par le site | 02, 27 | **Accordé le 2026-12-29** : l’agent les télécharge depuis Google Fonts, selon les prompts 02 et 27 |
-| B2 | **Pages sans maquette** : `/about`, `/equipe/{slug}`, `/demo-ia`, `/mentions-legales`, `/confidentialite`, page 404, `/newsletter`, pages ajoutées `/{slug}`, bandeau des cookies | 29 | Décidé le 2027-01-01 : pas de maquette, des pages simples. Restent `/equipe/{slug}` et `/demo-ia` |
+| B2 | **Pages sans maquette** : `/about`, `/equipe/{slug}`, `/demo-ia`, `/mentions-legales`, `/confidentialite`, page 404, `/newsletter`, pages ajoutées `/{slug}`, bandeau des cookies | 29 | Décidé le 2027-01-01 : pas de maquette, des pages simples. `/demo-ia` développée. `/equipe/{slug}` n’est pas à faire : pas d’équipe pour le moment |
 | B3 | **Écran du code à six chiffres** et activation de la double authentification : absents de la maquette du dashboard | 02 et 05, pour ces écrans seulement | **Résolu le 2026-12-29** : maquette validée, `reference/maquettes/01b-double-authentification/`. Saisie du code au prompt 02, activation, désactivation et réinitialisation au prompt 05 |
 | B4 | **Quatre articles** existent dans le code actuel mais pas dans la maquette du blog : `combien-coute-chatbot-ia-pme`, `flutter-ou-react-native-application-mobile`, `site-vitrine-ou-site-ecommerce`, `wordpress-ou-site-sur-mesure-pme`. Les réécrire, ou les rediriger vers un article proche ? | 31 | |
 | B5 | **PHP 8.5** est-il disponible sur l’offre IONOS utilisée ? À vérifier dans l’espace client | 31 | |
