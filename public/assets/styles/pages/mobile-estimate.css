@@ -1,0 +1,897 @@
+/*
+ * Page Simulateur mobile (/simulateur-mobile).
+ * Réutilise service.css, blog.css, audit.css et estimate.css. Les règles gardent l'ordre de la maquette :
+ * plusieurs se complètent. Correspondance .ou27 -> .mobile-sim-* dans docs/CORRESPONDANCE-CLASSES.md.
+ */
+
+.mobile-sim-page [hidden] {
+  display: none !important;
+}
+
+.mobile-sim-list-title {
+  font: 400 31px/36px Outfit, sans-serif;
+  letter-spacing: -.03em;
+}
+
+.mobile-sim-notif p span {
+  display: inline;
+}
+
+.mobile-sim-color--bleu { --c: #2F56A6; }
+.mobile-sim-color--nuit { --c: #061230; }
+.mobile-sim-color--ambre { --c: #F7931E; }
+.mobile-sim-color--sapin { --c: #1F6B52; }
+.mobile-sim-color--prune { --c: #74304F; }
+
+/* Couleur de l'application et couleur du texte posé dessus */
+.mobile-sim-stage { --ap: #2F56A6; --at: #fff; }
+.mobile-sim-stage[data-color="nuit"] { --ap: #061230; }
+.mobile-sim-stage[data-color="ambre"] { --ap: #F7931E; --at: #061230; }
+.mobile-sim-stage[data-color="sapin"] { --ap: #1F6B52; }
+.mobile-sim-stage[data-color="prune"] { --ap: #74304F; }
+
+.mobile-sim-note {
+  font-size: 15px;
+  line-height: 22px;
+  color: #465069;
+  margin-top: 18px;
+  text-align: right;
+}
+
+@media (max-width: 900px) {
+  .mobile-sim-note { text-align: left; }
+}
+
+.mobile-sim-hero {
+  position: relative;
+  margin: 12px 16px 0;
+  padding: 26px 0 16px;
+  border-radius: 44px 44px 44px 0;
+  background: #061230;
+  color: #fff;
+}
+
+.mobile-sim-hero > .mobile-sim-watermark {
+  position: absolute;
+  left: 0;
+  top: 300px;
+  width: 34%;
+  height: auto;
+  color: #0B1A3F;
+  fill: #0B1A3F;
+}
+
+.mobile-sim-hero .site-wrap {
+  position: relative;
+}
+
+.mobile-sim-hero .site-breadcrumb,
+.mobile-sim-hero .site-breadcrumb span,
+.mobile-sim-hero .estimate-head p {
+  color: #C3CCE0;
+}
+
+.mobile-sim-hero .site-breadcrumb a:hover {
+  color: #fff;
+}
+
+.mobile-sim-hero .estimate-services button {
+  color: #C3CCE0;
+}
+
+.mobile-sim-hero .estimate-services button::before {
+  background: #3A5190;
+}
+
+.mobile-sim-hero .estimate-services .is-on,
+.mobile-sim-hero .estimate-services button:hover {
+  color: #fff;
+}
+
+.mobile-sim-hero .estimate-services .is-on::before {
+  background: #F7931E;
+}
+
+.estimate-services .mobile-sim-random {
+  margin-left: auto;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.estimate-services .mobile-sim-random::before {
+  display: none;
+}
+
+.mobile-sim-stage {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 560px minmax(0,1fr);
+  gap: 28px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.mobile-sim-options {
+  display: grid;
+  gap: 14px;
+}
+
+.mobile-sim-zone {
+  min-height: 124px;
+  color: #465069;
+}
+
+.mobile-sim-zone .estimate-zone-ghost {
+  border-color: #4A5F92;
+  color: #C3CCE0;
+}
+
+.mobile-sim-zone .estimate-zone-ghost b {
+  color: #fff;
+}
+
+.mobile-sim-zone:hover .estimate-zone-ghost {
+  background: #0E1F4C;
+  border-color: #8FA3CC;
+}
+
+.mobile-sim-zone .estimate-chat span {
+  background: #fff;
+}
+
+.mobile-sim-phones {
+  display: grid;
+  grid-template-columns: 300px 250px;
+  gap: 10px;
+  align-items: end;
+  justify-content: center;
+  --fe: #fff;
+  --fb: #E8EDF7;
+  --fi: #061230;
+  --fd: #465069;
+}
+
+.mobile-sim-phones.is-dark {
+  --fe: #10172A;
+  --fb: #212B45;
+  --fi: #fff;
+  --fd: #C3CCE0;
+}
+
+.mobile-sim-phone {
+  position: relative;
+  padding: 9px;
+  background: #24386E;
+  box-shadow: 0 30px 70px rgba(0,0,0,.35);
+  transition: opacity .4s,transform .6s cubic-bezier(.2,.8,.2,1);
+}
+
+.mobile-sim-phone--ios {
+  border-radius: 48px;
+}
+
+.mobile-sim-phone--android {
+  border-radius: 30px;
+  margin-left: -16px;
+}
+
+.mobile-sim-phone.is-off {
+  opacity: .22;
+  transform: translateY(16px) scale(.95);
+}
+
+.mobile-sim-screen {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--fe);
+  color: var(--fd);
+  transition: background-color .4s;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.mobile-sim-phone--ios .mobile-sim-screen {
+  height: 620px;
+  border-radius: 40px;
+  padding: 0 16px 16px;
+}
+
+.mobile-sim-phone--android .mobile-sim-screen {
+  height: 500px;
+  border-radius: 22px;
+  padding: 0 14px 14px;
+}
+
+.mobile-sim-screen p {
+  margin: 0;
+}
+
+.mobile-sim-status {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: 42px;
+  flex: none;
+}
+
+.mobile-sim-status span {
+  position: absolute;
+  left: 12px;
+  top: 11px;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--fi);
+}
+
+.mobile-sim-status i {
+  width: 82px;
+  height: 23px;
+  margin-top: 9px;
+  border-radius: 20px;
+  background: #061230;
+}
+
+.mobile-sim-phone--android .mobile-sim-status i {
+  width: 13px;
+  height: 13px;
+  margin-top: 13px;
+}
+
+.mobile-sim-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.mobile-sim-name > i,
+.mobile-sim-app > i {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--ap);
+  transition: background-color .4s;
+}
+
+.mobile-sim-phones.is-dark .mobile-sim-name > i,
+.mobile-sim-phones.is-dark .mobile-sim-app > i {
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.mobile-sim-name input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px dashed #8FA3CC;
+  border-radius: 0;
+  background: none;
+  font: 500 22px/30px Outfit,sans-serif;
+  color: var(--fi);
+  letter-spacing: -.02em;
+}
+
+.mobile-sim-name input:focus {
+  outline: none;
+  border-bottom: 2px solid #F7931E;
+}
+
+.mobile-sim-app {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fi);
+  font: 500 17px/24px Outfit,sans-serif;
+}
+
+.mobile-sim-hello {
+  padding-bottom: 6px;
+}
+
+.mobile-sim-offline {
+  background: var(--fb);
+  color: var(--fi);
+  border-radius: 12px 12px 12px 0;
+  padding: 6px 12px;
+  font-size: 15px;
+  margin-bottom: 8px!important;
+}
+
+.mobile-sim-home {
+  display: grid;
+  gap: 4px;
+}
+
+.mobile-sim-card {
+  display: grid;
+  justify-items: start;
+  background: var(--ap);
+  color: var(--at);
+  border-radius: 24px 24px 24px 0;
+  padding: 16px 18px;
+  transition: background-color .4s;
+}
+
+.mobile-sim-phones.is-dark .mobile-sim-card {
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
+}
+
+.mobile-sim-card small {
+  font-size: 15px;
+}
+
+.mobile-sim-card b {
+  font: 400 25px/29px Outfit,sans-serif;
+  letter-spacing: -.02em;
+  margin: 4px 0;
+}
+
+.mobile-sim-card u {
+  text-decoration: none;
+  margin-top: 10px;
+  background: var(--at);
+  color: var(--ap);
+  font: 500 15px/20px Outfit,sans-serif;
+  padding: 7px 15px;
+  border-radius: 99px 99px 99px 0;
+}
+
+.mobile-sim-screen ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.mobile-sim-screen li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--fb);
+}
+
+.mobile-sim-screen li b {
+  color: var(--fi);
+  font-weight: 600;
+}
+
+.mobile-sim-screen li span {
+  text-align: right;
+}
+
+.mobile-sim-shortcuts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: auto;
+}
+
+.mobile-sim-shortcuts span {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  background: var(--fb);
+  color: var(--fi);
+  border-radius: 16px 16px 16px 0;
+  font: 500 15px/20px Outfit,sans-serif;
+  animation: rc27 .5s cubic-bezier(.2,.8,.2,1);
+}
+
+@keyframes rc27 {
+  from { scale:.6;opacity:0 }
+}
+
+.mobile-sim-list .mobile-sim-list-title {
+  color: var(--fi);
+  font-size: 24px;
+  line-height: 29px;
+  margin: 14px 0 6px;
+}
+
+.mobile-sim-list li {
+  flex-direction: column;
+  gap: 0;
+}
+
+.mobile-sim-pay {
+  margin-top: auto!important;
+  background: var(--ap);
+  color: var(--at);
+  text-align: center;
+  border-radius: 99px 99px 99px 0;
+  padding: 10px;
+  font: 500 16px/22px Outfit,sans-serif;
+}
+
+.mobile-sim-phones.is-dark .mobile-sim-pay {
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
+}
+
+.mobile-sim-notif {
+  position: absolute;
+  z-index: 3;
+  left: 10px;
+  right: 10px;
+  top: 40px;
+  display: flex;
+  gap: 10px;
+  background: #fff;
+  color: #465069;
+  border-radius: 20px 20px 20px 0;
+  padding: 12px 14px;
+  box-shadow: 0 14px 40px rgba(6,18,48,.3);
+  transform: translateY(-150px);
+  transition: transform .7s cubic-bezier(.2,.9,.2,1);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.mobile-sim-notif.is-visible {
+  transform: none;
+}
+
+.mobile-sim-notif b {
+  display: block;
+  color: #061230;
+}
+
+.mobile-sim-notif .service-drop {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+
+.mobile-sim-systems {
+  display: grid;
+  grid-template-columns: 300px 234px;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.mobile-sim-systems button,
+.mobile-sim-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: #C3CCE0;
+  font: 500 17px/24px Outfit,sans-serif;
+  cursor: pointer;
+}
+
+.mobile-sim-systems button::before,
+.mobile-sim-dark::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border-radius: 50% 50% 50% 0;
+  box-shadow: inset 0 0 0 2px #8FA3CC;
+  transition: background-color .3s,box-shadow .3s;
+}
+
+.mobile-sim-systems [aria-pressed=true],
+.mobile-sim-dark[aria-pressed=true] {
+  color: #fff;
+}
+
+.mobile-sim-systems [aria-pressed=true]::before,
+.mobile-sim-dark[aria-pressed=true]::before {
+  background: #F7931E;
+  box-shadow: none;
+}
+
+.mobile-sim-colors {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.mobile-sim-colors button:not(.mobile-sim-dark) {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.mobile-sim-colors button:not(.mobile-sim-dark)::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--c);
+  box-shadow: 0 0 0 1px #8FA3CC;
+  transition: scale .3s;
+}
+
+.mobile-sim-colors [aria-pressed=true]:not(.mobile-sim-dark)::after {
+  scale: 1.2;
+  box-shadow: 0 0 0 3px #061230,0 0 0 5px #fff;
+}
+
+.mobile-sim-dark {
+  margin-left: 16px;
+  padding: 0;
+}
+
+.mobile-sim-try {
+  display: flex;
+  margin: 8px auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+
+.mobile-sim-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 20px;
+  color: #061230;
+}
+
+.mobile-sim-cards .estimate-tier-card {
+  margin: 0;
+}
+
+.mobile-sim-code .estimate-priority-btn {
+  display: flex;
+  margin-top: 10px;
+  padding: 0;
+}
+
+.mobile-sim-code .mobile-sim-note {
+  margin: 4px 0 0;
+  text-align: left;
+}
+
+.mobile-sim-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-top: 14px;
+  padding: 12px 12px 12px 30px;
+  background: #F7931E;
+  color: #061230;
+  border-radius: 44px 44px 44px 0;
+  box-shadow: 0 20px 50px rgba(0,0,0,.3);
+}
+
+.mobile-sim-bar p {
+  margin: 0;
+}
+
+.mobile-sim-bar > p:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.mobile-sim-bar > p b {
+  font: 400 40px/52px Outfit,sans-serif;
+  letter-spacing: -.04em;
+}
+
+.mobile-sim-tax {
+  background: #FFC27A;
+}
+
+.mobile-sim-tax button {
+  color: #061230;
+}
+
+.mobile-sim-delay span {
+  display: block;
+  font-weight: 600;
+}
+
+.mobile-sim-delay small {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.mobile-sim-bar .site-link {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #061230;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.mobile-sim-bar .estimate-quote-cta {
+  flex: none;
+}
+
+.mobile-sim-compare {
+  padding: 136px 0 0;
+}
+
+.mobile-sim-compare .site-wrap > div:last-child {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 14px;
+  margin-top: 48px;
+}
+
+.mobile-sim-compare article {
+  background: #E8EDF7;
+  border-radius: 44px 44px 44px 0;
+  padding: 38px 42px 40px;
+}
+
+.mobile-sim-compare .mobile-sim-compare-dark {
+  background: #061230;
+  color: #fff;
+}
+
+.mobile-sim-compare article > p {
+  margin: 0;
+  color: #465069;
+}
+
+.mobile-sim-compare .mobile-sim-compare-dark > p {
+  color: #C3CCE0;
+}
+
+.mobile-sim-compare h3 {
+  font-size: 42px;
+  line-height: 47px;
+  margin: 8px 0 14px;
+}
+
+.mobile-sim-compare ul {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+}
+
+.mobile-sim-compare li {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-top: 1px solid #C9D4EA;
+  font: 400 19px/27px Outfit,sans-serif;
+}
+
+.mobile-sim-compare .mobile-sim-compare-dark li {
+  border-color: #2A3E72;
+}
+
+.mobile-sim-compare li .service-drop {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-sim-phone--ios:not(.is-off) { animation: fo27 8s ease-in-out infinite alternate; animation-play-state: var(--jeu,running); }
+  .mobile-sim-phone--android:not(.is-off) { animation: fo27 7s ease-in-out -3s infinite alternate-reverse; animation-play-state: var(--jeu,running); }
+  @keyframes fo27 {
+    from { transform:translateY(-5px) }
+    to { transform:translateY(7px) }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-sim-shortcuts span { animation: none; }
+}
+
+@media (max-width: 1300px) {
+  .mobile-sim-stage { grid-template-columns: minmax(0,1fr) 480px minmax(0,1fr); gap: 16px; }
+  .mobile-sim-phones { grid-template-columns: 276px 206px; }
+  .mobile-sim-systems { grid-template-columns: 276px 190px; }
+  .mobile-sim-zone .estimate-zone-ghost b { flex-basis: 70px; }
+  .mobile-sim-bar { gap: 18px; }
+  .mobile-sim-bar > p b { font-size: 32px; }
+}
+
+@media (max-width: 1130px) {
+  .mobile-sim-stage { grid-template-columns: 1fr 1fr; }
+  .mobile-sim-center { grid-column: 1/-1; order: -1; }
+  .mobile-sim-options { gap: 10px; }
+  .mobile-sim-bar { flex-wrap: wrap; gap: 4px 18px; padding: 14px 14px 14px 24px; }
+  .mobile-sim-bar .site-link { display: none; }
+  .mobile-sim-bar .estimate-quote-cta { margin-left: auto; }
+}
+
+@media (max-width: 1020px) {
+  .estimate-services .mobile-sim-random { margin-left: 0; }
+  .mobile-sim-cards { grid-template-columns: minmax(0,1fr); }
+  .mobile-sim-compare .site-wrap > div:last-child { grid-template-columns: minmax(0,1fr); }
+}
+
+@media (max-width: 700px) {
+  .mobile-sim-hero { margin: 8px 8px 0; padding: 14px 0 10px; border-radius: 32px 32px 32px 0; }
+  .mobile-sim-phones { grid-template-columns: min(290px,100%); justify-items: center; }
+  .mobile-sim-phone--ios { width: 100%; }
+  .mobile-sim-phone--android { display: none; }
+  .mobile-sim-systems { grid-template-columns: auto auto; gap: 30px; }
+  .mobile-sim-colors { flex-wrap: wrap; }
+  .mobile-sim-dark { margin-left: 8px; }
+  .mobile-sim-stage { gap: 10px; margin-top: 6px; }
+  .mobile-sim-options { gap: 8px; }
+  .mobile-sim-zone { min-height: 132px; border-radius: 18px 18px 18px 0; }
+  .mobile-sim-zone .estimate-zone-ghost,
+  .mobile-sim-zone .estimate-zone-real { padding: 12px; }
+  .mobile-sim-zone .estimate-mini-card b { font-size: 16px; line-height: 21px; }
+  .mobile-sim-zone .estimate-mini-card,
+  .mobile-sim-zone .estimate-chat > * { font-size: 15px; line-height: 20px; }
+  .mobile-sim-zone .estimate-chat > * { padding: 6px 10px; }
+  .mobile-sim-bar { border-radius: 28px 28px 28px 0; padding: 10px 10px 10px 16px; gap: 2px 10px; bottom: 6px; }
+  .mobile-sim-bar > p:first-child { flex: 1 1 100%; gap: 6px; }
+  .mobile-sim-bar > p:first-child > span { font-size: 15px; }
+  .mobile-sim-bar > p b { font-size: 25px; line-height: 32px; }
+  .mobile-sim-delay { display: none; }
+  .mobile-sim-bar .estimate-quote-cta { min-height: 44px; }
+  .mobile-sim-compare { padding-top: 92px; }
+  .mobile-sim-compare .site-wrap > div:last-child { margin-top: 26px; }
+  .mobile-sim-compare article { border-radius: 32px 32px 32px 0; padding: 26px 22px; }
+  .mobile-sim-compare h3 { font-size: 31px; line-height: 36px; }
+  .mobile-sim-code .estimate-card-head b { font-size: 24px; }
+}
+
+.mobile-sim-screen .mobile-sim-list li span {
+  text-align: left;
+}
+
+.mobile-sim-home:not([hidden]) {
+  flex: 1;
+  grid-template-rows: auto 1fr;
+  padding-bottom: 10px;
+}
+
+.mobile-sim-home ul {
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-sim-home li {
+  flex: 0 1 62px;
+  align-items: center;
+}
+
+.mobile-sim-screen .mobile-sim-home li:last-child,
+.mobile-sim-screen .mobile-sim-list li:last-child {
+  border-bottom: 0;
+}
+
+@media (min-width: 1021px) {
+  .mobile-sim-hero .estimate-head h1 { font-size: 62px; line-height: 68px; max-width: none; white-space: nowrap; }
+  .mobile-sim-hero .estimate-head p { max-width: 330px; }
+  .mobile-sim-hero .estimate-services { margin-top: 24px; }
+}
+
+.mobile-sim-phone--ios .mobile-sim-screen {
+  height: 640px;
+  padding-bottom: 0;
+}
+
+.mobile-sim-tabbar {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 50px;
+  margin: 8px -16px 0!important;
+  padding: 0 24px;
+  border-top: 1px solid var(--fb);
+  font-size: 15px;
+}
+
+.mobile-sim-tabbar b {
+  color: var(--fi);
+  font-weight: 600;
+}
+
+.mobile-sim-shortcuts span {
+  min-height: 40px;
+}
+
+@media (max-width: 1130px) {
+  .mobile-sim-delay { display: block; }
+}
+
+@media (max-width: 700px) {
+  .mobile-sim-hero .site-breadcrumb > a:first-child,
+  .mobile-sim-hero .site-breadcrumb > a:first-child+i { display: none; }
+  .mobile-sim-hero .estimate-tier-steps { grid-template-columns: repeat(3,auto)!important; }
+  .mobile-sim-hero .estimate-tier-steps li:nth-child(2) { text-align: center; }
+  .mobile-sim-bar { gap: 6px 10px; padding: 8px 10px 10px 16px; }
+  .mobile-sim-bar > p:first-child > b { font-size: 25px; line-height: 32px; }
+  .mobile-sim-bar .estimate-quote-cta > i,
+  .mobile-sim-delay small,
+  .mobile-sim-bar > p:first-child > span:first-child { display: none; }
+  .mobile-sim-bar .estimate-quote-cta { padding: 0 20px; flex: 1; }
+  .mobile-sim-bar .estimate-quote-cta > span { padding: 0; margin: auto; }
+  .mobile-sim-phones:has(.mobile-sim-phone--ios.is-off) .mobile-sim-phone--ios { display: none; }
+  .mobile-sim-phones:has(.mobile-sim-phone--ios.is-off) .mobile-sim-phone--android { display: block; width: min(270px,100%); margin: 0; }
+  .mobile-sim-bar > p:first-child { flex: 1 1 auto; }
+  .mobile-sim-bar > p:first-child > b { font-size: 23px; }
+  .mobile-sim-bar .mobile-sim-tax button { min-width: 46px; }
+  .mobile-sim-bar .mobile-sim-delay { flex: 1 1 auto; white-space: nowrap; }
+  .mobile-sim-bar .estimate-quote-cta { flex: 0 0 auto; margin: 0; padding: 0 18px; }
+}
+
+@media (max-width: 1020px) {
+  .mobile-sim-bar > p:first-child > span:first-child,
+  .mobile-sim-bar .mobile-sim-delay small,
+  .mobile-sim-bar .estimate-quote-cta > i { display: none; }
+  .mobile-sim-bar .estimate-quote-cta { padding: 0 22px; }
+  .mobile-sim-bar .estimate-quote-cta > span { padding: 0; margin: auto; }
+}
+
+@media (max-width: 700px) {
+  .mobile-sim-bar .mobile-sim-delay { flex: 1 1 0; min-width: 0; }
+  .mobile-sim-bar .estimate-quote-cta { padding: 0 16px; }
+}
+
+@media (max-width: 1020px) {
+  .mobile-sim-bar { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; }
+  .mobile-sim-bar .mobile-sim-tax { justify-self: end; }
+}
+
+.mobile-sim-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 28px;
+  margin-top: 8px;
+}
+
+.mobile-sim-tools .mobile-sim-try {
+  margin: 0;
+}
+
+.mobile-sim-phone--ios .mobile-sim-home:not([hidden]) {
+  flex: 1 1 0;
+  min-height: 0;
+  grid-template-rows: auto minmax(0,1fr);
+}
+
+.mobile-sim-phone--ios .mobile-sim-home ul {
+  min-height: 0;
+}
+
+.mobile-sim-phone--ios .mobile-sim-home li {
+  min-height: 0;
+  padding: 2px 0;
+}
+
+.mobile-sim-phone--ios .mobile-sim-shortcuts,
+.mobile-sim-phone--ios .mobile-sim-offline,
+.mobile-sim-phone--ios .mobile-sim-hello {
+  flex: none;
+}
+
+@media (max-width: 380px) {
+  .mobile-sim-bar > p:first-child > b { font-size: 20px; }
+  .mobile-sim-bar .estimate-quote-cta { padding: 0 12px; }
+  .mobile-sim-bar .estimate-quote-cta > span,
+  .mobile-sim-bar .mobile-sim-delay > span { font-size: 15px; }
+  .mobile-sim-bar { padding-left: 14px; }
+}
