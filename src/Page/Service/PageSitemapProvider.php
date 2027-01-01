@@ -25,6 +25,8 @@ final class PageSitemapProvider implements SitemapProviderInterface
         'site_service_maint',
         'site_pricing',
         'site_about',
+        'site_legal',
+        'site_privacy',
     ];
 
     public function entries(): iterable
