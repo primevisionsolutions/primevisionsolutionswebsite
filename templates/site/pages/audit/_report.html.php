@@ -87,7 +87,7 @@ $verdictKey = $total >= 80 ? 'haut' : ($total >= 55 ? 'moyen' : 'bas');
             $badge = $pts < $max ? '+' . ($max - $pts) : $pts . '/' . $max;
             ?>
           <li class="<?= $v->attr(($isPriority ? '' : 'is-hidden ') . $stateClass) ?>" data-audit-row="<?= $v->attr((string) $idx) ?>">
-            <button type="button" data-audit-toggle="<?= $v->attr((string) $idx) ?>"<?= $pts === $max ? ' disabled' : '' ?>>
+            <button type="button" data-audit-toggle="<?= $v->attr((string) $idx) ?>"<?php if ($pts === $max): ?> disabled<?php endif; ?>>
               <i aria-hidden="true"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 8.5l3.2 3.2L13 5"/></svg></i></i>
               <span class="audit-row-name">
                 <b><?= $v->e((string) $point['name']) ?></b>
