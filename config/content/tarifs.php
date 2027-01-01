@@ -173,7 +173,7 @@ return [
         'contact' => [
             'label' => 'Bloc de demande',
             'fields' => [
-                'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 90, 'default' => 'Parlons de votre projet.'],
+                'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 90, 'default' => "Parlons de\u{00A0}votre projet."],
                 'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Dites-nous ce que vous faites et ce que vous attendez. Vous recevez un devis écrit, sans engagement.'],
             ],
         ],

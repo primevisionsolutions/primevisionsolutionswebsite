@@ -138,10 +138,14 @@ html:not(.js) .project-gallery-views {
   height: 560px;
 }
 
+.project-gallery .demo-archi-projects b {
+  font: 600 14px/19px 'Public Sans', sans-serif;
+}
+
 .project-gallery-photo {
   display: block;
   width: 100%;
-  aspect-ratio: 16/9;
+  height: 560px;
   object-fit: cover;
 }
 
@@ -664,6 +668,10 @@ html:not(.js) .project-gallery-controls {
   }
 
   .project-gallery .projects-screen-body {
+    height: 450px;
+  }
+
+  .project-gallery-photo {
     height: 450px;
   }
 

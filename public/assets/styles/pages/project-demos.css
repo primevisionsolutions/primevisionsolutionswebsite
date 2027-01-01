@@ -628,6 +628,10 @@
     animation-play-state: var(--jeu, running);
   }
 
+  .demo-resto-view .demo-resto-tables .is-ordering {
+    animation-delay: 0s;
+  }
+
   .demo-resto-kitchen i {
     animation: tk29 7s ease-in-out infinite alternate;
     animation-play-state: var(--jeu, running);

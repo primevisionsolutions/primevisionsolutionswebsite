@@ -79,7 +79,7 @@ return [
         'contact' => [
             'label' => 'Demande de devis',
             'fields' => [
-                'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 80, 'default' => 'Parlons de votre projet.'],
+                'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 80, 'default' => "Parlons de\u{00A0}votre projet."],
                 'introduction' => ['type' => 'textarea', 'label' => 'Texte d’introduction', 'max' => 220, 'default' => 'Dites-nous ce que vous faites et ce que vous aimeriez changer. Vous recevez un devis écrit, sans engagement.'],
             ],
         ],
