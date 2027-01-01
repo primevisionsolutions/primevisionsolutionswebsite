@@ -26,34 +26,71 @@ final class ModuleBoundariesTest extends TestCase
     {
         $root = str_replace('\\', '/', dirname(__DIR__, 2));
         $violations = [];
+        $examined = 0;
 
         foreach ($this->phpFiles($root . '/src') as $path) {
             $relative = ltrim(str_replace($root, '', str_replace('\\', '/', $path)), '/');
             if (str_starts_with($relative, 'src/Core/') || str_contains($relative, '/Repository/')) {
                 continue;
             }
+            $examined++;
             $source = (string) file_get_contents($path);
             array_push($violations, ...$this->findSqlViolations($source, $relative));
         }
 
+        self::assertGreaterThan(0, $examined, 'Aucun fichier analysé pour le contrôle SQL.');
         self::assertSame([], $violations, implode("\n", $violations));
     }
 
     public function testModulesDependOnlyOnAllowedLayers(): void
     {
+        $result = $this->scanModuleDependencyViolations(dirname(__DIR__, 2));
+
+        self::assertGreaterThan(0, $result['examined'], 'Aucun fichier analysé pour le contrôle des frontières.');
+        self::assertSame([], $result['violations'], implode("\n", $result['violations']));
+    }
+
+    public function testRealTemporaryOffendingFileInSrcIsDetected(): void
+    {
         $root = dirname(__DIR__, 2);
+        $probePath = $root . '/src/Blog/_TempBoundaryProbe.php';
+        $code = "<?php\n\ndeclare(strict_types=1);\n\nnamespace App\\Blog;\n\nfinal class _TempBoundaryProbe\n{\n    public function run(): void\n    {\n        new \\App\\Account\\Repository\\AccountRepository();\n    }\n}\n";
+        file_put_contents($probePath, $code);
+
+        try {
+            $result = $this->scanModuleDependencyViolations($root);
+        } finally {
+            @unlink($probePath);
+        }
+
+        self::assertGreaterThan(0, $result['examined']);
+        $matched = array_filter(
+            $result['violations'],
+            static fn (string $v): bool => str_contains($v, '_TempBoundaryProbe.php') && str_contains($v, 'App\\Account\\Repository\\AccountRepository'),
+        );
+        self::assertNotEmpty($matched, 'Le fichier temporaire fautif dans src/ n’a pas été détecté.');
+    }
+
+    /**
+     * @return array{examined: int, violations: list<string>}
+     */
+    private function scanModuleDependencyViolations(string $projectRoot): array
+    {
+        $root = rtrim(str_replace('\\', '/', $projectRoot), '/');
         $violations = [];
+        $examined = 0;
 
         foreach ($this->phpFiles($root . '/src') as $path) {
-            $relative = str_replace('\\', '/', str_replace($root . DIRECTORY_SEPARATOR, '', $path));
+            $relative = ltrim(str_replace($root, '', str_replace('\\', '/', $path)), '/');
             if (preg_match('#^src/([^/]+)/#', $relative, $m) !== 1) {
                 continue;
             }
+            $examined++;
             $source = (string) file_get_contents($path);
             array_push($violations, ...$this->findDependencyViolations($source, $m[1], $relative));
         }
 
-        self::assertSame([], $violations, implode("\n", $violations));
+        return ['examined' => $examined, 'violations' => $violations];
     }
 
     public function testBoundaryDetectorsCatchHeredocInterpolatedSqlPdoAndFqcn(): void
