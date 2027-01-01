@@ -6,7 +6,7 @@ namespace App\SiteAudit\Service;
 
 use App\Content\Contract\ContentReaderInterface;
 use App\Content\Contract\TokenReplacerInterface;
-use App\Core\Config\Config;
+use App\Seo\Contract\PageSchemasInterface;
 use App\SiteAudit\Contract\AuditCheckInterface;
 use App\SiteAudit\Contract\AuditPillar;
 
@@ -19,7 +19,7 @@ final class AuditPageData
     public function __construct(
         private readonly ContentReaderInterface $content,
         private readonly TokenReplacerInterface $tokens,
-        private readonly Config $config,
+        private readonly PageSchemasInterface $pageSchemas,
         private readonly array $checks,
     ) {
     }
@@ -203,39 +203,19 @@ final class AuditPageData
      */
     private function buildStructuredData(array $faq, string $locale): array
     {
-        $base = rtrim($this->config->string('url', 'http://localhost'), '/');
-        $data = [
-            [
-                '@context' => 'https://schema.org',
-                '@type' => 'BreadcrumbList',
-                'itemListElement' => [
-                    ['@type' => 'ListItem', 'position' => 1, 'name' => $this->content->text('audit.seo.fil_accueil', $locale), 'item' => $base . '/'],
-                    ['@type' => 'ListItem', 'position' => 2, 'name' => $this->content->text('audit.seo.fil_ariane', $locale), 'item' => $base . '/audit-gratuit'],
-                ],
-            ],
-            [
-                '@context' => 'https://schema.org',
-                '@type' => 'WebApplication',
-                'name' => $this->content->text('audit.seo.app_nom', $locale),
-                'url' => $base . '/audit-gratuit',
-                'applicationCategory' => 'UtilityApplication',
-                'operatingSystem' => 'All',
-                'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
-            ],
-        ];
-
-        if ($faq !== []) {
-            $entities = array_map(
-                static fn (array $item): array => [
-                    '@type' => 'Question',
-                    'name' => (string) ($item['question'] ?? ''),
-                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => (string) ($item['reponse'] ?? '')],
-                ],
-                $faq,
-            );
-            $data[] = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $entities];
-        }
-
-        return $data;
+        return $this->pageSchemas->graph(
+            $this->pageSchemas->breadcrumbs('/audit-gratuit', [
+                ['name' => $this->content->text('audit.seo.fil_accueil', $locale), 'path' => '/'],
+                ['name' => $this->content->text('audit.seo.fil_ariane', $locale), 'path' => '/audit-gratuit'],
+            ]),
+            $this->pageSchemas->webApplication(
+                '/audit-gratuit',
+                $this->content->text('audit.seo.app_nom', $locale),
+                $this->content->text('audit.seo.description', $locale),
+                'UtilityApplication',
+                isFree: true,
+            ),
+            $this->pageSchemas->faq('/audit-gratuit', $faq),
+        );
     }
 }

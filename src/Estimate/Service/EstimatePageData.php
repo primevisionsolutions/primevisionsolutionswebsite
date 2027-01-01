@@ -6,9 +6,9 @@ namespace App\Estimate\Service;
 
 use App\Content\Contract\ContentReaderInterface;
 use App\Content\Contract\TokenReplacerInterface;
-use App\Core\Config\Config;
 use App\Estimate\Dto\EstimateInput;
 use App\Estimate\Dto\EstimateResult;
+use App\Seo\Contract\PageSchemasInterface;
 
 /**
  * Prépare les données initiales rendues côté serveur, la charge JSON du script et le JSON-LD de /simulateur.
@@ -20,7 +20,7 @@ final class EstimatePageData
         private readonly EstimateCalculator $calculator,
         private readonly ContentReaderInterface $content,
         private readonly TokenReplacerInterface $tokens,
-        private readonly Config $config,
+        private readonly PageSchemasInterface $pageSchemas,
     ) {
     }
 
@@ -202,40 +202,18 @@ final class EstimatePageData
     /** @param list<array{question: string, answer: string}> $faq @return list<array<string, mixed>> */
     private function buildStructuredData(string $locale, array $faq): array
     {
-        $baseUrl = rtrim($this->config->string('url', 'https://primevisionsolutions.fr'), '/');
-        $schemas = [
-            [
-                '@context' => 'https://schema.org',
-                '@type' => 'BreadcrumbList',
-                'itemListElement' => [
-                    ['@type' => 'ListItem', 'position' => 1, 'name' => $this->content->text('simulateur.ouverture.fil_accueil', $locale), 'item' => $baseUrl . '/'],
-                    ['@type' => 'ListItem', 'position' => 2, 'name' => $this->content->text('simulateur.ouverture.fil_page', $locale), 'item' => $baseUrl . '/simulateur'],
-                ],
-            ],
-            [
-                '@context' => 'https://schema.org',
-                '@type' => 'WebApplication',
-                'name' => $this->content->text('simulateur.ouverture.fil_page', $locale),
-                'description' => $this->content->text('simulateur.referencement.description', $locale),
-                'url' => $baseUrl . '/simulateur',
-                'applicationCategory' => 'BusinessApplication',
-                'operatingSystem' => 'All',
-                'inLanguage' => $locale,
-            ],
-        ];
-
-        if ($faq !== []) {
-            $schemas[] = [
-                '@context' => 'https://schema.org',
-                '@type' => 'FAQPage',
-                'mainEntity' => array_map(static fn (array $item): array => [
-                    '@type' => 'Question',
-                    'name' => $item['question'],
-                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item['answer']],
-                ], $faq),
-            ];
-        }
-
-        return $schemas;
+        return $this->pageSchemas->graph(
+            $this->pageSchemas->breadcrumbs('/simulateur', [
+                ['name' => $this->content->text('simulateur.ouverture.fil_accueil', $locale), 'path' => '/'],
+                ['name' => $this->content->text('simulateur.ouverture.fil_page', $locale), 'path' => '/simulateur'],
+            ]),
+            $this->pageSchemas->webApplication(
+                '/simulateur',
+                $this->content->text('simulateur.ouverture.fil_page', $locale),
+                $this->content->text('simulateur.referencement.description', $locale),
+                'BusinessApplication',
+            ),
+            $this->pageSchemas->faq('/simulateur', $faq, 'answer'),
+        );
     }
 }

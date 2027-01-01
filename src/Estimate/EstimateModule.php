@@ -17,9 +17,11 @@ use App\Estimate\Controller\Site\MobileEstimatePageController;
 use App\Estimate\Controller\Site\StylePageController;
 use App\Estimate\Controller\Site\WorkshopLeadController;
 use App\Estimate\Form\EstimateLeadForm;
+use App\Estimate\Service\EstimateSitemapProvider;
 use App\Estimate\Service\MobileLeadSource;
 use App\Estimate\Service\StyleLeadSource;
 use App\Estimate\Service\WorkshopLeadHandler;
+use App\Seo\Contract\SitemapProviderInterface;
 
 /**
  * Déclare les routes publiques des simulateurs et du configurateur de style, leurs demandes de devis et le PDF.
@@ -35,6 +37,7 @@ final class EstimateModule implements ModuleInterface
             $c->get(ContentReaderInterface::class),
             $c->get(TokenReplacerInterface::class),
         ));
+        $container->tag(SitemapProviderInterface::class, EstimateSitemapProvider::class);
     }
 
     public function routes(RouteCollector $routes): void

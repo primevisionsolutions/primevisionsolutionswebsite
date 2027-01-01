@@ -1,0 +1,13 @@
+{
+  "name": "Prime Vision Solutions",
+  "short_name": "Prime Vision",
+  "lang": "fr",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#061230",
+  "theme_color": "#061230",
+  "icons": [
+    { "src": "/assets/images/icones/icone-nuit.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/assets/images/icones/icone-nuit.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

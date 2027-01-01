@@ -248,6 +248,7 @@ interface HumanVerifierInterface { public function verify(\App\Core\Http\Request
 
 namespace App\Seo\Contract;
 interface SitemapProviderInterface { /** @return iterable<SitemapEntry> */ public function entries(): iterable; }
+// PageSchemasInterface et ContentSchemasInterface : données structurées, une méthode par type schema.org.
 
 namespace App\SiteAudit\Contract;
 interface AuditCheckInterface {

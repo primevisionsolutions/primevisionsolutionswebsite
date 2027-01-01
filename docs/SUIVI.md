@@ -32,7 +32,7 @@
 | 25 | Page Simulateur de budget | validé | `a5af772` | `PdfRenderer` partagé avec `AuditPdf` |
 | 26 | Page Simulateur mobile | validé | `edb749d` | `/atelier-lead` prêt pour les prompts 27 et 29 (`WorkshopSourceInterface`) |
 | 27 | Page Configurateur de style | validé | `e9f366a` | `style_config` branché sur `/atelier-lead` ; photos de 4 pages rendues modifiables |
-| 28 | Référencement et redirections | à faire | |  |
+| 28 | Référencement et redirections | à relire | | à confirmer : image de partage, date de `security.txt`, petites icônes (C12 à C14) |
 | 29 | Pages en attente de maquette | bloqué | | maquettes à créer, voir QUESTIONS.md, B2 ; schéma de /about nommé config/content/agence.php |
 | 30 | Tests et corrections | à faire | |  |
 | 31 | Reprise des données et mise en ligne | à faire | |  |

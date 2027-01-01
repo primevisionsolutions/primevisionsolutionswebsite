@@ -6,11 +6,11 @@ namespace App\Career\Controller\Site;
 
 use App\Career\Service\JobOfferDirectory;
 use App\Content\Contract\ContentReaderInterface;
-use App\Core\Config\Config;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Security\SafeUrl;
 use App\Core\View\ViewFactory;
+use App\Seo\Contract\PageSchemasInterface;
 
 /**
  * Affiche la page publique des carrières, les postes ouverts et leurs filtres.
@@ -23,7 +23,7 @@ final class JobOfferListController
         private readonly JobOfferDirectory $directory,
         private readonly ContentReaderInterface $content,
         private readonly ViewFactory $views,
-        private readonly Config $config,
+        private readonly PageSchemasInterface $pageSchemas,
     ) {
     }
 
@@ -58,22 +58,12 @@ final class JobOfferListController
      */
     private function buildStructuredData(): array
     {
-        $baseUrl = rtrim($this->config->string('url', 'http://localhost'), '/');
-        $pageUrl = $baseUrl . self::PATH;
-
-        return [
-            '@context' => 'https://schema.org',
-            '@graph' => [
-                [
-                    '@type' => 'BreadcrumbList',
-                    '@id' => $pageUrl . '#breadcrumb',
-                    'itemListElement' => [
-                        ['@type' => 'ListItem', 'position' => 1, 'name' => $this->content->text('carrieres.ouverture.fil_accueil'), 'item' => $baseUrl . '/'],
-                        ['@type' => 'ListItem', 'position' => 2, 'name' => $this->content->text('carrieres.ouverture.fil_courant'), 'item' => $pageUrl],
-                    ],
-                ],
-            ],
-        ];
+        return $this->pageSchemas->graph(
+            $this->pageSchemas->breadcrumbs(self::PATH, [
+                ['name' => $this->content->text('carrieres.ouverture.fil_accueil'), 'path' => '/'],
+                ['name' => $this->content->text('carrieres.ouverture.fil_courant'), 'path' => self::PATH],
+            ]),
+        );
     }
 
     /**

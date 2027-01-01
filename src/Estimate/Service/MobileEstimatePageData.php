@@ -6,9 +6,9 @@ namespace App\Estimate\Service;
 
 use App\Content\Contract\ContentReaderInterface;
 use App\Content\Contract\TokenReplacerInterface;
-use App\Core\Config\Config;
 use App\Estimate\Dto\MobileEstimateInput;
 use App\Estimate\Dto\MobileEstimateResult;
+use App\Seo\Contract\PageSchemasInterface;
 
 /**
  * Prépare l'état initial rendu par le serveur, la configuration du script et le JSON-LD de /simulateur-mobile.
@@ -30,7 +30,7 @@ final class MobileEstimatePageData
         private readonly MobileEstimateFormatter $formatter,
         private readonly ContentReaderInterface $content,
         private readonly TokenReplacerInterface $tokens,
-        private readonly Config $config,
+        private readonly PageSchemasInterface $pageSchemas,
     ) {
     }
 
@@ -119,33 +119,20 @@ final class MobileEstimatePageData
      */
     private function buildStructuredData(string $locale, array $faq): array
     {
-        $baseUrl = rtrim($this->config->string('url', 'https://primevisionsolutions.fr'), '/');
-        $crumb = static fn (int $position, string $name, string $path): array => ['@type' => 'ListItem', 'position' => $position, 'name' => $name, 'item' => $baseUrl . $path];
-        $schemas = [
-            ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
-                $crumb(1, $this->text('ouverture.fil_accueil', $locale), '/'),
-                $crumb(2, $this->text('ouverture.fil_simulateur', $locale), '/simulateur'),
-                $crumb(3, $this->text('ouverture.fil_page', $locale), '/simulateur-mobile'),
-            ]],
-            [
-                '@context' => 'https://schema.org',
-                '@type' => 'WebApplication',
-                'name' => $this->text('ouverture.titre', $locale),
-                'description' => $this->text('referencement.description', $locale),
-                'url' => $baseUrl . '/simulateur-mobile',
-                'applicationCategory' => 'BusinessApplication',
-                'operatingSystem' => 'All',
-                'inLanguage' => $locale,
-            ],
-        ];
-        if ($faq !== []) {
-            $schemas[] = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(
-                static fn (array $item): array => ['@type' => 'Question', 'name' => $item['question'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item['answer']]],
-                $faq,
-            )];
-        }
-
-        return $schemas;
+        return $this->pageSchemas->graph(
+            $this->pageSchemas->breadcrumbs('/simulateur-mobile', [
+                ['name' => $this->text('ouverture.fil_accueil', $locale), 'path' => '/'],
+                ['name' => $this->text('ouverture.fil_simulateur', $locale), 'path' => '/simulateur'],
+                ['name' => $this->text('ouverture.fil_page', $locale), 'path' => '/simulateur-mobile'],
+            ]),
+            $this->pageSchemas->webApplication(
+                '/simulateur-mobile',
+                $this->text('ouverture.titre', $locale),
+                $this->text('referencement.description', $locale),
+                'BusinessApplication',
+            ),
+            $this->pageSchemas->faq('/simulateur-mobile', $faq, 'answer'),
+        );
     }
 
     private function text(string $path, string $locale): string

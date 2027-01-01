@@ -15,6 +15,7 @@ use App\Career\Controller\Site\JobOfferListController;
 use App\Career\Repository\JobApplicationRepository;
 use App\Career\Repository\JobOfferStatsRepository;
 use App\Career\Service\ApplicationMailer;
+use App\Career\Service\CareerSitemapProvider;
 use App\Career\Service\CvStorage;
 use App\Content\Contract\ContentReaderInterface;
 use App\Core\Config\Config;
@@ -26,6 +27,7 @@ use App\Core\ModuleInterface;
 use App\Core\Routing\RouteCollector;
 use App\Core\Security\AccountRole;
 use App\Core\View\ViewFactory;
+use App\Seo\Contract\SitemapProviderInterface;
 use App\Settings\Contract\SettingsInterface;
 
 /**
@@ -40,6 +42,7 @@ final class CareerModule implements ModuleInterface
         $container->factory(CvStorageInterface::class, static fn (Container $c): CvStorageInterface => self::createCvStorage($c));
         $container->factory(ApplicationMailer::class, static fn (Container $c): ApplicationMailer => self::createApplicationMailer($c));
         $container->tag(CommandInterface::class, SeedJobOffersCommand::class);
+        $container->tag(SitemapProviderInterface::class, CareerSitemapProvider::class);
     }
 
     public function routes(RouteCollector $routes): void

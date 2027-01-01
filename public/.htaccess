@@ -3,10 +3,13 @@ DirectoryIndex index.php
 ErrorDocument 403 /index.php
 RewriteEngine On
 
-# Redirections canoniques : production uniquement (http et www -> https://primevisionsolutions.fr)
+# Fichiers réels demandés en http ou avec www (production). Pour les pages, RedirectMiddleware
+# corrige le domaine, index.php, la barre finale et les anciennes adresses en une seule redirection.
 RewriteCond %{HTTP_HOST} ^(?:www\.)?primevisionsolutions\.fr$ [NC]
 RewriteCond %{HTTPS} !=on [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteCond %{REQUEST_URI} !/index\.php$ [NC]
 RewriteCond %{THE_REQUEST} ^[A-Z]+\s([^\s?]*)
 RewriteRule ^ https://primevisionsolutions.fr%1 [R=301,L,NE]
 
@@ -18,16 +21,6 @@ RewriteRule ^media/.*\.(?:php[0-9]?|phtml|phar)$ - [F,NC,L]
 
 # Retire le segment de version /assets/v.../ pour servir le fichier réel
 RewriteRule ^assets/v[a-zA-Z0-9._-]+/(.+)$ assets/$1 [L,E=VERSIONED_ASSET:1]
-
-# /index.php vers /
-RewriteCond %{THE_REQUEST} ^[A-Z]+\s([^\s?]*?)/index\.php[\s?] [NC]
-RewriteRule ^ %1/ [R=301,L,NE]
-
-# Slash final retiré (sauf vrais dossiers)
-RewriteCond %{REQUEST_URI} /$
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{THE_REQUEST} ^[A-Z]+\s([^\s?]*[^/\s?])/+[\s?]
-RewriteRule ^ %1 [R=301,L,NE]
 
 # Contrôleur frontal pour tout ce qui n'est pas un fichier ou dossier réel
 RewriteCond %{REQUEST_FILENAME} !-f

@@ -14,11 +14,13 @@ use App\Blog\Controller\Site\ArticleListController;
 use App\Blog\Repository\ArticleChoiceRepository;
 use App\Blog\Repository\ArticleStatsRepository;
 use App\Blog\Repository\PublishedArticleReaderRepository;
+use App\Blog\Service\BlogSitemapProvider;
 use App\Core\Console\CommandInterface;
 use App\Core\Container;
 use App\Core\ModuleInterface;
 use App\Core\Routing\RouteCollector;
 use App\Core\Security\AccountRole;
+use App\Seo\Contract\SitemapProviderInterface;
 
 /**
  * Enregistre la gestion des articles, la page publique du blog et sa commande de peuplement.
@@ -31,6 +33,7 @@ final class BlogModule implements ModuleInterface
         $container->bind(ArticleChoiceProviderInterface::class, ArticleChoiceRepository::class);
         $container->bind(PublishedArticleReaderInterface::class, PublishedArticleReaderRepository::class);
         $container->tag(CommandInterface::class, SeedArticlesCommand::class);
+        $container->tag(SitemapProviderInterface::class, BlogSitemapProvider::class);
     }
 
     public function routes(RouteCollector $routes): void

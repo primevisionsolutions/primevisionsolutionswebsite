@@ -7,11 +7,12 @@ namespace App\Blog\Controller\Site;
 use App\Blog\Dto\ArticleCard;
 use App\Blog\Service\ArticleDirectory;
 use App\Content\Contract\ContentReaderInterface;
-use App\Core\Config\Config;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Security\SafeUrl;
 use App\Core\View\ViewFactory;
+use App\Seo\Contract\ContentSchemasInterface;
+use App\Seo\Contract\PageSchemasInterface;
 
 /**
  * Affiche la page publique du blog, ses filtres et ses données structurées.
@@ -24,7 +25,8 @@ final class ArticleListController
         private readonly ArticleDirectory $directory,
         private readonly ContentReaderInterface $content,
         private readonly ViewFactory $views,
-        private readonly Config $config,
+        private readonly PageSchemasInterface $pageSchemas,
+        private readonly ContentSchemasInterface $contentSchemas,
     ) {
     }
 
@@ -59,43 +61,25 @@ final class ArticleListController
      */
     private function buildStructuredData(array $cards): array
     {
-        $baseUrl = rtrim($this->config->string('url', 'http://localhost'), '/');
-        $pageUrl = $baseUrl . self::PATH;
-        $blogPosts = [];
-        foreach ($cards as $card) {
-            $post = [
-                '@type' => 'BlogPosting',
-                'headline' => $card->title,
-                'url' => $baseUrl . $card->url,
-                'datePublished' => $card->publishedAtIso,
-            ];
-            if ($card->coverUrl !== null) {
-                $post['image'] = $baseUrl . $card->coverUrl;
-            }
-            $blogPosts[] = $post;
-        }
+        $posts = array_map(static fn (ArticleCard $card): array => [
+            'path' => $card->url,
+            'title' => $card->title,
+            'publishedAt' => $card->publishedAtIso,
+            'imagePath' => $card->coverUrl,
+        ], array_values($cards));
 
-        return [
-            '@context' => 'https://schema.org',
-            '@graph' => [
-                [
-                    '@type' => 'BreadcrumbList',
-                    '@id' => $pageUrl . '#breadcrumb',
-                    'itemListElement' => [
-                        ['@type' => 'ListItem', 'position' => 1, 'name' => $this->content->text('blog.ouverture.fil_accueil'), 'item' => $baseUrl . '/'],
-                        ['@type' => 'ListItem', 'position' => 2, 'name' => $this->content->text('blog.ouverture.fil_courant'), 'item' => $pageUrl],
-                    ],
-                ],
-                [
-                    '@type' => 'Blog',
-                    '@id' => $pageUrl . '#blog',
-                    'url' => $pageUrl,
-                    'name' => $this->content->text('blog.ouverture.titre'),
-                    'description' => $this->content->text('blog.ouverture.introduction'),
-                    'blogPost' => $blogPosts,
-                ],
-            ],
-        ];
+        return $this->pageSchemas->graph(
+            $this->pageSchemas->breadcrumbs(self::PATH, [
+                ['name' => $this->content->text('blog.ouverture.fil_accueil'), 'path' => '/'],
+                ['name' => $this->content->text('blog.ouverture.fil_courant'), 'path' => self::PATH],
+            ]),
+            $this->contentSchemas->blog(
+                self::PATH,
+                $this->content->text('blog.ouverture.titre'),
+                $this->content->text('blog.ouverture.introduction'),
+                $posts,
+            ),
+        );
     }
 
     /**

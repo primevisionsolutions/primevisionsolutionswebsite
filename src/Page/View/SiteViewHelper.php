@@ -39,12 +39,7 @@ final class SiteViewHelper implements ViewHelperInterface
         return [
             'site_locale' => fn (): string => $this->locales->current(),
             'site_locales' => fn (): array => $this->locales->active(),
-            'site_indexable_locales' => fn (): array => $this->locales->indexable(),
             'site_nav' => fn (): Navigation => $this->navigation,
-            'site_canonical' => fn (string $path = '/'): string => $this->escape($this->canonicalUrl($path)),
-            'site_lang_url' => fn (string $path, string $code, bool $absolute = false): string => $this->escape(
-                $this->langUrl($path, $code, $absolute),
-            ),
             'site_switch_lang_url' => fn (string $path, string $code): string => $this->escape(
                 '/' . ltrim($path, '/') . '?lang=' . rawurlencode($code),
             ),
@@ -56,36 +51,10 @@ final class SiteViewHelper implements ViewHelperInterface
             ),
             'site_flash' => fn (string $key): mixed => $this->session->consumeFlash($key),
             'site_words' => fn (string $text): array => $this->splitWords($text),
-            'site_json_ld' => fn (array $data): string => $this->encodeJsonLd($data),
             'site_setting_bool' => fn (string $key): bool => (bool) $this->settings->get(SettingKey::from($key)),
             'typo' => fn (string $text): string => $this->escape($this->typography->apply($text)),
             'site_html' => fn (string $html): string => $this->renderRichHtml($html),
         ];
-    }
-
-    private function canonicalUrl(string $path): string
-    {
-        $base = rtrim($this->config->string('url', 'http://localhost'), '/');
-        $cleanPath = '/' . ltrim($path, '/');
-        $current = $this->locales->current();
-        $default = $this->locales->default()->code;
-        if ($current !== $default) {
-            return $base . $cleanPath . '?lang=' . rawurlencode($current);
-        }
-
-        return $base . $cleanPath;
-    }
-
-    private function langUrl(string $path, string $code, bool $absolute = false): string
-    {
-        $cleanPath = '/' . ltrim($path, '/');
-        $default = $this->locales->default()->code;
-        $relative = $code === $default ? $cleanPath : $cleanPath . '?lang=' . rawurlencode($code);
-        if (!$absolute) {
-            return $relative;
-        }
-
-        return rtrim($this->config->string('url', 'http://localhost'), '/') . $relative;
     }
 
     /**
@@ -101,17 +70,6 @@ final class SiteViewHelper implements ViewHelperInterface
         $parts = preg_split('/ +/u', $normalized);
 
         return is_array($parts) ? array_values(array_filter($parts, static fn (string $w): bool => $w !== '')) : [];
-    }
-
-    /**
-     * @param array<string, mixed> $data
-     */
-    private function encodeJsonLd(array $data): string
-    {
-        return (string) json_encode(
-            $data,
-            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR,
-        );
     }
 
     /**

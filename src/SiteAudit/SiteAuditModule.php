@@ -11,6 +11,8 @@ use App\Core\Config\Config;
 use App\Core\Container;
 use App\Core\ModuleInterface;
 use App\Core\Routing\RouteCollector;
+use App\Seo\Contract\PageSchemasInterface;
+use App\Seo\Contract\SitemapProviderInterface;
 use App\Settings\Contract\SettingsInterface;
 use App\Shared\Pdf\PdfRenderer;
 use App\Shared\Text\ParisDate;
@@ -49,6 +51,7 @@ use App\SiteAudit\Service\AuditPdf;
 use App\SiteAudit\Service\PageProbe;
 use App\SiteAudit\Service\ReportCache;
 use App\SiteAudit\Service\SiteAuditor;
+use App\SiteAudit\Service\SiteAuditSitemapProvider;
 
 /**
  * Enregistre les 24 critères d'audit, leurs services et les routes publiques du module SiteAudit.
@@ -89,6 +92,7 @@ final class SiteAuditModule implements ModuleInterface
         $container->factory(AuditPageData::class, static fn (Container $c): AuditPageData => self::createPageData($c));
         $container->factory(AuditPdf::class, static fn (Container $c): AuditPdf => self::createPdf($c));
         $container->factory(ReportCache::class, static fn (Container $c): ReportCache => self::createReportCache($c));
+        $container->tag(SitemapProviderInterface::class, SiteAuditSitemapProvider::class);
     }
 
     public function routes(RouteCollector $routes): void
@@ -121,7 +125,7 @@ final class SiteAuditModule implements ModuleInterface
         return new AuditPageData(
             $c->get(ContentReaderInterface::class),
             $c->get(TokenReplacerInterface::class),
-            $c->get(Config::class),
+            $c->get(PageSchemasInterface::class),
             $checks,
         );
     }
