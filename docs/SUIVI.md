@@ -19,7 +19,7 @@
 | 12 | Service : design UI/UX | validé | `1dbc30b` |  |
 | 13 | Service : assistant IA et automatisation | validé | `dea56cb` |  |
 | 14 | Service : analyse de données | validé | `7d2efba` |  |
-| 15 | Service : maintenance | à faire | |  |
+| 15 | Service : maintenance | à relire | |  |
 | 16 | Page Tarifs | à faire | |  |
 | 17 | Page Contact et devis | à faire | |  |
 | 18 | Page Réalisations | à faire | |  |
