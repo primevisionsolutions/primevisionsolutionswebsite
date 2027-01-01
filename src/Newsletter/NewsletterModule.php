@@ -16,11 +16,12 @@ use App\Core\View\ViewFactory;
 use App\Newsletter\Contract\SubscriberStatsInterface;
 use App\Newsletter\Controller\Admin\SubscriberController;
 use App\Newsletter\Controller\Site\SubscribeController;
+use App\Newsletter\Controller\Site\SubscriptionLinkController;
 use App\Newsletter\Repository\NewsletterSubscriberRepository;
 use App\Newsletter\Service\NewsletterMailer;
 
 /**
- * Enregistre les services, contrats et routes d'administration du module Newsletter.
+ * Enregistre les services, contrats et routes du module Newsletter.
  */
 final class NewsletterModule implements ModuleInterface
 {
@@ -37,6 +38,9 @@ final class NewsletterModule implements ModuleInterface
         $routes->add('admin_newsletter_edit', ['GET'], '/admin/newsletter/{id:\d+}', [SubscriberController::class, 'showEdit'], AccountRole::Editor);
         $routes->add('admin_newsletter_update', ['POST'], '/admin/newsletter/{id:\d+}', [SubscriberController::class, 'update'], AccountRole::Editor);
         $routes->add('site_newsletter_subscribe', ['POST'], '/newsletter', [SubscribeController::class, 'subscribe']);
+        $routes->add('site_newsletter', ['GET', 'HEAD'], '/newsletter', [SubscriptionLinkController::class, 'show']);
+        $routes->add('site_newsletter_confirm', ['POST'], '/newsletter/confirmation', [SubscriptionLinkController::class, 'confirm']);
+        $routes->add('site_newsletter_unsubscribe', ['POST'], '/newsletter/desinscription', [SubscriptionLinkController::class, 'unsubscribe']);
     }
 
     private static function createMailer(Container $c): NewsletterMailer
