@@ -101,8 +101,8 @@ Refonte complète, technique et graphique, du site de l'entreprise.
   développée et fusionnée dans `develop` le 2027-01-01.
 - Pages restantes sans maquette : l’utilisateur a décidé le 2027-01-01 de les faire directement en PHP, en
   pages simples. Mentions légales, confidentialité, erreurs, newsletter, pages ajoutées et cookies :
-  validées et fusionnées dans `develop` le 2027-01-01 (`13d102a`). `/demo-ia` : développée le
-  2027-01-01 (`e89089a`), à relire. `/equipe/…` : non faite, l’entreprise n’a pas d’équipe pour le moment.
+  validées et fusionnées dans `develop` le 2027-01-01 (`13d102a`). `/demo-ia` : validée et fusionnée dans
+  `develop` le 2027-01-01 (`b20f941`). `/equipe/…` : non faite, l’entreprise n’a pas d’équipe pour le moment.
 - Identité légale : SIREN 130 493 570. Ne jamais reprendre le SIRET ni la TVA de l’ancien site, faux.
 - Plan technique et prompts rédigés le 2026-12-29, à la demande de l'utilisateur, dans
   `docs/` et `AGENTS.md`. PHP natif sans
