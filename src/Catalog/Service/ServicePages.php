@@ -250,6 +250,37 @@ final class ServicePages implements ServicePageInterface
                 ],
             ],
         ],
+        'maint' => [
+            'code' => 'maint',
+            'slug' => 'maintenance-site-web',
+            'contentPage' => 'service-maint',
+            'template' => 'site/pages/service/maint',
+            'stylesheet' => 'styles/pages/service-maint.css',
+            'leadTitleWithDot' => false,
+            'links' => [
+                'single' => [
+                    'cta_devis' => ['ouverture', 'cta_devis', '/contact?service=maint', 'Demander un devis'],
+                    'cta_tarifs' => ['ouverture', 'cta_audit', '/audit-gratuit', 'Tester mon site'],
+                    'tous_tarifs' => ['tarifs', 'lien_tous_tarifs', '/tarifs#maint', 'Voir tous les tarifs'],
+                    'card_audit' => ['suite', 'carte_audit_lien', '/audit-gratuit', 'L’audit gratuit'],
+                    'card_site' => ['suite', 'carte_site_lien', '/realisations/conception-d-une-plateforme-web-premium-pour-un-cabinet-d-architecture', 'Un site bien construit'],
+                    'suite_realisations' => ['suite', 'lien_realisations', '/realisations', 'Toutes nos réalisations'],
+                ],
+                'groups' => [
+                    'articles' => ['suite', 'article_', [
+                        1 => ['/blog/maintenance-site-web-pourquoi-combien', 'Ce que coûte un site sans suivi'],
+                        2 => ['/blog/audit-seo-performance-site-web-guide', 'Pourquoi un site attire peu de contacts'],
+                    ]],
+                    'services' => ['suite', 'service_', [
+                        1 => ['/creation-site-web', 'Création de site web'],
+                        2 => ['/creation-boutique-en-ligne', 'Boutique en ligne'],
+                        3 => ['/application-sur-mesure', 'Application sur mesure'],
+                        4 => ['/developpement-application-mobile-ios-android', 'Application mobile'],
+                        5 => ['/services', 'Tous les services'],
+                    ]],
+                ],
+            ],
+        ],
     ];
 
     public function __construct(
