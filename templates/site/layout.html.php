@@ -41,6 +41,7 @@ $turnstileKey = $v->site_turnstile_key();
     </main>
     <?= $v->partial('site/partials/footer', ['currentPath' => $currentPath]) ?>
     <?= $v->block('chatbot') ?>
+    <?= $v->partial('site/partials/cookies') ?>
   </div>
 </body>
 </html>

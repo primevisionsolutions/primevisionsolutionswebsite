@@ -188,6 +188,15 @@ return [
                 'lien_confidentialite' => ['type' => 'text', 'label' => 'Lien confidentialité', 'max' => 60, 'default' => 'Confidentialité'],
             ],
         ],
+        'cookies' => [
+            'label' => 'Information sur les cookies',
+            'fields' => [
+                'titre' => ['type' => 'text', 'label' => 'Nom du bandeau', 'max' => 60, 'default' => 'Information sur les cookies'],
+                'texte' => ['type' => 'textarea', 'label' => 'Texte', 'max' => 220, 'default' => 'Ce site utilise seulement les cookies nécessaires à son fonctionnement.'],
+                'lien' => ['type' => 'text', 'label' => 'Lien vers le détail', 'max' => 40, 'default' => 'Voir le détail'],
+                'bouton' => ['type' => 'text', 'label' => 'Bouton', 'max' => 30, 'default' => 'J’ai compris'],
+            ],
+        ],
         'tarifs' => [
             'label' => 'Affichage des prix',
             'fields' => [
