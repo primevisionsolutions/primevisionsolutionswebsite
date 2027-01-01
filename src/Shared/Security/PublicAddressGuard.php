@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\SiteAudit\Http;
+namespace App\Shared\Security;
 
 /**
  * Vérifie que toutes les adresses IP d'un domaine sont publiques avant toute connexion sortante.
@@ -16,12 +16,12 @@ final class PublicAddressGuard
     {
         $normalized = rtrim(strtolower(trim($host, "[] \t")), '.');
         if ($normalized === '' || $normalized === 'localhost' || $this->hasBlockedSuffix($normalized)) {
-            throw new AuditFetchException('adresse_privee');
+            throw new UnsafeAddressException('adresse_privee');
         }
 
         if (filter_var($normalized, FILTER_VALIDATE_IP) !== false) {
             if (!$this->isPublicIp($normalized)) {
-                throw new AuditFetchException('adresse_privee');
+                throw new UnsafeAddressException('adresse_privee');
             }
 
             return $normalized;
@@ -33,7 +33,7 @@ final class PublicAddressGuard
         if (is_array($ipv4List) && $ipv4List !== []) {
             foreach ($ipv4List as $ip) {
                 if (!$this->isPublicIp($ip)) {
-                    throw new AuditFetchException('adresse_privee');
+                    throw new UnsafeAddressException('adresse_privee');
                 }
             }
             $candidate = $ipv4List[0];
@@ -45,7 +45,7 @@ final class PublicAddressGuard
                 foreach ($aaaaRecords as $record) {
                     $ipv6 = (string) ($record['ipv6'] ?? '');
                     if ($ipv6 === '' || !$this->isPublicIp($ipv6)) {
-                        throw new AuditFetchException('adresse_privee');
+                        throw new UnsafeAddressException('adresse_privee');
                     }
                     $candidate ??= $ipv6;
                 }
@@ -53,7 +53,7 @@ final class PublicAddressGuard
         }
 
         if ($candidate === null) {
-            throw new AuditFetchException('injoignable');
+            throw new UnsafeAddressException('injoignable');
         }
 
         return $candidate;

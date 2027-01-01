@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\SiteAudit\Http;
 
 use App\Core\Log\Logger;
+use App\Shared\Security\PublicAddressGuard;
+use App\Shared\Security\UnsafeAddressException;
 use App\SiteAudit\Dto\FetchResult;
 
 /**
@@ -35,7 +37,7 @@ final class SafeHttpFetcher
         for ($hop = 0; $hop <= $maxRedirects; $hop++) {
             $remaining = $this->remainingSeconds($deadline);
             $target = $this->normalizeHopTarget($currentUrl, $hop > 0);
-            $publicIp = $this->guard->resolvePublicIp($target['host']);
+            $publicIp = $this->resolveHost($target['host']);
             $result = $this->executeHop($target, $publicIp, $remaining, $maxBytes, $redirects);
 
             $location = $result->header('location');
@@ -52,6 +54,15 @@ final class SafeHttpFetcher
         }
 
         throw new AuditFetchException('injoignable');
+    }
+
+    private function resolveHost(string $host): string
+    {
+        try {
+            return $this->guard->resolvePublicIp($host);
+        } catch (UnsafeAddressException $exception) {
+            throw new AuditFetchException($exception->errorKey);
+        }
     }
 
     private function remainingSeconds(float $deadline): int

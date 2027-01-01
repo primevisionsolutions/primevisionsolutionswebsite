@@ -2,17 +2,18 @@
 
 declare(strict_types=1);
 
-namespace App\Account\Service;
+namespace App\Shared\Security;
 
 use RuntimeException;
 
 /**
- * Chiffre et déchiffre les secrets TOTP avec libsodium (XSalsa20-Poly1305).
+ * Chiffre et déchiffre des secrets (TOTP, clés d’API) avec libsodium (XSalsa20-Poly1305).
  */
 final class SecretCipher
 {
     public function __construct(
         private readonly string $hexKey,
+        private readonly string $keyName,
     ) {
     }
 
@@ -32,7 +33,7 @@ final class SecretCipher
         $decoded = base64_decode($encoded, true);
         if ($decoded === false || strlen($decoded) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES) {
             sodium_memzero($key);
-            throw new RuntimeException('Secret TOTP chiffré invalide ou corrompu.');
+            throw new RuntimeException('Secret chiffré invalide ou corrompu.');
         }
 
         $nonce = substr($decoded, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
@@ -41,7 +42,7 @@ final class SecretCipher
         sodium_memzero($key);
 
         if ($plaintext === false) {
-            throw new RuntimeException('Impossible de déchiffrer le secret TOTP avec TOTP_ENCRYPTION_KEY.');
+            throw new RuntimeException(sprintf('Impossible de déchiffrer le secret avec %s.', $this->keyName));
         }
 
         return $plaintext;
@@ -51,18 +52,22 @@ final class SecretCipher
     {
         $trimmed = trim($this->hexKey);
         if (preg_match('/\A[0-9a-fA-F]{64}\z/', $trimmed) !== 1) {
-            throw new RuntimeException(
-                'TOTP_ENCRYPTION_KEY absente ou invalide : 64 caractères hexadécimaux (32 octets) sont requis.',
-            );
+            throw $this->invalidKey();
         }
 
         $binary = hex2bin($trimmed);
         if ($binary === false || strlen($binary) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
-            throw new RuntimeException(
-                'TOTP_ENCRYPTION_KEY absente ou invalide : 64 caractères hexadécimaux (32 octets) sont requis.',
-            );
+            throw $this->invalidKey();
         }
 
         return $binary;
+    }
+
+    private function invalidKey(): RuntimeException
+    {
+        return new RuntimeException(sprintf(
+            '%s absente ou invalide : 64 caractères hexadécimaux (32 octets) sont requis.',
+            $this->keyName,
+        ));
     }
 }

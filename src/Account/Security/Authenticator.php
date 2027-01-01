@@ -6,9 +6,9 @@ namespace App\Account\Security;
 
 use App\Account\Entity\Account;
 use App\Account\Repository\AccountRepository;
-use App\Account\Service\SecretCipher;
 use App\Activity\Contract\ActivityLoggerInterface;
 use App\Core\Session\Session;
+use App\Shared\Security\SecretCipher;
 
 /**
  * Orchestre la connexion en deux étapes (mot de passe puis TOTP), la déconnexion et la journalisation.

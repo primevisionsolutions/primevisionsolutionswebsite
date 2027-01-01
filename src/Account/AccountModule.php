@@ -11,7 +11,6 @@ use App\Account\Controller\Admin\LoginController;
 use App\Account\Controller\Admin\SecurityController;
 use App\Account\Security\Authenticator;
 use App\Account\Security\CurrentAccount;
-use App\Account\Service\SecretCipher;
 use App\Core\Config\Config;
 use App\Core\Console\CommandInterface;
 use App\Core\Container;
@@ -21,6 +20,7 @@ use App\Core\Security\AccountRole;
 use App\Core\Session\Session;
 use App\Core\View\ViewFactory;
 use App\Shared\Security\HumanVerifierInterface;
+use App\Shared\Security\SecretCipher;
 
 /**
  * Enregistre les services, la commande CLI et les routes de connexion et gestion des comptes.
@@ -36,7 +36,7 @@ final class AccountModule implements ModuleInterface
             $config = $c->get(Config::class);
             $keys = $config->array('keys');
 
-            return new SecretCipher((string) ($keys['totp_encryption'] ?? ''));
+            return new SecretCipher((string) ($keys['totp_encryption'] ?? ''), 'TOTP_ENCRYPTION_KEY');
         });
 
         $container->factory(LoginController::class, static function (Container $c): LoginController {

@@ -21,6 +21,7 @@ enum SettingKey: string
     case LinksRelatedProjects = 'links.related_projects';
     case LinksTrustBanner = 'links.trust_banner';
     case LinksClientLogos = 'links.client_logos';
+    case ChatbotEnabled = 'chatbot.enabled';
 
     public function defaultValue(): string|bool
     {
@@ -37,6 +38,7 @@ enum SettingKey: string
             self::LinksRelatedProjects => true,
             self::LinksTrustBanner => true,
             self::LinksClientLogos => false,
+            self::ChatbotEnabled => false,
         };
     }
 }

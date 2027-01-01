@@ -40,6 +40,7 @@ return [
     'keys' => [
         'audit_signing' => $_SERVER['AUDIT_SIGNING_KEY'] ?? '',
         'totp_encryption' => $_SERVER['TOTP_ENCRYPTION_KEY'] ?? '',
+        'ai_encryption' => $_SERVER['AI_ENCRYPTION_KEY'] ?? '',
     ],
     'paths' => [
         'config' => 'config',

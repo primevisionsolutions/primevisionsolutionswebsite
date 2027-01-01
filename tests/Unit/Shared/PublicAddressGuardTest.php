@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Unit\SiteAudit;
+namespace App\Tests\Unit\Shared;
 
 use App\Core\Log\Logger;
 use App\SiteAudit\Http\AuditFetchException;
-use App\SiteAudit\Http\PublicAddressGuard;
+use App\Shared\Security\PublicAddressGuard;
+use App\Shared\Security\UnsafeAddressException;
 use App\SiteAudit\Http\SafeHttpFetcher;
 use App\SiteAudit\Http\UrlNormalizer;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -76,8 +77,8 @@ final class PublicAddressGuardTest extends TestCase
 
         try {
             $this->guard->resolvePublicIp($ip);
-            self::fail($ip . ' aurait dû lever AuditFetchException(adresse_privee).');
-        } catch (AuditFetchException $e) {
+            self::fail($ip . ' aurait dû lever UnsafeAddressException(adresse_privee).');
+        } catch (UnsafeAddressException $e) {
             self::assertSame('adresse_privee', $e->errorKey);
         }
     }
@@ -121,7 +122,7 @@ final class PublicAddressGuardTest extends TestCase
                 $target = $normalizeHopTarget->invoke($fetcher, $redirectUrl, true);
                 $this->guard->resolvePublicIp($target['host']);
                 self::fail('Redirection interne non bloquée : ' . $location);
-            } catch (AuditFetchException $e) {
+            } catch (AuditFetchException|UnsafeAddressException $e) {
                 self::assertContains($e->errorKey, ['adresse_privee', 'injoignable']);
             }
         } finally {

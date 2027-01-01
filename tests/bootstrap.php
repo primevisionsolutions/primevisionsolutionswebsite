@@ -29,6 +29,7 @@ $defaults = [
     'APP_SECRET' => bin2hex(random_bytes(32)),
     'AUDIT_SIGNING_KEY' => bin2hex(random_bytes(32)),
     'TOTP_ENCRYPTION_KEY' => bin2hex(random_bytes(32)),
+    'AI_ENCRYPTION_KEY' => bin2hex(random_bytes(32)),
     'DB_HOST' => '127.0.0.1',
     'DB_PORT' => '3306',
     'DB_NAME' => $dbName,
