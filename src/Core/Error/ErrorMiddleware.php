@@ -13,13 +13,20 @@ use Closure;
 use Throwable;
 
 /**
- * Intercepte les exceptions et affiche un message sobre en production ou détaillé en local.
+ * Intercepte les exceptions : page du site pour un visiteur, texte court ailleurs, détail des pannes en local.
  */
 final class ErrorMiddleware implements MiddlewareInterface
 {
+    /** @var list<string> Fichiers statiques et dashboard : une page du site n'y aurait pas de sens. */
+    private const array PLAIN_TEXT_PREFIXES = ['/assets/', '/media/', '/admin'];
+
+    /**
+     * @param Closure(): ErrorPageInterface $errorPage construite seulement en cas d'erreur
+     */
     public function __construct(
         private readonly Logger $logger,
         private readonly string $env,
+        private readonly Closure $errorPage,
     ) {
     }
 
@@ -28,13 +35,13 @@ final class ErrorMiddleware implements MiddlewareInterface
         try {
             return $next($request);
         } catch (HttpException $exception) {
-            return $this->handleHttpException($exception);
+            return $this->handleHttpException($request, $exception);
         } catch (Throwable $exception) {
-            return $this->handleUnexpected($exception);
+            return $this->handleUnexpected($request, $exception);
         }
     }
 
-    private function handleHttpException(HttpException $exception): Response
+    private function handleHttpException(Request $request, HttpException $exception): Response
     {
         $status = $exception->statusCode();
         if ($status >= 500) {
@@ -45,7 +52,8 @@ final class ErrorMiddleware implements MiddlewareInterface
             ? ($exception->getMessage() !== '' ? $exception->getMessage() : sprintf('Erreur %d', $status))
             : $this->publicStatusMessage($status);
 
-        $response = Response::text($message, $status);
+        $response = ($status === 404 || $status >= 500 ? $this->renderPage($request, $status) : null)
+            ?? Response::text($message, $status);
         foreach ($exception->headers() as $name => $value) {
             $response = $response->withHeader($name, $value);
         }
@@ -53,7 +61,7 @@ final class ErrorMiddleware implements MiddlewareInterface
         return $response;
     }
 
-    private function handleUnexpected(Throwable $exception): Response
+    private function handleUnexpected(Request $request, Throwable $exception): Response
     {
         $this->logger->error('Exception non gérée.', [
             'class' => $exception::class,
@@ -74,7 +82,30 @@ final class ErrorMiddleware implements MiddlewareInterface
             return Response::text($detail, 500);
         }
 
-        return Response::text('Une erreur interne est survenue.', 500);
+        return $this->renderPage($request, 500) ?? Response::text($this->publicStatusMessage(500), 500);
+    }
+
+    /**
+     * Retourne null si la page ne convient pas ou ne peut pas être composée, base arrêtée par exemple.
+     */
+    private function renderPage(Request $request, int $status): ?Response
+    {
+        if (!in_array($request->method(), ['GET', 'HEAD'], true) || $request->isJson()) {
+            return null;
+        }
+        foreach (self::PLAIN_TEXT_PREFIXES as $prefix) {
+            if (str_starts_with($request->path(), $prefix)) {
+                return null;
+            }
+        }
+
+        try {
+            return Response::html(($this->errorPage)()->render($request, $status), $status);
+        } catch (Throwable $exception) {
+            $this->logger->error('Page d’erreur impossible à composer.', ['class' => $exception::class]);
+
+            return null;
+        }
     }
 
     private function publicStatusMessage(int $status): string

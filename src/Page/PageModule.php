@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Page;
 
 use App\Core\Container;
+use App\Core\Error\ErrorPageInterface;
 use App\Core\ModuleInterface;
 use App\Core\Routing\RouteCollector;
 use App\Core\Security\AccountRole;
@@ -18,6 +19,7 @@ use App\Page\Controller\Site\ServiceController;
 use App\Page\Controller\Site\ServicesController;
 use App\Page\Service\PageSitemapProvider;
 use App\Page\Service\ReservedPageSlugs;
+use App\Page\Service\SiteErrorPage;
 use App\Page\View\SiteViewHelper;
 use App\Seo\Contract\SitemapProviderInterface;
 
@@ -32,6 +34,7 @@ final class PageModule implements ModuleInterface
             ReservedPageSlugs::class,
             static fn (Container $c): ReservedPageSlugs => new ReservedPageSlugs($c->get(RouteCollector::class)),
         );
+        $container->bind(ErrorPageInterface::class, SiteErrorPage::class);
         $container->tag(ViewHelperInterface::class, SiteViewHelper::class);
         $container->tag(SitemapProviderInterface::class, PageSitemapProvider::class);
     }
