@@ -9,7 +9,7 @@ $agencyLink = is_array($agencyLink ?? null) ? $agencyLink : ['label' => '', 'url
     <h2 class="site-title"><?= $v->txt('carrieres.avantages.titre') ?></h2>
     <dl>
       <?php for ($i = 1; $i <= 4; $i++): ?>
-      <div>
+      <div data-v="m" class="careers-delay--<?= $v->e((string) (($i - 1) % 2)) ?>">
         <dt><?= $v->txt('carrieres.avantages.item_' . $i . '_titre') ?></dt>
         <dd><?= $v->txt('carrieres.avantages.item_' . $i . '_texte') ?></dd>
       </div>
