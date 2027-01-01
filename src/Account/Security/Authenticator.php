@@ -49,16 +49,12 @@ final class Authenticator
         }
 
         $account = $normalizedEmail !== '' ? $this->accountRepository->findByEmail($normalizedEmail) : null;
-        if ($account === null) {
-            $this->passwordHasher->verify($password, $this->passwordHasher->dummyHash());
-            $this->activityLogger->log('account.login.failed', 'inconnu', ['step' => 'password']);
-
-            return self::RESULT_INVALID;
-        }
-
-        $passwordValid = $this->passwordHasher->verify($password, $account->passwordHash);
-        if (!$passwordValid || !$account->isActive) {
-            $this->activityLogger->log('account.login.failed', (string) $account->id, ['step' => 'password']);
+        // Vérification systématique (hash factice si compte inconnu) contre la mesure du temps de réponse.
+        $hashToVerify = $account !== null ? $account->passwordHash : $this->passwordHasher->dummyHash();
+        $passwordValid = $this->passwordHasher->verify($password, $hashToVerify);
+        if ($account === null || !$passwordValid || !$account->isActive) {
+            $subject = $account !== null ? (string) $account->id : 'inconnu';
+            $this->activityLogger->log('account.login.failed', $subject, ['step' => 'password']);
 
             return self::RESULT_INVALID;
         }

@@ -24,6 +24,10 @@ final class TotpGenerator
 
     public function generateSecret(int $bytes = 20): string
     {
+        if ($bytes < 1) {
+            throw new InvalidArgumentException('La taille du secret TOTP doit être au moins de 1 octet.');
+        }
+
         return $this->base32Encode(random_bytes($bytes));
     }
 
@@ -137,7 +141,7 @@ final class TotpGenerator
             if (strlen($chunk) < 5) {
                 $chunk = str_pad($chunk, 5, '0', STR_PAD_RIGHT);
             }
-            $encoded .= self::BASE32_ALPHABET[bindec($chunk)];
+            $encoded .= self::BASE32_ALPHABET[(int) bindec($chunk)];
         }
 
         return $encoded;
@@ -162,7 +166,7 @@ final class TotpGenerator
         $binary = '';
         foreach (str_split($bits, 8) as $byte) {
             if (strlen($byte) === 8) {
-                $binary .= chr((int) bindec($byte));
+                $binary .= chr(((int) bindec($byte)) & 0xFF);
             }
         }
 

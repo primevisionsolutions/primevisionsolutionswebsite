@@ -107,7 +107,7 @@ final class CreateAccountCommand implements CommandInterface
             $result = shell_exec('powershell -NoProfile -EncodedCommand ' . $encoded);
             fwrite(STDOUT, PHP_EOL);
 
-            return $result === null ? '' : rtrim($result, "\r\n");
+            return is_string($result) ? rtrim($result, "\r\n") : '';
         }
 
         fwrite(STDOUT, $label);
