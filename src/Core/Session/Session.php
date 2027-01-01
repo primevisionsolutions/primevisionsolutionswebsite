@@ -46,7 +46,9 @@ final class Session
 
     public function id(): string
     {
-        return session_id();
+        $id = session_id();
+
+        return $id === false ? '' : $id;
     }
 
     public function regenerate(): void

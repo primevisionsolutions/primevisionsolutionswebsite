@@ -41,7 +41,7 @@ final class ConsoleApplication
             return 1;
         }
 
-        $arguments = array_values(array_slice($argv, 2));
+        $arguments = array_slice($argv, 2);
 
         return $command->run($arguments, $output);
     }

@@ -30,6 +30,9 @@ final class Container
     /** @var array<string, true> */
     private array $resolving = [];
 
+    /**
+     * @param class-string $class
+     */
     public function bind(string $interface, string $class): void
     {
         $this->bindings[$interface] = $class;
@@ -40,6 +43,9 @@ final class Container
         $this->factories[$id] = $factory;
     }
 
+    /**
+     * @param class-string ...$classes
+     */
     public function tag(string $interface, string ...$classes): void
     {
         foreach ($classes as $class) {
@@ -47,14 +53,19 @@ final class Container
         }
     }
 
+    /**
+     * @template T of object
+     * @param class-string<T>|string $id
+     * @return ($id is class-string<T> ? T : object)
+     */
     public function get(string $id): object
     {
         if (isset($this->instances[$id])) {
-            return $this->instances[$id];
+            return $this->ensureType($id, $this->instances[$id]);
         }
 
         if (!isset($this->factories[$id]) && isset($this->bindings[$id])) {
-            return $this->get($this->bindings[$id]);
+            return $this->ensureType($id, $this->get($this->bindings[$id]));
         }
 
         if (isset($this->resolving[$id])) {
@@ -69,6 +80,20 @@ final class Container
         }
 
         $this->instances[$id] = $instance;
+
+        return $this->ensureType($id, $instance);
+    }
+
+    /**
+     * @template T of object
+     * @param class-string<T>|string $id
+     * @return ($id is class-string<T> ? T : object)
+     */
+    private function ensureType(string $id, object $instance): object
+    {
+        if ((class_exists($id) || interface_exists($id)) && !$instance instanceof $id) {
+            throw new RuntimeException(sprintf('Instance incompatible pour %s : %s retourné.', $id, $instance::class));
+        }
 
         return $instance;
     }

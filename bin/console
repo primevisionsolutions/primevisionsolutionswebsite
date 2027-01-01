@@ -12,4 +12,4 @@ $projectRoot = dirname(__DIR__);
 require $projectRoot . '/vendor/autoload.php';
 
 $kernel = new Kernel($projectRoot);
-exit($kernel->runConsole($argv));
+exit($kernel->runConsole($argv ?? []));

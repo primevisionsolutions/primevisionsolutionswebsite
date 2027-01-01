@@ -81,6 +81,7 @@ final class Config
     }
 
     /**
+     * @param array<mixed> $default
      * @return array<mixed>
      */
     public function array(string $key, array $default = []): array

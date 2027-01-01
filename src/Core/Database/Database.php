@@ -85,14 +85,22 @@ final class Database
             $result = $work($this);
             if ($started) {
                 $pdo->commit();
+                $started = false;
             }
 
             return $result;
         } catch (Throwable $exception) {
-            if ($started && $pdo->inTransaction()) {
-                $pdo->rollBack();
+            if ($started) {
+                $this->rollBackIfActive($pdo);
             }
             throw $exception;
+        }
+    }
+
+    private function rollBackIfActive(PDO $pdo): void
+    {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
         }
     }
 

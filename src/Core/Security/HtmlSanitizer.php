@@ -55,7 +55,7 @@ final class HtmlSanitizer
         $inlineBuffer = '';
 
         foreach ($body->childNodes as $child) {
-            if ($this->isTopLevelBlock($child)) {
+            if ($child instanceof Element && $this->isTopLevelBlock($child)) {
                 $output .= $this->flushInlineBuffer($inlineBuffer);
                 $inlineBuffer = '';
                 $output .= $this->renderElement($child);
@@ -100,7 +100,7 @@ final class HtmlSanitizer
     private function renderNode(Node $node): string
     {
         if ($node instanceof Text) {
-            return htmlspecialchars($node->textContent, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            return htmlspecialchars($node->data, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         }
         if ($node instanceof Element) {
             return $this->renderElement($node);

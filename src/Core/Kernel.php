@@ -140,9 +140,8 @@ final class Kernel
 
     private function dispatch(Request $request): Response
     {
-        /** @var array{0: class-string, 1: string}|null $handler */
         $handler = $request->attribute('_route_handler');
-        if (!is_array($handler) || count($handler) !== 2) {
+        if (!is_array($handler) || count($handler) !== 2 || !is_string($handler[0] ?? null) || !is_string($handler[1] ?? null)) {
             throw new RuntimeException('Aucune route résolue avant l\'appel au contrôleur.');
         }
 
