@@ -24,7 +24,7 @@
 | 17 | Page Contact et devis | validé | `fe73cb8` |  |
 | 18 | Page Réalisations | validé | `03c3006` |  |
 | 19 | Modèle d’une réalisation | validé | `0dacc37` | articles des quatre maquettes à relier après les prompts 20 et 21 |
-| 20 | Page Blog | à relire | | lancer `app:seed:articles` en local ; `/blog/{slug}` attendu au prompt 21 |
+| 20 | Page Blog | validé | `33d1aee` | lancer `app:seed:articles` en local ; `/blog/{slug}` attendu au prompt 21 |
 | 21 | Modèle d’un article | à faire | |  |
 | 22 | Page Carrières | à faire | |  |
 | 23 | Modèle d’une offre d’emploi | à faire | |  |
