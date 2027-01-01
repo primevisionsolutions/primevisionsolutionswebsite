@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Core\Database\Database;
+use App\Core\Database\Migrator;
+
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 // Lecture prioritaire depuis l'environnement du processus (aucune lecture de .env / .env.local).
@@ -58,3 +61,12 @@ foreach ($defaults as $key => $defaultValue) {
         $_ENV[$key] = (string) $_SERVER[$key];
     }
 }
+
+$testDb = new Database(
+    host: (string) $_SERVER['DB_HOST'],
+    port: (int) $_SERVER['DB_PORT'],
+    name: $dbName,
+    user: (string) $_SERVER['DB_USER'],
+    password: (string) $_SERVER['DB_PASSWORD'],
+);
+(new Migrator($testDb, dirname(__DIR__) . '/migrations'))->migrate();
