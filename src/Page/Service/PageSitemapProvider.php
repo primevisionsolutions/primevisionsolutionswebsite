@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Page\Service;
 
+use App\Page\Repository\CustomPageRepository;
 use App\Seo\Contract\SitemapEntry;
 use App\Seo\Contract\SitemapProviderInterface;
 
 /**
- * Déclare l'accueil, les services, les tarifs et l'agence au plan du site. Aucune date : aucune n'est connue avec certitude.
+ * Déclare au plan du site les pages principales, sans date car aucune n'est connue, et les pages ajoutées en ligne.
  */
 final class PageSitemapProvider implements SitemapProviderInterface
 {
@@ -25,12 +26,22 @@ final class PageSitemapProvider implements SitemapProviderInterface
         'site_service_maint',
         'site_pricing',
         'site_about',
+        'site_legal',
+        'site_privacy',
     ];
+
+    public function __construct(
+        private readonly CustomPageRepository $customPages,
+    ) {
+    }
 
     public function entries(): iterable
     {
         foreach (self::ROUTES as $route) {
             yield new SitemapEntry($route);
+        }
+        foreach ($this->customPages->findOnlineIndexable() as $page) {
+            yield new SitemapEntry('site_custom_page', ['slug' => $page->slug], SitemapEntry::latestDate($page->publishedAt, $page->updatedAt));
         }
     }
 }

@@ -5,18 +5,22 @@ declare(strict_types=1);
 namespace App\Page;
 
 use App\Core\Container;
+use App\Core\Error\ErrorPageInterface;
 use App\Core\ModuleInterface;
 use App\Core\Routing\RouteCollector;
 use App\Core\Security\AccountRole;
 use App\Core\View\ViewHelperInterface;
 use App\Page\Controller\Admin\CustomPageController;
 use App\Page\Controller\Site\AboutController;
+use App\Page\Controller\Site\CustomPageController as SiteCustomPageController;
 use App\Page\Controller\Site\HomeController;
+use App\Page\Controller\Site\LegalController;
 use App\Page\Controller\Site\PricingController;
 use App\Page\Controller\Site\ServiceController;
 use App\Page\Controller\Site\ServicesController;
 use App\Page\Service\PageSitemapProvider;
 use App\Page\Service\ReservedPageSlugs;
+use App\Page\Service\SiteErrorPage;
 use App\Page\View\SiteViewHelper;
 use App\Seo\Contract\SitemapProviderInterface;
 
@@ -31,6 +35,7 @@ final class PageModule implements ModuleInterface
             ReservedPageSlugs::class,
             static fn (Container $c): ReservedPageSlugs => new ReservedPageSlugs($c->get(RouteCollector::class)),
         );
+        $container->bind(ErrorPageInterface::class, SiteErrorPage::class);
         $container->tag(ViewHelperInterface::class, SiteViewHelper::class);
         $container->tag(SitemapProviderInterface::class, PageSitemapProvider::class);
     }
@@ -49,6 +54,10 @@ final class PageModule implements ModuleInterface
         $routes->add('site_service_maint', ['GET', 'HEAD'], '/maintenance-site-web', [ServiceController::class, 'show']);
         $routes->add('site_pricing', ['GET', 'HEAD'], '/tarifs', [PricingController::class, 'index']);
         $routes->add('site_about', ['GET', 'HEAD'], '/about', [AboutController::class, 'index']);
+        $routes->add('site_legal', ['GET', 'HEAD'], '/mentions-legales', [LegalController::class, 'legal']);
+        $routes->add('site_privacy', ['GET', 'HEAD'], '/confidentialite', [LegalController::class, 'privacy']);
+        // En dernier : toute autre adresse d'un seul mot peut être une page ajoutée.
+        $routes->add('site_custom_page', ['GET', 'HEAD'], '/{slug}', [SiteCustomPageController::class, 'show'], priority: -100);
         $routes->add('admin_pages_index', ['GET'], '/admin/pages', [CustomPageController::class, 'index'], AccountRole::Editor);
         $routes->add('admin_pages_new', ['GET'], '/admin/pages/nouveau', [CustomPageController::class, 'createForm'], AccountRole::Editor);
         $routes->add('admin_pages_create', ['POST'], '/admin/pages/nouveau', [CustomPageController::class, 'store'], AccountRole::Editor);

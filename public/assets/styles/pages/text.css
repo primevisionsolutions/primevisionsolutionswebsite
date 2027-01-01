@@ -1,0 +1,264 @@
+/*
+ * Pages de texte sans maquette : mentions légales, confidentialité, pages ajoutées, newsletter et erreurs.
+ * Sobres, avec les titres, les couleurs et la goutte de la charte.
+ */
+
+.text-page {
+  padding: 18px 0 136px;
+}
+
+.text-page-title {
+  max-width: 980px;
+  margin-top: 22px;
+  font-size: 76px;
+  line-height: 78px;
+  letter-spacing: -.045em;
+}
+
+.text-page-date {
+  margin-top: 20px;
+  color: var(--ardoise);
+}
+
+.text-page-intro {
+  max-width: 680px;
+  margin-top: 24px;
+  font: 400 21px/32px Outfit, sans-serif;
+  color: var(--ardoise);
+}
+
+.text-page-columns {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 760px);
+  gap: 88px;
+  align-items: start;
+  margin-top: 64px;
+}
+
+.text-page-summary {
+  position: sticky;
+  top: 104px;
+  padding: 26px 30px 24px;
+  border-radius: 32px 32px 32px 0;
+  background: var(--brume);
+}
+
+.text-page-summary p {
+  margin-bottom: 8px;
+  font: 500 20px/28px Outfit, sans-serif;
+}
+
+.text-page-summary a {
+  display: block;
+  padding: 7px 0;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.text-page-summary a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--ambre);
+  text-underline-offset: 4px;
+}
+
+.text-page-body {
+  max-width: 760px;
+  font-size: 18px;
+  line-height: 30px;
+  color: #2A3553;
+  overflow-wrap: break-word;
+}
+
+.text-page-body--alone {
+  margin-top: 48px;
+}
+
+.text-page-body section + section {
+  margin-top: 56px;
+}
+
+.text-page-body section {
+  scroll-margin-top: 104px;
+}
+
+.text-page-body h2 {
+  margin: 56px 0 16px;
+  font: 400 36px/42px Outfit, sans-serif;
+  letter-spacing: -.03em;
+  color: var(--marine);
+  text-wrap: balance;
+}
+
+.text-page-body section > h2,
+.text-page-body > :first-child {
+  margin-top: 0;
+}
+
+.text-page-body h3 {
+  margin: 32px 0 8px;
+  font: 500 24px/32px Outfit, sans-serif;
+  letter-spacing: -.015em;
+  color: var(--marine);
+}
+
+.text-page-body p,
+.text-page-body ul,
+.text-page-body ol,
+.text-page-body table,
+.text-page-body blockquote {
+  margin: 0 0 18px;
+}
+
+.text-page-body ul li {
+  position: relative;
+  padding: 6px 0 6px 28px;
+}
+
+.text-page-body ul li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 16px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--gt);
+  background: var(--ambre);
+}
+
+.text-page-body ol {
+  padding-left: 28px;
+}
+
+.text-page-body ol li {
+  padding: 6px 0;
+  list-style: decimal;
+}
+
+.text-page-body strong {
+  font-weight: 600;
+  color: var(--marine);
+}
+
+.text-page-body a {
+  color: var(--marine);
+  text-decoration: underline;
+  text-decoration-color: var(--ambre);
+  text-underline-offset: 4px;
+}
+
+.text-page-body blockquote {
+  padding: 24px 30px;
+  border-radius: 28px 28px 28px 0;
+  background: var(--brume);
+  color: var(--marine);
+}
+
+.text-page-body blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.text-page-body table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 17px;
+  line-height: 26px;
+}
+
+.text-page-body th,
+.text-page-body td {
+  padding: 14px 20px 14px 0;
+  border-bottom: 1px solid var(--bord);
+  vertical-align: top;
+}
+
+.text-page-body th {
+  font-weight: 600;
+  color: var(--marine);
+}
+
+/* Newsletter et erreurs : un message court et les actions qui suivent */
+.text-page--message {
+  padding: 84px 0 150px;
+}
+
+.text-page--message .text-page-title {
+  margin-top: 0;
+}
+
+.text-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 30px;
+  margin-top: 38px;
+}
+
+.text-page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 30px;
+  margin-top: 30px;
+}
+
+.text-page-links a {
+  margin: 8px 0;
+}
+
+@media (max-width: 1100px) {
+  .text-page-columns {
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 48px;
+  }
+}
+
+@media (max-width: 900px) {
+  .text-page {
+    padding-bottom: 84px;
+  }
+
+  .text-page--message {
+    padding: 44px 0 90px;
+  }
+
+  .text-page-title {
+    font-size: 46px;
+    line-height: 48px;
+  }
+
+  .text-page-intro {
+    font-size: 19px;
+    line-height: 29px;
+  }
+
+  .text-page-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    margin-top: 36px;
+  }
+
+  .text-page-summary {
+    position: static;
+  }
+
+  .text-page-summary a {
+    padding: 10px 0;
+  }
+
+  .text-page-body {
+    font-size: 17px;
+    line-height: 28px;
+  }
+
+  .text-page-body h2 {
+    font-size: 30px;
+    line-height: 35px;
+  }
+
+  .text-page-body th,
+  .text-page-body td {
+    padding-right: 12px;
+    font-size: 15px;
+    line-height: 23px;
+  }
+}

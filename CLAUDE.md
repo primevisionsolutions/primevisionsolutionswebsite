@@ -99,6 +99,10 @@ Refonte complète, technique et graphique, du site de l'entreprise.
 - Page « L’agence » (`/about`) : maquette validée le 2027-01-01 (deuxième version, sans aucune partie
   sur les membres), image 71, dans le même canevas. page PHP
   développée et fusionnée dans `develop` le 2027-01-01.
+- Pages restantes sans maquette : l’utilisateur a décidé le 2027-01-01 de les faire directement en PHP, en
+  pages simples. Mentions légales, confidentialité, erreurs, newsletter, pages ajoutées et cookies :
+  développées dans `feature/29-pages-simples`. Restent `/equipe/…` et `/demo-ia`.
+- Identité légale : SIREN 130 493 570. Ne jamais reprendre le SIRET ni la TVA de l’ancien site, faux.
 - Plan technique et prompts rédigés le 2026-12-29, à la demande de l'utilisateur, dans
   `docs/` et `AGENTS.md`. PHP natif sans
   framework (décision de l'utilisateur, 2026-12-29), 33 prompts dans

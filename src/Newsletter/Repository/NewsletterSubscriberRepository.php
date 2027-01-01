@@ -41,6 +41,22 @@ final class NewsletterSubscriberRepository implements SubscriberStatsInterface
         return $row !== null ? $this->hydrate($row) : null;
     }
 
+    /**
+     * Ignore une inscription en attente depuis plus de sept jours, même si elle n'est pas encore purgée.
+     */
+    public function findByTokenHash(string $tokenHash): ?NewsletterSubscriber
+    {
+        $row = $this->database->fetchOne(
+            'SELECT * FROM newsletter_subscriber
+             WHERE token_hash = :token_hash
+               AND (status <> :pending OR COALESCE(last_sent_at, updated_at) >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 7 DAY))
+             LIMIT 1',
+            ['token_hash' => $tokenHash, 'pending' => SubscriberStatus::Pending->value],
+        );
+
+        return $row !== null ? $this->hydrate($row) : null;
+    }
+
     public function insertPending(string $email, string $tokenHash, string $source): int
     {
         $this->database->execute(
@@ -113,6 +129,16 @@ final class NewsletterSubscriberRepository implements SubscriberStatsInterface
         );
 
         return (int) ($row['total'] ?? 0);
+    }
+
+    public function markConfirmed(int $id): void
+    {
+        $this->database->execute(
+            'UPDATE newsletter_subscriber
+             SET status = :status, consent_at = UTC_TIMESTAMP(), confirmed_at = UTC_TIMESTAMP(), unsubscribed_at = NULL, updated_at = UTC_TIMESTAMP()
+             WHERE id = :id AND status = :pending',
+            ['id' => $id, 'status' => SubscriberStatus::Confirmed->value, 'pending' => SubscriberStatus::Pending->value],
+        );
     }
 
     public function markUnsubscribed(int $id): void

@@ -29,6 +29,32 @@ final class CustomPageRepository
         return $row !== null ? $this->hydrator->hydratePage($row) : null;
     }
 
+    public function findBySlug(string $slug): ?CustomPage
+    {
+        $row = $this->database->fetchOne(
+            'SELECT id, slug, status, published_at, is_indexable, ever_published, version, created_at, updated_at
+             FROM custom_page WHERE slug = :slug LIMIT 1',
+            ['slug' => $slug],
+        );
+
+        return $row !== null ? $this->hydrator->hydratePage($row) : null;
+    }
+
+    /**
+     * @return list<CustomPage>
+     */
+    public function findOnlineIndexable(): array
+    {
+        $rows = $this->database->fetchAll(
+            "SELECT id, slug, status, published_at, is_indexable, ever_published, version, created_at, updated_at
+             FROM custom_page
+             WHERE status = 'published' AND published_at IS NOT NULL AND published_at <= UTC_TIMESTAMP() AND is_indexable = 1
+             ORDER BY slug ASC",
+        );
+
+        return array_map($this->hydrator->hydratePage(...), $rows);
+    }
+
     public function slugExists(string $slug, ?int $excludeId = null): bool
     {
         $sql = 'SELECT id FROM custom_page WHERE slug = :slug';

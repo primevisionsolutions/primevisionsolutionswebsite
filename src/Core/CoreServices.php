@@ -11,6 +11,7 @@ use App\Core\Database\Database;
 use App\Core\Database\MigrateCommand;
 use App\Core\Database\Migrator;
 use App\Core\Error\ErrorMiddleware;
+use App\Core\Error\ErrorPageInterface;
 use App\Core\Log\Logger;
 use App\Core\Mail\MailerInterface;
 use App\Core\Mail\SmtpMailer;
@@ -168,7 +169,16 @@ final class CoreServices
             /** @var Logger $logger */
             $logger = $c->get(Logger::class);
 
-            return new ErrorMiddleware($logger, $this->appConfig->string('env', 'production'));
+            return new ErrorMiddleware(
+                logger: $logger,
+                env: $this->appConfig->string('env', 'production'),
+                errorPage: static function () use ($c): ErrorPageInterface {
+                    /** @var ErrorPageInterface $page */
+                    $page = $c->get(ErrorPageInterface::class);
+
+                    return $page;
+                },
+            );
         });
 
         $container->factory(SecurityHeadersMiddleware::class, fn (): SecurityHeadersMiddleware => new SecurityHeadersMiddleware(
