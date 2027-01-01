@@ -133,7 +133,7 @@ final class JobOfferDirectory
     /**
      * @return array{0: string, 1: string}
      */
-    private function splitTitle(string $title): array
+    public function splitTitle(string $title): array
     {
         if (preg_match('/^(.*?)\s*(\([^()]+\))$/u', $title, $matches) === 1) {
             return [trim($matches[1]), trim($matches[2])];
@@ -142,7 +142,7 @@ final class JobOfferDirectory
         return [$title, ''];
     }
 
-    private function formatRemote(string $remote, string $prefix): string
+    public function formatRemote(string $remote, string $prefix): string
     {
         if ($remote === '') {
             return '';
@@ -158,7 +158,7 @@ final class JobOfferDirectory
     /**
      * @return list<string>
      */
-    private function parseSkills(string $raw): array
+    public function parseSkills(string $raw): array
     {
         $skills = [];
         foreach (explode(',', $raw) as $part) {
@@ -169,6 +169,20 @@ final class JobOfferDirectory
         }
 
         return $skills;
+    }
+
+    /**
+     * Sépare un suffixe d'arrondissement (ex. « Paris 8e ») pour afficher le « e » en exposant.
+     *
+     * @return array{main: string, sup: string}
+     */
+    public function formatLocationParts(string $location): array
+    {
+        if (preg_match('/^(.*\d)(e)$/u', trim($location), $matches) === 1) {
+            return ['main' => $matches[1], 'sup' => $matches[2]];
+        }
+
+        return ['main' => trim($location), 'sup' => ''];
     }
 
     /**

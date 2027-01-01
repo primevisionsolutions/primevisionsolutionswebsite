@@ -9,6 +9,11 @@ namespace App\Career\Contract;
  */
 interface CvStorageInterface
 {
+    /**
+     * Déplace un CV validé dans le stockage privé et retourne son nom généré.
+     */
+    public function store(string $tmpPath, string $extension): string;
+
     public function resolvePath(string $storedName): ?string;
 
     /**

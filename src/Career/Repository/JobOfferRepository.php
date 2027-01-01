@@ -30,6 +30,18 @@ final class JobOfferRepository
         return $row !== null ? $this->hydrator->hydrateOffer($row) : null;
     }
 
+    public function findBySlug(string $slug): ?JobOffer
+    {
+        $row = $this->database->fetchOne(
+            'SELECT id, slug, reference, skills, is_featured, status, published_at,
+                    is_indexable, ever_published, version, created_at, updated_at
+             FROM job_offer WHERE slug = :slug LIMIT 1',
+            ['slug' => $slug],
+        );
+
+        return $row !== null ? $this->hydrator->hydrateOffer($row) : null;
+    }
+
     public function slugExists(string $slug, ?int $excludeId = null): bool
     {
         $sql = 'SELECT id FROM job_offer WHERE slug = :slug';

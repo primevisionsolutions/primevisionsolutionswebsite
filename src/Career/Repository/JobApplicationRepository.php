@@ -28,6 +28,33 @@ final class JobApplicationRepository implements ApplicationStatsInterface
         return $row !== null ? $this->hydrate($row) : null;
     }
 
+    public function referenceExists(string $reference): bool
+    {
+        return $this->database->fetchOne('SELECT id FROM job_application WHERE reference = :reference LIMIT 1', ['reference' => $reference]) !== null;
+    }
+
+    /** @param array<string, mixed> $data */
+    public function insert(array $data): int
+    {
+        $this->database->execute(
+            'INSERT INTO job_application (reference, offer_id, offer_title, offer_ref, civility, first_name, last_name, email, phone, message, cv_stored_name, cv_original_name, cv_mime, cv_size, status, admin_mail_sent, candidate_mail_sent, consent_at, created_at, updated_at)
+             VALUES (:reference, :offer_id, :offer_title, :offer_ref, :civility, :first_name, :last_name, :email, :phone, :message, :cv_stored_name, :cv_original_name, :cv_mime, :cv_size, :status, 0, 0, :consent_at, UTC_TIMESTAMP(), UTC_TIMESTAMP())',
+            $data,
+        );
+
+        return $this->database->lastInsertId();
+    }
+
+    public function markAdminMailSent(int $id, bool $sent): void
+    {
+        $this->database->execute('UPDATE job_application SET admin_mail_sent = :sent, updated_at = UTC_TIMESTAMP() WHERE id = :id', ['id' => $id, 'sent' => $sent ? 1 : 0]);
+    }
+
+    public function markCandidateMailSent(int $id, bool $sent): void
+    {
+        $this->database->execute('UPDATE job_application SET candidate_mail_sent = :sent, updated_at = UTC_TIMESTAMP() WHERE id = :id', ['id' => $id, 'sent' => $sent ? 1 : 0]);
+    }
+
     /**
      * @return list<JobApplication>
      */

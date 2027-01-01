@@ -47,5 +47,57 @@ return [
                 ],
             ],
         ],
+        'candidature_equipe' => [
+            'label' => 'Notification de candidature (agence)',
+            'fields' => [
+                'objet' => [
+                    'type' => 'text',
+                    'label' => 'Objet',
+                    'max' => 160,
+                    'default' => 'Nouvelle candidature : {reference}',
+                ],
+                'introduction' => [
+                    'type' => 'textarea',
+                    'label' => 'Introduction',
+                    'max' => 400,
+                    'default' => 'Une nouvelle candidature a été enregistrée sur le site.',
+                ],
+                'cv_note' => [
+                    'type' => 'text',
+                    'label' => 'Mention du CV',
+                    'max' => 200,
+                    'default' => 'Le CV est disponible dans le dashboard.',
+                ],
+                'pied' => [
+                    'type' => 'text',
+                    'label' => 'Pied de page',
+                    'max' => 200,
+                    'default' => 'Prime Vision Solutions',
+                ],
+            ],
+        ],
+        'candidature_candidat' => [
+            'label' => 'Confirmation de candidature (candidat)',
+            'fields' => [
+                'objet' => [
+                    'type' => 'text',
+                    'label' => 'Objet',
+                    'max' => 160,
+                    'default' => 'Votre candidature est bien reçue : {reference}',
+                ],
+                'corps' => [
+                    'type' => 'textarea',
+                    'label' => 'Message',
+                    'max' => 1200,
+                    'default' => "Bonjour {prenom},\nNous avons bien reçu votre candidature pour le poste «\u{00A0}{poste}\u{00A0}».\nVotre référence : {reference}.\nNous l’étudions et nous revenons vers vous par e-mail ou par téléphone.",
+                ],
+                'pied' => [
+                    'type' => 'text',
+                    'label' => 'Pied de page',
+                    'max' => 200,
+                    'default' => 'Prime Vision Solutions',
+                ],
+            ],
+        ],
     ],
 ];

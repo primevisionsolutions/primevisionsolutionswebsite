@@ -6,6 +6,7 @@ namespace App\Career\Service;
 
 use App\Career\Contract\CvStorageInterface;
 use App\Core\Log\Logger;
+use RuntimeException;
 
 /**
  * Accède aux fichiers CV dans var/storage/cv en empêchant toute traversée de répertoire.
@@ -18,6 +19,34 @@ final class CvStorage implements CvStorageInterface
         private readonly string $storageDir,
         private readonly Logger $logger,
     ) {
+    }
+
+    public function store(string $tmpPath, string $extension): string
+    {
+        $ext = strtolower($extension);
+        if (!in_array($ext, ['pdf', 'doc', 'docx'], true)) {
+            throw new RuntimeException('Extension de CV non autorisée.');
+        }
+
+        if (!is_dir($this->storageDir) && !mkdir($this->storageDir, 0750, true) && !is_dir($this->storageDir)) {
+            $this->logger->error('Création du dossier de stockage des CV impossible.');
+            throw new RuntimeException('Stockage CV inaccessible.');
+        }
+
+        $storedName = sprintf('cv-%s-%s.%s', gmdate('Ymd'), bin2hex(random_bytes(12)), $ext);
+        if (preg_match(self::NAME_PATTERN, $storedName) !== 1) {
+            throw new RuntimeException('Nom de stockage CV invalide.');
+        }
+
+        $destination = rtrim($this->storageDir, '/\\') . DIRECTORY_SEPARATOR . $storedName;
+        if (!move_uploaded_file($tmpPath, $destination)) {
+            $this->logger->error('Déplacement d’un fichier CV refusé.');
+            throw new RuntimeException('Enregistrement du CV impossible.');
+        }
+
+        @chmod($destination, 0640);
+
+        return $storedName;
     }
 
     public function resolvePath(string $storedName): ?string

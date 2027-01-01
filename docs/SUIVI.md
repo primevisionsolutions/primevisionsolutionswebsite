@@ -27,7 +27,7 @@
 | 20 | Page Blog | validé | `33d1aee` | lancer `app:seed:articles` en local ; `/blog/{slug}` attendu au prompt 21 |
 | 21 | Modèle d’un article | validé | `415e775` | liens des 4 réalisations : validés (`12c5402`) |
 | 22 | Page Carrières | validé | `f0ed60c` | lancer `app:seed:job-offers` en local ; `/carrieres/{slug}` attendu au prompt 23 ; avantages à confirmer (C1) |
-| 23 | Modèle d’une offre d’emploi | à faire | |  |
+| 23 | Modèle d’une offre d’emploi | à relire | | vérifier `upload_max_filesize = 8M`, `post_max_size = 10M` (`public/.user.ini`) et l’extension `zip` en local et chez IONOS |
 | 24 | Page Audit gratuit | à faire | |  |
 | 25 | Page Simulateur de budget | à faire | |  |
 | 26 | Page Simulateur mobile | à faire | |  |
