@@ -18,7 +18,7 @@
 | 11 | Service : application mobile | validé | `a5d3bac` |  |
 | 12 | Service : design UI/UX | validé | `1dbc30b` |  |
 | 13 | Service : assistant IA et automatisation | validé | `dea56cb` |  |
-| 14 | Service : analyse de données | à relire | |  |
+| 14 | Service : analyse de données | validé | `7d2efba` |  |
 | 15 | Service : maintenance | à faire | |  |
 | 16 | Page Tarifs | à faire | |  |
 | 17 | Page Contact et devis | à faire | |  |
