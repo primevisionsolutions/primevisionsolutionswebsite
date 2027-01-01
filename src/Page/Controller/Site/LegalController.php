@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Page\Controller\Site;
 
+use App\Chatbot\Contract\ChatbotInterface;
 use App\Content\Contract\ContentReaderInterface;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
@@ -21,13 +22,14 @@ final class LegalController
 
     private const array PRIVACY_SECTIONS = [
         'responsable', 'donnees', 'usages', 'newsletter', 'destinataires', 'durees',
-        'cookies', 'robots', 'transferts', 'securite', 'droits', 'evolution',
+        'cookies', 'robots', 'assistant', 'transferts', 'securite', 'droits', 'evolution',
     ];
 
     public function __construct(
         private readonly ContentReaderInterface $content,
         private readonly ViewFactory $views,
         private readonly PageSchemasInterface $pageSchemas,
+        private readonly ChatbotInterface $chatbot,
     ) {
     }
 
@@ -38,7 +40,12 @@ final class LegalController
 
     public function privacy(Request $request): Response
     {
-        return $this->renderPage($request, MainPage::Privacy, self::PRIVACY_SECTIONS);
+        // La partie sur l'assistant n'a de sens que lorsqu'il est proposé aux visiteurs.
+        $sections = $this->chatbot->isEnabled()
+            ? self::PRIVACY_SECTIONS
+            : array_values(array_diff(self::PRIVACY_SECTIONS, ['assistant']));
+
+        return $this->renderPage($request, MainPage::Privacy, $sections);
     }
 
     /** @param list<string> $sectionCodes */

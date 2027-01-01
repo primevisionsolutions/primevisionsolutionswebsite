@@ -47,6 +47,6 @@ return [
     'mentions-legales' => ['editeur', 'hebergeur', 'propriete', 'responsabilite'],
     'confidentialite' => [
         'responsable', 'donnees', 'usages', 'newsletter', 'destinataires', 'durees',
-        'cookies', 'robots', 'transferts', 'securite', 'droits', 'evolution',
+        'cookies', 'robots', 'assistant', 'transferts', 'securite', 'droits', 'evolution',
     ],
 ];

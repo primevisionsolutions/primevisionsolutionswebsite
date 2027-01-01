@@ -42,6 +42,9 @@ final class ContentEditableTest extends FunctionalTestCase
         'simulateur' => [
             'pdf' => 'Utilisé uniquement dans le PDF généré.',
         ],
+        'confidentialite' => [
+            'assistant' => 'Affichée seulement quand le chatbot est activé (couverte par ChatbotWindowTest).',
+        ],
         'commun' => [
             'tarifs' => 'Utilisé uniquement par templates/site/components/price.html.php, inclus dans aucun gabarit public actuel (à signaler au client).',
         ],

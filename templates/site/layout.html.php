@@ -4,6 +4,7 @@ $currentPath = is_string($currentPath ?? null) ? $currentPath : '/';
 $pageStyles = is_array($pageStyles ?? null) ? $pageStyles : [];
 $hasTurnstile = (bool) ($hasTurnstile ?? false);
 $turnstileKey = $v->site_turnstile_key();
+$hasChatbot = $v->chatbot_enabled();
 ?>
 <!DOCTYPE html>
 <html lang="<?= $v->attr($locale) ?>">
@@ -24,6 +25,9 @@ $turnstileKey = $v->site_turnstile_key();
   <link rel="stylesheet" href="<?= $v->asset('styles/layout.css') ?>">
   <link rel="stylesheet" href="<?= $v->asset('styles/components.css') ?>">
   <link rel="stylesheet" href="<?= $v->asset('styles/motion.css') ?>">
+  <?php if ($hasChatbot): ?>
+  <link rel="stylesheet" href="<?= $v->asset('styles/chatbot.css') ?>">
+  <?php endif; ?>
   <?php foreach ($pageStyles as $stylePath): ?>
   <link rel="stylesheet" href="<?= $v->asset((string) $stylePath) ?>">
   <?php endforeach; ?>
@@ -40,7 +44,9 @@ $turnstileKey = $v->site_turnstile_key();
       <?= $v->block('content') ?>
     </main>
     <?= $v->partial('site/partials/footer', ['currentPath' => $currentPath]) ?>
-    <?= $v->block('chatbot') ?>
+    <?php if ($hasChatbot): ?>
+    <?= $v->partial('site/partials/chatbot') ?>
+    <?php endif; ?>
     <?= $v->partial('site/partials/cookies') ?>
   </div>
 </body>

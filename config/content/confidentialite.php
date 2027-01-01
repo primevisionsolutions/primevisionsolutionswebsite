@@ -100,6 +100,14 @@ return [
                 'texte' => ['type' => 'richtext', 'label' => 'Texte', 'max' => 4000, 'default' => '<p>Plusieurs formulaires utilisent Cloudflare Turnstile pour distinguer une personne d’un robot. Ce service, fourni par Cloudflare, Inc., reçoit des données techniques de votre navigateur, dont votre adresse IP. Nous l’utilisons sur la base de notre intérêt légitime à protéger le site contre les abus.</p>'],
             ],
         ],
+        'assistant' => [
+            'label' => 'L’assistant en ligne (affiché quand le chatbot est activé)',
+            'fields' => [
+                'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 90, 'default' => 'L’assistant en ligne'],
+                'texte' => ['type' => 'richtext', 'label' => 'Texte', 'max' => 4000, 'default' => '<p>Le site propose un assistant qui répond à vos questions à l’aide d’une intelligence artificielle. Pour rédiger une réponse, votre question et les derniers échanges de la conversation sont transmis à un prestataire d’intelligence artificielle, qui peut les traiter hors de l’Union européenne. N’y écrivez aucune donnée sensible ni information confidentielle.</p>'
+                    . '<p>Les conversations sont conservées 90 jours après le dernier message, puis effacées. Elles nous servent à vous répondre et à vérifier la qualité des réponses, sur la base de notre intérêt légitime. Les coordonnées laissées dans la fenêtre sont traitées comme celles d’une demande de contact. Pendant votre visite, votre navigateur garde la conversation affichée&nbsp;; elle disparaît à la fermeture de l’onglet.</p>'],
+            ],
+        ],
         'transferts' => [
             'label' => 'Transferts hors d’Europe',
             'fields' => [

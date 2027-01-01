@@ -45,7 +45,8 @@ final class ChatbotLeadController
             throw new HttpException(404, 'Page introuvable.');
         }
         $locale = $this->locales->current();
-        $confirmation = $this->content->text('chatbot.formulaire.envoye', $locale);
+        $confirmation = $this->content->text('chatbot.formulaire.envoye_titre', $locale)
+            . '. ' . $this->content->text('chatbot.formulaire.envoye_texte', $locale);
         if ($this->honeypot->isTriggered($request)) {
             return JsonResult::ok($confirmation);
         }

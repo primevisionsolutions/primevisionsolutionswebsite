@@ -19,8 +19,10 @@ use App\Chatbot\Service\ApiKeyVault;
 use App\Chatbot\Service\ChatAssistant;
 use App\Chatbot\Service\KnowledgeBuilder;
 use App\Chatbot\Service\PassageSearch;
+use App\Chatbot\View\ChatbotViewHelper;
 use App\Core\Config\Config;
 use App\Core\Console\CommandInterface;
+use App\Core\View\ViewHelperInterface;
 use App\Core\Container;
 use App\Core\Http\JsonPosterInterface;
 use App\Core\Http\SafeHttpClient;
@@ -39,6 +41,7 @@ final class ChatbotModule implements ModuleInterface
     {
         $container->bind(ChatbotInterface::class, ChatAssistant::class);
         $container->tag(CommandInterface::class, IndexKnowledgeCommand::class);
+        $container->tag(ViewHelperInterface::class, ChatbotViewHelper::class);
         $container->factory(AnswerGuard::class, static fn (): AnswerGuard => new AnswerGuard());
         $container->factory(PassageSearch::class, static function (Container $c): PassageSearch {
             /** @var array{stopwords: list<string>, price_words: list<string>} $words */
