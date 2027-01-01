@@ -4,20 +4,23 @@ declare(strict_types=1);
 
 namespace App\Blog;
 
+use App\Blog\Command\SeedArticlesCommand;
 use App\Blog\Contract\ArticleChoiceProviderInterface;
 use App\Blog\Contract\ArticleStatsInterface;
 use App\Blog\Contract\PublishedArticleReaderInterface;
 use App\Blog\Controller\Admin\ArticleController;
+use App\Blog\Controller\Site\ArticleListController;
 use App\Blog\Repository\ArticleChoiceRepository;
 use App\Blog\Repository\ArticleStatsRepository;
 use App\Blog\Repository\PublishedArticleReaderRepository;
+use App\Core\Console\CommandInterface;
 use App\Core\Container;
 use App\Core\ModuleInterface;
 use App\Core\Routing\RouteCollector;
 use App\Core\Security\AccountRole;
 
 /**
- * Enregistre la gestion des articles et son compteur d'articles publiés.
+ * Enregistre la gestion des articles, la page publique du blog et sa commande de peuplement.
  */
 final class BlogModule implements ModuleInterface
 {
@@ -26,10 +29,12 @@ final class BlogModule implements ModuleInterface
         $container->bind(ArticleStatsInterface::class, ArticleStatsRepository::class);
         $container->bind(ArticleChoiceProviderInterface::class, ArticleChoiceRepository::class);
         $container->bind(PublishedArticleReaderInterface::class, PublishedArticleReaderRepository::class);
+        $container->tag(CommandInterface::class, SeedArticlesCommand::class);
     }
 
     public function routes(RouteCollector $routes): void
     {
+        $routes->add('site_blog_index', ['GET', 'HEAD'], '/blog', [ArticleListController::class, 'index']);
         $routes->add('admin_articles_index', ['GET'], '/admin/articles', [ArticleController::class, 'index'], AccountRole::Editor);
         $routes->add('admin_articles_new', ['GET'], '/admin/articles/nouveau', [ArticleController::class, 'createForm'], AccountRole::Editor);
         $routes->add('admin_articles_create', ['POST'], '/admin/articles/nouveau', [ArticleController::class, 'store'], AccountRole::Editor);

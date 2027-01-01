@@ -31,31 +31,43 @@ final class MediaStorage implements MediaStorageInterface
             throw new RuntimeException('Téléversement de l\'image invalide.');
         }
 
-        $info = $this->inspector->inspect($file->tmpPath);
-        $now = new DateTimeImmutable('now');
-        $subDir = $now->format('Y/m');
+        return $this->storeLocalPath($file->tmpPath, $locale, $alt);
+    }
+
+    /**
+     * Importe une image locale hors téléversement HTTP (réservé aux commandes CLI).
+     */
+    public function importFile(string $path, string $locale = 'fr', string $alt = ''): Media
+    {
+        if (!is_file($path) || !is_readable($path)) {
+            throw new RuntimeException(sprintf('Fichier image introuvable ou illisible : %s', $path));
+        }
+
+        return $this->storeLocalPath($path, $locale, $alt);
+    }
+
+    private function storeLocalPath(string $sourcePath, string $locale, string $alt): Media
+    {
+        $info = $this->inspector->inspect($sourcePath);
+        $subDir = (new DateTimeImmutable('now'))->format('Y/m');
         $baseName = bin2hex(random_bytes(16));
         $targetDir = rtrim($this->mediaRoot, '/\\') . '/' . $subDir;
-
-        $processed = $this->processor->processToWebp($file->tmpPath, $info['mime'], $targetDir, $baseName);
+        $processed = $this->processor->processToWebp($sourcePath, $info['mime'], $targetDir, $baseName);
         $relativePath = $subDir . '/' . $baseName . '.webp';
 
         try {
-            $sha256 = (string) hash_file('sha256', $processed['mainPath']);
             $mediaId = $this->repository->insert(
                 path: $relativePath,
                 mime: 'image/webp',
                 width: $processed['width'],
                 height: $processed['height'],
                 size: $processed['size'],
-                sha256: $sha256,
+                sha256: (string) hash_file('sha256', $processed['mainPath']),
                 createdBy: null,
             );
-
             if (trim($alt) !== '') {
                 $this->repository->upsertTranslation($mediaId, $locale, trim($alt));
             }
-
             $media = $this->repository->findById($mediaId);
             if ($media === null) {
                 throw new RuntimeException('Image enregistrée introuvable.');

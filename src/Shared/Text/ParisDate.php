@@ -97,6 +97,32 @@ final class ParisDate
         }
     }
 
+    /**
+     * Formate une date UTC en date longue française à l'heure de Paris (« 27 novembre 2026 » ou « 1er novembre 2026 »).
+     */
+    public function toFrenchDate(?string $utcDate): string
+    {
+        $date = $this->parseUtc($utcDate);
+        if ($date === null) {
+            return '';
+        }
+
+        $day = (int) $date->format('j');
+        $dayLabel = $day === 1 ? '1er' : (string) $day;
+
+        return $dayLabel . "\u{00A0}" . self::MONTHS_LONG[(int) $date->format('n')] . ' ' . $date->format('Y');
+    }
+
+    /**
+     * Formate une date UTC au format ISO AAAA-MM-JJ à l'heure de Paris pour l'attribut datetime.
+     */
+    public function toIsoDate(?string $utcDate): string
+    {
+        $date = $this->parseUtc($utcDate);
+
+        return $date !== null ? $date->format('Y-m-d') : '';
+    }
+
     public function toDateOnly(?string $utcDate, string $emptyLabel): string
     {
         $date = $this->parseUtc($utcDate);

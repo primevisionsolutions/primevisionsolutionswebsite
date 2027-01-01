@@ -14,6 +14,11 @@ interface MediaStorageInterface
 {
     public function store(UploadedFile $file, string $locale = 'fr', string $alt = ''): Media;
 
+    /**
+     * Importe un fichier local déjà présent sur le disque (réservé aux commandes CLI).
+     */
+    public function importFile(string $path, string $locale = 'fr', string $alt = ''): Media;
+
     public function find(int $mediaId): ?Media;
 
     public function findAlt(int $mediaId, string $locale): ?string;

@@ -88,3 +88,4 @@ Répartition de `reference/maquettes/_commun/commun.css` (638 lignes) et des com
 | `.fige` | `.site-is-paused` | `motion.css` | |
 | `.hors` | `.is-offscreen` | `motion.css` | |
 | `.anim` | `.anim` | `motion.css` | Nom inchangé (active les animations si autorisées) |
+| `.bl32`, `.hd26`, `.un32`, `.tu32`, `.f-32`, `.de32`, `.im32`, `.mt32`, `.li32`, `.ba32`, `.nb31`, `.gr32`, `.g32`, `.p32`, `.vi31`, `.pl32`, `.tu26` | `.blog-hero`, `.blog-head`, `.blog-latest`, `.blog-latest-card`, `.blog-latest-watermark`, `.blog-latest-label`, `.blog-thumb`, `.blog-meta`, `.blog-list`, `.blog-filters`, `.blog-count`, `.blog-grid`, `.blog-card--wide`, `.blog-card--narrow`, `.blog-empty`, `.blog-actions`, `.blog-more`, `.blog-audit-card` | `pages/blog.css` | Page Blog (`16-blog/propre.css`) ; `.u16`/`.u26`/`.li10b`/`.av16` réutilisent `.service-next`/`.service-pills`/`.service-pills-label` de `pages/service.css` |
