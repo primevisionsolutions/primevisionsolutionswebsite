@@ -85,7 +85,7 @@ final class LocaleController
         $data = $parsed['data'];
         $result = $this->manager->create($data['code'], $data['label'], $data['isActive'], $data['isIndexable'], $data['position']);
         if (!$result['ok']) {
-            return $this->renderEditor($request, null, $parsed['raw'], [$this->translations->get((string) $result['error'])], '', 422);
+            return $this->renderEditor($request, null, $parsed['raw'], [$this->translations->get($result['error'] ?? '')], '', 422);
         }
 
         $this->session->flash('admin_toast', 'admin.locales.toast.created');
@@ -131,7 +131,7 @@ final class LocaleController
         $data = $parsed['data'];
         $result = $this->manager->update($locale, $data['label'], $data['isActive'], $data['isIndexable'], $data['position']);
         if (!$result['ok']) {
-            return $this->renderEditor($request, $locale, $parsed['raw'], [$this->translations->get((string) $result['error'])], '', 422);
+            return $this->renderEditor($request, $locale, $parsed['raw'], [$this->translations->get($result['error'] ?? '')], '', 422);
         }
 
         $this->session->flash('admin_toast', 'admin.publish.toast.saved');
@@ -142,7 +142,7 @@ final class LocaleController
     private function handleToggle(Locale $locale, bool $show): Response
     {
         $result = $this->manager->setActive($locale, $show);
-        $toast = !$result['ok'] ? (string) $result['error'] : ($show ? 'admin.locales.toast.shown' : 'admin.locales.toast.hidden');
+        $toast = !$result['ok'] ? ($result['error'] ?? '') : ($show ? 'admin.locales.toast.shown' : 'admin.locales.toast.hidden');
         $this->session->flash('admin_toast', $toast);
 
         return new RedirectResponse('/admin/langues/' . $locale->code);
