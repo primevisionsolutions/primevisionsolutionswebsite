@@ -96,6 +96,9 @@ Refonte complète, technique et graphique, du site de l'entreprise.
   « Dashboard ». Le code est demandé sur un second écran ; l’ancien champ de la page de connexion
   est retiré.
 - Les douze étapes de maquette sont terminées (2026-12-29).
+- Page « L’agence » (`/about`) : maquette validée le 2027-01-01 (deuxième version, sans aucune partie
+  sur les membres), image 71, dans le même canevas. page PHP
+  développée le 2027-01-01 sur `feature/29-agence`, à fusionner.
 - Plan technique et prompts rédigés le 2026-12-29, à la demande de l'utilisateur, dans
   `docs/` et `AGENTS.md`. PHP natif sans
   framework (décision de l'utilisateur, 2026-12-29), 33 prompts dans
