@@ -12,6 +12,9 @@ use App\Media\Entity\Media;
  */
 interface MediaStorageInterface
 {
+    /** @var list<int> */
+    public const array VARIANT_WIDTHS = [480, 960, 1440, 1920];
+
     public function store(UploadedFile $file, string $locale = 'fr', string $alt = ''): Media;
 
     /**

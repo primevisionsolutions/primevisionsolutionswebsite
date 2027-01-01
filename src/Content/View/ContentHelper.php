@@ -7,7 +7,6 @@ namespace App\Content\View;
 use App\Content\Service\ContentReader;
 use App\Core\View\ViewHelperInterface;
 use App\Media\Contract\MediaStorageInterface;
-use App\Media\Service\ImageProcessor;
 use App\Settings\Contract\SettingsInterface;
 use App\Settings\Enum\SettingKey;
 use App\Shared\Text\FrenchTypography;
@@ -117,7 +116,7 @@ final class ContentHelper implements ViewHelperInterface
 
         $stem = substr($file, 0, -(strlen($extension) + 1));
         $entries = [];
-        foreach (ImageProcessor::VARIANT_WIDTHS as $variantWidth) {
+        foreach (MediaStorageInterface::VARIANT_WIDTHS as $variantWidth) {
             if ($variantWidth >= $originalWidth) {
                 continue;
             }

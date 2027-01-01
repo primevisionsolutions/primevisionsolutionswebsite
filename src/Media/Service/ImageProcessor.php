@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Media\Service;
 
+use App\Media\Contract\MediaStorageInterface;
 use GdImage;
 use RuntimeException;
 use Throwable;
@@ -14,7 +15,7 @@ use Throwable;
 final class ImageProcessor
 {
     /** @var list<int> */
-    public const array VARIANT_WIDTHS = [480, 960, 1440, 1920];
+    public const array VARIANT_WIDTHS = MediaStorageInterface::VARIANT_WIDTHS;
 
     public const int MAX_OUTPUT_WIDTH = 1920;
 
