@@ -15,6 +15,8 @@ return [
     'atelier_lead_ip' => ['max' => 10, 'window' => 3600],
     'estimate_pdf_session' => ['max' => 25, 'window' => 600],
     'estimate_pdf_ip' => ['max' => 35, 'window' => 600],
+    'audit_pdf_session' => ['max' => 25, 'window' => 600],
+    'audit_pdf_ip' => ['max' => 35, 'window' => 600],
     'audit_run_ip' => ['max' => 15, 'window' => 300],
     'career_apply_session' => ['max' => 6, 'window' => 900],
     'career_apply_ip' => ['max' => 6, 'window' => 900],

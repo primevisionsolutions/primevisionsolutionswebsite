@@ -99,5 +99,52 @@ return [
                 ],
             ],
         ],
+        'audit_resume' => [
+            'label' => 'Résumé d’audit dans la demande',
+            'fields' => [
+                'titre' => [
+                    'type' => 'text',
+                    'label' => 'Titre du résumé',
+                    'max' => 100,
+                    'default' => 'Résumé de l’audit',
+                ],
+                'site' => [
+                    'type' => 'text',
+                    'label' => 'Libellé du site',
+                    'max' => 60,
+                    'default' => 'Site',
+                ],
+                'note' => [
+                    'type' => 'text',
+                    'label' => 'Libellé de la note',
+                    'max' => 60,
+                    'default' => 'Note',
+                ],
+                'domaines' => [
+                    'type' => 'text',
+                    'label' => 'Libellé des domaines',
+                    'max' => 60,
+                    'default' => 'Domaines',
+                ],
+                'priorites' => [
+                    'type' => 'text',
+                    'label' => 'Libellé des priorités',
+                    'max' => 60,
+                    'default' => 'Trois priorités',
+                ],
+                'aucune_priorite' => [
+                    'type' => 'text',
+                    'label' => 'Aucune priorité',
+                    'max' => 100,
+                    'default' => 'Aucun point urgent.',
+                ],
+                'priorite_visiteur' => [
+                    'type' => 'text',
+                    'label' => 'Libellé de la priorité saisie',
+                    'max' => 80,
+                    'default' => 'Priorité indiquée',
+                ],
+            ],
+        ],
     ],
 ];

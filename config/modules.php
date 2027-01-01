@@ -20,6 +20,7 @@ use App\Portfolio\PortfolioModule;
 use App\Seo\SeoModule;
 use App\Settings\SettingsModule;
 use App\Shared\SharedModule;
+use App\SiteAudit\SiteAuditModule;
 use App\Team\TeamModule;
 
 return [
@@ -41,5 +42,6 @@ return [
     ClientLogoModule::class,
     NewsletterModule::class,
     ChatbotModule::class,
+    SiteAuditModule::class,
     DashboardModule::class,
 ];
