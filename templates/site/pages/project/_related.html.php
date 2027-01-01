@@ -33,7 +33,7 @@ $hasArticles = $project->relatedArticles !== [];
       <?php foreach ($project->relatedArticles as $article): ?>
       <li>
         <a href="<?= $v->attr($article->url) ?>">
-          <span><?= $v->txt('realisation.suite.sujet_' . $article->topic) ?></span>
+          <span><?= $v->txt('blog.sujets.' . $article->topic) ?></span>
           <b><?= $v->typo($article->title) ?></b>
           <i aria-hidden="true"><svg width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i>
         </a>
