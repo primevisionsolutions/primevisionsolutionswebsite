@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Catalog;
 
 use App\Catalog\Command\SeedCatalogCommand;
+use App\Catalog\Contract\PlanDirectoryInterface;
 use App\Catalog\Contract\PriceProviderInterface;
 use App\Catalog\Contract\ServicePageInterface;
 use App\Catalog\Controller\Admin\CatalogController;
+use App\Catalog\Service\PlanDirectory;
 use App\Catalog\Service\PriceProvider;
 use App\Catalog\Service\ServicePages;
 use App\Catalog\View\PriceHelper;
@@ -27,6 +29,7 @@ final class CatalogModule implements ModuleInterface
     {
         $container->bind(PriceProviderInterface::class, PriceProvider::class);
         $container->bind(ServicePageInterface::class, ServicePages::class);
+        $container->bind(PlanDirectoryInterface::class, PlanDirectory::class);
         $container->tag(ViewHelperInterface::class, PriceHelper::class);
         $container->tag(CommandInterface::class, SeedCatalogCommand::class);
     }
