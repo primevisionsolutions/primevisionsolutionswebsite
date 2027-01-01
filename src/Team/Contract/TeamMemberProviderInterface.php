@@ -17,4 +17,9 @@ interface TeamMemberProviderInterface
     public function exists(int $id): bool;
 
     public function countVisible(): int;
+
+    /**
+     * Retourne le nom complet d'un membre visible par son identifiant, ou null s'il est absent ou masqué.
+     */
+    public function findVisibleNameById(int $id): ?string;
 }

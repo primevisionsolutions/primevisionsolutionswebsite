@@ -55,6 +55,17 @@ final class TeamMemberRepository implements TeamMemberProviderInterface
         return (int) ($row['total'] ?? 0);
     }
 
+    public function findVisibleNameById(int $id): ?string
+    {
+        $row = $this->database->fetchOne(
+            'SELECT full_name FROM team_member WHERE id = :id AND is_visible = 1 LIMIT 1',
+            ['id' => $id],
+        );
+        $name = trim((string) ($row['full_name'] ?? ''));
+
+        return $name !== '' ? $name : null;
+    }
+
     /**
      * @return list<array{id: int, name: string}>
      */

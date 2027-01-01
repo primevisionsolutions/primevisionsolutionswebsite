@@ -9,6 +9,7 @@ use App\Activity\Contract\ActivityLoggerInterface;
 use App\Catalog\Contract\PriceProviderInterface;
 use App\Content\Contract\ContentReaderInterface;
 use App\Content\Contract\ContentSchemaProviderInterface;
+use App\Content\Contract\TokenReplacerInterface;
 use App\Content\Contract\TokenValidatorInterface;
 use App\Content\Controller\Admin\ContentController;
 use App\Content\Repository\ContentValueRepository;
@@ -58,6 +59,7 @@ final class ContentModule implements ModuleInterface
         $this->registerWriter($container);
         $container->bind(ContentReaderInterface::class, ContentReader::class);
         $container->bind(ContentSchemaProviderInterface::class, SchemaLoader::class);
+        $container->bind(TokenReplacerInterface::class, TokenReplacer::class);
         $container->bind(TokenValidatorInterface::class, TokenReplacer::class);
         $container->tag(ViewHelperInterface::class, ContentHelper::class);
     }

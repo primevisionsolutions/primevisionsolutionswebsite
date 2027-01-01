@@ -40,6 +40,22 @@ final class PublishedArticleRepository
         return array_map($this->hydrator->hydrateArticle(...), $rows);
     }
 
+    public function findBySlug(string $slug): ?Article
+    {
+        $row = $this->database->fetchOne(
+            "SELECT id, slug, topic, status, published_at, cover_media_id, service_code,
+                    author_id, related_article_ids, is_indexable, ever_published,
+                    reading_minutes, version, created_at, updated_at
+             FROM article
+             WHERE slug = :slug
+               AND status = 'published' AND published_at IS NOT NULL AND published_at <= UTC_TIMESTAMP()
+             LIMIT 1",
+            ['slug' => $slug],
+        );
+
+        return $row !== null ? $this->hydrator->hydrateArticle($row) : null;
+    }
+
     /**
      * Donne la traduction demandée de chaque article avec repli champ par champ sur le français.
      *
