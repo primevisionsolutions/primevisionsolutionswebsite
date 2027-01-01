@@ -523,8 +523,7 @@ return [
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 80, 'default' => 'Ensuite, une personne le relit'],
                 'intro' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 200, 'default' => 'Une note ne connaît pas votre métier. Nous, on vous pose la question.'],
-                'image' => ['type' => 'image', 'label' => 'Image', 'default' => '/assets/images/audit/sv52.webp'],
-                'image_alt' => ['type' => 'text', 'label' => 'Texte alternatif', 'max' => 200, 'default' => 'Deux personnes de l’agence relisent un rapport d’audit affiché sur un grand écran'],
+                'image' => ['type' => 'image', 'label' => 'Image', 'default' => ['file' => 'audit/sv52.webp', 'alt' => 'Deux personnes de l’agence relisent un rapport d’audit affiché sur un grand écran']],
                 'etapes' => [
                     'type' => 'list',
                     'label' => 'Étapes',
@@ -544,8 +543,7 @@ return [
             'label' => '5. Que dit votre note ?',
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 80, 'default' => "Que dit votre note\u{00A0}?"],
-                'image' => ['type' => 'image', 'label' => 'Image', 'default' => '/assets/images/audit/sv53.webp'],
-                'image_alt' => ['type' => 'text', 'label' => 'Texte alternatif', 'max' => 200, 'default' => "Une cheffe de projet de l’agence trie les pages d’un site\u{00A0}: à garder, à corriger, à refaire"],
+                'image' => ['type' => 'image', 'label' => 'Image', 'default' => ['file' => 'audit/sv53.webp', 'alt' => "Une cheffe de projet de l’agence trie les pages d’un site\u{00A0}: à garder, à corriger, à refaire"]],
                 'items' => [
                     'type' => 'list',
                     'label' => 'Paliers de note',

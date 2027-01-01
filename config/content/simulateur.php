@@ -661,8 +661,7 @@ return [
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 80, 'default' => 'De l’estimation au prix ferme'],
                 'intro' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 180, 'default' => 'Le simulateur donne une fourchette. Une personne fixe le montant.'],
-                'image' => ['type' => 'image', 'label' => 'Photo', 'default' => '/assets/images/simulateur/sv54.webp'],
-                'image_alt' => ['type' => 'text', 'label' => 'Texte alternatif', 'max' => 180, 'default' => 'Une équipe de l’agence chiffre un projet autour d’une table, plans d’écrans étalés'],
+                'image' => ['type' => 'image', 'label' => 'Photo', 'default' => ['file' => 'simulateur/sv54.webp', 'alt' => 'Une équipe de l’agence chiffre un projet autour d’une table, plans d’écrans étalés']],
                 'etapes' => [
                     'type' => 'list',
                     'label' => 'Trois étapes',

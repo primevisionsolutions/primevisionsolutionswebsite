@@ -3,7 +3,6 @@
  * Section 3 : passage de l'estimation au prix ferme (réutilise .audit-review, .audit-wide-photo et .audit-steps).
  */
 $steps = is_array($methodSteps ?? null) ? $methodSteps : [];
-$image = html_entity_decode($v->txt('simulateur.methode.image'), ENT_QUOTES, 'UTF-8');
 ?>
 <section class="audit-review estimate-method">
   <div class="site-wrap">
@@ -18,7 +17,7 @@ $image = html_entity_decode($v->txt('simulateur.methode.image'), ENT_QUOTES, 'UT
     </div>
 
     <div class="audit-wide-photo">
-      <img src="<?= $v->attr($image !== '' ? $image : '/assets/images/simulateur/sv54.webp') ?>" alt="<?= $v->txt('simulateur.methode.image_alt') ?>" width="1600" height="900" loading="lazy">
+      <?= $v->site_image('simulateur.methode.image') ?>
     </div>
 
     <ol class="audit-steps">

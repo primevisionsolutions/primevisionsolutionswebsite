@@ -31,7 +31,7 @@
 | 24 | Page Audit gratuit | validé | `485c949` | avant mise en ligne (IONOS) : créer `AUDIT_SIGNING_KEY`, vérifier les connexions sortantes sur les ports 80 et 443 et `max_execution_time ≥ 30 s` |
 | 25 | Page Simulateur de budget | validé | `a5af772` | `PdfRenderer` partagé avec `AuditPdf` |
 | 26 | Page Simulateur mobile | validé | `edb749d` | `/atelier-lead` prêt pour les prompts 27 et 29 (`WorkshopSourceInterface`) |
-| 27 | Page Configurateur de style | à faire | |  |
+| 27 | Page Configurateur de style | à relire | | `style_config` branché sur `/atelier-lead` ; photos de 4 pages rendues modifiables |
 | 28 | Référencement et redirections | à faire | |  |
 | 29 | Pages en attente de maquette | bloqué | | maquettes à créer, voir QUESTIONS.md, B2 ; schéma de /about nommé config/content/agence.php |
 | 30 | Tests et corrections | à faire | |  |
