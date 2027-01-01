@@ -53,7 +53,7 @@ final class SubscriberController
 
         $html = $this->views->create($request)->render('admin/newsletter/index', [
             'subscribers' => $this->subscriberRepository->findPaginated($status, $search, $page),
-            'statusFilter' => $status?->value ?? '',
+            'statusFilter' => $status !== null ? $status->value : '',
             'search' => $search,
             'page' => $page,
             'totalPages' => $totalPages,
