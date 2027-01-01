@@ -29,33 +29,33 @@ $cvDesc = $cvErr !== '' ? 'job-cv-help job-cv-error' : 'job-cv-help';
     </div>
     <fieldset class="job-field-full">
       <legend><?= $v->txt('offre.formulaire.civilite_legende') ?></legend>
-      <label><input type="radio" name="civilite" value="mme"<?= ($values['civilite'] ?? '') === 'mme' ? ' checked' : '' ?>><?= $v->txt('offre.formulaire.civilite_mme') ?></label>
-      <label><input type="radio" name="civilite" value="m"<?= ($values['civilite'] ?? '') === 'm' ? ' checked' : '' ?>><?= $v->txt('offre.formulaire.civilite_m') ?></label>
+      <label><input type="radio" name="civilite" value="mme"<?php if (($values['civilite'] ?? '') === 'mme'): ?> checked<?php endif; ?>><?= $v->txt('offre.formulaire.civilite_mme') ?></label>
+      <label><input type="radio" name="civilite" value="m"<?php if (($values['civilite'] ?? '') === 'm'): ?> checked<?php endif; ?>><?= $v->txt('offre.formulaire.civilite_m') ?></label>
     </fieldset>
     <div>
       <label for="job-firstname"><?= $v->txt('offre.formulaire.prenom') ?></label>
-      <input class="site-input" id="job-firstname" name="prenom" type="text" autocomplete="given-name" required value="<?= $v->attr((string) ($values['prenom'] ?? '')) ?>"<?= isset($errors['prenom']) ? ' aria-invalid="true" aria-describedby="job-firstname-error"' : '' ?>>
+      <input class="site-input" id="job-firstname" name="prenom" type="text" autocomplete="given-name" required value="<?= $v->attr((string) ($values['prenom'] ?? '')) ?>"<?php if (isset($errors['prenom'])): ?> aria-invalid="true" aria-describedby="job-firstname-error"<?php endif; ?>>
       <p class="job-error" id="job-firstname-error" role="alert"><?= $v->typo((string) ($errors['prenom'] ?? '')) ?></p>
     </div>
     <div>
       <label for="job-lastname"><?= $v->txt('offre.formulaire.nom') ?></label>
-      <input class="site-input" id="job-lastname" name="nom" type="text" autocomplete="family-name" required value="<?= $v->attr((string) ($values['nom'] ?? '')) ?>"<?= isset($errors['nom']) ? ' aria-invalid="true" aria-describedby="job-lastname-error"' : '' ?>>
+      <input class="site-input" id="job-lastname" name="nom" type="text" autocomplete="family-name" required value="<?= $v->attr((string) ($values['nom'] ?? '')) ?>"<?php if (isset($errors['nom'])): ?> aria-invalid="true" aria-describedby="job-lastname-error"<?php endif; ?>>
       <p class="job-error" id="job-lastname-error" role="alert"><?= $v->typo((string) ($errors['nom'] ?? '')) ?></p>
     </div>
     <div>
       <label for="job-email"><?= $v->txt('offre.formulaire.email') ?></label>
-      <input class="site-input" id="job-email" name="email" type="email" autocomplete="email" required value="<?= $v->attr((string) ($values['email'] ?? '')) ?>"<?= isset($errors['email']) ? ' aria-invalid="true" aria-describedby="job-email-error"' : '' ?>>
+      <input class="site-input" id="job-email" name="email" type="email" autocomplete="email" required value="<?= $v->attr((string) ($values['email'] ?? '')) ?>"<?php if (isset($errors['email'])): ?> aria-invalid="true" aria-describedby="job-email-error"<?php endif; ?>>
       <p class="job-error" id="job-email-error" role="alert"><?= $v->typo((string) ($errors['email'] ?? '')) ?></p>
     </div>
     <div>
       <label for="job-phone"><?= $v->txt('offre.formulaire.telephone') ?></label>
-      <input class="site-input" id="job-phone" name="telephone" type="tel" autocomplete="tel" required value="<?= $v->attr((string) ($values['telephone'] ?? '')) ?>"<?= isset($errors['telephone']) ? ' aria-invalid="true" aria-describedby="job-phone-error"' : '' ?>>
+      <input class="site-input" id="job-phone" name="telephone" type="tel" autocomplete="tel" required value="<?= $v->attr((string) ($values['telephone'] ?? '')) ?>"<?php if (isset($errors['telephone'])): ?> aria-invalid="true" aria-describedby="job-phone-error"<?php endif; ?>>
       <p class="job-error" id="job-phone-error" role="alert"><?= $v->typo((string) ($errors['telephone'] ?? '')) ?></p>
     </div>
     <div class="job-field-full" data-module="cv-field" data-invite="<?= $v->attr($cvInvite) ?>" data-help="<?= $v->attr($cvHelp) ?>" data-error-format="<?= $v->attr($cvFormatErr) ?>" data-error-size="<?= $v->attr($cvSizeErr) ?>">
       <span class="job-cv-label" id="job-cv-label"><?= $v->txt('offre.formulaire.cv_label') ?></span>
       <div class="job-cv-drop" data-cv-zone>
-        <input type="file" name="cv" required accept=".pdf,.doc,.docx" aria-labelledby="job-cv-label" aria-describedby="<?= $v->attr($cvDesc) ?>"<?= $cvErr !== '' ? ' aria-invalid="true"' : '' ?> data-cv-input>
+        <input type="file" name="cv" required accept=".pdf,.doc,.docx" aria-labelledby="job-cv-label" aria-describedby="<?= $v->attr($cvDesc) ?>"<?php if ($cvErr !== ''): ?> aria-invalid="true"<?php endif; ?> data-cv-input>
         <i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 17V5M6.5 10.5 12 5l5.5 5.5M5 20h14"/></svg></i>
         <p id="job-cv-help"><b data-cv-title><?= $v->txt('offre.formulaire.cv_invite') ?></b><span data-cv-meta><?= $v->txt('offre.formulaire.cv_aide') ?></span></p>
       </div>
@@ -64,12 +64,12 @@ $cvDesc = $cvErr !== '' ? 'job-cv-help job-cv-error' : 'job-cv-help';
     </div>
     <div class="job-field-full">
       <label for="job-message"><?= $v->txt('offre.formulaire.message') ?></label>
-      <textarea class="site-input" id="job-message" name="message" placeholder="<?= $v->txt('offre.formulaire.message_placeholder') ?>"<?= isset($errors['message']) ? ' aria-invalid="true" aria-describedby="job-message-error"' : '' ?>><?= $v->e((string) ($values['message'] ?? '')) ?></textarea>
+      <textarea class="site-input" id="job-message" name="message" placeholder="<?= $v->txt('offre.formulaire.message_placeholder') ?>"<?php if (isset($errors['message'])): ?> aria-invalid="true" aria-describedby="job-message-error"<?php endif; ?>><?= $v->e((string) ($values['message'] ?? '')) ?></textarea>
       <p class="job-error" id="job-message-error" role="alert"><?= $v->typo((string) ($errors['message'] ?? '')) ?></p>
     </div>
     <div class="job-field-full">
       <label class="job-consent">
-        <input type="checkbox" name="consentement" value="1" required<?= !empty($values['consentement']) ? ' checked' : '' ?><?= isset($errors['consentement']) ? ' aria-invalid="true" aria-describedby="job-consent-error"' : '' ?>>
+        <input type="checkbox" name="consentement" value="1" required<?php if (!empty($values['consentement'])): ?> checked<?php endif; ?><?php if (isset($errors['consentement'])): ?> aria-invalid="true" aria-describedby="job-consent-error"<?php endif; ?>>
         <span><?= $v->txt('offre.formulaire.consentement_texte') ?> <a href="/confidentialite"><?= $v->txt('offre.formulaire.consentement_lien') ?></a></span>
       </label>
       <p class="job-error" id="job-consent-error" role="alert"><?= $v->typo((string) ($errors['consentement'] ?? '')) ?></p>
