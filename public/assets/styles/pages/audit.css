@@ -1079,12 +1079,12 @@
 }
 
 .audit-next-grid .audit-next-price {
-  margin: 0 0 72px;
+  margin: 8px 0 72px;
 }
 
 .audit-next-price small {
   display: block;
-  font: 400 16px/22px Outfit, sans-serif;
+  font: 400 16px/26px Outfit, sans-serif;
   color: #465069;
   opacity: 1;
 }
@@ -1214,7 +1214,7 @@
   .audit-tiers-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .audit-tiers h3 { font-size: 24px; line-height: 29px; }
   .service-next-grid.audit-next-grid { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
-  .audit-next-grid .audit-next-price { margin-bottom: 28px; }
+  .audit-next-grid .audit-next-price { margin: 8px 0 28px; }
 }
 
 @media (max-width: 700px) {

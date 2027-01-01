@@ -147,6 +147,9 @@ final class PageDocumentFactory
     private function hasModernPictureSource(DOMElement $img): bool
     {
         $parent = $img->parentNode;
+        while ($parent instanceof DOMElement && strtolower($parent->tagName) === 'source') {
+            $parent = $parent->parentNode;
+        }
         if (!$parent instanceof DOMElement || strtolower($parent->tagName) !== 'picture') {
             return false;
         }

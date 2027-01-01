@@ -42,8 +42,10 @@ $priorities = is_array($priorities ?? null) ? $priorities : [];
     .empty { color: #465069; font-size: 10pt; margin: 6px 0 0; }
     .page-break { page-break-before: always; }
     .h2 { font-size: 18pt; font-weight: 600; margin: 0 0 14px; }
-    .domain-table { width: 100%; border-collapse: collapse; margin: 14px 0 6px; }
+    .domain-table { width: 100%; border-collapse: collapse; margin: 14px 0 6px; page-break-inside: avoid; }
     .domain-thead th { font-size: 12pt; font-weight: 600; background: #E8EDF7; padding: 7px 12px; text-align: left; }
+    .domain-thead th:first-child { border-radius: 10px 0 0 0; }
+    .domain-thead th:last-child { border-radius: 0 10px 0 0; }
     .domain-thead th.pts-head { text-align: right; color: #2F56A6; white-space: nowrap; width: 16%; }
     .domain-table tbody tr { page-break-inside: avoid; }
     .domain-table tbody td { padding: 7px 4px; border-bottom: 1px solid #E1E7F2; vertical-align: top; font-size: 9.5pt; }

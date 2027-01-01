@@ -14,7 +14,7 @@ use App\SiteAudit\Contract\PageSnapshot;
  */
 final class ContactCtaCheck implements AuditCheckInterface
 {
-    private const string CTA_PATTERN = '/(?:^|[^\p{L}\p{N}])(contact|devis|rendez-vous|rdv|reserver|réserver|appeler|ecrire|écrire|demo|démo|quote|book)(?:$|[^\p{L}\p{N}])/iu';
+    private const string CTA_PATTERN = '/(?:^|[^\p{L}\p{N}])(contact(?:er|ez)?|devis|rendez-vous|rdv|r[ée]serv(?:er|ez|ation)|appel(?:er|ez)|[ée]cri(?:re|vez)|command(?:er|ez)|acheter|achetez|panier|d[ée]mo|quote|book)(?:$|[^\p{L}\p{N}])/iu';
 
     /** @var list<string> */
     private const array SOCIAL_HOSTS = [
