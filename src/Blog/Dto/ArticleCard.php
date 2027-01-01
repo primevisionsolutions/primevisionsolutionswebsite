@@ -19,7 +19,6 @@ final readonly class ArticleCard
         public string $summary,
         public string $publishedAtIso,
         public string $publishedAtFrench,
-        public int $publishedTimestamp,
         public int $readingMinutes,
         public ?string $coverUrl,
         public ?string $coverSrcset,

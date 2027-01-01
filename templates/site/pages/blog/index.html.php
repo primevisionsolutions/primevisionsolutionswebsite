@@ -68,13 +68,13 @@ $v->layout('site/layout', [
       <div class="blog-empty blog-hidden" data-filter-empty>
         <p class="site-title"><?= $v->txt('blog.filtres.vide_titre') ?></p>
         <p><?= $v->txt('blog.filtres.vide_texte') ?></p>
-        <a class="site-btn-arrow site-btn-amber" href="#devis">
+        <a class="site-btn-arrow site-btn-arrow--amber" href="#devis">
           <span><?= $v->txt('blog.filtres.vide_bouton') ?></span>
           <i aria-hidden="true"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i>
         </a>
       </div>
       <div class="blog-actions">
-        <button type="button" class="site-btn-arrow blog-more blog-hidden" data-filter-more>
+        <button type="button" class="site-btn-arrow site-btn-arrow--dark-icon blog-more blog-hidden" data-filter-more>
           <span data-filter-more-label></span>
           <i aria-hidden="true"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 1v12M1 7h12"/></svg></i>
         </button>

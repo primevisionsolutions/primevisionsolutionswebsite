@@ -5,7 +5,7 @@
 $isLatest = (bool) ($isLatest ?? false);
 $classes = 'blog-card blog-card--' . $card->gridSpan . ($isLatest ? ' blog-hidden' : '');
 ?>
-<li class="<?= $v->attr($classes) ?>" data-article data-topic="<?= $v->attr($card->topic) ?>" data-title="<?= $v->attr($card->title) ?>" data-date="<?= $v->attr((string) $card->publishedTimestamp) ?>" data-search="<?= $v->attr($card->searchText) ?>"<?php if ($isLatest): ?> data-latest="1"<?php endif; ?>>
+<li class="<?= $v->attr($classes) ?>" data-article data-topic="<?= $v->attr($card->topic) ?>" data-title="<?= $v->attr($card->title) ?>" data-search="<?= $v->attr($card->searchText) ?>"<?php if ($isLatest): ?> data-latest="1"<?php endif; ?>>
   <a href="<?= $v->attr($card->url) ?>">
     <span class="blog-thumb">
       <?php if ($card->coverUrl !== null): ?>

@@ -103,12 +103,11 @@ final class ArticleListController
      */
     private function readLink(mixed $value, string $fallbackUrl): array
     {
-        $url = is_array($value) ? trim((string) ($value['url'] ?? '')) : '';
-        $safe = $url !== '' ? SafeUrl::href($url) : null;
+        $link = is_array($value) ? $value : [];
 
         return [
-            'label' => is_array($value) ? trim((string) ($value['label'] ?? '')) : '',
-            'url' => $safe ?? $fallbackUrl,
+            'label' => trim((string) ($link['label'] ?? '')),
+            'url' => SafeUrl::sanitize(is_string($link['url'] ?? null) ? $link['url'] : null, allowAnchor: true) ?? $fallbackUrl,
         ];
     }
 }

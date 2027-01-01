@@ -22,7 +22,7 @@
         <time datetime="<?= $v->attr($card->publishedAtIso) ?>"><?= $v->e($card->publishedAtFrench) ?></time>
         <span><?= $v->e((string) $card->readingMinutes) ?>&nbsp;<?= $v->txt('blog.cartes.duree_unite') ?></span>
       </p>
-      <span class="site-btn-arrow site-btn-amber">
+      <span class="site-btn-arrow site-btn-arrow--amber">
         <span><?= $v->txt('blog.dernier.lire') ?></span>
         <i aria-hidden="true"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i>
       </span>

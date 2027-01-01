@@ -11,9 +11,6 @@ use App\Blog\Repository\PublishedArticleRepository;
 use App\Content\Contract\ContentReaderInterface;
 use App\Media\Contract\MediaStorageInterface;
 use App\Shared\Text\ParisDate;
-use DateTimeImmutable;
-use DateTimeZone;
-use Throwable;
 
 /**
  * Prépare les cartes des articles en ligne, leurs largeurs de grille et les sujets actifs du blog.
@@ -122,7 +119,6 @@ final class ArticleDirectory
             summary: $translation->summary,
             publishedAtIso: $this->dates->toIsoDate($article->publishedAt),
             publishedAtFrench: $this->dates->toFrenchDate($article->publishedAt),
-            publishedTimestamp: $this->toTimestamp($article->publishedAt),
             readingMinutes: $article->readingMinutes,
             coverUrl: $cover['src'],
             coverSrcset: $cover['srcset'],
@@ -161,17 +157,5 @@ final class ArticleDirectory
     private function topicLabel(string $code): string
     {
         return $this->content->text('blog.sujets.' . $code);
-    }
-
-    private function toTimestamp(?string $utcDate): int
-    {
-        if ($utcDate === null || trim($utcDate) === '') {
-            return 0;
-        }
-        try {
-            return (new DateTimeImmutable($utcDate, new DateTimeZone('UTC')))->getTimestamp();
-        } catch (Throwable) {
-            return 0;
-        }
     }
 }
