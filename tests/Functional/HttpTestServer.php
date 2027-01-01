@@ -18,11 +18,14 @@ final class HttpTestServer
 
     private string $cookieFile = '';
 
+    private string $errLogFile = '';
+
     public function start(): void
     {
         $port = $this->pickFreePort();
         $this->baseUrl = sprintf('http://127.0.0.1:%d', $port);
         $this->cookieFile = tempnam(sys_get_temp_dir(), 'pv_cookie_') ?: throw new RuntimeException('Cookie temp file impossible.');
+        $this->errLogFile = tempnam(sys_get_temp_dir(), 'pv_srv_err_') ?: throw new RuntimeException('Log temp file impossible.');
         $root = dirname(__DIR__, 2);
         $router = $root . '/public/index.php';
         $dbName = (string) ($_SERVER['DB_NAME'] ?? getenv('DB_NAME'));
@@ -46,18 +49,17 @@ final class HttpTestServer
             'TURNSTILE_SECRET' => '',
         ]);
 
+        $nullDevice = DIRECTORY_SEPARATOR === '\\' ? 'NUL' : '/dev/null';
         $pipes = [];
         $cmd = [PHP_BINARY, '-S', '127.0.0.1:' . $port, '-t', $root . '/public', $router];
-        $proc = proc_open($cmd, [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $root, $env);
+        $proc = proc_open($cmd, [0 => ['pipe', 'r'], 1 => ['file', $nullDevice, 'w'], 2 => ['file', $this->errLogFile, 'w']], $pipes, $root, $env);
         if (!is_resource($proc)) {
             throw new RuntimeException('Impossible de démarrer php -S.');
         }
         $this->process = $proc;
         fclose($pipes[0]);
-        stream_set_blocking($pipes[1], false);
-        stream_set_blocking($pipes[2], false);
 
-        $this->waitUntilReady($port, $pipes[2]);
+        $this->waitUntilReady($port);
     }
 
     public function stop(): void
@@ -69,6 +71,9 @@ final class HttpTestServer
         }
         if ($this->cookieFile !== '' && is_file($this->cookieFile)) {
             @unlink($this->cookieFile);
+        }
+        if ($this->errLogFile !== '' && is_file($this->errLogFile)) {
+            @unlink($this->errLogFile);
         }
     }
 
@@ -146,10 +151,7 @@ final class HttpTestServer
         return (int) substr($name, (int) strrpos($name, ':') + 1);
     }
 
-    /**
-     * @param resource $stderrPipe
-     */
-    private function waitUntilReady(int $port, $stderrPipe): void
+    private function waitUntilReady(int $port): void
     {
         $deadline = microtime(true) + 5.0;
         while (microtime(true) < $deadline) {
@@ -161,7 +163,7 @@ final class HttpTestServer
             }
             usleep(50_000);
         }
-        $err = (string) stream_get_contents($stderrPipe);
+        $err = $this->errLogFile !== '' && is_file($this->errLogFile) ? (string) file_get_contents($this->errLogFile) : '';
         throw new RuntimeException('Le serveur php -S ne répond pas sur le port ' . $port . ($err !== '' ? ' : ' . trim($err) : ''));
     }
 }
