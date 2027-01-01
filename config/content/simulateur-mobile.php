@@ -287,8 +287,7 @@ return [
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 80, 'default' => 'Essayée avant d’être codée'],
                 'intro' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 180, 'default' => 'Vous tenez votre application en main dès le prototype.'],
-                'image' => ['type' => 'image', 'label' => 'Photo', 'default' => '/assets/images/simulateur-mobile/sv55.webp'],
-                'image_alt' => ['type' => 'text', 'label' => 'Texte alternatif', 'max' => 180, 'default' => 'Une designer de l’agence compare le prototype d’une application sur téléphone et sur grand écran'],
+                'image' => ['type' => 'image', 'label' => 'Photo', 'default' => ['file' => 'simulateur-mobile/sv55.webp', 'alt' => 'Une designer de l’agence compare le prototype d’une application sur téléphone et sur grand écran']],
                 'etapes' => [
                     'type' => 'list',
                     'label' => 'Trois étapes',

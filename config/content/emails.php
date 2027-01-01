@@ -225,5 +225,13 @@ return [
                 'note_visiteur' => ['type' => 'text', 'label' => 'Libellé des précisions', 'max' => 60, 'default' => 'Précisions du visiteur'],
             ],
         ],
+        'style_resume' => [
+            'label' => 'Résumé de style dans la demande',
+            'fields' => [
+                'titre' => ['type' => 'text', 'label' => 'Titre du résumé', 'max' => 100, 'default' => 'Style choisi dans le configurateur'],
+                'projet' => ['type' => 'text', 'label' => 'Libellé du type de projet', 'max' => 60, 'default' => 'Type de projet'],
+                'note_visiteur' => ['type' => 'text', 'label' => 'Libellé des précisions', 'max' => 60, 'default' => 'Précisions du visiteur'],
+            ],
+        ],
     ],
 ];

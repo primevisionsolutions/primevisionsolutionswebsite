@@ -3,7 +3,6 @@
  * Section 5 : explication des trois paliers de note avec photo carrée.
  */
 $items = is_array($tierItems ?? null) ? $tierItems : [];
-$image = html_entity_decode($v->txt('audit.paliers.image'), ENT_QUOTES, 'UTF-8');
 $tierClasses = ['audit-tier-high', 'audit-tier-mid', 'audit-tier-low'];
 ?>
 <section class="audit-tiers">
@@ -28,7 +27,7 @@ $tierClasses = ['audit-tier-high', 'audit-tier-mid', 'audit-tier-low'];
       </ol>
     </div>
     <div class="audit-square-photo">
-      <img src="<?= $v->attr($image !== '' ? $image : '/assets/images/audit/sv53.webp') ?>" alt="<?= $v->txt('audit.paliers.image_alt') ?>" width="1254" height="1254" loading="lazy">
+      <?= $v->site_image('audit.paliers.image') ?>
     </div>
   </div>
 </section>

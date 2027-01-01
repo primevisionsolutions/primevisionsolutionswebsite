@@ -3,7 +3,6 @@
  * Section 3 : le prototype, le développement et la publication (réutilise .audit-review, .audit-wide-photo et .audit-steps).
  */
 $steps = is_array($steps ?? null) ? $steps : [];
-$image = html_entity_decode($v->txt('simulateur-mobile.prototype.image'), ENT_QUOTES, 'UTF-8');
 ?>
 <section class="audit-review estimate-method">
   <div class="site-wrap">
@@ -18,7 +17,7 @@ $image = html_entity_decode($v->txt('simulateur-mobile.prototype.image'), ENT_QU
     </div>
 
     <div class="audit-wide-photo">
-      <img src="<?= $v->attr($image !== '' ? $image : '/assets/images/simulateur-mobile/sv55.webp') ?>" alt="<?= $v->txt('simulateur-mobile.prototype.image_alt') ?>" width="1600" height="900" loading="lazy">
+      <?= $v->site_image('simulateur-mobile.prototype.image') ?>
     </div>
 
     <ol class="audit-steps">

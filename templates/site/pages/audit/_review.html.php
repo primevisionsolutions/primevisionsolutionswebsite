@@ -3,7 +3,6 @@
  * Section 4 : présentation de la relecture humaine avec photo et trois étapes.
  */
 $steps = is_array($relectureSteps ?? null) ? $relectureSteps : [];
-$image = html_entity_decode($v->txt('audit.relecture.image'), ENT_QUOTES, 'UTF-8');
 ?>
 <section class="audit-review" id="relecture">
   <div class="site-wrap">
@@ -18,7 +17,7 @@ $image = html_entity_decode($v->txt('audit.relecture.image'), ENT_QUOTES, 'UTF-8
     </div>
 
     <div class="audit-wide-photo">
-      <img src="<?= $v->attr($image !== '' ? $image : '/assets/images/audit/sv52.webp') ?>" alt="<?= $v->txt('audit.relecture.image_alt') ?>" width="1600" height="900" loading="lazy">
+      <?= $v->site_image('audit.relecture.image') ?>
     </div>
 
     <ol class="audit-steps">
