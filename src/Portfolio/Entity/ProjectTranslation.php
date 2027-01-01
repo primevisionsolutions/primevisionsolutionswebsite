@@ -22,6 +22,7 @@ final readonly class ProjectTranslation
         public string $sector,
         public string $duration,
         public string $summary,
+        public string $cardText,
         public string $contextHtml,
         public string $approachHtml,
         public array $approachPoints,

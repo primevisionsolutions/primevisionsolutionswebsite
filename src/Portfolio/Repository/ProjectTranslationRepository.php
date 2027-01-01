@@ -21,7 +21,7 @@ final class ProjectTranslationRepository
     public function findTranslation(int $projectId, string $locale): ?ProjectTranslation
     {
         $row = $this->database->fetchOne(
-            'SELECT project_id, locale, name, title, sector, duration, summary,
+            'SELECT project_id, locale, name, title, sector, duration, summary, card_text,
                     context_html, approach_html, approach_points_json, solution_json,
                     contents_json, disclaimer, seo_title, created_at, updated_at
              FROM project_translation
@@ -59,11 +59,11 @@ final class ProjectTranslationRepository
 
         $this->database->execute(
             'INSERT INTO project_translation (
-                project_id, locale, name, title, sector, duration, summary,
+                project_id, locale, name, title, sector, duration, summary, card_text,
                 context_html, approach_html, approach_points_json, solution_json,
                 contents_json, disclaimer, seo_title, created_at, updated_at
              ) VALUES (
-                :project_id, :locale, :name, :title, :sector, :duration, :summary,
+                :project_id, :locale, :name, :title, :sector, :duration, :summary, :card_text,
                 :context_html, :approach_html, :approach_points_json, :solution_json,
                 :contents_json, :disclaimer, :seo_title, UTC_TIMESTAMP(), UTC_TIMESTAMP()
              )
@@ -73,6 +73,7 @@ final class ProjectTranslationRepository
                 sector = VALUES(sector),
                 duration = VALUES(duration),
                 summary = VALUES(summary),
+                card_text = VALUES(card_text),
                 context_html = VALUES(context_html),
                 approach_html = VALUES(approach_html),
                 approach_points_json = VALUES(approach_points_json),

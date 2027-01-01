@@ -31,6 +31,7 @@ final readonly class ProjectInput
         public string $sector,
         public string $duration,
         public string $summary,
+        public string $cardText,
         public string $seoTitle,
         public ?string $contextHtml,
         public ?string $approachHtml,

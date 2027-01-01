@@ -31,6 +31,11 @@ $solutionItems = is_array($input->solution ?? null) ? $input->solution : [];
   <textarea id="project-summary" class="admin-input" name="summary" rows="3" maxlength="200" data-google-input="summary"><?= $v->e($input->summary) ?></textarea>
 </div>
 
+<div class="admin-field">
+  <label class="admin-label" for="project-card-text"><?= $v->t('admin.projects.field.card_text') ?></label>
+  <input id="project-card-text" class="admin-input" type="text" name="card_text" value="<?= $v->attr($input->cardText) ?>" maxlength="160">
+</div>
+
 <?= $v->partial('admin/publish/_simple_rich', [
     'id' => 'project-context',
     'name' => 'context_html',
