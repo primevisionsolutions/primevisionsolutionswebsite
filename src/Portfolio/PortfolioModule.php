@@ -15,6 +15,8 @@ use App\Portfolio\Controller\Admin\ProjectController;
 use App\Portfolio\Controller\Site\ProjectController as SiteProjectController;
 use App\Portfolio\Controller\Site\ProjectListController;
 use App\Portfolio\Repository\ProjectStatsRepository;
+use App\Portfolio\Service\PortfolioSitemapProvider;
+use App\Seo\Contract\SitemapProviderInterface;
 
 /**
  * Enregistre la page et la gestion des réalisations, leur compteur et leurs projets de démonstration.
@@ -25,6 +27,7 @@ final class PortfolioModule implements ModuleInterface
     {
         $container->bind(ProjectStatsInterface::class, ProjectStatsRepository::class);
         $container->tag(CommandInterface::class, SeedProjectsCommand::class);
+        $container->tag(SitemapProviderInterface::class, PortfolioSitemapProvider::class);
     }
 
     public function routes(RouteCollector $routes): void

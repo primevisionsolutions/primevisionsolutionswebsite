@@ -13,7 +13,6 @@ use App\Career\Repository\JobOfferRepository;
 use App\Career\Service\ApplicationRecorder;
 use App\Career\Service\JobOfferViewFactory;
 use App\Content\Contract\ContentReaderInterface;
-use App\Core\Config\Config;
 use App\Core\Http\HttpException;
 use App\Core\Http\RedirectResponse;
 use App\Core\Http\Request;
@@ -24,8 +23,8 @@ use App\Core\Security\RateLimiter;
 use App\Core\Session\Session;
 use App\Core\View\ViewFactory;
 use App\Localization\Contract\LocaleProviderInterface;
-use App\Settings\Contract\SettingsInterface;
-use App\Settings\Enum\SettingKey;
+use App\Seo\Contract\ContentSchemasInterface;
+use App\Seo\Contract\PageSchemasInterface;
 use App\Shared\Security\ClientKey;
 use App\Shared\Security\Honeypot;
 use App\Shared\Security\HumanVerifierInterface;
@@ -48,12 +47,12 @@ final class JobOfferController
         private readonly RateLimiter $rateLimiter,
         private readonly ClientKey $clientKey,
         private readonly ContentReaderInterface $content,
-        private readonly SettingsInterface $settings,
         private readonly LocaleProviderInterface $locales,
         private readonly HtmlSanitizer $sanitizer,
         private readonly Session $session,
         private readonly ViewFactory $views,
-        private readonly Config $config,
+        private readonly PageSchemasInterface $pageSchemas,
+        private readonly ContentSchemasInterface $contentSchemas,
         private readonly Logger $logger,
     ) {
     }
@@ -173,33 +172,23 @@ final class JobOfferController
     /** @return array<string, mixed> */
     private function buildStructuredData(JobOfferView $offer, string $locale): array
     {
-        $baseUrl = rtrim($this->config->string('url', 'http://localhost'), '/');
-        $pageUrl = $baseUrl . $offer->url;
-        $posting = [
-            '@type' => 'JobPosting', '@id' => $pageUrl . '#job', 'title' => $offer->titlePlain,
-            'description' => $this->buildPostingDescription($offer, $locale),
-            'hiringOrganization' => ['@type' => 'Organization', 'name' => 'Prime Vision Solutions', 'sameAs' => $baseUrl . '/'],
-            'jobLocation' => ['@type' => 'Place', 'address' => $this->buildPostalAddress()],
-        ];
-        if ($offer->publishedAtIso !== '') {
-            $posting['datePosted'] = $offer->publishedAtIso;
-        }
-        if ($offer->reference !== '') {
-            $posting['identifier'] = ['@type' => 'PropertyValue', 'name' => 'Prime Vision Solutions', 'value' => $offer->reference];
-        }
-        if (($employmentType = $this->mapEmploymentType($offer->contractType)) !== null) {
-            $posting['employmentType'] = $employmentType;
-        }
-        $breadcrumb = [
-            '@type' => 'BreadcrumbList', '@id' => $pageUrl . '#breadcrumb',
-            'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => $this->content->text('carrieres.ouverture.fil_accueil', $locale), 'item' => $baseUrl . '/'],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => $this->content->text('carrieres.ouverture.fil_courant', $locale), 'item' => $baseUrl . '/carrieres'],
-                ['@type' => 'ListItem', 'position' => 3, 'name' => $offer->department !== '' ? $offer->department : $offer->titlePlain, 'item' => $pageUrl],
-            ],
-        ];
+        $lastCrumb = $offer->department !== '' ? $offer->department : $offer->titlePlain;
 
-        return ['@context' => 'https://schema.org', '@graph' => [$breadcrumb, $posting]];
+        return $this->pageSchemas->graph(
+            $this->pageSchemas->breadcrumbs($offer->url, [
+                ['name' => $this->content->text('carrieres.ouverture.fil_accueil', $locale), 'path' => '/'],
+                ['name' => $this->content->text('carrieres.ouverture.fil_courant', $locale), 'path' => '/carrieres'],
+                ['name' => $lastCrumb, 'path' => $offer->url],
+            ]),
+            $this->contentSchemas->jobPosting(
+                path: $offer->url,
+                title: $offer->titlePlain,
+                descriptionHtml: $this->buildPostingDescription($offer, $locale),
+                publishedAt: $offer->publishedAtIso,
+                reference: $offer->reference,
+                contractType: $offer->contractType,
+            ),
+        );
     }
 
     private function buildPostingDescription(JobOfferView $offer, string $locale): string
@@ -218,27 +207,5 @@ final class JobOfferController
         }
 
         return $this->sanitizer->sanitize(implode('', $parts));
-    }
-
-    /** @return array<string, string> */
-    private function buildPostalAddress(): array
-    {
-        $street = trim((string) $this->settings->get(SettingKey::ContactStreet));
-        $cityLine = trim((string) $this->settings->get(SettingKey::ContactCity));
-        $postalCode = '';
-        $locality = $cityLine;
-        if (preg_match('/^(\d{5})\s+(.+)$/u', $cityLine, $matches) === 1) {
-            $postalCode = $matches[1];
-            $locality = trim($matches[2]);
-        }
-
-        return array_filter(['@type' => 'PostalAddress', 'streetAddress' => $street, 'postalCode' => $postalCode, 'addressLocality' => $locality, 'addressCountry' => 'FR'], static fn (string $v): bool => $v !== '');
-    }
-
-    private function mapEmploymentType(string $contractType): ?string
-    {
-        return match (mb_strtolower(trim($contractType), 'UTF-8')) {
-            'cdi' => 'FULL_TIME', 'cdd' => 'TEMPORARY', 'stage' => 'INTERN', default => null,
-        };
     }
 }

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Page\Controller\Site;
 
 use App\Content\Contract\ContentReaderInterface;
-use App\Core\Config\Config;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Security\SafeUrl;
 use App\Core\View\ViewFactory;
+use App\Seo\Contract\PageSchemasInterface;
 
 /**
  * Affiche la page publique des huit services avec aide au choix et données structurées.
@@ -48,7 +48,7 @@ final class ServicesController
     public function __construct(
         private readonly ContentReaderInterface $content,
         private readonly ViewFactory $views,
-        private readonly Config $config,
+        private readonly PageSchemasInterface $pageSchemas,
     ) {
     }
 
@@ -151,62 +151,19 @@ final class ServicesController
      */
     private function buildStructuredData(array $serviceCards, array $faqItems): array
     {
-        $baseUrl = rtrim($this->config->string('url', 'http://localhost'), '/');
-        $graph = [
-            [
-                '@type' => 'BreadcrumbList',
-                '@id' => $baseUrl . '/services#breadcrumb',
-                'itemListElement' => [
-                    ['@type' => 'ListItem', 'position' => 1, 'name' => $this->content->text('services.ouverture.fil_accueil'), 'item' => $baseUrl . '/'],
-                    ['@type' => 'ListItem', 'position' => 2, 'name' => $this->content->text('services.ouverture.fil_courant'), 'item' => $baseUrl . '/services'],
-                ],
-            ],
-            $this->serviceListSchema($baseUrl, $serviceCards),
-        ];
-        if (($entities = $this->faqEntities($faqItems)) !== []) {
-            $graph[] = ['@type' => 'FAQPage', '@id' => $baseUrl . '/services#faq', 'mainEntity' => $entities];
-        }
+        $items = array_map(
+            static fn (array $card): array => ['name' => $card['link']['label'], 'path' => $card['link']['url']],
+            array_values($serviceCards),
+        );
 
-        return ['@context' => 'https://schema.org', '@graph' => $graph];
-    }
-
-    /**
-     * @param array<string, array{link: array{label: string, url: string}}> $serviceCards
-     * @return array<string, mixed>
-     */
-    private function serviceListSchema(string $baseUrl, array $serviceCards): array
-    {
-        $elements = [];
-        $position = 1;
-        foreach ($serviceCards as $card) {
-            $url = $card['link']['url'];
-            $elements[] = [
-                '@type' => 'ListItem',
-                'position' => $position++,
-                'name' => $card['link']['label'],
-                'url' => str_starts_with($url, 'http') ? $url : $baseUrl . $url,
-            ];
-        }
-
-        return ['@type' => 'ItemList', '@id' => $baseUrl . '/services#list', 'itemListElement' => $elements];
-    }
-
-    /**
-     * @param list<array<string, mixed>> $faqItems
-     * @return list<array<string, mixed>>
-     */
-    private function faqEntities(array $faqItems): array
-    {
-        $entities = [];
-        foreach ($faqItems as $item) {
-            $question = trim((string) ($item['question'] ?? ''));
-            $answer = trim((string) ($item['reponse'] ?? ''));
-            if ($question !== '' && $answer !== '') {
-                $entities[] = ['@type' => 'Question', 'name' => $question, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $answer]];
-            }
-        }
-
-        return $entities;
+        return $this->pageSchemas->graph(
+            $this->pageSchemas->breadcrumbs('/services', [
+                ['name' => $this->content->text('services.ouverture.fil_accueil'), 'path' => '/'],
+                ['name' => $this->content->text('services.ouverture.fil_courant'), 'path' => '/services'],
+            ]),
+            $this->pageSchemas->itemList('/services', $items),
+            $this->pageSchemas->faq('/services', $faqItems),
+        );
     }
 
     /** @return array{label: string, url: string} */

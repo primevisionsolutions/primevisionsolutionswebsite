@@ -6,7 +6,7 @@ namespace App\Estimate\Service;
 
 use App\Content\Contract\ContentReaderInterface;
 use App\Content\Contract\TokenReplacerInterface;
-use App\Core\Config\Config;
+use App\Seo\Contract\PageSchemasInterface;
 
 /**
  * Prépare l'état initial, la configuration du script et le JSON-LD de /configurateur-style.
@@ -18,7 +18,7 @@ final class StylePageData
         private readonly StyleSummary $summary,
         private readonly ContentReaderInterface $content,
         private readonly TokenReplacerInterface $tokens,
-        private readonly Config $config,
+        private readonly PageSchemasInterface $pageSchemas,
     ) {
     }
 
@@ -119,31 +119,19 @@ final class StylePageData
      */
     private function buildStructuredData(string $locale, array $faq): array
     {
-        $baseUrl = rtrim($this->config->string('url', 'https://primevisionsolutions.fr'), '/');
-        $schemas = [
-            ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => $this->text('ouverture.fil_accueil', $locale), 'item' => $baseUrl . '/'],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => $this->text('ouverture.fil_page', $locale), 'item' => $baseUrl . '/configurateur-style'],
-            ]],
-            [
-                '@context' => 'https://schema.org',
-                '@type' => 'WebApplication',
-                'name' => $this->text('ouverture.fil_page', $locale),
-                'description' => $this->text('referencement.description', $locale),
-                'url' => $baseUrl . '/configurateur-style',
-                'applicationCategory' => 'DesignApplication',
-                'operatingSystem' => 'All',
-                'inLanguage' => $locale,
-            ],
-        ];
-        if ($faq !== []) {
-            $schemas[] = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(
-                static fn (array $item): array => ['@type' => 'Question', 'name' => $item['question'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item['answer']]],
-                $faq,
-            )];
-        }
-
-        return $schemas;
+        return $this->pageSchemas->graph(
+            $this->pageSchemas->breadcrumbs('/configurateur-style', [
+                ['name' => $this->text('ouverture.fil_accueil', $locale), 'path' => '/'],
+                ['name' => $this->text('ouverture.fil_page', $locale), 'path' => '/configurateur-style'],
+            ]),
+            $this->pageSchemas->webApplication(
+                '/configurateur-style',
+                $this->text('ouverture.fil_page', $locale),
+                $this->text('referencement.description', $locale),
+                'DesignApplication',
+            ),
+            $this->pageSchemas->faq('/configurateur-style', $faq, 'answer'),
+        );
     }
 
     private function text(string $path, string $locale): string

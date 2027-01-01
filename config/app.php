@@ -8,12 +8,16 @@ use App\Core\Security\CsrfMiddleware;
 use App\Core\Security\SecurityHeadersMiddleware;
 use App\Core\Session\SessionMiddleware;
 use App\Localization\Middleware\LocaleMiddleware;
+use App\Seo\Middleware\PreviewRobotsMiddleware;
+use App\Seo\Middleware\RedirectMiddleware;
 
 return [
     'env' => ($_SERVER['APP_ENV'] ?? '') !== '' ? (string) $_SERVER['APP_ENV'] : 'production',
     'url' => $_SERVER['APP_URL'] ?? 'http://localhost',
     'secret' => $_SERVER['APP_SECRET'] ?? '',
     'release' => $_SERVER['APP_RELEASE'] ?? 'dev',
+    // Reprise du site actuel ; à repousser avant cette date.
+    'security_txt_expires' => '2027-11-01T00:00:00.000Z',
     'timezone' => 'Europe/Paris',
     'db' => [
         'host' => $_SERVER['DB_HOST'] ?? '127.0.0.1',
@@ -51,6 +55,8 @@ return [
     'middlewares' => [
         SecurityHeadersMiddleware::class,
         ErrorMiddleware::class,
+        RedirectMiddleware::class,
+        PreviewRobotsMiddleware::class,
         SessionMiddleware::class,
         LocaleMiddleware::class,
         AccessMiddleware::class,

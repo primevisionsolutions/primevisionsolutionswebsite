@@ -14,8 +14,10 @@ use App\Page\Controller\Site\HomeController;
 use App\Page\Controller\Site\PricingController;
 use App\Page\Controller\Site\ServiceController;
 use App\Page\Controller\Site\ServicesController;
+use App\Page\Service\PageSitemapProvider;
 use App\Page\Service\ReservedPageSlugs;
 use App\Page\View\SiteViewHelper;
+use App\Seo\Contract\SitemapProviderInterface;
 
 /**
  * Enregistre la gestion des pages principales et ajoutées dans le dashboard.
@@ -29,6 +31,7 @@ final class PageModule implements ModuleInterface
             static fn (Container $c): ReservedPageSlugs => new ReservedPageSlugs($c->get(RouteCollector::class)),
         );
         $container->tag(ViewHelperInterface::class, SiteViewHelper::class);
+        $container->tag(SitemapProviderInterface::class, PageSitemapProvider::class);
     }
 
     public function routes(RouteCollector $routes): void

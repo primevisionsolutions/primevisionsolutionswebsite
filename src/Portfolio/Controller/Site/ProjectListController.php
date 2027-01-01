@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Portfolio\Controller\Site;
 
 use App\Content\Contract\ContentReaderInterface;
-use App\Core\Config\Config;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Security\SafeUrl;
 use App\Core\View\ViewFactory;
 use App\Portfolio\Dto\ProjectCard;
 use App\Portfolio\Service\ProjectDirectory;
+use App\Seo\Contract\PageSchemasInterface;
 
 /**
  * Affiche la page publique des réalisations, ses filtres et ses données structurées.
@@ -24,7 +24,7 @@ final class ProjectListController
         private readonly ProjectDirectory $directory,
         private readonly ContentReaderInterface $content,
         private readonly ViewFactory $views,
-        private readonly Config $config,
+        private readonly PageSchemasInterface $pageSchemas,
     ) {
     }
 
@@ -62,63 +62,21 @@ final class ProjectListController
      */
     private function buildStructuredData(array $cards, array $faqItems): array
     {
-        $baseUrl = rtrim($this->config->string('url', 'http://localhost'), '/');
-        $pageUrl = $baseUrl . self::PATH;
-        $graph = [
-            [
-                '@type' => 'BreadcrumbList',
-                '@id' => $pageUrl . '#breadcrumb',
-                'itemListElement' => [
-                    ['@type' => 'ListItem', 'position' => 1, 'name' => $this->content->text('realisations.ouverture.fil_accueil'), 'item' => $baseUrl . '/'],
-                    ['@type' => 'ListItem', 'position' => 2, 'name' => $this->content->text('realisations.ouverture.fil_courant'), 'item' => $pageUrl],
-                ],
-            ],
-            [
-                '@type' => 'CollectionPage',
-                '@id' => $pageUrl . '#collection',
-                'url' => $pageUrl,
-                'name' => $this->content->text('realisations.ouverture.titre'),
-                'description' => $this->content->text('realisations.referencement.description'),
-                'mainEntity' => ['@type' => 'ItemList', 'itemListElement' => $this->listItems($cards, $baseUrl)],
-            ],
-        ];
-        if (($entities = $this->faqEntities($faqItems)) !== []) {
-            $graph[] = ['@type' => 'FAQPage', '@id' => $pageUrl . '#faq', 'mainEntity' => $entities];
-        }
+        $items = array_map(static fn (ProjectCard $card): array => ['name' => $card->name, 'path' => $card->url], array_values($cards));
 
-        return ['@context' => 'https://schema.org', '@graph' => $graph];
-    }
-
-    /**
-     * @param list<ProjectCard> $cards
-     * @return list<array<string, mixed>>
-     */
-    private function listItems(array $cards, string $baseUrl): array
-    {
-        $items = [];
-        foreach ($cards as $index => $card) {
-            $items[] = ['@type' => 'ListItem', 'position' => $index + 1, 'name' => $card->name, 'url' => $baseUrl . $card->url];
-        }
-
-        return $items;
-    }
-
-    /**
-     * @param list<array<string, mixed>> $faqItems
-     * @return list<array<string, mixed>>
-     */
-    private function faqEntities(array $faqItems): array
-    {
-        $entities = [];
-        foreach ($faqItems as $item) {
-            $question = trim((string) ($item['question'] ?? ''));
-            $answer = trim((string) ($item['reponse'] ?? ''));
-            if ($question !== '' && $answer !== '') {
-                $entities[] = ['@type' => 'Question', 'name' => $question, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $answer]];
-            }
-        }
-
-        return $entities;
+        return $this->pageSchemas->graph(
+            $this->pageSchemas->breadcrumbs(self::PATH, [
+                ['name' => $this->content->text('realisations.ouverture.fil_accueil'), 'path' => '/'],
+                ['name' => $this->content->text('realisations.ouverture.fil_courant'), 'path' => self::PATH],
+            ]),
+            $this->pageSchemas->collectionPage(
+                self::PATH,
+                $this->content->text('realisations.ouverture.titre'),
+                $this->content->text('realisations.referencement.description'),
+                $items,
+            ),
+            $this->pageSchemas->faq(self::PATH, $faqItems),
+        );
     }
 
     /** @return array{label: string, url: string} */

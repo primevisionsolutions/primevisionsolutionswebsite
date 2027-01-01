@@ -23,6 +23,7 @@ $v->layout('site/layout', [
     'hasTurnstile' => (bool) ($hasTurnstile ?? true),
     'pageStyles' => is_array($pageStyles ?? null) ? $pageStyles : ['styles/pages/project.css', 'styles/pages/project-demos.css'],
     'structuredData' => is_array($structuredData ?? null) ? $structuredData : [],
+    'shareImage' => $shareImage ?? null,
 ]);
 ?>
 <section class="project-hero">

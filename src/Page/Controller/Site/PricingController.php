@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Page\Controller\Site;
 
 use App\Catalog\Contract\PlanDirectoryInterface;
+use App\Catalog\Dto\PlanView;
 use App\Content\Contract\ContentReaderInterface;
-use App\Core\Config\Config;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Security\SafeUrl;
 use App\Core\View\ViewFactory;
+use App\Seo\Contract\ContentSchemasInterface;
+use App\Seo\Contract\PageSchemasInterface;
 
 /**
  * Affiche la page publique des tarifs : toutes les formules du catalogue et leurs données structurées.
@@ -23,7 +25,8 @@ final class PricingController
         private readonly PlanDirectoryInterface $plans,
         private readonly ContentReaderInterface $content,
         private readonly ViewFactory $views,
-        private readonly Config $config,
+        private readonly PageSchemasInterface $pageSchemas,
+        private readonly ContentSchemasInterface $contentSchemas,
     ) {
     }
 
@@ -58,7 +61,7 @@ final class PricingController
     /**
      * Associe à chaque service du catalogue son nom, sa phrase et son lien modifiables.
      *
-     * @return list<array{code: string, name: string, phrase: string, link: array{label: string, url: string}, plans: list<\App\Catalog\Dto\PlanView>}>
+     * @return list<array{code: string, name: string, phrase: string, link: array{label: string, url: string}, plans: list<PlanView>}>
      */
     private function loadServices(): array
     {
@@ -84,84 +87,27 @@ final class PricingController
      */
     private function buildStructuredData(array $services, array $faqItems): array
     {
-        $baseUrl = rtrim($this->config->string('url', 'http://localhost'), '/');
-        $pageUrl = $baseUrl . self::PATH;
-        $graph = [
-            [
-                '@type' => 'BreadcrumbList',
-                '@id' => $pageUrl . '#breadcrumb',
-                'itemListElement' => [
-                    ['@type' => 'ListItem', 'position' => 1, 'name' => $this->content->text('tarifs.ouverture.fil_accueil'), 'item' => $baseUrl . '/'],
-                    ['@type' => 'ListItem', 'position' => 2, 'name' => $this->content->text('tarifs.ouverture.fil_courant'), 'item' => $pageUrl],
-                ],
-            ],
-            [
-                '@type' => 'OfferCatalog',
-                '@id' => $pageUrl . '#catalog',
-                'name' => $this->content->text('tarifs.ouverture.fil_courant'),
-                'url' => $pageUrl,
-                'itemListElement' => array_map(fn (array $service): array => $this->serviceCatalogSchema($pageUrl, $service), $services),
-            ],
-        ];
-        if (($entities = $this->faqEntities($faqItems)) !== []) {
-            $graph[] = ['@type' => 'FAQPage', '@id' => $pageUrl . '#faq', 'mainEntity' => $entities];
-        }
-
-        return ['@context' => 'https://schema.org', '@graph' => $graph];
-    }
-
-    /**
-     * @param array{code: string, name: string, phrase: string, link: array{label: string, url: string}, plans: list<\App\Catalog\Dto\PlanView>} $service
-     * @return array<string, mixed>
-     */
-    private function serviceCatalogSchema(string $pageUrl, array $service): array
-    {
-        $offers = [];
-        foreach ($service['plans'] as $plan) {
-            $price = [
-                '@type' => 'UnitPriceSpecification',
-                'price' => $plan->price,
-                'priceCurrency' => 'EUR',
-                'valueAddedTaxIncluded' => false,
-            ];
-            if ($plan->isMonthly) {
-                $price['unitCode'] = 'MON';
-            }
-            $offers[] = [
-                '@type' => 'Offer',
-                'name' => $plan->name,
-                'description' => $plan->tagline,
-                'price' => $plan->price,
-                'priceCurrency' => 'EUR',
-                'priceSpecification' => $price,
-            ];
-        }
-
-        return [
-            '@type' => 'OfferCatalog',
+        $catalog = array_map(static fn (array $service): array => [
+            'code' => $service['code'],
             'name' => $service['name'],
-            'description' => $service['phrase'],
-            'url' => $pageUrl . '#' . $service['code'],
-            'itemListElement' => $offers,
-        ];
-    }
+            'phrase' => $service['phrase'],
+            'offers' => array_map(static fn (PlanView $plan): array => [
+                'name' => $plan->name,
+                'tagline' => $plan->tagline,
+                'price' => $plan->price,
+                'isMonthly' => $plan->isMonthly,
+            ], $service['plans']),
+        ], $services);
+        $pageName = $this->content->text('tarifs.ouverture.fil_courant');
 
-    /**
-     * @param list<array<string, mixed>> $faqItems
-     * @return list<array<string, mixed>>
-     */
-    private function faqEntities(array $faqItems): array
-    {
-        $entities = [];
-        foreach ($faqItems as $item) {
-            $question = trim((string) ($item['question'] ?? ''));
-            $answer = trim((string) ($item['reponse'] ?? ''));
-            if ($question !== '' && $answer !== '') {
-                $entities[] = ['@type' => 'Question', 'name' => $question, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $answer]];
-            }
-        }
-
-        return $entities;
+        return $this->pageSchemas->graph(
+            $this->pageSchemas->breadcrumbs(self::PATH, [
+                ['name' => $this->content->text('tarifs.ouverture.fil_accueil'), 'path' => '/'],
+                ['name' => $pageName, 'path' => self::PATH],
+            ]),
+            $this->contentSchemas->offerCatalog(self::PATH, $pageName, $catalog),
+            $this->pageSchemas->faq(self::PATH, $faqItems),
+        );
     }
 
     /** @return array{label: string, url: string} */

@@ -21,6 +21,8 @@ use App\Lead\Controller\Site\PageLeadController;
 use App\Lead\Repository\LeadStatsRepository;
 use App\Lead\Service\LeadMailer;
 use App\Lead\Service\LeadRecorder;
+use App\Lead\Service\LeadSitemapProvider;
+use App\Seo\Contract\SitemapProviderInterface;
 use App\Settings\Contract\SettingsInterface;
 use App\Shared\Text\AdminTranslations;
 
@@ -34,6 +36,7 @@ final class LeadModule implements ModuleInterface
         $container->bind(LeadRecorderInterface::class, LeadRecorder::class);
         $container->bind(LeadStatsInterface::class, LeadStatsRepository::class);
         $container->factory(LeadMailer::class, static fn (Container $c): LeadMailer => self::createMailer($c));
+        $container->tag(SitemapProviderInterface::class, LeadSitemapProvider::class);
     }
 
     public function routes(RouteCollector $routes): void

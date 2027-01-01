@@ -6,12 +6,12 @@ namespace App\Page\Controller\Site;
 
 use App\ClientLogo\Contract\ClientLogoReaderInterface;
 use App\Content\Contract\ContentReaderInterface;
-use App\Core\Config\Config;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Security\SafeUrl;
 use App\Core\View\ViewFactory;
 use App\Media\Contract\MediaStorageInterface;
+use App\Seo\Contract\PageSchemasInterface;
 use App\Settings\Contract\SettingsInterface;
 use App\Settings\Enum\SettingKey;
 
@@ -41,7 +41,7 @@ final class HomeController
         private readonly ClientLogoReaderInterface $clientLogos,
         private readonly MediaStorageInterface $media,
         private readonly ViewFactory $views,
-        private readonly Config $config,
+        private readonly PageSchemasInterface $pageSchemas,
     ) {
     }
 
@@ -106,46 +106,7 @@ final class HomeController
      */
     private function buildStructuredData(array $faqItems): array
     {
-        $baseUrl = rtrim($this->config->string('url', 'http://localhost'), '/');
-        $organization = [
-            '@type' => 'Organization',
-            '@id' => $baseUrl . '/#organization',
-            'name' => 'Prime Vision Solutions',
-            'url' => $baseUrl . '/',
-            'telephone' => (string) $this->settings->get(SettingKey::ContactPhone),
-            'email' => (string) $this->settings->get(SettingKey::ContactEmail),
-        ];
-        if (($sameAs = $this->socialLinks()) !== []) {
-            $organization['sameAs'] = $sameAs;
-        }
-        if ($this->settings->get(SettingKey::SeoLocalAddress) && ($address = $this->buildPostalAddress()) !== null) {
-            $organization['address'] = $address;
-        }
-        $graph = [$organization];
-        if (($entities = $this->faqEntities($faqItems)) !== []) {
-            $graph[] = ['@type' => 'FAQPage', '@id' => $baseUrl . '/#faq', 'mainEntity' => $entities];
-        }
-
-        return ['@context' => 'https://schema.org', '@graph' => $graph];
-    }
-
-    /** @return array<string, string>|null */
-    private function buildPostalAddress(): ?array
-    {
-        $street = trim((string) $this->settings->get(SettingKey::ContactStreet));
-        $city = trim((string) preg_replace('/,\s*France$/i', '', trim((string) $this->settings->get(SettingKey::ContactCity))));
-        if ($street === '' && $city === '') {
-            return null;
-        }
-        $address = ['@type' => 'PostalAddress', 'streetAddress' => $street];
-        if (preg_match('/^(\d{5})\s+(.+)$/u', $city, $matches) === 1) {
-            [$address['postalCode'], $address['addressLocality']] = [$matches[1], trim($matches[2])];
-        } else {
-            $address['addressLocality'] = $city;
-        }
-        $address['addressCountry'] = 'FR';
-
-        return $address;
+        return $this->pageSchemas->graph($this->pageSchemas->organization(), $this->pageSchemas->faq('/', $faqItems));
     }
 
     /** @return array<string, array{label: string, url: string}> */
@@ -213,37 +174,5 @@ final class HomeController
             'label' => $label !== '' ? $label : $fallbackLabel,
             'url' => SafeUrl::sanitize(is_string($raw['url'] ?? null) ? $raw['url'] : null) ?? $fallbackUrl,
         ];
-    }
-
-    /** @return list<string> */
-    private function socialLinks(): array
-    {
-        $links = [];
-        foreach ([SettingKey::SocialFacebook, SettingKey::SocialInstagram, SettingKey::SocialLinkedin] as $key) {
-            $url = trim((string) $this->settings->get($key));
-            if ($url !== '' && SafeUrl::isHttps($url)) {
-                $links[] = $url;
-            }
-        }
-
-        return $links;
-    }
-
-    /**
-     * @param list<array<string, mixed>> $faqItems
-     * @return list<array<string, mixed>>
-     */
-    private function faqEntities(array $faqItems): array
-    {
-        $entities = [];
-        foreach ($faqItems as $item) {
-            $question = trim((string) ($item['question'] ?? ''));
-            $answer = trim((string) ($item['reponse'] ?? ''));
-            if ($question !== '' && $answer !== '') {
-                $entities[] = ['@type' => 'Question', 'name' => $question, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $answer]];
-            }
-        }
-
-        return $entities;
     }
 }

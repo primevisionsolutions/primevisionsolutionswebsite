@@ -7,12 +7,13 @@ namespace App\Blog\Controller\Site;
 use App\Blog\Dto\ArticleView;
 use App\Blog\Service\ArticleViewFactory;
 use App\Content\Contract\ContentReaderInterface;
-use App\Core\Config\Config;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Security\SafeUrl;
 use App\Core\View\ViewFactory;
 use App\Localization\Contract\LocaleProviderInterface;
+use App\Seo\Contract\ContentSchemasInterface;
+use App\Seo\Contract\PageSchemasInterface;
 
 /**
  * Affiche la page publique d'un article (ou son aperçu privé pour un compte connecté) et ses données structurées.
@@ -24,7 +25,8 @@ final class ArticleController
         private readonly ContentReaderInterface $content,
         private readonly LocaleProviderInterface $locales,
         private readonly ViewFactory $views,
-        private readonly Config $config,
+        private readonly PageSchemasInterface $pageSchemas,
+        private readonly ContentSchemasInterface $contentSchemas,
     ) {
     }
 
@@ -49,6 +51,10 @@ final class ArticleController
             'isIndexable' => $article->isIndexable && !$article->isPreview,
             'hasTurnstile' => true,
             'pageStyles' => ['styles/pages/service.css', 'styles/pages/blog.css', 'styles/pages/article.css'],
+            'shareImage' => $article->coverUrl !== null
+                ? ['src' => $article->coverUrl, 'width' => $article->coverWidth, 'height' => $article->coverHeight, 'alt' => $article->coverAlt]
+                : null,
+            'articleDates' => ['published' => $article->publishedAtIso, 'modified' => $article->modifiedAtIso],
             'structuredData' => $article->isPreview ? [] : $this->buildStructuredData($article, $locale),
             'article' => $article,
             'nextCard' => [
@@ -73,64 +79,23 @@ final class ArticleController
      */
     private function buildStructuredData(ArticleView $article, string $locale): array
     {
-        $baseUrl = rtrim($this->config->string('url', 'http://localhost'), '/');
-        $pageUrl = $baseUrl . $article->url;
-        $posting = [
-            '@type' => 'BlogPosting',
-            '@id' => $pageUrl . '#article',
-            'headline' => $article->title,
-            'description' => $article->summary,
-            'url' => $pageUrl,
-            'datePublished' => $article->publishedAtIso,
-            'dateModified' => $article->modifiedAtIso,
-            'inLanguage' => $locale,
-            'author' => $article->authorName !== null
-                ? ['@type' => 'Person', 'name' => $article->authorName]
-                : ['@type' => 'Organization', 'name' => 'Prime Vision Solutions', 'url' => $baseUrl . '/'],
-        ];
-        if ($article->coverUrl !== null) {
-            $posting['image'] = $baseUrl . $article->coverUrl;
-        }
-
-        $graph = [
-            [
-                '@type' => 'BreadcrumbList',
-                '@id' => $pageUrl . '#breadcrumb',
-                'itemListElement' => [
-                    ['@type' => 'ListItem', 'position' => 1, 'name' => $this->content->text('blog.ouverture.fil_accueil', $locale), 'item' => $baseUrl . '/'],
-                    ['@type' => 'ListItem', 'position' => 2, 'name' => $this->content->text('blog.ouverture.fil_courant', $locale), 'item' => $baseUrl . '/blog'],
-                    ['@type' => 'ListItem', 'position' => 3, 'name' => $article->topicLabel, 'item' => $pageUrl],
-                ],
-            ],
-            $posting,
-        ];
-        if (($faq = $this->faqEntities($article->faqItems)) !== []) {
-            $graph[] = ['@type' => 'FAQPage', '@id' => $pageUrl . '#faq', 'mainEntity' => $faq];
-        }
-
-        return ['@context' => 'https://schema.org', '@graph' => $graph];
-    }
-
-    /**
-     * @param list<array{question: string, answer: string}> $items
-     * @return list<array<string, mixed>>
-     */
-    private function faqEntities(array $items): array
-    {
-        $entities = [];
-        foreach ($items as $item) {
-            $question = trim($item['question']);
-            $answer = trim($item['answer']);
-            if ($question !== '' && $answer !== '') {
-                $entities[] = [
-                    '@type' => 'Question',
-                    'name' => $question,
-                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => $answer],
-                ];
-            }
-        }
-
-        return $entities;
+        return $this->pageSchemas->graph(
+            $this->pageSchemas->breadcrumbs($article->url, [
+                ['name' => $this->content->text('blog.ouverture.fil_accueil', $locale), 'path' => '/'],
+                ['name' => $this->content->text('blog.ouverture.fil_courant', $locale), 'path' => '/blog'],
+                ['name' => $article->topicLabel, 'path' => $article->url],
+            ]),
+            $this->contentSchemas->blogPosting(
+                path: $article->url,
+                title: $article->title,
+                summary: $article->summary,
+                publishedAt: $article->publishedAtIso,
+                modifiedAt: $article->modifiedAtIso,
+                authorName: $article->authorName,
+                imagePath: $article->coverUrl,
+            ),
+            $this->pageSchemas->faq($article->url, $article->faqItems, 'answer'),
+        );
     }
 
     /**

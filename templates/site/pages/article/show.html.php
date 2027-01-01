@@ -15,6 +15,8 @@ $v->layout('site/layout', [
     'hasTurnstile' => (bool) ($hasTurnstile ?? true),
     'pageStyles' => is_array($pageStyles ?? null) ? $pageStyles : ['styles/pages/service.css', 'styles/pages/blog.css', 'styles/pages/article.css'],
     'structuredData' => is_array($structuredData ?? null) ? $structuredData : [],
+    'shareImage' => $shareImage ?? null,
+    'articleDates' => $articleDates ?? null,
 ]);
 ?>
 <?= $v->partial('site/pages/article/_header', ['article' => $article]) ?>

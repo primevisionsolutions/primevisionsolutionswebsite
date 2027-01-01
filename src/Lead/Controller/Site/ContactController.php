@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Lead\Controller\Site;
 
 use App\Content\Contract\ContentReaderInterface;
-use App\Core\Config\Config;
 use App\Core\Http\RedirectResponse;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
@@ -22,6 +21,7 @@ use App\Lead\Enum\ProjectType;
 use App\Lead\Form\ContactRequestForm;
 use App\Lead\Service\ContactPrefill;
 use App\Localization\Contract\LocaleProviderInterface;
+use App\Seo\Contract\PageSchemasInterface;
 use App\Shared\Security\ClientKey;
 use App\Shared\Security\Honeypot;
 use App\Shared\Security\HumanVerifierInterface;
@@ -53,7 +53,7 @@ final class ContactController
         private readonly LocaleProviderInterface $locales,
         private readonly Session $session,
         private readonly ViewFactory $views,
-        private readonly Config $config,
+        private readonly PageSchemasInterface $pageSchemas,
         private readonly Logger $logger,
     ) {
     }
@@ -178,27 +178,17 @@ final class ContactController
      */
     private function buildStructuredData(): array
     {
-        $baseUrl = rtrim($this->config->string('url', 'http://localhost'), '/');
-        $pageUrl = $baseUrl . self::PATH;
-
-        return ['@context' => 'https://schema.org', '@graph' => [
-            [
-                '@type' => 'BreadcrumbList',
-                '@id' => $pageUrl . '#breadcrumb',
-                'itemListElement' => [
-                    ['@type' => 'ListItem', 'position' => 1, 'name' => $this->content->text('contact.ouverture.fil_accueil'), 'item' => $baseUrl . '/'],
-                    ['@type' => 'ListItem', 'position' => 2, 'name' => $this->content->text('contact.ouverture.fil_courant'), 'item' => $pageUrl],
-                ],
-            ],
-            [
-                '@type' => 'ContactPage',
-                '@id' => $pageUrl . '#page',
-                'url' => $pageUrl,
-                'name' => $this->content->text('contact.ouverture.titre'),
-                'description' => $this->content->text('contact.referencement.description'),
-                'breadcrumb' => ['@id' => $pageUrl . '#breadcrumb'],
-            ],
-        ]];
+        return $this->pageSchemas->graph(
+            $this->pageSchemas->breadcrumbs(self::PATH, [
+                ['name' => $this->content->text('contact.ouverture.fil_accueil'), 'path' => '/'],
+                ['name' => $this->content->text('contact.ouverture.fil_courant'), 'path' => self::PATH],
+            ]),
+            $this->pageSchemas->contactPage(
+                self::PATH,
+                $this->content->text('contact.ouverture.titre'),
+                $this->content->text('contact.referencement.description'),
+            ),
+        );
     }
 
     /** @return array{label: string, url: string} */

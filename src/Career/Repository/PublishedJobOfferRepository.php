@@ -49,6 +49,25 @@ final class PublishedJobOfferRepository
     }
 
     /**
+     * Retourne l'adresse et les dates des offres en ligne, pour le plan du site.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function findSitemapRows(): array
+    {
+        return $this->database->fetchAll(
+            "SELECT o.slug, o.is_indexable, o.published_at, o.updated_at
+             FROM job_offer o
+             INNER JOIN job_offer_translation fr
+                ON fr.job_offer_id = o.id AND fr.locale = 'fr'
+             WHERE o.status = 'published'
+               AND o.published_at IS NOT NULL
+               AND o.published_at <= UTC_TIMESTAMP()
+             ORDER BY o.published_at DESC, o.id ASC",
+        );
+    }
+
+    /**
      * Retourne la traduction complète d'une offre avec repli champ par champ sur le français.
      *
      * @return array<string, mixed>|null
