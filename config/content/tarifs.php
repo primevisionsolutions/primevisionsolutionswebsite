@@ -1,0 +1,181 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'page' => 'tarifs',
+    'label' => 'Tarifs',
+    'url' => '/tarifs',
+    'sections' => [
+        'referencement' => [
+            'label' => 'Référencement Google',
+            'fields' => [
+                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => "Combien ça coûte\u{00A0}? – Prime Vision Solutions"],
+                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'Un prix de départ pour chaque formule, hors taxes. Votre devis écrit fixe le montant exact.'],
+            ],
+        ],
+        'ouverture' => [
+            'label' => 'Ouverture',
+            'fields' => [
+                'fil_accueil' => ['type' => 'text', 'label' => 'Fil d’Ariane : accueil', 'max' => 30, 'default' => 'Accueil'],
+                'fil_courant' => ['type' => 'text', 'label' => 'Fil d’Ariane : page courante', 'max' => 30, 'default' => 'Tarifs'],
+                'titre' => ['type' => 'text', 'label' => 'Titre principal', 'max' => 90, 'default' => "Combien ça coûte\u{00A0}?"],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Un prix de départ pour chaque formule, hors taxes. Votre devis écrit fixe le montant exact.'],
+                'defile_ux' => ['type' => 'text', 'label' => 'Prix qui défilent : design', 'max' => 50, 'default' => 'Un audit de design, dès'],
+                'defile_web' => ['type' => 'text', 'label' => 'Prix qui défilent : site web', 'max' => 50, 'default' => 'Un site web, dès'],
+                'defile_ai' => ['type' => 'text', 'label' => 'Prix qui défilent : assistant IA', 'max' => 50, 'default' => 'Un chatbot, dès'],
+                'defile_shop' => ['type' => 'text', 'label' => 'Prix qui défilent : boutique', 'max' => 50, 'default' => 'Une boutique en ligne, dès'],
+                'defile_app' => ['type' => 'text', 'label' => 'Prix qui défilent : application sur mesure', 'max' => 50, 'default' => 'Une application sur mesure, dès'],
+                'defile_mobile' => ['type' => 'text', 'label' => 'Prix qui défilent : application mobile', 'max' => 50, 'default' => 'Une application mobile, dès'],
+                'defile_maint' => ['type' => 'text', 'label' => 'Prix qui défilent : maintenance', 'max' => 50, 'default' => 'Un suivi mensuel, dès'],
+            ],
+        ],
+        'filtres' => [
+            'label' => 'Recherche et filtres',
+            'fields' => [
+                'recherche_label' => ['type' => 'text', 'label' => 'Recherche : libellé', 'max' => 30, 'default' => 'Rechercher'],
+                'recherche_exemple' => ['type' => 'text', 'label' => 'Recherche : exemple', 'max' => 50, 'default' => 'Blog, paiement, chatbot'],
+                'service_label' => ['type' => 'text', 'label' => 'Service : libellé', 'max' => 30, 'default' => 'Service'],
+                'service_tous' => ['type' => 'text', 'label' => 'Service : tous', 'max' => 40, 'default' => 'Tous les services'],
+                'budget_label' => ['type' => 'text', 'label' => 'Budget : libellé', 'max' => 30, 'default' => 'Budget'],
+                'budget_tous' => ['type' => 'text', 'label' => 'Budget : tous', 'max' => 30, 'default' => 'Tous'],
+                'budget_a' => ['type' => 'text', 'label' => 'Budget : premier choix (jusqu’à 1 500)', 'max' => 40, 'default' => "Jusqu’à 1\u{00A0}500\u{00A0}€"],
+                'budget_b' => ['type' => 'text', 'label' => 'Budget : deuxième choix (de 1 500 à 4 000)', 'max' => 40, 'default' => "De 1\u{00A0}500 à 4\u{00A0}000\u{00A0}€"],
+                'budget_c' => ['type' => 'text', 'label' => 'Budget : troisième choix (plus de 4 000)', 'max' => 40, 'default' => "Plus de 4\u{00A0}000\u{00A0}€"],
+                'budget_m' => ['type' => 'text', 'label' => 'Budget : forfaits mensuels', 'max' => 40, 'default' => 'Forfaits mensuels'],
+                'budget_p' => ['type' => 'text', 'label' => 'Budget : formules mises en avant', 'max' => 40, 'default' => 'Les plus demandées'],
+                'tri_label' => ['type' => 'text', 'label' => 'Tri : libellé', 'max' => 30, 'default' => 'Trier par'],
+                'tri_service' => ['type' => 'text', 'label' => 'Tri : par service', 'max' => 30, 'default' => 'Service'],
+                'tri_croissant' => ['type' => 'text', 'label' => 'Tri : prix croissant', 'max' => 30, 'default' => 'Prix croissant'],
+                'tri_decroissant' => ['type' => 'text', 'label' => 'Tri : prix décroissant', 'max' => 30, 'default' => 'Prix décroissant'],
+                'liste_aria' => ['type' => 'text', 'label' => 'Liste des services : nom pour les lecteurs d’écran', 'max' => 30, 'default' => 'Services'],
+                'prefixe_des' => ['type' => 'text', 'label' => 'Liste des services : mot avant le prix', 'max' => 20, 'default' => 'dès'],
+                'compteur_un' => ['type' => 'text', 'label' => 'Compteur : singulier', 'max' => 30, 'default' => 'formule'],
+                'compteur_plusieurs' => ['type' => 'text', 'label' => 'Compteur : pluriel', 'max' => 30, 'default' => 'formules'],
+                'tout_afficher' => ['type' => 'text', 'label' => 'Bouton : tout afficher', 'max' => 40, 'default' => 'Tout afficher'],
+                'vide_titre' => ['type' => 'text', 'label' => 'Aucun résultat : titre', 'max' => 60, 'default' => 'Aucune formule ne correspond.'],
+                'vide_texte' => ['type' => 'textarea', 'label' => 'Aucun résultat : texte', 'max' => 160, 'default' => 'Essayez un autre mot, ou décrivez-nous votre besoin.'],
+                'vide_lien' => ['type' => 'link', 'label' => 'Aucun résultat : bouton', 'max' => 40, 'default' => ['label' => 'Nous écrire', 'url' => '#devis']],
+            ],
+        ],
+        'services' => [
+            'label' => 'Services',
+            'fields' => [
+                'web_nom' => ['type' => 'text', 'label' => 'Site web : nom', 'max' => 40, 'default' => 'Site web'],
+                'web_phrase' => ['type' => 'textarea', 'label' => 'Site web : phrase', 'max' => 160, 'default' => 'Un site qui présente votre activité et donne envie de vous écrire.'],
+                'web_lien' => ['type' => 'link', 'label' => 'Site web : lien', 'max' => 40, 'default' => ['label' => 'Voir le service', 'url' => '/creation-site-web']],
+                'shop_nom' => ['type' => 'text', 'label' => 'Boutique en ligne : nom', 'max' => 40, 'default' => 'Boutique en ligne'],
+                'shop_phrase' => ['type' => 'textarea', 'label' => 'Boutique en ligne : phrase', 'max' => 160, 'default' => 'Du catalogue au paiement, un parcours d’achat simple.'],
+                'shop_lien' => ['type' => 'link', 'label' => 'Boutique en ligne : lien', 'max' => 40, 'default' => ['label' => 'Voir le service', 'url' => '/creation-boutique-en-ligne']],
+                'app_nom' => ['type' => 'text', 'label' => 'Application sur mesure : nom', 'max' => 40, 'default' => 'Application sur mesure'],
+                'app_phrase' => ['type' => 'textarea', 'label' => 'Application sur mesure : phrase', 'max' => 160, 'default' => 'L’outil qui remplace vos tableurs et vos doubles saisies.'],
+                'app_lien' => ['type' => 'link', 'label' => 'Application sur mesure : lien', 'max' => 40, 'default' => ['label' => 'Voir le service', 'url' => '/application-sur-mesure']],
+                'mobile_nom' => ['type' => 'text', 'label' => 'Application mobile : nom', 'max' => 40, 'default' => 'Application mobile'],
+                'mobile_phrase' => ['type' => 'textarea', 'label' => 'Application mobile : phrase', 'max' => 160, 'default' => 'Une application iPhone et Android, jusqu’à sa mise en ligne sur les stores.'],
+                'mobile_lien' => ['type' => 'link', 'label' => 'Application mobile : lien', 'max' => 40, 'default' => ['label' => 'Voir le service', 'url' => '/developpement-application-mobile-ios-android']],
+                'ai_nom' => ['type' => 'text', 'label' => 'Assistant IA : nom', 'max' => 40, 'default' => 'Assistant IA'],
+                'ai_phrase' => ['type' => 'textarea', 'label' => 'Assistant IA : phrase', 'max' => 160, 'default' => 'Il répond à vos clients et se charge des tâches répétitives.'],
+                'ai_lien' => ['type' => 'link', 'label' => 'Assistant IA : lien', 'max' => 40, 'default' => ['label' => 'Voir le service', 'url' => '/chatbot-ia-et-automatisation']],
+                'data_nom' => ['type' => 'text', 'label' => 'Analyse de données : nom', 'max' => 40, 'default' => 'Analyse de données'],
+                'data_phrase' => ['type' => 'textarea', 'label' => 'Analyse de données : phrase', 'max' => 160, 'default' => 'Vos chiffres réunis au même endroit, à jour et lisibles.'],
+                'data_lien' => ['type' => 'link', 'label' => 'Analyse de données : lien', 'max' => 40, 'default' => ['label' => 'Voir le service', 'url' => '/analyse-ingenierie-donnees-data-science']],
+                'ux_nom' => ['type' => 'text', 'label' => 'Design UI/UX : nom', 'max' => 40, 'default' => 'Design UI/UX'],
+                'ux_phrase' => ['type' => 'textarea', 'label' => 'Design UI/UX : phrase', 'max' => 160, 'default' => 'Des écrans clairs, essayés avant d’être développés.'],
+                'ux_lien' => ['type' => 'link', 'label' => 'Design UI/UX : lien', 'max' => 40, 'default' => ['label' => 'Voir le service', 'url' => '/design-ui-ux']],
+                'maint_nom' => ['type' => 'text', 'label' => 'Maintenance : nom', 'max' => 40, 'default' => 'Maintenance'],
+                'maint_phrase' => ['type' => 'textarea', 'label' => 'Maintenance : phrase', 'max' => 160, 'default' => 'Un suivi chaque mois, sans durée minimale.'],
+                'maint_lien' => ['type' => 'link', 'label' => 'Maintenance : lien', 'max' => 40, 'default' => ['label' => 'Voir le service', 'url' => '/maintenance-site-web']],
+            ],
+        ],
+        'formules' => [
+            'label' => 'Formules',
+            'fields' => [
+                'mention' => ['type' => 'text', 'label' => 'Formule mise en avant : mention', 'max' => 30, 'default' => 'La plus demandée'],
+                'prefixe_prix' => ['type' => 'text', 'label' => 'Texte avant le prix', 'max' => 30, 'default' => 'À partir de'],
+                'suffixe_projet' => ['type' => 'text', 'label' => 'Texte avant le délai d’un projet', 'max' => 30, 'default' => 'HT, en'],
+                'suffixe_mois' => ['type' => 'text', 'label' => 'Texte avant la période d’un forfait', 'max' => 30, 'default' => 'HT,'],
+                'cta_devis' => ['type' => 'text', 'label' => 'Bouton de chaque formule', 'max' => 40, 'default' => 'Demander un devis'],
+            ],
+        ],
+        'facteurs' => [
+            'label' => 'Pourquoi « à partir de »',
+            'fields' => [
+                'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 90, 'default' => "Pourquoi «\u{00A0}à partir de\u{00A0}»\u{00A0}?"],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Parce que quatre choses font varier le prix. Nous les regardons ensemble avant de chiffrer.'],
+                'photo' => ['type' => 'image', 'label' => 'Photo', 'default' => ['file' => 'tarifs/sv64.webp', 'alt' => 'Deux membres de l’agence chiffrent un projet autour de croquis imprimés']],
+                'facteur_1_titre' => ['type' => 'text', 'label' => 'Facteur 1 : titre', 'max' => 40, 'default' => 'L’ampleur'],
+                'facteur_1_texte' => ['type' => 'textarea', 'label' => 'Facteur 1 : texte', 'max' => 160, 'default' => 'Le nombre de pages, d’écrans ou de produits à préparer.'],
+                'facteur_2_titre' => ['type' => 'text', 'label' => 'Facteur 2 : titre', 'max' => 40, 'default' => 'Les fonctions'],
+                'facteur_2_texte' => ['type' => 'textarea', 'label' => 'Facteur 2 : texte', 'max' => 160, 'default' => 'Un paiement, des comptes, une connexion à vos logiciels.'],
+                'facteur_3_titre' => ['type' => 'text', 'label' => 'Facteur 3 : titre', 'max' => 40, 'default' => 'Les contenus'],
+                'facteur_3_texte' => ['type' => 'textarea', 'label' => 'Facteur 3 : texte', 'max' => 160, 'default' => 'Vos textes et vos photos sont prêts, ou nous les préparons avec vous.'],
+                'facteur_4_titre' => ['type' => 'text', 'label' => 'Facteur 4 : titre', 'max' => 40, 'default' => 'Le calendrier'],
+                'facteur_4_texte' => ['type' => 'textarea', 'label' => 'Facteur 4 : texte', 'max' => 160, 'default' => 'Un rythme normal, ou une date qui ne peut pas bouger.'],
+            ],
+        ],
+        'compris' => [
+            'label' => 'Compris dans tous nos projets',
+            'fields' => [
+                'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 60, 'default' => 'Compris dans tous nos projets'],
+                'point_1' => ['type' => 'text', 'label' => 'Point 1', 'max' => 70, 'default' => 'Un devis gratuit, sans engagement'],
+                'point_2' => ['type' => 'text', 'label' => 'Point 2', 'max' => 70, 'default' => 'Votre accord à chaque étape'],
+                'point_3' => ['type' => 'text', 'label' => 'Point 3', 'max' => 70, 'default' => 'Le code et les accès à votre nom'],
+                'point_4' => ['type' => 'text', 'label' => 'Point 4', 'max' => 70, 'default' => 'Les frais de tiers écrits dans le devis'],
+            ],
+        ],
+        'questions' => [
+            'label' => 'Questions fréquentes',
+            'fields' => [
+                'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 90, 'default' => 'Vos questions, avant même le premier appel'],
+                'liste' => [
+                    'type' => 'list',
+                    'label' => 'Questions et réponses',
+                    'of' => [
+                        'question' => ['type' => 'text', 'label' => 'Question', 'max' => 160],
+                        'reponse' => ['type' => 'textarea', 'label' => 'Réponse', 'max' => 500],
+                    ],
+                    'default' => [
+                        [
+                            'question' => "Les prix affichés sont-ils définitifs\u{00A0}?",
+                            'reponse' => 'Ce sont des prix de départ, hors taxes. Après un premier échange, vous recevez un devis écrit avec le montant exact. Rien n’est engagé avant votre accord.',
+                        ],
+                        [
+                            'question' => "Y a-t-il des frais en plus\u{00A0}?",
+                            'reponse' => 'Certains services extérieurs peuvent s’ajouter, comme un hébergement ou une licence. Ils sont toujours écrits dans le devis, avec leur prix.',
+                        ],
+                        [
+                            'question' => "Le forfait mensuel est-il obligatoire\u{00A0}?",
+                            'reponse' => 'Non. Le suivi est proposé à partir de [prix:maint.essentiel] HT par mois, sans durée minimale. Vous pouvez aussi gérer votre site vous-même.',
+                        ],
+                        [
+                            'question' => "Pouvez-vous reprendre un site existant\u{00A0}?",
+                            'reponse' => 'Oui. Nous regardons d’abord son état, puis nous vous disons ce qui se garde et ce qui se refait.',
+                        ],
+                        [
+                            'question' => "À qui appartient le site\u{00A0}?",
+                            'reponse' => 'À vous, dès le règlement final. Vous recevez le code, les accès et la documentation.',
+                        ],
+                    ],
+                ],
+            ],
+        ],
+        'suite' => [
+            'label' => 'Pour aller plus loin',
+            'fields' => [
+                'carte_lien' => ['type' => 'link', 'label' => 'Carte du simulateur : titre et adresse', 'max' => 60, 'default' => ['label' => "Et pour votre projet\u{00A0}?", 'url' => '/simulateur']],
+                'carte_texte' => ['type' => 'text', 'label' => 'Carte du simulateur : texte', 'max' => 120, 'default' => 'Estimez votre budget en quelques questions.'],
+                'liens_label' => ['type' => 'text', 'label' => 'Liens : introduction', 'max' => 40, 'default' => 'Pour aller plus loin'],
+                'lien_1' => ['type' => 'link', 'label' => 'Lien 1', 'max' => 50, 'default' => ['label' => 'Estimer une application mobile', 'url' => '/simulateur-mobile']],
+                'lien_2' => ['type' => 'link', 'label' => 'Lien 2', 'max' => 50, 'default' => ['label' => 'Nos réalisations', 'url' => '/realisations']],
+                'lien_3' => ['type' => 'link', 'label' => 'Lien 3', 'max' => 50, 'default' => ['label' => 'Tester mon site', 'url' => '/audit-gratuit']],
+            ],
+        ],
+        'contact' => [
+            'label' => 'Bloc de demande',
+            'fields' => [
+                'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 90, 'default' => 'Parlons de votre projet.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Dites-nous ce que vous faites et ce que vous attendez. Vous recevez un devis écrit, sans engagement.'],
+            ],
+        ],
+    ],
+];
