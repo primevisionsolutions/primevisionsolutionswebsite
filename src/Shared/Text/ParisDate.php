@@ -149,7 +149,7 @@ final class ParisDate
         $day = (int) $m[3];
         $hour = (int) $m[4];
         $minute = (int) $m[5];
-        $second = isset($m[6]) && $m[6] !== '' ? (int) $m[6] : 0;
+        $second = isset($m[6]) ? (int) $m[6] : 0;
 
         if (!checkdate($month, $day, $year) || $hour > 23 || $minute > 59 || $second > 59) {
             return null;
