@@ -132,11 +132,8 @@ final class HttpTestServer
         if (preg_match($pattern, $html, $m) === 1) {
             return html_entity_decode($m[1], ENT_QUOTES, 'UTF-8');
         }
-        if (preg_match('/name="_token"[^>]*value="([^"]+)"/i', $html, $m) === 1) {
-            return html_entity_decode($m[1], ENT_QUOTES, 'UTF-8');
-        }
 
-        return '';
+        throw new RuntimeException(sprintf("Jeton CSRF introuvable pour le formulaire '%s'.", $formName));
     }
 
     private function pickFreePort(): int

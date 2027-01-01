@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\Account\Repository\AccountRepository;
+use App\Account\Service\AccountManager;
 use App\Core\Routing\Route;
 use App\Core\Routing\RouteCollector;
 use App\Core\Security\AccountRole;
@@ -15,6 +17,30 @@ final class DashboardAccessTest extends FunctionalTestCase
 {
     /** @var list<string> */
     private const array PUBLIC_ADMIN_PATHS = ['/admin/connexion', '/admin/connexion/code', '/admin/deconnexion'];
+
+    /**
+     * Liste attendue des routes réservées à l'administrateur (« Régler »), indépendante des déclarations de module.
+     *
+     * @var list<string>
+     */
+    private const array EXPECTED_ADMIN_ONLY_ROUTES = [
+        'admin_accounts_create',
+        'admin_accounts_edit',
+        'admin_accounts_index',
+        'admin_accounts_new',
+        'admin_accounts_update',
+        'admin_catalog_edit',
+        'admin_catalog_index',
+        'admin_catalog_update',
+        'admin_locales_create',
+        'admin_locales_edit',
+        'admin_locales_index',
+        'admin_locales_new',
+        'admin_locales_update',
+        'admin_security_totp_reset',
+        'admin_settings_contact',
+        'admin_settings_contact_save',
+    ];
 
     private HttpTestServer $server;
 
@@ -74,35 +100,85 @@ final class DashboardAccessTest extends FunctionalTestCase
 
     public function testEditorIsForbiddenOnEveryAdminOnlyRoute(): void
     {
+        $declared = [];
+        $adminRoutes = [];
+        foreach ($this->adminRoutes() as $route) {
+            if ($route->role === AccountRole::Admin) {
+                $declared[] = $route->name;
+                $adminRoutes[] = $route;
+            }
+        }
+        sort($declared);
+        self::assertSame(
+            self::EXPECTED_ADMIN_ONLY_ROUTES,
+            $declared,
+            'La liste des routes réservées à l’administrateur a changé.',
+        );
+
         $editor = $this->createAccount('editor');
         $this->login($editor['email'], $editor['password']);
-
         $securityPage = $this->server->request('GET', '/admin/securite');
         self::assertSame(200, $securityPage['status']);
         $csrf = $this->server->extractCsrfToken($securityPage['body'], 'admin_security_password');
-        self::assertNotSame('', $csrf);
 
-        $checked = 0;
-        foreach ($this->adminRoutes() as $route) {
-            if ($route->role !== AccountRole::Admin) {
-                continue;
-            }
+        foreach ($adminRoutes as $route) {
             $path = $this->concretePath($route->path);
             if (in_array('GET', $route->methods, true)) {
                 $res = $this->server->request('GET', $path);
                 self::assertSame(403, $res['status'], "GET $path doit renvoyer 403 à un éditeur.");
-                $checked++;
             }
             if (in_array('POST', $route->methods, true)) {
                 $res = $this->server->request('POST', $path, ['_form' => 'admin_security_password', '_token' => $csrf]);
                 self::assertSame(403, $res['status'], "POST $path doit renvoyer 403 à un éditeur.");
-                $checked++;
             }
         }
-        self::assertGreaterThan(5, $checked, 'Aucune route Admin testée pour le rôle éditeur.');
     }
 
     public function testLastActiveAdminCannotBeDisabledDemotedOrDeleted(): void
+    {
+        $this->disableExistingAdmins();
+        $admin = $this->createAccount('admin');
+        $other = $this->createAccount('editor');
+        $this->login($admin['email'], $admin['password']);
+
+        $selfPage = $this->server->request('GET', '/admin/comptes/' . $admin['id']);
+        self::assertSame(200, $selfPage['status']);
+        $saveToken = $this->server->extractCsrfToken($selfPage['body'], 'admin_account');
+
+        $otherPage = $this->server->request('GET', '/admin/comptes/' . $other['id'] . '?supprimer=1');
+        self::assertSame(200, $otherPage['status']);
+        $toggleToken = $this->server->extractCsrfToken($otherPage['body'], 'admin_account_toggle');
+        $deleteToken = $this->server->extractCsrfToken($otherPage['body'], 'admin_account_delete');
+
+        $this->assertDemotionRefused($admin, $saveToken);
+        $this->assertSelfToggleRefused($admin['id'], $toggleToken);
+        $this->assertSelfDeleteRefused($admin['id'], $deleteToken);
+    }
+
+    public function testLastActiveAdminGuardWhenActorDiffersFromTarget(): void
+    {
+        $this->disableExistingAdmins();
+        $admin = $this->createAccount('admin');
+        $other = $this->createAccount('editor');
+
+        $repo = $this->container->get(AccountRepository::class);
+        $manager = $this->container->get(AccountManager::class);
+        $lastAdmin = $repo->findById($admin['id']);
+        self::assertNotNull($lastAdmin);
+
+        $disable = $manager->setActive($lastAdmin, false, $other['id']);
+        self::assertSame(['ok' => false, 'error' => 'account.error.last_admin'], $disable);
+
+        $delete = $manager->delete($lastAdmin, $other['id']);
+        self::assertSame(['ok' => false, 'error' => 'account.error.last_admin'], $delete);
+
+        $row = $this->db->fetchOne('SELECT role, is_active FROM account WHERE id = :id', ['id' => $admin['id']]);
+        self::assertNotNull($row);
+        self::assertSame('admin', $row['role']);
+        self::assertSame(1, (int) $row['is_active']);
+    }
+
+    private function disableExistingAdmins(): void
     {
         $otherAdmins = $this->db->fetchAll("SELECT id FROM account WHERE role = 'admin' AND is_active = 1");
         foreach ($otherAdmins as $row) {
@@ -110,48 +186,76 @@ final class DashboardAccessTest extends FunctionalTestCase
             $this->db->execute('UPDATE account SET is_active = 0 WHERE id = :id', ['id' => $id]);
             $this->temporarilyDisabledAdmins[] = $id;
         }
+    }
 
-        $admin = $this->createAccount('admin');
-        $this->login($admin['email'], $admin['password']);
-
-        $editPage = $this->server->request('GET', '/admin/comptes/' . $admin['id']);
-        self::assertSame(200, $editPage['status']);
-        $csrf = $this->server->extractCsrfToken($editPage['body'], 'admin_accounts_update');
-        self::assertNotSame('', $csrf);
-
-        // 1. Désactivation refusée
-        $this->server->request('POST', '/admin/comptes/' . $admin['id'], [
-            '_form' => 'admin_accounts_update',
-            '_token' => $csrf,
-            'action' => 'toggle_active',
-        ]);
-        $row = $this->db->fetchOne('SELECT role, is_active FROM account WHERE id = :id', ['id' => $admin['id']]);
-        self::assertSame('admin', $row['role'] ?? null);
-        self::assertSame(1, (int) ($row['is_active'] ?? 0));
-
-        // 2. Rétrogradation en éditeur refusée
-        $this->server->request('POST', '/admin/comptes/' . $admin['id'], [
-            '_form' => 'admin_accounts_update',
-            '_token' => $csrf,
+    /**
+     * @param array{id: int, email: string, password: string} $admin
+     */
+    private function assertDemotionRefused(array $admin, string $saveToken): void
+    {
+        $res = $this->server->request('POST', '/admin/comptes/' . $admin['id'], [
+            '_form' => 'admin_account',
+            '_token' => $saveToken,
             'action' => 'save',
             'display_name' => 'Dernier Admin',
             'email' => $admin['email'],
             'role' => 'editor',
         ]);
+        self::assertSame(422, $res['status']);
+        self::assertStringContainsString(
+            $this->adminTranslation('account.error.last_admin'),
+            html_entity_decode($res['body'], ENT_QUOTES, 'UTF-8'),
+        );
         $row = $this->db->fetchOne('SELECT role, is_active FROM account WHERE id = :id', ['id' => $admin['id']]);
         self::assertSame('admin', $row['role'] ?? null);
         self::assertSame(1, (int) ($row['is_active'] ?? 0));
+    }
 
-        // 3. Suppression refusée
-        $this->server->request('POST', '/admin/comptes/' . $admin['id'], [
-            '_form' => 'admin_accounts_update',
-            '_token' => $csrf,
+    private function assertSelfToggleRefused(int $adminId, string $toggleToken): void
+    {
+        $res = $this->server->request('POST', '/admin/comptes/' . $adminId, [
+            '_form' => 'admin_account_toggle',
+            '_token' => $toggleToken,
+            'action' => 'toggle_active',
+        ]);
+        self::assertSame(302, $res['status']);
+        self::assertSame('/admin/comptes/' . $adminId, $res['headers']['location'] ?? null);
+        $follow = $this->server->request('GET', '/admin/comptes/' . $adminId);
+        self::assertStringContainsString(
+            $this->adminTranslation('account.error.cannot_disable_self'),
+            html_entity_decode($follow['body'], ENT_QUOTES, 'UTF-8'),
+        );
+        $row = $this->db->fetchOne('SELECT is_active FROM account WHERE id = :id', ['id' => $adminId]);
+        self::assertSame(1, (int) ($row['is_active'] ?? 0));
+    }
+
+    private function assertSelfDeleteRefused(int $adminId, string $deleteToken): void
+    {
+        $res = $this->server->request('POST', '/admin/comptes/' . $adminId, [
+            '_form' => 'admin_account_delete',
+            '_token' => $deleteToken,
             'action' => 'delete',
         ]);
-        $row = $this->db->fetchOne('SELECT role, is_active FROM account WHERE id = :id', ['id' => $admin['id']]);
+        self::assertSame(302, $res['status']);
+        self::assertSame('/admin/comptes/' . $adminId, $res['headers']['location'] ?? null);
+        $follow = $this->server->request('GET', '/admin/comptes/' . $adminId);
+        self::assertStringContainsString(
+            $this->adminTranslation('account.error.cannot_delete_self'),
+            html_entity_decode($follow['body'], ENT_QUOTES, 'UTF-8'),
+        );
+        $row = $this->db->fetchOne('SELECT role, is_active FROM account WHERE id = :id', ['id' => $adminId]);
         self::assertNotNull($row, 'Le dernier administrateur ne doit jamais être supprimé.');
         self::assertSame('admin', $row['role']);
         self::assertSame(1, (int) $row['is_active']);
+    }
+
+    private function adminTranslation(string $key): string
+    {
+        /** @var array<string, string> $messages */
+        $messages = require dirname(__DIR__, 2) . '/translations/admin.fr.php';
+        self::assertArrayHasKey($key, $messages);
+
+        return $messages[$key];
     }
 
     /**
