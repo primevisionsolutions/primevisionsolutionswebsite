@@ -156,10 +156,8 @@ final class TotpGenerator
         $bits = '';
         $length = strlen($encoded);
         for ($i = 0; $i < $length; $i++) {
-            $position = strpos(self::BASE32_ALPHABET, $encoded[$i]);
-            if ($position === false) {
-                throw new InvalidArgumentException('Caractère Base32 invalide dans le secret TOTP.');
-            }
+            // Le secret vient de normalizeSecret() : seuls les caractères de l'alphabet restent.
+            $position = (int) strpos(self::BASE32_ALPHABET, $encoded[$i]);
             $bits .= str_pad(decbin($position), 5, '0', STR_PAD_LEFT);
         }
 

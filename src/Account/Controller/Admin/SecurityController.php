@@ -130,14 +130,6 @@ final class SecurityController
             return $this->noStore(new RedirectResponse('/admin/securite'));
         }
 
-        if ($result === TwoFactorManager::RESULT_ALREADY_ENABLED) {
-            $refreshed = $this->currentAccount->account() ?? $account;
-
-            return $this->render($request, $refreshed, [
-                'totpBanner' => $this->translations->get('admin.security.totp.error.already_enabled'),
-            ], 409);
-        }
-
         $status = $result === TwoFactorManager::RESULT_RATE_LIMITED ? 429 : 422;
         $errorKey = match ($result) {
             TwoFactorManager::RESULT_RATE_LIMITED => 'admin.login.rate_limited',
