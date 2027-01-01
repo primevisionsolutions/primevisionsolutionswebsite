@@ -1280,9 +1280,6 @@
   .maint-news u { margin-top: 10px; }
 }
 
-/* La page ne montre que « Voir tous les tarifs » : le lien du simulateur, vide ici, est retiré */
-.service-plans-note .site-link:first-of-type { display: none; }
-
 /* Animations : gt20 et zoom20 sont dans motion.css */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes mp23 {
