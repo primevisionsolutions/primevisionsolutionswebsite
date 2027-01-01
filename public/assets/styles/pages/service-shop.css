@@ -1518,7 +1518,6 @@
 
   .shop-process-box li:nth-child(2) .service-drop { animation-delay: .5s; }
   .shop-process-box li:nth-child(3) .service-drop { animation-delay: 1s; }
-  .shop-process-box li:nth-child(4) .service-drop { animation-delay: 1.5s; }
 }
 
 @media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
