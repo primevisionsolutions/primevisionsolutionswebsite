@@ -3,6 +3,7 @@ $locale = $v->site_locale();
 $currentPath = is_string($currentPath ?? null) ? $currentPath : '/';
 $title = is_string($title ?? null) ? $title : '';
 $description = is_string($description ?? null) ? $description : '';
+$isIndexable = (bool) ($isIndexable ?? true);
 $pageStyles = is_array($pageStyles ?? null) ? $pageStyles : [];
 $structuredData = is_array($structuredData ?? null) ? $structuredData : [];
 $hasTurnstile = (bool) ($hasTurnstile ?? false);
@@ -17,6 +18,9 @@ $indexableLocales = $v->site_indexable_locales();
   <title><?= $v->e($title) ?></title>
   <?php if ($description !== ''): ?>
   <meta name="description" content="<?= $v->attr($description) ?>">
+  <?php endif; ?>
+  <?php if (!$isIndexable): ?>
+  <meta name="robots" content="noindex">
   <?php endif; ?>
   <link rel="canonical" href="<?= $v->site_canonical($currentPath) ?>">
   <?php if (count($indexableLocales) > 1): ?>

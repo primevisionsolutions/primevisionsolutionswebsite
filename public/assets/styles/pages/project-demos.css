@@ -1,0 +1,1760 @@
+/*
+ * Styles des écrans dessinés partagés entre /realisations et /realisations/{slug}.
+ * Base déplacée de projects.css sans changement de valeur ni d'ordre, suivie des vues
+ * supplémentaires reprises de reference/maquettes/15-realisation-{restopilot,b,c,d}/propre.css.
+ *
+ * Correspondance :
+ * .ec29 -> .projects-screen, .ur29 -> .projects-screen-bar, .in29 -> .projects-screen-body,
+ * .au29 -> .demo-garage, .ch29 -> .demo-garage-chat, .tc29 -> .demo-garage-head,
+ * .wr29 -> .demo-garage-typing, .bd29 -> .demo-garage-board, .kp29 -> .demo-garage-figures,
+ * .tb29 -> .demo-garage-table, .sc3a -> .demo-garage-flow, .mo30 -> .demo-garage-mobile,
+ * .no29 -> .demo-archi, .n0 -> .demo-archi-photo, .nh -> .demo-archi-menu,
+ * .nt -> .demo-archi-title, .ng -> .demo-archi-projects, .gi -> .demo-archi-thumb,
+ * .na30 -> .demo-archi-page, .fl3n -> .demo-archi-filters, .fp30 -> .demo-archi-detail,
+ * .re3n -> .demo-archi-specs, .co30 -> .demo-archi-contact, .fo30 -> .demo-archi-form,
+ * .re29 -> .demo-resto, .nv29 -> .demo-resto-menu, .vw30 -> .demo-resto-view,
+ * .sa29 -> .demo-resto-room, .pl29 -> .demo-resto-tables, .tk29 -> .demo-resto-kitchen,
+ * .cu30 -> .demo-resto-board, .h30 -> .demo-resto-col-title, .bn30 -> .demo-resto-ticket,
+ * .sk30 -> .demo-resto-stocks, .ve30 -> .demo-resto-sales, .hb30 -> .demo-resto-chart,
+ * .tp30 -> .demo-resto-top, .st29 -> .demo-resto-status,
+ * .me29 -> .demo-agenda, .mb29 -> .demo-agenda-side, .ma29 -> .demo-agenda-main,
+ * .mt29 -> .demo-agenda-top, .gr29 -> .demo-agenda-grid, .hr -> .demo-agenda-hours,
+ * .co -> .demo-agenda-doctor, .nw -> .demo-agenda-now, .sl29 -> .demo-agenda-waiting,
+ * .pa30 -> .demo-agenda-patient, .dp30 -> .demo-agenda-dossier, .dn30 -> .demo-agenda-patient-head,
+ * .ds30 -> .demo-agenda-kit, .cl30 -> .demo-agenda-swatches, .bu30 -> .demo-agenda-buttons,
+ * .rd30 -> .demo-agenda-appts, .cp30 -> .demo-agenda-fields.
+ */
+
+/* Écrans dessinés : cadre commun */
+.projects-screen {
+  container-type: inline-size;
+  border-radius: 22px 22px 22px 0;
+  overflow: hidden;
+  background: #fff;
+  color: #0B1A3F;
+  box-shadow: 0 26px 60px rgba(4, 12, 34, .28);
+  transition: transform .6s cubic-bezier(.2, .8, .2, 1);
+}
+
+.projects-screen p {
+  margin: 0;
+}
+
+.projects-screen-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #E1E7F2;
+  color: #465069;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.projects-screen-bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50% 50% 50% 0;
+  background: #C3D0EA;
+}
+
+.projects-screen-bar span {
+  margin-left: 10px;
+}
+
+.projects-screen-body {
+  height: 486px;
+  font-size: 14px;
+  line-height: 19px;
+}
+
+/* Dans la maquette, une règle générale agrandit les titres de cet écran. */
+.demo-archi b {
+  font: 500 21px/27px Outfit, sans-serif;
+}
+
+.projects-screen-body b {
+  font-weight: 600;
+}
+
+.projects-screen-body > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Écran d'Autocare Connect */
+.demo-garage {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  height: 100%;
+}
+
+.demo-garage-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 14px;
+  background: #EEF2FA;
+  min-width: 0;
+}
+
+.demo-garage-head {
+  padding-bottom: 6px;
+}
+
+.demo-garage-head b {
+  display: block;
+  font: 500 17px/22px Outfit, sans-serif;
+}
+
+.demo-garage-head span {
+  color: #1F6B45;
+}
+
+.demo-garage-chat .demo-garage-message {
+  align-self: flex-start;
+  max-width: 88%;
+  padding: 8px 12px;
+  border-radius: 15px 15px 15px 0;
+  background: #fff;
+}
+
+.demo-garage-chat .is-client {
+  align-self: flex-end;
+  border-radius: 15px 15px 0 15px;
+  background: #061230;
+  color: #fff;
+}
+
+.demo-garage-chat .is-confirmed {
+  background: #FFE3BF;
+}
+
+.demo-garage-typing {
+  display: flex;
+  gap: 5px;
+  padding: 4px 6px;
+}
+
+.demo-garage-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2F56A6;
+}
+
+.demo-garage-board {
+  padding: 16px 18px;
+  min-width: 0;
+}
+
+.demo-garage-figures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  color: #465069;
+}
+
+.demo-garage-figures span {
+  padding: 10px 12px;
+  border-radius: 14px 14px 14px 0;
+  background: #EEF2FA;
+}
+
+.demo-garage-figures b {
+  display: block;
+  font: 500 28px/32px Outfit, sans-serif;
+  color: #061230;
+}
+
+.demo-garage-table {
+  margin-top: 14px;
+}
+
+.demo-garage-table p {
+  display: grid;
+  grid-template-columns: 1.15fr 1.4fr 1.05fr .8fr;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 10px;
+  border-top: 1px solid #E1E7F2;
+}
+
+.demo-garage-table .is-head {
+  min-height: 34px;
+  border: 0;
+  color: #465069;
+}
+
+.demo-garage-table .is-head b {
+  font-weight: 500;
+}
+
+.demo-garage-table span {
+  color: #465069;
+}
+
+.demo-garage-table em {
+  justify-self: start;
+  font-style: normal;
+  padding: 2px 9px;
+  border-radius: 10px 10px 10px 0;
+  background: #E8EDF7;
+}
+
+.demo-garage-table .is-booked {
+  background: #DDF0E4;
+  color: #17553A;
+}
+
+.demo-garage-table .is-alert {
+  background: #FFE3BF;
+}
+
+/* Écran d'Atelier Nova */
+.demo-archi {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 26px 18px;
+  color: #fff;
+  background: #23262B;
+}
+
+.demo-archi-photo {
+  position: absolute;
+  inset: 0 0 132px;
+  overflow: hidden;
+  background: #6A7078;
+}
+
+.demo-archi-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(18, 20, 24, .72), rgba(18, 20, 24, .12) 60%, rgba(18, 20, 24, .5));
+}
+
+.demo-archi-photo img,
+.demo-archi-projects img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.demo-archi-menu {
+  position: relative;
+  display: flex;
+  gap: 24px;
+  padding: 18px 0;
+}
+
+.demo-archi-menu b {
+  margin-right: auto;
+  font: 500 18px/22px Outfit, sans-serif;
+}
+
+.demo-archi-title {
+  position: relative;
+  margin-top: auto !important;
+  padding-bottom: 22px;
+  font: 300 50px/52px Outfit, sans-serif;
+  letter-spacing: -.04em;
+}
+
+.demo-archi-projects {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.demo-archi-projects p {
+  display: grid;
+  grid-template-rows: 112px auto auto;
+}
+
+.demo-archi-projects b {
+  padding-top: 8px;
+}
+
+.demo-archi-projects span {
+  color: #C9CDD4;
+}
+
+/* Écran de Restopilot */
+.demo-resto {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.demo-resto-menu {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 18px;
+  color: #465069;
+  border-bottom: 1px solid #E1E7F2;
+}
+
+.demo-resto-menu b {
+  font: 500 18px/24px Outfit, sans-serif;
+  color: #061230;
+}
+
+.demo-resto-menu .is-active {
+  color: #061230;
+  font-weight: 600;
+  box-shadow: 0 2px 0 #F7931E;
+}
+
+.demo-resto-menu em {
+  margin-left: auto;
+  font-style: normal;
+}
+
+.demo-resto-room {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 232px;
+  min-height: 0;
+}
+
+.demo-resto-tables {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 16px;
+  background: #EEF2FA;
+}
+
+.demo-resto-tables p {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 18px 18px 18px 0;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #D5DFF2;
+  color: #465069;
+}
+
+.demo-resto-tables b {
+  font: 500 24px/27px Outfit, sans-serif;
+  color: #061230;
+}
+
+.demo-resto-tables .is-small {
+  margin: 8px 16px;
+  border-radius: 50% 50% 50% 0;
+}
+
+.demo-resto-tables .is-ordering {
+  background: #FFE3BF;
+  box-shadow: none;
+  color: #4A4130;
+}
+
+.demo-resto-tables .is-seated {
+  background: #2F56A6;
+  box-shadow: none;
+  color: #fff;
+}
+
+.demo-resto-tables .is-seated b,
+.demo-resto-tables .is-billing b {
+  color: #fff;
+}
+
+.demo-resto-tables .is-billing {
+  background: #061230;
+  box-shadow: none;
+  color: #fff;
+}
+
+.demo-resto-tables .is-reserved {
+  box-shadow: inset 0 0 0 1.5px #2F56A6;
+}
+
+.demo-resto-kitchen {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px 14px;
+  min-width: 0;
+}
+
+.demo-resto-kitchen > b {
+  font: 500 17px/22px Outfit, sans-serif;
+}
+
+.demo-resto-kitchen > div {
+  padding: 9px 12px 11px;
+  border-radius: 14px 14px 14px 0;
+  background: #EEF2FA;
+}
+
+.demo-resto-kitchen div p {
+  display: flex;
+  justify-content: space-between;
+}
+
+.demo-resto-kitchen div > span {
+  display: block;
+  color: #465069;
+}
+
+.demo-resto-kitchen i {
+  display: block;
+  height: 5px;
+  margin-top: 7px;
+  border-radius: 5px 5px 5px 0;
+  background: linear-gradient(#F7931E, #F7931E) 0/var(--w) 100% no-repeat #D5DFF2;
+}
+
+.demo-resto-status {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding: 11px 18px;
+  border-top: 1px solid #E1E7F2;
+  color: #465069;
+}
+
+.demo-resto-status b {
+  color: #061230;
+}
+
+.demo-resto-status .is-alert {
+  margin-left: auto;
+  padding: 3px 12px;
+  border-radius: 12px 12px 12px 0;
+  background: #FFE3BF;
+  color: #061230;
+}
+
+/* Écran de Mediflow */
+.demo-agenda {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 154px;
+  height: 100%;
+}
+
+.demo-agenda-side {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 16px 10px;
+  background: #061230;
+  color: #C3CCE0;
+}
+
+.demo-agenda-side b {
+  padding: 0 8px 12px;
+  font: 500 18px/22px Outfit, sans-serif;
+  color: #fff;
+}
+
+.demo-agenda-side span {
+  padding: 7px 10px;
+  border-radius: 12px 12px 12px 0;
+}
+
+.demo-agenda-side .is-active {
+  background: #2F56A6;
+  color: #fff;
+}
+
+.demo-agenda-main {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.demo-agenda-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 10px;
+  color: #465069;
+  white-space: nowrap;
+}
+
+.demo-agenda-top b {
+  margin-right: auto;
+  font: 500 18px/24px Outfit, sans-serif;
+  color: #061230;
+}
+
+.demo-agenda-top .is-active {
+  color: #061230;
+  font-weight: 600;
+}
+
+.demo-agenda-top em {
+  font-style: normal;
+  padding: 5px 12px;
+  border-radius: 14px 14px 14px 0;
+  background: #F7931E;
+  color: #061230;
+  font-weight: 600;
+}
+
+.demo-agenda-grid {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 50px repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.demo-agenda-grid .demo-agenda-hours {
+  display: grid;
+  grid-template-rows: 26px repeat(8, 1fr);
+  color: #465069;
+  font-size: 13px;
+}
+
+.demo-agenda-doctor {
+  display: grid;
+  grid-template-rows: 26px 1fr;
+}
+
+.demo-agenda-doctor > div {
+  display: grid;
+  grid-template-rows: repeat(8, 1fr);
+  background: repeating-linear-gradient(#E1E7F2 0 1px, transparent 1px 12.5%);
+}
+
+.demo-agenda-doctor p {
+  grid-row: var(--a)/span var(--n);
+  margin: 2px 0 !important;
+  padding: 5px 9px;
+  border-radius: 11px 11px 11px 0;
+  background: #E1E9F8;
+  overflow: hidden;
+}
+
+.demo-agenda-doctor p b {
+  display: block;
+}
+
+.demo-agenda-doctor p span {
+  color: #465069;
+}
+
+.demo-agenda-doctor .is-orange {
+  background: #FFE3BF;
+}
+
+.demo-agenda-doctor .is-green {
+  background: #DDF0E4;
+}
+
+.demo-agenda-doctor .is-free {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px #C3D0EA;
+  color: #465069;
+}
+
+.demo-agenda-grid .demo-agenda-now {
+  position: absolute;
+  left: 50px;
+  right: 0;
+  top: calc(26px + (100% - 26px)*.5);
+  height: 2px;
+  background: #F7931E;
+}
+
+.demo-agenda-now::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50% 50% 50% 0;
+  background: #F7931E;
+}
+
+.demo-agenda-waiting {
+  padding: 16px 14px;
+  background: #EEF2FA;
+}
+
+.demo-agenda-waiting > b {
+  font: 500 17px/22px Outfit, sans-serif;
+}
+
+.demo-agenda-waiting p {
+  margin-top: 9px !important;
+  padding: 9px 11px;
+  border-radius: 14px 14px 14px 0;
+  background: #fff;
+}
+
+.demo-agenda-waiting p b {
+  display: block;
+}
+
+.demo-agenda-waiting p span {
+  color: #465069;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo-garage-typing span {
+    animation: wr29 1.4s ease-in-out infinite;
+    animation-play-state: var(--jeu, running);
+  }
+
+  .demo-garage-typing span:nth-child(2) {
+    animation-delay: .18s;
+  }
+
+  .demo-garage-typing span:nth-child(3) {
+    animation-delay: .36s;
+  }
+
+  .demo-resto-tables .is-ordering {
+    animation: pl29 2.6s ease-in-out infinite;
+    animation-delay: calc(var(--i)*.3s);
+    animation-play-state: var(--jeu, running);
+  }
+
+  .demo-resto-kitchen i {
+    animation: tk29 7s ease-in-out infinite alternate;
+    animation-play-state: var(--jeu, running);
+  }
+
+  .demo-archi-photo img {
+    animation: n029 18s ease-in-out infinite alternate;
+    animation-play-state: var(--jeu, running);
+  }
+
+  .demo-agenda-now {
+    animation: nw29 9s ease-in-out infinite alternate;
+    animation-play-state: var(--jeu, running);
+  }
+
+  .demo-garage-table .is-booked {
+    animation: pl29 3s ease-in-out infinite;
+    animation-play-state: var(--jeu, running);
+  }
+}
+
+@keyframes wr29 {
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes pl29 {
+  50% { transform: scale(1.05); }
+}
+
+@keyframes tk29 {
+  to { background-size: 100% 100%; }
+}
+
+@keyframes n029 {
+  to { transform: scale(1.08); }
+}
+
+@keyframes nw29 {
+  to { transform: translateY(46px); }
+}
+
+@container (max-width: 640px) {
+  .demo-agenda {
+    grid-template-columns: minmax(0, 1fr) 140px;
+  }
+
+  .demo-agenda-side {
+    display: none;
+  }
+
+  .demo-resto-room {
+    grid-template-columns: minmax(0, 1fr) 190px;
+  }
+
+  .demo-resto-menu span:nth-of-type(n+4) {
+    display: none;
+  }
+
+  .demo-agenda-top span {
+    display: none;
+  }
+}
+
+@container (max-width: 480px) {
+  .projects-screen-body {
+    height: 440px;
+  }
+
+  .demo-garage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .demo-garage-board {
+    display: none;
+  }
+
+  .demo-resto-room {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .demo-resto-kitchen {
+    display: none;
+  }
+
+  .demo-resto-tables {
+    gap: 9px;
+    padding: 12px;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .demo-resto-tables .is-small {
+    margin: 3px 8px;
+  }
+
+  .demo-resto-menu {
+    gap: 13px;
+    padding: 11px 13px;
+  }
+
+  .demo-resto-menu em,
+  .demo-resto-menu span:nth-of-type(n+3) {
+    display: none;
+  }
+
+  .demo-resto-status {
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding: 10px 13px;
+  }
+
+  .demo-resto-status .is-alert {
+    margin: 0;
+  }
+
+  .demo-agenda {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .demo-agenda-waiting {
+    display: none;
+  }
+
+  .demo-agenda-grid {
+    grid-template-columns: 44px repeat(2, minmax(0, 1fr));
+  }
+
+  .demo-agenda-doctor:nth-of-type(4) {
+    display: none;
+  }
+
+  .demo-archi {
+    padding: 0 16px 14px;
+  }
+
+  .demo-archi-menu span:nth-of-type(n+3) {
+    display: none;
+  }
+
+  .demo-archi-menu {
+    gap: 16px;
+  }
+
+  .demo-archi-title {
+    font-size: 37px;
+    line-height: 40px;
+  }
+
+  .demo-archi-photo {
+    inset: 0 0 118px;
+  }
+
+  .demo-archi-projects {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .demo-archi-projects p:nth-child(3) {
+    display: none;
+  }
+}
+
+.demo-archi b {
+  color: #fff;
+}
+
+.demo-archi-projects p {
+  min-width: 0;
+}
+
+.demo-resto-tables .is-small {
+  margin: 5px 7px;
+}
+
+.demo-agenda-grid {
+  min-height: 0;
+}
+
+.demo-agenda-grid .demo-agenda-hours,
+.demo-agenda-doctor {
+  min-height: 0;
+}
+
+.demo-agenda-grid .demo-agenda-hours {
+  grid-template-rows: 26px repeat(8, minmax(0, 1fr));
+}
+
+.demo-agenda-doctor > div {
+  min-height: 0;
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+}
+
+.demo-agenda-doctor {
+  grid-template-rows: 26px minmax(0, 1fr);
+}
+
+.demo-agenda-doctor p {
+  min-height: 0;
+  padding: 3px 9px;
+}
+
+.demo-archi-projects .demo-archi-thumb {
+  display: block;
+  height: 112px;
+  overflow: hidden;
+  border-radius: 12px 12px 12px 0;
+  background: #6A7078;
+}
+
+@container (max-width: 480px) {
+  .demo-archi-projects b {
+    font-size: 14px;
+    line-height: 19px;
+  }
+
+  .demo-archi-projects p:nth-child(1) b,
+  .demo-archi-projects p:nth-child(2) b {
+    white-space: nowrap;
+  }
+}
+
+.demo-archi-photo::after {
+  background: linear-gradient(0deg, rgba(18, 20, 24, .86), rgba(18, 20, 24, .42) 42%, rgba(18, 20, 24, .12) 66%, rgba(18, 20, 24, .78));
+}
+
+@container (max-width: 480px) {
+  .demo-archi-projects p > span:not(.demo-archi-thumb) {
+    font-size: 13px;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+  }
+}
+
+.demo-resto-tables p:nth-child(1) { --i: 0; }
+.demo-resto-tables p:nth-child(2) { --i: 1; }
+.demo-resto-tables p:nth-child(3) { --i: 2; }
+.demo-resto-tables p:nth-child(4) { --i: 3; }
+.demo-resto-tables p:nth-child(5) { --i: 4; }
+.demo-resto-tables p:nth-child(6) { --i: 5; }
+.demo-resto-tables p:nth-child(7) { --i: 6; }
+.demo-resto-tables p:nth-child(8) { --i: 7; }
+.demo-resto-tables p:nth-child(9) { --i: 8; }
+.demo-resto-tables p:nth-child(10) { --i: 9; }
+.demo-resto-tables p:nth-child(11) { --i: 10; }
+.demo-resto-tables p:nth-child(12) { --i: 11; }
+
+.demo-resto-kitchen > div:nth-of-type(1) i { --w: 70%; }
+.demo-resto-kitchen > div:nth-of-type(2) i { --w: 92%; }
+.demo-resto-kitchen > div:nth-of-type(3) i { --w: 24%; }
+
+.demo-agenda-at--1 { --a: 1; }
+.demo-agenda-at--2 { --a: 2; }
+.demo-agenda-at--3 { --a: 3; }
+.demo-agenda-at--4 { --a: 4; }
+.demo-agenda-at--5 { --a: 5; }
+.demo-agenda-at--6 { --a: 6; }
+.demo-agenda-at--7 { --a: 7; }
+.demo-agenda-at--8 { --a: 8; }
+
+.demo-agenda-span--1 { --n: 1; }
+.demo-agenda-span--2 { --n: 2; }
+
+/* Vues supplémentaires de la fiche réalisation (15-realisation-restopilot, -b, -c, -d) */
+.project-gallery .projects-screen-bar span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-gallery .projects-screen-bar i {
+  flex: none;
+}
+
+/* Restopilot : vues cuisine, stocks et ventes */
+.demo-resto-view {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+}
+
+.demo-resto-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+  background: #EEF2FA;
+}
+
+.demo-resto-board > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.demo-resto-col-title {
+  font: 500 17px/22px Outfit, sans-serif;
+}
+
+.demo-resto-ticket {
+  padding: 12px 14px;
+  border-radius: 16px 16px 16px 0;
+  background: #fff;
+}
+
+.demo-resto-ticket p {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 4px;
+}
+
+.demo-resto-ticket span {
+  color: #465069;
+}
+
+.demo-resto-ticket > span {
+  display: block;
+}
+
+.demo-resto-stocks {
+  padding: 6px 20px;
+  align-content: start;
+}
+
+.demo-resto-stocks p {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1.6fr;
+  gap: 18px;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 12px;
+  border-top: 1px solid #E1E7F2;
+}
+
+.demo-resto-stocks .is-head {
+  min-height: 38px;
+  border: 0;
+  color: #465069;
+}
+
+.demo-resto-stocks .is-head b {
+  font-weight: 500;
+}
+
+.demo-resto-stocks span {
+  color: #465069;
+}
+
+.demo-resto-stocks i {
+  display: block;
+  width: 100%;
+  height: 9px;
+  border-radius: 9px 9px 9px 0;
+  background: linear-gradient(#2F56A6, #2F56A6) 0/var(--w) 100% no-repeat #E1E7F2;
+}
+
+.demo-resto-stocks .is-alert {
+  border-radius: 14px 14px 14px 0;
+  background: #FFE3BF;
+  border-color: transparent;
+}
+
+.demo-resto-stocks .is-alert i {
+  background: linear-gradient(#F7931E, #F7931E) 0/var(--w) 100% no-repeat #fff;
+}
+
+.demo-resto-stock-bar--1 { --w: 12%; }
+.demo-resto-stock-bar--2 { --w: 78%; }
+.demo-resto-stock-bar--3 { --w: 54%; }
+.demo-resto-stock-bar--4 { --w: 62%; }
+.demo-resto-stock-bar--5 { --w: 70%; }
+.demo-resto-stock-bar--6 { --w: 83%; }
+.demo-resto-stock-bar--7 { --w: 66%; }
+
+.demo-resto-sales {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 18px;
+}
+
+.demo-resto-sales .demo-garage-figures {
+  grid-column: 1/-1;
+}
+
+.demo-resto-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.demo-resto-chart p {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 22px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  min-height: 0;
+  height: 100%;
+  text-align: center;
+  color: #465069;
+  font-size: 13px;
+}
+
+.demo-resto-chart i {
+  display: block;
+  align-self: end;
+  height: var(--h);
+  border-radius: 9px 9px 0 0;
+  background: #2F56A6;
+}
+
+.demo-resto-chart span {
+  justify-self: center;
+  white-space: nowrap;
+}
+
+.demo-resto-bar--1 { --h: 22%; --i: 0; }
+.demo-resto-bar--2 { --h: 48%; --i: 1; }
+.demo-resto-bar--3 { --h: 86%; --i: 2; }
+.demo-resto-bar--4 { --h: 100%; --i: 3; }
+.demo-resto-bar--5 { --h: 74%; --i: 4; }
+.demo-resto-bar--6 { --h: 41%; --i: 5; }
+.demo-resto-bar--7 { --h: 18%; --i: 6; }
+
+.demo-resto-top {
+  padding: 14px 16px;
+  border-radius: 16px 16px 16px 0;
+  background: #EEF2FA;
+}
+
+.demo-resto-top > b {
+  font: 500 17px/22px Outfit, sans-serif;
+}
+
+.demo-resto-top p {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #D5DFF2;
+}
+
+.project-gallery .demo-resto-tables .is-small {
+  width: 122px;
+  box-sizing: border-box;
+  justify-self: center;
+  margin: 4px 0;
+}
+
+/* Atelier Nova : vues catalogue, fiche et contact */
+.demo-archi-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 28px 22px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.demo-archi-page .demo-archi-menu {
+  color: #23262B;
+}
+
+.demo-archi-page .demo-archi-thumb {
+  display: block;
+  overflow: hidden;
+  border-radius: 14px 14px 14px 0;
+  background: #6A7078;
+}
+
+.demo-archi-page .demo-archi-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.demo-archi-filters {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  padding: 10px 0 18px;
+  color: #5B616A;
+}
+
+.demo-archi-filters b {
+  margin-right: auto;
+  font: 300 42px/46px Outfit, sans-serif;
+  color: #23262B;
+}
+
+.demo-archi-filters .is-active {
+  color: #23262B;
+  box-shadow: 0 2px 0 #23262B;
+}
+
+.demo-archi-page > div:last-child {
+  flex: 1;
+  min-height: 0;
+}
+
+.demo-archi-catalog {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.demo-archi-catalog > p {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  min-height: 0;
+}
+
+.demo-archi-catalog b {
+  padding-top: 10px;
+  font-size: 16px;
+}
+
+.demo-archi-catalog > p > span:last-child {
+  color: #5B616A;
+}
+
+.demo-archi-detail > .demo-archi-thumb {
+  height: 262px;
+  flex: none;
+}
+
+.demo-archi-detail > div {
+  padding-top: 18px;
+}
+
+.demo-archi-page .site-title {
+  display: block;
+  font: 300 38px/44px Outfit, sans-serif;
+}
+
+.demo-archi-detail p,
+.demo-archi-contact p {
+  color: #5B616A;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.demo-archi-specs {
+  display: flex;
+  gap: 44px;
+  padding-top: 16px;
+}
+
+.demo-archi-specs b {
+  display: block;
+  color: #23262B;
+}
+
+.demo-archi-contact {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 0 50px;
+}
+
+.demo-archi-contact .demo-archi-menu {
+  grid-column: 1/-1;
+}
+
+.demo-archi-contact > div {
+  align-self: center;
+}
+
+.demo-archi-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.demo-archi-form span {
+  color: #5B616A;
+}
+
+.demo-archi-form span b {
+  display: block;
+  margin-top: 5px;
+  padding: 12px 16px;
+  border: 1px solid #C9CDD4;
+  border-radius: 12px 12px 12px 0;
+  color: #23262B;
+  font-size: 16px;
+}
+
+.demo-archi-form em {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 12px 26px;
+  border-radius: 24px 24px 24px 0;
+  background: #23262B;
+  color: #fff;
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* Autocare Connect : vues parcours et téléphone */
+.demo-garage-flow {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 34px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 30px 40px;
+  background: #EEF2FA;
+}
+
+.demo-garage-flow .site-title {
+  font: 400 32px/38px Outfit, sans-serif;
+}
+
+.demo-garage-flow ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.demo-garage-flow li {
+  padding: 22px 22px 26px;
+  border-radius: 22px 22px 22px 0;
+  background: #fff;
+}
+
+.demo-garage-flow li i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 26px;
+  border-radius: 50% 50% 50% 0;
+  background: #F7931E;
+  color: #061230;
+}
+
+.demo-garage-flow li svg {
+  width: 16px;
+  height: 16px;
+}
+
+.demo-garage-flow li b {
+  display: block;
+  font: 500 19px/25px Outfit, sans-serif;
+}
+
+.demo-garage-flow li span {
+  font-size: 15px;
+  color: #465069;
+}
+
+.demo-garage-flow p {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 22px;
+  border-radius: 22px 22px 22px 0;
+  background: #061230;
+  color: #fff;
+  font-size: 15px;
+}
+
+.demo-garage-flow em {
+  margin-left: auto;
+  font-style: normal;
+  padding: 4px 12px;
+  border-radius: 14px 14px 14px 0;
+  background: #F7931E;
+  color: #061230;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.demo-garage-mobile {
+  display: flex;
+  justify-content: center;
+  height: 100%;
+  background: #D5DFF2;
+}
+
+.demo-garage-mobile > div {
+  width: 330px;
+  margin-top: 26px;
+  border: 10px solid #061230;
+  border-bottom: 0;
+  border-radius: 40px 40px 0 0;
+  overflow: hidden;
+  background: #EEF2FA;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo-garage-flow li i {
+    animation: pl29 3s ease-in-out infinite;
+    animation-play-state: var(--jeu, running);
+  }
+}
+
+/* Mediflow : vues dossier patient et bibliothèque de composants */
+.demo-agenda.demo-agenda-patient {
+  grid-template-columns: 130px minmax(0, 1fr);
+}
+
+.demo-agenda-dossier {
+  padding: 20px 26px;
+  background: #EEF2FA;
+}
+
+.demo-agenda-patient-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 18px;
+  color: #465069;
+}
+
+.demo-agenda-patient-head b {
+  font: 500 26px/32px Outfit, sans-serif;
+  color: #061230;
+}
+
+.demo-agenda-patient-head em {
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 18px 18px 18px 0;
+  background: #F7931E;
+  color: #061230;
+  white-space: nowrap;
+}
+
+.demo-agenda-dossier > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.demo-agenda-dossier section {
+  padding: 18px 20px 8px;
+  border-radius: 20px 20px 20px 0;
+  background: #fff;
+}
+
+.demo-agenda-dossier section > b {
+  font: 500 18px/24px Outfit, sans-serif;
+}
+
+.demo-agenda-dossier section p {
+  padding: 14px 0;
+  border-bottom: 1px solid #E1E7F2;
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.demo-agenda-dossier section p:last-child {
+  border: 0;
+}
+
+.demo-agenda-dossier section p b {
+  display: block;
+}
+
+.demo-agenda-dossier section p span {
+  color: #465069;
+}
+
+.demo-agenda-kit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 22px;
+  background: #EEF2FA;
+}
+
+.demo-agenda-kit section {
+  padding: 22px 26px;
+  border-radius: 22px 22px 22px 0;
+  background: #fff;
+}
+
+.demo-agenda-kit section > b {
+  font: 500 19px/25px Outfit, sans-serif;
+}
+
+.demo-agenda-kit section > p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.demo-agenda-swatches span {
+  color: #465069;
+}
+
+.demo-agenda-swatches i {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 8px;
+  border-radius: 50% 50% 50% 0;
+  box-shadow: inset 0 0 0 1px rgba(6, 18, 48, .1);
+}
+
+.demo-agenda-swatch--1 { background: #061230; }
+.demo-agenda-swatch--2 { background: #2F56A6; }
+.demo-agenda-swatch--3 { background: #F7931E; }
+.demo-agenda-swatch--4 { background: #DDF0E4; }
+.demo-agenda-swatch--5 { background: #E8EDF7; }
+
+.demo-agenda-buttons em {
+  padding: 13px 24px;
+  border-radius: 24px 24px 24px 0;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 15px;
+  background: #F7931E;
+}
+
+.demo-agenda-buttons em:nth-child(2) {
+  background: #061230;
+  color: #fff;
+}
+
+.demo-agenda-buttons em:nth-child(3) {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px #465069;
+}
+
+.demo-agenda-appts span {
+  flex: 1;
+  padding: 14px 16px;
+  border-radius: 16px 16px 16px 0;
+  background: #E1E9F8;
+  color: #465069;
+}
+
+.demo-agenda-appts span:nth-child(2) {
+  background: #FFE3BF;
+}
+
+.demo-agenda-appts span:nth-child(3) {
+  background: #DDF0E4;
+}
+
+.demo-agenda-appts b {
+  display: block;
+  color: #061230;
+}
+
+.demo-agenda-fields span {
+  flex: 1;
+  color: #465069;
+}
+
+.demo-agenda-fields b {
+  display: block;
+  margin-top: 6px;
+  padding: 13px 16px;
+  border: 1px solid #8E9AB5;
+  border-radius: 14px 14px 14px 0;
+  color: #061230;
+}
+
+@container (max-width: 640px) {
+  .demo-resto-sales {
+    grid-template-columns: minmax(0, 1fr) 190px;
+  }
+
+  .demo-garage-flow ol {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .demo-garage-flow {
+    gap: 18px;
+    padding: 22px;
+  }
+
+  .demo-garage-flow li {
+    padding: 16px;
+  }
+
+  .demo-garage-flow li i {
+    margin-bottom: 12px;
+  }
+
+  .demo-agenda-dossier > div {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .demo-agenda-kit section {
+    padding: 16px 18px;
+  }
+
+  .demo-agenda-kit section > p {
+    margin-top: 14px;
+  }
+
+  .demo-agenda-swatches i {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@container (max-width: 480px) {
+  .demo-resto-board {
+    grid-template-columns: 1fr 1fr;
+    padding: 12px;
+  }
+
+  .demo-resto-board > div:first-child {
+    display: none;
+  }
+
+  .demo-resto-stocks {
+    padding: 4px 8px;
+  }
+
+  .demo-resto-stocks p {
+    grid-template-columns: 1.3fr 1fr .8fr;
+    gap: 10px;
+    padding: 0 8px;
+  }
+
+  .demo-resto-stocks p:last-child {
+    display: none;
+  }
+
+  .demo-resto-sales {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .demo-resto-top {
+    display: none;
+  }
+
+  .demo-resto-chart p:nth-child(even) span {
+    visibility: hidden;
+  }
+
+  .demo-resto-sales .demo-garage-figures b {
+    font-size: 21px;
+    line-height: 26px;
+  }
+
+  .demo-resto-sales .demo-garage-figures span {
+    padding: 8px;
+  }
+
+  .project-gallery .demo-resto-menu {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .project-gallery .demo-resto-menu b {
+    display: none;
+  }
+
+  .project-gallery .demo-resto-menu span:nth-of-type(n) {
+    display: block;
+  }
+
+  .project-gallery .demo-resto-status .is-alert {
+    display: none;
+  }
+
+  .project-gallery .demo-resto-tables .is-small {
+    width: 86px;
+  }
+
+  .demo-archi-page {
+    padding: 0 16px 16px;
+  }
+
+  .demo-archi-filters span:not(.is-active) {
+    display: none;
+  }
+
+  .demo-archi-filters b {
+    font-size: 32px;
+  }
+
+  .demo-archi-catalog {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .demo-archi-catalog p:nth-child(3) {
+    display: none;
+  }
+
+  .demo-archi-detail > .demo-archi-thumb {
+    height: 180px;
+  }
+
+  .demo-archi-page .site-title {
+    font-size: 28px;
+    line-height: 34px;
+  }
+
+  .demo-archi-specs {
+    gap: 18px;
+  }
+
+  .demo-archi-contact {
+    display: flex;
+    gap: 16px;
+  }
+
+  .demo-archi-contact > div {
+    align-self: stretch;
+  }
+
+  .demo-archi-page.demo-archi-contact > div:last-child {
+    flex: none;
+  }
+
+  .demo-archi-contact .demo-archi-form span:nth-child(3) {
+    display: none;
+  }
+
+  .demo-archi-contact .demo-archi-form {
+    gap: 9px;
+  }
+
+  .demo-archi-catalog > p > span:last-child {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .demo-garage-flow {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .demo-garage-flow .site-title {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .demo-garage-flow ol {
+    gap: 8px;
+  }
+
+  .demo-garage-flow li {
+    padding: 12px;
+  }
+
+  .demo-garage-flow li span {
+    display: none;
+  }
+
+  .demo-garage-flow p {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 12px 14px;
+  }
+
+  .demo-garage-flow p em {
+    margin: 4px 0 0;
+  }
+
+  .demo-garage-mobile > div {
+    width: auto;
+    margin: 12px 12px 0;
+  }
+
+  .demo-agenda.demo-agenda-patient {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .demo-agenda-dossier {
+    padding: 14px;
+  }
+
+  .demo-agenda-patient-head {
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    padding-bottom: 12px;
+  }
+
+  .demo-agenda-patient-head em {
+    display: none;
+  }
+
+  .demo-agenda-dossier > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .demo-agenda-dossier section p {
+    padding: 8px 0;
+  }
+
+  .demo-agenda-dossier section:nth-child(3) {
+    display: none;
+  }
+
+  .demo-agenda-dossier section {
+    padding: 12px 16px 4px;
+  }
+
+  .demo-agenda-kit {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+    gap: 10px;
+    align-content: start;
+  }
+
+  .demo-agenda-kit section:nth-child(4),
+  .demo-agenda-kit section:nth-child(3),
+  .demo-agenda-appts span:nth-child(3),
+  .demo-agenda-buttons em:nth-child(3) {
+    display: none;
+  }
+
+  .demo-agenda-dossier section:nth-child(2) p:last-child,
+  .demo-agenda-dossier section:nth-child(1) p:last-child {
+    display: none;
+  }
+}

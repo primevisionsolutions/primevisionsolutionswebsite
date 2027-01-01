@@ -6,9 +6,11 @@ namespace App\Blog;
 
 use App\Blog\Contract\ArticleChoiceProviderInterface;
 use App\Blog\Contract\ArticleStatsInterface;
+use App\Blog\Contract\PublishedArticleReaderInterface;
 use App\Blog\Controller\Admin\ArticleController;
 use App\Blog\Repository\ArticleChoiceRepository;
 use App\Blog\Repository\ArticleStatsRepository;
+use App\Blog\Repository\PublishedArticleReaderRepository;
 use App\Core\Container;
 use App\Core\ModuleInterface;
 use App\Core\Routing\RouteCollector;
@@ -23,6 +25,7 @@ final class BlogModule implements ModuleInterface
     {
         $container->bind(ArticleStatsInterface::class, ArticleStatsRepository::class);
         $container->bind(ArticleChoiceProviderInterface::class, ArticleChoiceRepository::class);
+        $container->bind(PublishedArticleReaderInterface::class, PublishedArticleReaderRepository::class);
     }
 
     public function routes(RouteCollector $routes): void
