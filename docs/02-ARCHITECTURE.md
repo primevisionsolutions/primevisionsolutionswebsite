@@ -68,7 +68,7 @@ refonte-primevisionsolutions/
 ├── reference/                    maquettes et ancien site, lecture seule, hors Git
 ├── src/
 │   ├── Core/                     noyau technique, sans règle métier
-│   ├── Shared/                   outils communs à tous les modules
+│   ├── Shared/                   outils communs à tous les modules (dont Pdf/PdfRenderer)
 │   ├── Content/                  textes et images modifiables
 │   ├── Settings/                 coordonnées, options d’affichage
 │   ├── Localization/             langues

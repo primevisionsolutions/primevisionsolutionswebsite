@@ -146,5 +146,64 @@ return [
                 ],
             ],
         ],
+        'estimation_resume' => [
+            'label' => 'Résumé d’estimation dans la demande',
+            'fields' => [
+                'titre' => [
+                    'type' => 'text',
+                    'label' => 'Titre du résumé',
+                    'max' => 100,
+                    'default' => 'Estimation du simulateur',
+                ],
+                'projet' => [
+                    'type' => 'text',
+                    'label' => 'Libellé du projet',
+                    'max' => 60,
+                    'default' => 'Projet',
+                ],
+                'detail' => [
+                    'type' => 'text',
+                    'label' => 'Libellé du détail',
+                    'max' => 60,
+                    'default' => 'Détail',
+                ],
+                'compris' => [
+                    'type' => 'text',
+                    'label' => 'Libellé d’un élément compris',
+                    'max' => 40,
+                    'default' => 'Compris',
+                ],
+                'fourchette' => [
+                    'type' => 'text',
+                    'label' => 'Libellé de la fourchette HT',
+                    'max' => 60,
+                    'default' => 'Fourchette HT',
+                ],
+                'delai' => [
+                    'type' => 'text',
+                    'label' => 'Libellé du délai',
+                    'max' => 60,
+                    'default' => 'Délai',
+                ],
+                'suivi' => [
+                    'type' => 'text',
+                    'label' => 'Libellé du suivi',
+                    'max' => 60,
+                    'default' => 'Suivi',
+                ],
+                'sans_forfait' => [
+                    'type' => 'text',
+                    'label' => 'Sans forfait',
+                    'max' => 60,
+                    'default' => 'Sans forfait',
+                ],
+                'note_visiteur' => [
+                    'type' => 'text',
+                    'label' => 'Libellé des précisions',
+                    'max' => 80,
+                    'default' => 'Précisions',
+                ],
+            ],
+        ],
     ],
 ];

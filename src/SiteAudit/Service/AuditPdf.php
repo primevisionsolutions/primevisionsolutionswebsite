@@ -5,28 +5,23 @@ declare(strict_types=1);
 namespace App\SiteAudit\Service;
 
 use App\Content\Contract\ContentReaderInterface;
-use App\Core\Http\Request;
-use App\Core\View\ViewFactory;
 use App\Settings\Contract\SettingsInterface;
 use App\Settings\Enum\SettingKey;
+use App\Shared\Pdf\PdfRenderer;
 use App\Shared\Text\ParisDate;
 use App\SiteAudit\Dto\AuditedCheck;
 use App\SiteAudit\Dto\AuditReport;
-use Dompdf\Dompdf;
-use Dompdf\Options;
 
 /**
- * Génère le rapport PDF d'un audit signé via Dompdf, sans accès réseau et avec polices locales.
+ * Génère le rapport PDF d'un audit signé via PdfRenderer, sans accès réseau et avec polices locales.
  */
 final class AuditPdf
 {
     public function __construct(
-        private readonly ViewFactory $views,
+        private readonly PdfRenderer $renderer,
         private readonly ContentReaderInterface $content,
         private readonly SettingsInterface $settings,
         private readonly ParisDate $dates,
-        private readonly string $templatesDir,
-        private readonly string $fontCacheDir,
     ) {
     }
 
@@ -35,50 +30,35 @@ final class AuditPdf
      */
     public function generate(AuditReport $report, string $locale): array
     {
-        if (!is_dir($this->fontCacheDir)) {
-            mkdir($this->fontCacheDir, 0750, true);
-        }
-
-        $pdfTemplatesDir = rtrim($this->templatesDir, '/\\') . '/pdf';
         $metaMap = $this->pointMetaMap($locale);
         $priorities = $this->buildPriorities($report->checks, $metaMap);
         $grouped = $this->groupByDomain($report, $metaMap);
 
-        $html = $this->views->create(new Request('GET', '/audit-pdf'))->render('pdf/audit', [
-            'report' => $report,
-            'dateLabel' => $this->dates->toFrenchDate($report->auditedAt),
-            'fontDir' => $pdfTemplatesDir . '/fonts',
-            'titleSheet' => $this->content->text('audit.apercu.fe_titre', $locale),
-            'outOfLabel' => $this->content->text('audit.hero.goutte_sur', $locale),
-            'prioritiesTitle' => $this->content->text('audit.apercu.fe_priorites', $locale),
-            'noUrgentLabel' => $this->content->text('audit.rapport.aucun_urgent', $locale),
-            'pointsTitle' => $this->content->text('audit.pdf.titre_points', $locale),
-            'closingNote' => $this->content->text('audit.pdf.mention_fin', $locale),
-            'priorities' => $priorities,
-            'grouped' => $grouped,
-            'brandName' => $this->content->text('audit.pdf.marque', $locale),
-            'phone' => (string) $this->settings->get(SettingKey::ContactPhone),
-            'email' => (string) $this->settings->get(SettingKey::ContactEmail),
-            'street' => (string) $this->settings->get(SettingKey::ContactStreet),
-            'city' => (string) $this->settings->get(SettingKey::ContactCity),
-        ]);
-
-        $options = new Options();
-        $options->setIsRemoteEnabled(false);
-        $options->setIsPhpEnabled(false);
-        $options->setChroot([$pdfTemplatesDir]);
-        $options->setFontDir($this->fontCacheDir);
-        $options->setFontCache($this->fontCacheDir);
-        $options->setDefaultFont('Outfit');
-
-        $dompdf = new Dompdf($options);
-        $dompdf->loadHtml($html, 'UTF-8');
-        $dompdf->setPaper('A4', 'portrait');
-        $dompdf->render();
+        $bytes = $this->renderer->render(
+            template: 'pdf/audit',
+            data: [
+                'report' => $report,
+                'dateLabel' => $this->dates->toFrenchDate($report->auditedAt),
+                'titleSheet' => $this->content->text('audit.apercu.fe_titre', $locale),
+                'outOfLabel' => $this->content->text('audit.hero.goutte_sur', $locale),
+                'prioritiesTitle' => $this->content->text('audit.apercu.fe_priorites', $locale),
+                'noUrgentLabel' => $this->content->text('audit.rapport.aucun_urgent', $locale),
+                'pointsTitle' => $this->content->text('audit.pdf.titre_points', $locale),
+                'closingNote' => $this->content->text('audit.pdf.mention_fin', $locale),
+                'priorities' => $priorities,
+                'grouped' => $grouped,
+                'brandName' => $this->content->text('audit.pdf.marque', $locale),
+                'phone' => (string) $this->settings->get(SettingKey::ContactPhone),
+                'email' => (string) $this->settings->get(SettingKey::ContactEmail),
+                'street' => (string) $this->settings->get(SettingKey::ContactStreet),
+                'city' => (string) $this->settings->get(SettingKey::ContactCity),
+            ],
+            requestPath: '/audit-pdf',
+        );
 
         return [
             'filename' => $this->buildFilename($report),
-            'bytes' => $dompdf->output(),
+            'bytes' => $bytes,
         ];
     }
 

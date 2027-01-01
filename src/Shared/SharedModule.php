@@ -10,6 +10,8 @@ use App\Core\Http\SafeHttpClient;
 use App\Core\Log\Logger;
 use App\Core\ModuleInterface;
 use App\Core\Routing\RouteCollector;
+use App\Core\View\ViewFactory;
+use App\Shared\Pdf\PdfRenderer;
 use App\Shared\Security\ClientKey;
 use App\Shared\Security\HumanVerifierInterface;
 use App\Shared\Security\TurnstileVerifier;
@@ -56,6 +58,21 @@ final class SharedModule implements ModuleInterface
             $dir = ltrim((string) ($paths['translations'] ?? 'translations'), '/\\');
 
             return new AdminTranslations(dirname(__DIR__, 2) . '/' . $dir . '/admin.fr.php');
+        });
+
+        $container->factory(PdfRenderer::class, static function (Container $c): PdfRenderer {
+            /** @var Config $config */
+            $config = $c->get(Config::class);
+            $paths = $config->array('paths');
+            $root = dirname(__DIR__, 2);
+            $templatesDir = $root . '/' . ltrim((string) ($paths['templates'] ?? 'templates'), '/\\');
+            $cacheDir = $root . '/' . ltrim((string) ($paths['cache'] ?? 'var/cache'), '/\\') . '/dompdf';
+
+            return new PdfRenderer(
+                $c->get(ViewFactory::class),
+                $templatesDir,
+                $cacheDir,
+            );
         });
     }
 

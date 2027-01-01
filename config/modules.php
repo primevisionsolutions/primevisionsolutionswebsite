@@ -11,6 +11,7 @@ use App\Chatbot\ChatbotModule;
 use App\ClientLogo\ClientLogoModule;
 use App\Content\ContentModule;
 use App\Dashboard\DashboardModule;
+use App\Estimate\EstimateModule;
 use App\Lead\LeadModule;
 use App\Localization\LocalizationModule;
 use App\Media\MediaModule;
@@ -43,5 +44,6 @@ return [
     NewsletterModule::class,
     ChatbotModule::class,
     SiteAuditModule::class,
+    EstimateModule::class,
     DashboardModule::class,
 ];
