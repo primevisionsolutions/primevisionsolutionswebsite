@@ -106,7 +106,11 @@ final class ArticleTranslationRepository
         if (count($rows) < $keep) {
             return;
         }
-        $minKeepId = (int) end($rows)['id'];
+        $last = end($rows);
+        if ($last === false) {
+            return;
+        }
+        $minKeepId = (int) $last['id'];
         $this->database->execute(
             'DELETE FROM article_revision
              WHERE article_id = :article_id AND locale = :locale AND id < :min_id',

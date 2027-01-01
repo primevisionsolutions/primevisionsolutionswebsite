@@ -66,7 +66,7 @@ final class ArticleListController
             'title' => $card->title,
             'publishedAt' => $card->publishedAtIso,
             'imagePath' => $card->coverUrl,
-        ], array_values($cards));
+        ], $cards);
 
         return $this->pageSchemas->graph(
             $this->pageSchemas->breadcrumbs(self::PATH, [

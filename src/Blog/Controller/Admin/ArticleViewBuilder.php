@@ -57,7 +57,7 @@ final class ArticleViewBuilder
         string $toast = '',
     ): array {
         $translation = $this->articleTranslations->findTranslation($article->id, $input->locale);
-        $zones = $this->resolveEditorZones($input->bodyJson, $translation?->bodyJson ?? '[]');
+        $zones = $this->resolveEditorZones($input->bodyJson, $translation !== null ? $translation->bodyJson : '[]');
 
         return $this->assemble(
             false,
@@ -82,9 +82,9 @@ final class ArticleViewBuilder
             locale: $locale,
             action: 'save',
             version: $article->version,
-            title: $translation?->title ?? '',
-            summary: $translation?->summary ?? '',
-            seoTitle: $translation?->seoTitle ?? '',
+            title: $translation !== null ? $translation->title : '',
+            summary: $translation !== null ? $translation->summary : '',
+            seoTitle: $translation !== null ? ($translation->seoTitle ?? '') : '',
             bodyJson: null,
             coverAlt: $coverAlt,
             slug: $article->slug,
@@ -141,16 +141,17 @@ final class ArticleViewBuilder
         string $toast,
     ): array {
         $coverMedia = $input->coverMediaId !== null ? $this->media->find($input->coverMediaId) : null;
-        $status = $article?->status ?? $input->status;
-        $publishedAt = $article?->publishedAt ?? $input->publishedAtUtc;
-        $frenchTitle = $input->locale !== 'fr' && $article !== null
-            ? ($this->articleTranslations->findTranslation($article->id, 'fr')?->title ?? '')
-            : '';
+        $status = $article !== null ? $article->status : $input->status;
+        $publishedAt = $article !== null ? $article->publishedAt : $input->publishedAtUtc;
+        $frenchTranslation = $input->locale !== 'fr' && $article !== null
+            ? $this->articleTranslations->findTranslation($article->id, 'fr')
+            : null;
+        $frenchTitle = $frenchTranslation !== null ? $frenchTranslation->title : '';
         $heading = $isNew
             ? $this->translations->get('admin.articles.new_title')
             : ($input->title !== ''
                 ? $input->title
-                : ($frenchTitle !== '' ? $frenchTitle : ($article?->slug ?? $this->translations->get('admin.articles.new_title'))));
+                : ($frenchTitle !== '' ? $frenchTitle : ($article !== null ? $article->slug : $this->translations->get('admin.articles.new_title'))));
 
         return array_merge(
             $this->baseViewData($isNew, $article, $input, $zones, $translatedLocales, $confirmDelete, $errors, $toast, $heading),

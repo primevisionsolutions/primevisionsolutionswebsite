@@ -51,7 +51,7 @@ final class ArticleForm
         $locale = $existing === null ? 'fr' : $this->resolveLocale($this->requestInput->postString($request, 'locale'));
         $action = $this->resolveAction($this->requestInput->postString($request, 'action'));
         $versionRaw = trim($this->requestInput->postString($request, 'version'));
-        $version = ctype_digit($versionRaw) ? max(1, (int) $versionRaw) : ($existing?->version ?? 1);
+        $version = ctype_digit($versionRaw) ? max(1, (int) $versionRaw) : ($existing !== null ? $existing->version : 1);
         $title = trim($this->requestInput->postString($request, 'title'));
         $summary = trim($this->requestInput->postString($request, 'summary'));
         $seoTitle = trim($this->requestInput->postString($request, 'seo_title'));
@@ -203,7 +203,7 @@ final class ArticleForm
         return match ($action) {
             'publish' => PublicationStatus::Published,
             'unpublish' => PublicationStatus::Draft,
-            default => $existing?->status ?? PublicationStatus::Draft,
+            default => $existing !== null ? $existing->status : PublicationStatus::Draft,
         };
     }
 

@@ -61,7 +61,10 @@ final class ArticleBlockFactory
      */
     private function buildTermsBlock(array $data): ?TermsBlock
     {
-        $items = $this->extractPairs($data['items'] ?? [], 'term', 'description');
+        $items = [];
+        foreach ($this->extractPairs($data['items'] ?? [], 'term', 'description') as $pair) {
+            $items[] = ['term' => $pair[0], 'description' => $pair[1]];
+        }
 
         return $items !== [] ? new TermsBlock($items) : null;
     }
@@ -71,7 +74,10 @@ final class ArticleBlockFactory
      */
     private function buildFaqBlock(array $data): ?FaqBlock
     {
-        $items = $this->extractPairs($data['items'] ?? [], 'question', 'answer');
+        $items = [];
+        foreach ($this->extractPairs($data['items'] ?? [], 'question', 'answer') as $pair) {
+            $items[] = ['question' => $pair[0], 'answer' => $pair[1]];
+        }
 
         return $items !== [] ? new FaqBlock($items) : null;
     }
@@ -100,7 +106,7 @@ final class ArticleBlockFactory
     }
 
     /**
-     * @return list<array<string, string>>
+     * @return list<array{0: string, 1: string}>
      */
     private function extractPairs(mixed $raw, string $firstKey, string $secondKey): array
     {
@@ -115,7 +121,7 @@ final class ArticleBlockFactory
             $first = trim($this->stringVal($entry, $firstKey));
             $second = trim($this->stringVal($entry, $secondKey));
             if ($first !== '' || $second !== '') {
-                $items[] = [$firstKey => $first, $secondKey => $second];
+                $items[] = [$first, $second];
             }
         }
 

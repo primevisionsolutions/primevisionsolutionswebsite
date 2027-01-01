@@ -99,7 +99,7 @@ final class PublishedArticleRepository
         }
         $params = [];
         $placeholders = [];
-        foreach (array_values($slugs) as $index => $slug) {
+        foreach ($slugs as $index => $slug) {
             $placeholders[] = ':slug_' . $index;
             $params['slug_' . $index] = $slug;
         }
