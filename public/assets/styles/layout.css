@@ -69,6 +69,10 @@
   gap: 20px;
 }
 
+.site-nav-phone {
+  white-space: nowrap;
+}
+
 .site-nav > a:not(.site-btn):not(.site-btn-arrow),
 .site-nav button {
   min-height: 44px;
@@ -325,7 +329,8 @@ body .site-footer-grid a:hover {
     gap: 20px;
   }
 
-  .site-nav-phone {
+  /* Même précision que la règle des liens du menu, qui sinon réaffiche le numéro. */
+  .site-nav > a.site-nav-phone:not(.site-btn):not(.site-btn-arrow) {
     display: none;
   }
 
