@@ -53,13 +53,13 @@ final class JobOfferViewBuilder
 
         return new JobOfferInput(
             locale: $locale, action: 'save', version: $offer->version,
-            title: $tr?->title ?? '', department: $tr?->department ?? '',
-            contractType: $tr?->contractType ?? '', location: $tr?->location ?? '',
-            remotePolicy: $tr?->remotePolicy ?? '', workHours: $tr?->workHours ?? '',
-            salary: $tr?->salary ?? '', experience: $tr?->experience ?? '',
-            summary: $tr?->summary ?? '', seoTitle: $tr?->seoTitle ?? '',
-            descriptionHtml: $tr?->descriptionHtml ?? '',
-            missions: $tr?->missions ?? [], profile: $tr?->profile ?? [], benefits: $tr?->benefits ?? [],
+            title: $tr !== null ? $tr->title : '', department: $tr !== null ? $tr->department : '',
+            contractType: $tr !== null ? $tr->contractType : '', location: $tr !== null ? $tr->location : '',
+            remotePolicy: $tr !== null ? $tr->remotePolicy : '', workHours: $tr !== null ? $tr->workHours : '',
+            salary: $tr !== null ? $tr->salary : '', experience: $tr !== null ? $tr->experience : '',
+            summary: $tr !== null ? $tr->summary : '', seoTitle: $tr !== null ? ($tr->seoTitle ?? '') : '',
+            descriptionHtml: $tr !== null ? $tr->descriptionHtml : '',
+            missions: $tr !== null ? $tr->missions : [], profile: $tr !== null ? $tr->profile : [], benefits: $tr !== null ? $tr->benefits : [],
             slug: $offer->slug, reference: $offer->reference, skills: $offer->skills,
             isFeatured: $offer->isFeatured, status: $offer->status,
             publishedAtInput: $this->parisDate->toInputValue($offer->publishedAt),
@@ -93,8 +93,8 @@ final class JobOfferViewBuilder
         array $errors,
         string $toast,
     ): array {
-        $status = $offer?->status ?? $input->status;
-        $publishedAt = $offer?->publishedAt ?? $input->publishedAtUtc;
+        $status = $offer !== null ? $offer->status : $input->status;
+        $publishedAt = $offer !== null ? $offer->publishedAt : $input->publishedAtUtc;
         $publishKey = match ($status) {
             JobOfferStatus::Published => 'admin.publish.update',
             JobOfferStatus::Closed => 'admin.jobs.reopen',
@@ -130,13 +130,14 @@ final class JobOfferViewBuilder
             return $input->title;
         }
         if ($input->locale !== 'fr' && $offer !== null) {
-            $frTitle = $this->offerTranslations->findTranslation($offer->id, 'fr')?->title ?? '';
+            $frTr = $this->offerTranslations->findTranslation($offer->id, 'fr');
+            $frTitle = $frTr !== null ? $frTr->title : '';
             if ($frTitle !== '') {
                 return $frTitle;
             }
         }
 
-        return $offer?->slug ?? $this->translations->get('admin.jobs.new_title');
+        return $offer !== null ? $offer->slug : $this->translations->get('admin.jobs.new_title');
     }
 
     private function resolveDescriptionHtml(?JobOffer $offer, JobOfferInput $input): string
@@ -148,7 +149,9 @@ final class JobOfferViewBuilder
             return '';
         }
 
-        return $this->offerTranslations->findTranslation($offer->id, $input->locale)?->descriptionHtml ?? '';
+        $tr = $this->offerTranslations->findTranslation($offer->id, $input->locale);
+
+        return $tr !== null ? $tr->descriptionHtml : '';
     }
 
     private function googleAdvice(JobOfferInput $input): string

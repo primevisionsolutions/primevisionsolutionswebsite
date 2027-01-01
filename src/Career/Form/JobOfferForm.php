@@ -41,7 +41,7 @@ final class JobOfferForm
     {
         $locale = $existing === null ? 'fr' : $this->resolveLocale($this->requestInput->postString($request, 'locale'));
         $versionRaw = trim($this->requestInput->postString($request, 'version'));
-        $version = ctype_digit($versionRaw) ? max(1, (int) $versionRaw) : ($existing?->version ?? 1);
+        $version = ctype_digit($versionRaw) ? max(1, (int) $versionRaw) : ($existing !== null ? $existing->version : 1);
         $common = ($locale !== 'fr' && $existing !== null)
             ? $this->commonFromExisting($existing)
             : $this->commonFromFrench($request, $existing);
@@ -117,7 +117,7 @@ final class JobOfferForm
             'publish' => JobOfferStatus::Published,
             'unpublish' => JobOfferStatus::Draft,
             'close' => JobOfferStatus::Closed,
-            default => $existing?->status ?? JobOfferStatus::Draft,
+            default => $existing !== null ? $existing->status : JobOfferStatus::Draft,
         };
         $title = trim($this->requestInput->postString($request, 'title'));
         $rawSlug = trim((string) preg_replace('#^/?carrieres/#i', '', trim($this->requestInput->postString($request, 'slug'))));

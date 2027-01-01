@@ -63,7 +63,7 @@ final class JobOfferController
         $slug = (string) ($params['slug'] ?? '');
         $locale = $this->locales->current();
         $result = $this->factory->resolveForGet($slug, $locale);
-        if ($result === 'closed') {
+        if (!$result instanceof JobOfferView) {
             return new RedirectResponse('/carrieres', 302);
         }
 
