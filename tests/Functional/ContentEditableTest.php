@@ -11,7 +11,7 @@ use App\Content\Service\ContentWriter;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * Vérifie que modifier un champ texte de chaque section se reflète à l'affichage puis revient à l'origine.
+ * Vérifie que modifier chaque section visible (textes, titres découpés, listes) se reflète à l'affichage.
  */
 final class ContentEditableTest extends FunctionalTestCase
 {
@@ -19,15 +19,44 @@ final class ContentEditableTest extends FunctionalTestCase
     private const array SKIPPED_PAGES = ['emails', 'erreurs', 'formulaires', 'newsletter'];
 
     /**
-     * Sections non rendues sur le GET initial (autres réalisations, PDF, résultats dynamiques).
+     * Sections explicitement ignorées sur le GET initial avec leur raison. Toute autre section non vérifiable fait échouer le test.
      *
-     * @var array<string, list<string>>
+     * @var array<string, array<string, string>>
      */
-    private const array CONDITIONAL_SECTIONS = [
-        'realisation' => ['demo_nova', 'demo_restopilot', 'demo_autocare', 'demo_mediflow'],
-        'article' => ['carte_audit'],
-        'audit' => ['valeurs', 'pdf', 'erreurs'],
-        'simulateur' => ['pdf'],
+    private const array IGNORED_SECTIONS = [
+        'accueil' => [
+            'clients' => 'Bandeau masqué tant que la table client_logo ne contient aucun logo actif.',
+        ],
+        'blog' => [
+            'cartes' => 'Unité courte (« min ») et libellés « Voir les autres articles » affichés uniquement au-delà de 5 articles publiés (3 en seed).',
+        ],
+        'article' => [
+            'carte_audit' => 'Bloc conditionnel affiché selon la configuration de l’article.',
+            'corps' => 'Seul champ (tableau_aria) rendu en attribut aria-label uniquement sur un article contenant un bloc tableau.',
+        ],
+        'audit' => [
+            'valeurs' => 'Affiché uniquement dans les résultats après exécution d’un audit.',
+            'pdf' => 'Utilisé uniquement dans le PDF généré.',
+            'erreurs' => 'Messages d’erreur affichés uniquement sur échec d’analyse.',
+        ],
+        'simulateur' => [
+            'pdf' => 'Utilisé uniquement dans le PDF généré.',
+        ],
+        'commun' => [
+            'tarifs' => 'Utilisé uniquement par templates/site/components/price.html.php, inclus dans aucun gabarit public actuel (à signaler au client).',
+        ],
+    ];
+
+    /**
+     * @var array<string, array<string, string>>
+     */
+    private const array SECTION_URL_OVERRIDES = [
+        'realisation' => [
+            'demo_autocare' => '/realisations/automatisation-des-demandes-clients-et-chatbot-ia-pour-un-centre-automobile',
+            'demo_nova' => '/realisations/conception-d-une-plateforme-web-premium-pour-un-cabinet-d-architecture',
+            'demo_restopilot' => '/realisations/developpement-d-une-application-web-de-gestion-pour-restaurants',
+            'demo_mediflow' => '/realisations/refonte-ux-ui-d-une-plateforme-de-gestion-pour-cabinets-medicaux',
+        ],
     ];
 
     /** @var list<string> */
@@ -94,90 +123,173 @@ final class ContentEditableTest extends FunctionalTestCase
     #[DataProvider('pageMappings')]
     public function testEveryVisibleSectionReflectsEditAndResetsCleanly(string $pageCode, string $urlTemplate): void
     {
-        $url = $this->resolveUrl($urlTemplate);
-        $baseline = $this->get($url)->content();
-        self::assertNotSame('', $baseline, "HTML vide sur $url");
-
+        $defaultUrl = $this->resolveUrl($urlTemplate);
+        $baselineCache = [$defaultUrl => $this->normalizedText($this->get($defaultUrl)->content())];
         $schema = $this->container->get(SchemaLoader::class)->loadPage($pageCode);
+        $ignored = self::IGNORED_SECTIONS[$pageCode] ?? [];
+        $overrides = self::SECTION_URL_OVERRIDES[$pageCode] ?? [];
         $testedCount = 0;
 
-        $skippedSections = self::CONDITIONAL_SECTIONS[$pageCode] ?? [];
         foreach ($schema->sections as $section) {
-            if (in_array($section->code, $skippedSections, true)) {
+            if (array_key_exists($section->code, $ignored)) {
                 continue;
             }
-            $field = $this->pickVisibleTextField($section->fields, $baseline);
-            if ($field === null) {
-                continue;
-            }
-
+            $url = $overrides[$section->code] ?? $defaultUrl;
+            $baselineCache[$url] ??= $this->normalizedText($this->get($url)->content());
             $sentinel = 'PVTEST' . strtoupper(bin2hex(random_bytes(4)));
-            if ($field->max !== null && strlen($sentinel) > $field->max) {
-                continue;
-            }
 
-            $writer = $this->container->get(ContentWriter::class);
-            $writer->save($field->key, 'fr', $sentinel);
-            $this->keysToReset[] = $field->key;
+            $candidate = $this->pickCandidate($section->fields, $baselineCache[$url], $sentinel);
+            self::assertNotNull(
+                $candidate,
+                sprintf('Section %s.%s non vérifiée sur %s et absente de IGNORED_SECTIONS.', $pageCode, $section->code, $url),
+            );
 
-            $this->bootKernel();
-            $modifiedHtml = $this->get($url)->content();
-            self::assertStringContainsString($sentinel, $modifiedHtml, "Champ {$field->key} non affiché sur $url après modification.");
-
-            $this->container->get(ContentWriter::class)->resetField($field->key, 'fr');
-            array_pop($this->keysToReset);
-
-            $this->bootKernel();
-            $restoredHtml = $this->get($url)->content();
-            self::assertStringNotContainsString($sentinel, $restoredHtml, "Champ {$field->key} encore présent sur $url après réinitialisation.");
+            $this->assertRoundTrip($candidate['field']->key, $url, $candidate['value'], $sentinel);
             $testedCount++;
         }
 
-        self::assertGreaterThan(0, $testedCount, "Aucune section vérifiable trouvée pour $pageCode ($url).");
+        self::assertGreaterThan(0, $testedCount, "Aucune section vérifiable trouvée pour $pageCode ($defaultUrl).");
+    }
+
+    private function assertRoundTrip(string $key, string $url, mixed $newValue, string $sentinel): void
+    {
+        $this->container->get(ContentWriter::class)->save($key, 'fr', $newValue);
+        $this->keysToReset[] = $key;
+
+        $this->bootKernel();
+        $modifiedHtml = html_entity_decode($this->get($url)->content(), ENT_QUOTES, 'UTF-8');
+        self::assertStringContainsString($sentinel, $modifiedHtml, "Champ $key non affiché sur $url après modification.");
+
+        $this->container->get(ContentWriter::class)->resetField($key, 'fr');
+        array_pop($this->keysToReset);
+
+        $this->bootKernel();
+        $restoredHtml = html_entity_decode($this->get($url)->content(), ENT_QUOTES, 'UTF-8');
+        self::assertStringNotContainsString($sentinel, $restoredHtml, "Champ $key encore présent sur $url après réinitialisation.");
     }
 
     /**
      * @param array<string, FieldDefinition> $fields
+     * @return array{field: FieldDefinition, value: mixed}|null
      */
-    private function pickVisibleTextField(array $fields, string $html): ?FieldDefinition
+    private function pickCandidate(array $fields, string $plainText, string $sentinel): ?array
     {
         foreach ($fields as $field) {
-            if (!in_array($field->type, [FieldType::Text, FieldType::Textarea], true)) {
+            if (in_array($field->type, [FieldType::Text, FieldType::Textarea], true)
+                && $this->isTestableText($field->default, $plainText, $field->max, $sentinel)) {
+                return ['field' => $field, 'value' => $sentinel];
+            }
+        }
+        foreach ($fields as $field) {
+            if ($field->type !== FieldType::List || !is_array($field->default) || $field->default === []) {
                 continue;
             }
-            if (!is_string($field->default) || mb_strlen(trim($field->default), 'UTF-8') < 4) {
-                continue;
-            }
-            if (str_contains($field->default, '{') || str_contains($field->default, '}')) {
-                continue;
-            }
-            if (str_contains($html, $field->default)) {
-                return $field;
+            $mutated = $this->mutateFirstVisibleListItem($field->default, $plainText, $sentinel);
+            if ($mutated !== null) {
+                return ['field' => $field, 'value' => $mutated];
             }
         }
 
         return null;
     }
 
+    /**
+     * @param array<mixed> $list
+     * @return array<mixed>|null
+     */
+    private function mutateFirstVisibleListItem(array $list, string $plainText, string $sentinel): ?array
+    {
+        foreach ($list as $idx => $item) {
+            if (is_string($item) && $this->isTestableText($item, $plainText, null, $sentinel)) {
+                $list[$idx] = $sentinel;
+
+                return $list;
+            }
+            if (!is_array($item)) {
+                continue;
+            }
+            $mutatedItem = $this->mutateFirstVisibleSubfield($item, $plainText, $sentinel);
+            if ($mutatedItem !== null) {
+                $list[$idx] = $mutatedItem;
+
+                return $list;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param array<mixed> $item
+     * @return array<mixed>|null
+     */
+    private function mutateFirstVisibleSubfield(array $item, string $plainText, string $sentinel): ?array
+    {
+        foreach ($item as $key => $value) {
+            if (in_array($key, ['code', 'url', 'href', 'prix', 'min', 'max', 'semaines'], true)) {
+                continue;
+            }
+            if (is_string($value) && $this->isTestableText($value, $plainText, null, $sentinel)) {
+                $item[$key] = $sentinel;
+
+                return $item;
+            }
+            if (is_array($value) && is_string($value['label'] ?? null)
+                && $this->isTestableText($value['label'], $plainText, null, $sentinel)) {
+                $item[$key]['label'] = $sentinel;
+
+                return $item;
+            }
+        }
+
+        return null;
+    }
+
+    private function isTestableText(mixed $default, string $plainText, ?int $max, string $sentinel): bool
+    {
+        if (!is_string($default)) {
+            return false;
+        }
+        $normalized = $this->collapseWhitespace($default);
+        if (mb_strlen($normalized, 'UTF-8') < 4 || str_contains($normalized, '{') || str_contains($normalized, '}')) {
+            return false;
+        }
+        if ($max !== null && strlen($sentinel) > $max) {
+            return false;
+        }
+
+        return str_contains($plainText, $normalized);
+    }
+
+    private function normalizedText(string $html): string
+    {
+        $withoutTags = strip_tags($html);
+        $decoded = html_entity_decode($withoutTags, ENT_QUOTES, 'UTF-8');
+
+        return $this->collapseWhitespace($decoded);
+    }
+
+    private function collapseWhitespace(string $text): string
+    {
+        $collapsed = preg_replace('/\s+/u', ' ', $text);
+
+        return trim(is_string($collapsed) ? $collapsed : $text);
+    }
+
     private function resolveUrl(string $template): string
     {
-        if (str_contains($template, '{project}')) {
-            $row = $this->db->fetchOne("SELECT slug FROM project WHERE status = 'published' AND published_at <= UTC_TIMESTAMP() LIMIT 1");
-            self::assertNotNull($row);
+        $tables = [
+            '{project}' => 'project',
+            '{article}' => 'article',
+            '{offer}' => 'job_offer',
+        ];
+        foreach ($tables as $placeholder => $table) {
+            if (str_contains($template, $placeholder)) {
+                $row = $this->db->fetchOne("SELECT slug FROM {$table} WHERE status = 'published' AND published_at <= UTC_TIMESTAMP() LIMIT 1");
+                self::assertNotNull($row);
 
-            return str_replace('{project}', (string) $row['slug'], $template);
-        }
-        if (str_contains($template, '{article}')) {
-            $row = $this->db->fetchOne("SELECT slug FROM article WHERE status = 'published' AND published_at <= UTC_TIMESTAMP() LIMIT 1");
-            self::assertNotNull($row);
-
-            return str_replace('{article}', (string) $row['slug'], $template);
-        }
-        if (str_contains($template, '{offer}')) {
-            $row = $this->db->fetchOne("SELECT slug FROM job_offer WHERE status = 'published' AND published_at <= UTC_TIMESTAMP() LIMIT 1");
-            self::assertNotNull($row);
-
-            return str_replace('{offer}', (string) $row['slug'], $template);
+                return str_replace($placeholder, (string) $row['slug'], $template);
+            }
         }
 
         return $template;
