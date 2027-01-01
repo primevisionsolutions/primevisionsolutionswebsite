@@ -14,7 +14,17 @@ final class ArticleChoiceRepository implements ArticleChoiceProviderInterface
 {
     public function __construct(
         private readonly Database $database,
+        private readonly PublishedArticleRepository $published,
     ) {
+    }
+
+    /**
+     * @param list<string> $slugs
+     * @return array<string, int>
+     */
+    public function findIdsBySlugs(array $slugs): array
+    {
+        return $this->published->findIdsBySlugs($slugs);
     }
 
     /**

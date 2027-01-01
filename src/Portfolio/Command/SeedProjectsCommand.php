@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Portfolio\Command;
 
+use App\Blog\Contract\ArticleChoiceProviderInterface;
 use App\Core\Console\CommandInterface;
 use App\Core\Console\ConsoleOutput;
 use App\Core\Database\Database;
@@ -13,7 +14,7 @@ use App\Portfolio\Repository\ProjectTranslationRepository;
 use App\Shared\Enum\PublicationStatus;
 
 /**
- * Ajoute les quatre prototypes des maquettes 14 et 15, sans toucher à ceux qui existent déjà.
+ * Ajoute les quatre prototypes des maquettes 14 et 15 et les relie à leurs articles, sans écraser l'existant.
  *
  * @phpstan-type Prototype array{slug: string, demoKey: string, service: string, position: int, technologies: list<string>, texts: array<string, string>, points: list<string>, solution: list<array{title: string, text: string}>, contents: list<string>}
  */
@@ -21,11 +22,19 @@ final class SeedProjectsCommand implements CommandInterface
 {
     private const int YEAR = 2026;
     private const string DISCLAIMER = 'Projet de démonstration conçu par notre équipe. L’entreprise et les chiffres affichés sont fictifs.';
+    /** @var array<string, list<string>> */
+    private const array ARTICLE_LINKS = [
+        'developpement-d-une-application-web-de-gestion-pour-restaurants' => ['application-sur-mesure-entreprise', 'maintenance-site-web-pourquoi-combien', 'design-ui-ux-site-application'],
+        'conception-d-une-plateforme-web-premium-pour-un-cabinet-d-architecture' => ['prix-site-internet-tpe-pme', 'agence-web-paris-choisir-son-agence', 'audit-seo-performance-site-web-guide'],
+        'automatisation-des-demandes-clients-et-chatbot-ia-pour-un-centre-automobile' => ['chatbot-ia-automatisation-pme', 'maintenance-site-web-pourquoi-combien', 'design-ui-ux-site-application'],
+        'refonte-ux-ui-d-une-plateforme-de-gestion-pour-cabinets-medicaux' => ['design-ui-ux-site-application', 'maintenance-site-web-pourquoi-combien', 'application-sur-mesure-entreprise'],
+    ];
 
     public function __construct(
         private readonly Database $database,
         private readonly ProjectRepository $projects,
         private readonly ProjectTranslationRepository $translations,
+        private readonly ArticleChoiceProviderInterface $articles,
     ) {
     }
 
@@ -36,7 +45,7 @@ final class SeedProjectsCommand implements CommandInterface
 
     public function description(): string
     {
-        return 'Ajoute les 4 réalisations de démonstration si elles manquent (idempotent).';
+        return 'Ajoute les 4 réalisations de démonstration si elles manquent et les relie à leurs articles (idempotent).';
     }
 
     /**
@@ -54,6 +63,7 @@ final class SeedProjectsCommand implements CommandInterface
                 $output->info(sprintf('Réalisation %s : %s', $prototype['texts']['name'], $exists ? 'déjà présente' : 'ajoutée'));
             }
             $this->linkTogether($created);
+            $this->linkArticles($output);
         });
 
         return 0;
@@ -86,6 +96,27 @@ final class SeedProjectsCommand implements CommandInterface
         foreach ($created as $projectId => $prototype) {
             $related = array_values(array_diff(array_keys($created), [$projectId]));
             $this->projects->updateWithVersion($projectId, 1, $this->projectRow($prototype, $related));
+        }
+    }
+
+    /** Relie chaque réalisation à ses trois articles si sa liste d'articles est encore vide. */
+    private function linkArticles(ConsoleOutput $output): void
+    {
+        $allSlugs = array_values(array_unique(array_merge(...array_values(self::ARTICLE_LINKS))));
+        $idsBySlug = $this->articles->findIdsBySlugs($allSlugs);
+        foreach (self::ARTICLE_LINKS as $projectSlug => $articleSlugs) {
+            $ids = [];
+            foreach ($articleSlugs as $articleSlug) {
+                if (isset($idsBySlug[$articleSlug])) {
+                    $ids[] = $idsBySlug[$articleSlug];
+                }
+            }
+            if (count($ids) !== count($articleSlugs)) {
+                $output->info(sprintf('Articles manquants pour %s : lancez app:seed:articles puis relancez app:seed:projects.', $projectSlug));
+                continue;
+            }
+            $linked = $this->projects->linkArticlesIfEmpty($projectSlug, $ids);
+            $output->info(sprintf('Liens d’articles pour %s : %s', $projectSlug, $linked ? 'ajoutés' : 'déjà présents ou projet absent'));
         }
     }
 
@@ -123,17 +154,13 @@ final class SeedProjectsCommand implements CommandInterface
         return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     }
 
-    /**
-     * @return list<Prototype>
-     */
+    /** @return list<Prototype> */
     private function prototypes(): array
     {
         return [$this->projectAutocare(), $this->projectNova(), $this->projectRestopilot(), $this->projectMediflow()];
     }
 
-    /**
-     * @return Prototype
-     */
+    /** @return Prototype */
     private function projectAutocare(): array
     {
         return [
@@ -159,9 +186,7 @@ final class SeedProjectsCommand implements CommandInterface
         ];
     }
 
-    /**
-     * @return Prototype
-     */
+    /** @return Prototype */
     private function projectNova(): array
     {
         return [
@@ -187,9 +212,7 @@ final class SeedProjectsCommand implements CommandInterface
         ];
     }
 
-    /**
-     * @return Prototype
-     */
+    /** @return Prototype */
     private function projectRestopilot(): array
     {
         return [
@@ -215,9 +238,7 @@ final class SeedProjectsCommand implements CommandInterface
         ];
     }
 
-    /**
-     * @return Prototype
-     */
+    /** @return Prototype */
     private function projectMediflow(): array
     {
         return [
