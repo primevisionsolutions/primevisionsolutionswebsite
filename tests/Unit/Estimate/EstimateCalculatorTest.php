@@ -38,6 +38,68 @@ final class EstimateCalculatorTest extends TestCase
         self::assertSame("1\u{00A0}490\u{00A0}€", EstimateCalculator::formatEuro(1490));
     }
 
+    public function testHardcodedMaquetteAmountsMatchPhpAndJs(): void
+    {
+        $content = $this->createSchemaContentReader();
+        $prices = $this->createPriceProvider();
+        $settings = new EstimateSettings($content, $prices, new EstimateTierFactory($content, $prices));
+        $calculator = new EstimateCalculator($settings, $content);
+
+        // Valeurs issues de reference/maquettes/21-simulateur/comportement.js.
+        $cases = [
+            ['service' => 'web', 'tier' => 1, 'elements' => 6, 'options' => ['seo', 'copywriting'], 'plan' => 'none', 'priority' => false, 'exp' => [2290, 3020, 4, 6]],
+            ['service' => 'shop', 'tier' => 0, 'elements' => 4, 'options' => ['ai_assistant'], 'plan' => 'none', 'priority' => false, 'exp' => [2690, 3310, 3, 5]],
+            ['service' => 'app', 'tier' => 0, 'elements' => 5, 'options' => ['integrations'], 'plan' => 'none', 'priority' => false, 'exp' => [3490, 4490, 3, 6]],
+            ['service' => 'ai', 'tier' => 0, 'elements' => 1, 'options' => ['integrations'], 'plan' => 'none', 'priority' => false, 'exp' => [1580, 2120, 1, 3]],
+            ['service' => 'web', 'tier' => 0, 'elements' => 6, 'options' => [], 'plan' => 'none', 'priority' => false, 'exp' => [1490, 1840, 1, 3]],
+            ['service' => 'web', 'tier' => 0, 'elements' => 1, 'options' => [], 'plan' => 'none', 'priority' => true, 'exp' => [910, 1100, 1, 2]],
+        ];
+
+        $jsInputs = array_map(static fn (array $c): array => [
+            'service' => $c['service'],
+            'tier' => $c['tier'],
+            'elements' => $c['elements'],
+            'options' => $c['options'],
+            'plan' => $c['plan'],
+            'priority' => $c['priority'],
+        ], $cases);
+        $jsResults = $this->runJsCalculator($this->buildJsConfig($settings, $content), $jsInputs);
+
+        foreach ($cases as $i => $case) {
+            [$expMin, $expMax, $expW, $expWMax] = $case['exp'];
+            $result = $calculator->calculate(new EstimateInput($case['service'], $case['tier'], $case['elements'], $case['options'], $case['plan'], $case['priority']));
+            $js = $jsResults[$i];
+            $label = sprintf('maquette #%d (%s t=%d el=%d prio=%d)', $i, $case['service'], $case['tier'], $case['elements'], (int) $case['priority']);
+
+            self::assertSame($expMin, $result->minHt, $label . ' PHP minHt');
+            self::assertSame($expMax, $result->maxHt, $label . ' PHP maxHt');
+            self::assertSame($expW, $result->minWeeks, $label . ' PHP minWeeks');
+            self::assertSame($expWMax, $result->maxWeeks, $label . ' PHP maxWeeks');
+            self::assertSame($expMin, $js['minHt'], $label . ' JS minHt');
+            self::assertSame($expMax, $js['maxHt'], $label . ' JS maxHt');
+            self::assertSame($expW, $js['minWeeks'], $label . ' JS minWeeks');
+            self::assertSame($expWMax, $js['maxWeeks'], $label . ' JS maxWeeks');
+        }
+    }
+
+    public function testMinimumSpread150AppliesWhenTierSpreadIsBelow150(): void
+    {
+        $content = $this->createSchemaContentReader(['ux' => ['audit' => ['ecart' => '50']]]);
+        $prices = $this->createPriceProvider();
+        $settings = new EstimateSettings($content, $prices, new EstimateTierFactory($content, $prices));
+        $calculator = new EstimateCalculator($settings, $content);
+
+        // UX Audit = 690 € + écart forcé à 50 € => max brut 740 € relevé au plancher 690 + 150 = 840 €.
+        $case = ['service' => 'ux', 'tier' => 0, 'elements' => 1, 'options' => [], 'plan' => 'none', 'priority' => false];
+        $result = $calculator->calculate(new EstimateInput('ux', 0, 1, [], 'none', false));
+        $js = $this->runJsCalculator($this->buildJsConfig($settings, $content), [$case])[0];
+
+        self::assertSame(690, $result->minHt);
+        self::assertSame(840, $result->maxHt);
+        self::assertSame(690, $js['minHt']);
+        self::assertSame(840, $js['maxHt']);
+    }
+
     public function testPhpAndJsMatchOnAllExamplesTiersIncludedOptionsPriorityAndMinimumSpread(): void
     {
         $content = $this->createSchemaContentReader();
@@ -48,20 +110,7 @@ final class EstimateCalculatorTest extends TestCase
         $cases = $this->buildCases($settings);
         self::assertNotEmpty($cases);
 
-        $jsConfig = [
-            'services' => array_values($settings->services('fr')),
-            'options' => $settings->options('fr'),
-            'plans' => $settings->plans('fr'),
-            'labels' => [
-                'delaySame' => $content->text('simulateur.devis.environ_semaines', 'fr'),
-                'delayOne' => $content->text('simulateur.devis.environ_semaine', 'fr'),
-                'delayRange' => $content->text('simulateur.devis.plage_semaines', 'fr'),
-                'priorityLabel' => $content->text('simulateur.devis.prioritaire_ligne', 'fr'),
-                'planPrefix' => $content->text('simulateur.devis.suivi_ligne', 'fr'),
-            ],
-        ];
-
-        $jsResults = $this->runJsCalculator($jsConfig, $cases);
+        $jsResults = $this->runJsCalculator($this->buildJsConfig($settings, $content), $cases);
         self::assertCount(count($cases), $jsResults);
 
         foreach ($cases as $index => $case) {
@@ -217,10 +266,42 @@ final class EstimateCalculatorTest extends TestCase
         }
     }
 
-    private function createSchemaContentReader(): ContentReaderInterface
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildJsConfig(EstimateSettings $settings, ContentReaderInterface $content): array
+    {
+        return [
+            'services' => array_values($settings->services('fr')),
+            'options' => $settings->options('fr'),
+            'plans' => $settings->plans('fr'),
+            'labels' => [
+                'delaySame' => $content->text('simulateur.devis.environ_semaines', 'fr'),
+                'delayOne' => $content->text('simulateur.devis.environ_semaine', 'fr'),
+                'delayRange' => $content->text('simulateur.devis.plage_semaines', 'fr'),
+                'priorityLabel' => $content->text('simulateur.devis.prioritaire_ligne', 'fr'),
+                'planPrefix' => $content->text('simulateur.devis.suivi_ligne', 'fr'),
+            ],
+        ];
+    }
+
+    /**
+     * @param array<string, array<string, array<string, string>>> $tierOverrides
+     */
+    private function createSchemaContentReader(array $tierOverrides = []): ContentReaderInterface
     {
         /** @var array<string, mixed> $schema */
         $schema = require dirname(__DIR__, 3) . '/config/content/simulateur.php';
+        foreach ($tierOverrides as $serviceCode => $byTierCode) {
+            $rows = $schema['sections']['services']['fields'][$serviceCode . '_paliers']['default'] ?? [];
+            foreach ($rows as $i => $row) {
+                $code = (string) ($row['code'] ?? '');
+                if (isset($byTierCode[$code])) {
+                    $rows[$i] = array_merge($row, $byTierCode[$code]);
+                }
+            }
+            $schema['sections']['services']['fields'][$serviceCode . '_paliers']['default'] = $rows;
+        }
 
         return new class ($schema) implements ContentReaderInterface {
             /** @param array<string, mixed> $schema */

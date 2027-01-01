@@ -23,6 +23,69 @@ final class MobileEstimateCalculatorTest extends TestCase
         'application-avancee' => 14900,
     ];
 
+    public function testHardcodedMaquetteAmountsMatchPhpAndJs(): void
+    {
+        $settings = new MobileEstimateSettings($this->createSchemaContentReader(), $this->createPriceProvider());
+        $calculator = new MobileEstimateCalculator($settings);
+        $allFeatures = MobileEstimateSettings::FEATURES;
+
+        // Valeurs issues de reference/maquettes/22-simulateur-mobile/comportement.js.
+        $cases = [
+            ['tier' => 'premier-lancement', 'ios' => true, 'android' => true, 'native' => false, 'publish' => true, 'features' => MobileEstimateSettings::DEFAULT_FEATURES, 'exp' => [6400, 7350, 7, 9]],
+            ['tier' => 'premier-lancement', 'ios' => true, 'android' => false, 'native' => false, 'publish' => false, 'features' => [], 'exp' => [3250, 3700, 4, 6]],
+            ['tier' => 'application-complete', 'ios' => true, 'android' => true, 'native' => false, 'publish' => true, 'features' => MobileEstimateSettings::DEFAULT_FEATURES, 'exp' => [10150, 11650, 10, 12]],
+            ['tier' => 'plateforme', 'ios' => true, 'android' => true, 'native' => true, 'publish' => true, 'features' => $allFeatures, 'exp' => [28850, 33150, 20, 22]],
+            ['tier' => 'plateforme', 'ios' => true, 'android' => true, 'native' => true, 'publish' => false, 'features' => $allFeatures, 'exp' => [28450, 32650, 20, 22]],
+            ['tier' => 'application-complete', 'ios' => true, 'android' => false, 'native' => false, 'publish' => false, 'features' => [], 'exp' => [6550, 7500, 7, 9]],
+            ['tier' => 'application-complete', 'ios' => true, 'android' => true, 'native' => false, 'publish' => false, 'features' => [], 'exp' => [7450, 8550, 8, 10]],
+            ['tier' => 'application-complete', 'ios' => true, 'android' => true, 'native' => true, 'publish' => false, 'features' => [], 'exp' => [10050, 11500, 11, 13]],
+            ['tier' => 'application-complete', 'ios' => true, 'android' => true, 'native' => true, 'publish' => true, 'features' => [], 'exp' => [10450, 12000, 11, 13]],
+        ];
+
+        $jsConfig = [
+            'tiers' => array_values($settings->tiers('fr')),
+            'features' => array_values($settings->features('fr')),
+            'publishHt' => $settings->publicationPriceHt('fr'),
+            'factors' => [
+                'native' => MobileEstimateSettings::FACTOR_NATIVE,
+                'shared' => MobileEstimateSettings::FACTOR_SHARED,
+                'single' => MobileEstimateSettings::FACTOR_SINGLE,
+            ],
+        ];
+        $jsInputs = array_map(static fn (array $c): array => [
+            'tier' => $c['tier'],
+            'ios' => $c['ios'],
+            'android' => $c['android'],
+            'native' => $c['native'],
+            'publish' => $c['publish'],
+            'features' => $c['features'],
+        ], $cases);
+        $jsResults = $this->runJsCalculator($jsConfig, $jsInputs);
+
+        foreach ($cases as $i => $case) {
+            [$expMin, $expMax, $expW, $expWMax] = $case['exp'];
+            $result = $calculator->calculate(new MobileEstimateInput(
+                idea: 'reservation',
+                tier: $case['tier'],
+                features: $case['features'],
+                ios: $case['ios'],
+                android: $case['android'],
+                native: $case['native'],
+                publish: $case['publish'],
+            ));
+            $js = $jsResults[$i];
+
+            self::assertSame($expMin, $result->minHt, "Maquette mobile #$i PHP minHt");
+            self::assertSame($expMax, $result->maxHt, "Maquette mobile #$i PHP maxHt");
+            self::assertSame($expW, $result->minWeeks, "Maquette mobile #$i PHP minWeeks");
+            self::assertSame($expWMax, $result->maxWeeks, "Maquette mobile #$i PHP maxWeeks");
+            self::assertSame($expMin, $js['minHt'], "Maquette mobile #$i JS minHt");
+            self::assertSame($expMax, $js['maxHt'], "Maquette mobile #$i JS maxHt");
+            self::assertSame($expW, $js['minWeeks'], "Maquette mobile #$i JS minWeeks");
+            self::assertSame($expWMax, $js['maxWeeks'], "Maquette mobile #$i JS maxWeeks");
+        }
+    }
+
     public function testPhpAndJsMatchAcrossSystemsTiersPublicationAndFeatures(): void
     {
         $settings = new MobileEstimateSettings($this->createSchemaContentReader(), $this->createPriceProvider());
