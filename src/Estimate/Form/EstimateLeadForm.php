@@ -117,7 +117,7 @@ final class EstimateLeadForm implements FormInterface
      * @param array{nom: string, email: string, entreprise: string, tel: string, note: string, consentement: bool} $values
      * @return array<string, string>
      */
-    private function validate(array $values): array
+    public function validate(array $values): array
     {
         $errors = [];
 

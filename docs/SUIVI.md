@@ -30,7 +30,7 @@
 | 23 | Modèle d’une offre d’emploi | validé | `bfdeaa0` | vérifier `upload_max_filesize = 8M`, `post_max_size = 10M` (`public/.user.ini`) et l’extension `zip` en local et chez IONOS |
 | 24 | Page Audit gratuit | validé | `485c949` | avant mise en ligne (IONOS) : créer `AUDIT_SIGNING_KEY`, vérifier les connexions sortantes sur les ports 80 et 443 et `max_execution_time ≥ 30 s` |
 | 25 | Page Simulateur de budget | validé | `a5af772` | `PdfRenderer` partagé avec `AuditPdf` |
-| 26 | Page Simulateur mobile | à faire | |  |
+| 26 | Page Simulateur mobile | à relire | | `/atelier-lead` prêt pour les prompts 27 et 29 (`WorkshopSourceInterface`) |
 | 27 | Page Configurateur de style | à faire | |  |
 | 28 | Référencement et redirections | à faire | |  |
 | 29 | Pages en attente de maquette | bloqué | | maquettes à créer, voir QUESTIONS.md, B2 ; schéma de /about nommé config/content/agence.php |
