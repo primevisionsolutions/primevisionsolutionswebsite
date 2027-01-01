@@ -50,7 +50,7 @@ final class ImageInspector
             throw new RuntimeException('Impossible de lire les dimensions de l\'image.');
         }
 
-        $imageType = (int) ($info[2] ?? 0);
+        $imageType = $info[2];
         if (!isset(self::ALLOWED_TYPES[$imageType]) || self::ALLOWED_TYPES[$imageType] !== $detectedMime) {
             throw new RuntimeException('La signature réelle de l\'image ne correspond pas à son type.');
         }

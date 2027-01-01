@@ -220,6 +220,9 @@ final class ImageProcessor
 
     private function createTransparentCanvas(int $width, int $height): GdImage
     {
+        if ($width < 1 || $height < 1) {
+            throw new RuntimeException('Dimensions de destination invalides.');
+        }
         $canvas = imagecreatetruecolor($width, $height);
         if (!$canvas instanceof GdImage) {
             throw new RuntimeException('Impossible de créer l\'image redimensionnée.');
