@@ -98,7 +98,7 @@ final class JobOfferViewFactory
             experience: trim((string) ($row['experience'] ?? '')),
             salary: trim((string) ($row['salary'] ?? '')),
             reference: trim($offer->reference),
-            formSubtitleLine: $this->buildFormSubtitle($contractType, trim($offer->reference), $locale),
+            formSubtitleLine: $this->buildFormSubtitle($contractType, trim((string) ($row['location'] ?? '')), trim($offer->reference), $locale),
             descriptionHtml: $this->tokens->replace(trim((string) ($row['description_html'] ?? ''))),
             missions: $this->decodeList($row['missions_json'] ?? null),
             profile: $this->decodeList($row['profile_json'] ?? null),
@@ -118,11 +118,12 @@ final class JobOfferViewFactory
         return implode(', ', array_filter([$contractType, $workHours], static fn (string $v): bool => $v !== ''));
     }
 
-    private function buildFormSubtitle(string $contractType, string $reference, string $locale): string
+    private function buildFormSubtitle(string $contractType, string $location, string $reference, string $locale): string
     {
         $parts = [];
         if ($contractType !== '') {
-            $parts[] = $contractType . ' ' . $this->content->text('offre.formulaire.sous_titre_paris', $locale);
+            $isParis = str_starts_with(mb_strtolower($location, 'UTF-8'), 'paris');
+            $parts[] = $isParis ? $contractType . ' ' . $this->content->text('offre.formulaire.sous_titre_paris', $locale) : $contractType;
         }
         if ($reference !== '') {
             $parts[] = $this->content->text('offre.formulaire.sous_titre_ref', $locale) . ' ' . $reference;

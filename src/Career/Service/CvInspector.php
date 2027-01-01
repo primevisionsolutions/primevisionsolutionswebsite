@@ -15,6 +15,13 @@ final class CvInspector
     public const int MAX_BYTES = 5_242_880;
     private const int MAX_NAME_LENGTH = 255;
 
+    /** @var array<string, string> */
+    private const array CANONICAL_MIMES = [
+        'pdf' => 'application/pdf',
+        'doc' => 'application/msword',
+        'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ];
+
     /** @var array<string, list<string>> */
     private const array ALLOWED_MIMES = [
         'pdf' => ['application/pdf'],
@@ -63,7 +70,7 @@ final class CvInspector
             'ok' => true,
             'originalName' => $this->sanitizeOriginalName($file->originalName, $extension),
             'extension' => $extension,
-            'mime' => $mime,
+            'mime' => self::CANONICAL_MIMES[$extension],
             'size' => $size,
             'tmpPath' => $file->tmpPath,
         ];
@@ -76,7 +83,6 @@ final class CvInspector
             return '';
         }
         $mime = finfo_file($finfo, $path);
-        finfo_close($finfo);
 
         return is_string($mime) ? strtolower($mime) : '';
     }

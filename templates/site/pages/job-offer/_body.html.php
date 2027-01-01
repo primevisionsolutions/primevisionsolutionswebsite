@@ -9,7 +9,7 @@ $descriptionHtml = $offer->descriptionHtml !== '' ? $v->site_html($offer->descri
   <div class="article-body job-body">
     <?php if ($descriptionHtml !== ''): ?>
     <h2><?= $v->txt('offre.corps.le_poste') ?></h2>
-    <?= $v->site_html($offer->descriptionHtml) ?>
+    <?= $descriptionHtml ?>
     <?php endif; ?>
     <?php if ($offer->missions !== []): ?>
     <h2><?= $v->txt('offre.corps.missions') ?></h2>

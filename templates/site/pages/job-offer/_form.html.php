@@ -22,7 +22,7 @@ $cvDesc = $cvErr !== '' ? 'job-cv-help job-cv-error' : 'job-cv-help';
     <p><b><?= $v->typo($offer->titleMain) ?></b><?php if ($offer->formSubtitleLine !== ''): ?><?= $v->typo($offer->formSubtitleLine) ?><?php endif; ?></p>
     <p><?= $v->txt('offre.formulaire.introduction') ?></p>
   </div>
-  <form method="post" action="<?= $v->attr($offer->url . '#postuler') ?>" enctype="multipart/form-data">
+  <form method="post" action="<?= $v->attr($offer->url . '#postuler') ?>" enctype="multipart/form-data" data-module="form-feedback">
     <?= $v->csrf('career_apply') ?>
     <div class="site-honeypot" aria-hidden="true">
       <input type="text" name="website" tabindex="-1" autocomplete="off">
@@ -84,7 +84,7 @@ $cvDesc = $cvErr !== '' ? 'job-cv-help job-cv-error' : 'job-cv-help';
         <span><?= $v->txt('offre.formulaire.bouton_envoyer') ?></span>
         <i aria-hidden="true"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i>
       </button>
-      <p role="status"><?= $v->typo($status) ?></p>
+      <p role="status" tabindex="-1"><?= $v->typo($status) ?></p>
     </div>
   </form>
 </div>

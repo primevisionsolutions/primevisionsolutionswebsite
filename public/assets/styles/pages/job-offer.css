@@ -404,6 +404,10 @@ html:not(.js) .job-cv-remove {
   margin: 0;
 }
 
+.job-submit p[role="status"]:focus {
+  outline: none;
+}
+
 .job-submit .site-btn-arrow {
   border: 0;
   font-family: inherit;
