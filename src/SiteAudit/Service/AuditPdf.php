@@ -56,7 +56,7 @@ final class AuditPdf
             'closingNote' => $this->content->text('audit.pdf.mention_fin', $locale),
             'priorities' => $priorities,
             'grouped' => $grouped,
-            'brandName' => (string) $this->settings->get(SettingKey::SiteName),
+            'brandName' => $this->content->text('audit.pdf.marque', $locale),
             'phone' => (string) $this->settings->get(SettingKey::ContactPhone),
             'email' => (string) $this->settings->get(SettingKey::ContactEmail),
             'street' => (string) $this->settings->get(SettingKey::ContactStreet),

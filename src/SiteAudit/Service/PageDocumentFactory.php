@@ -17,19 +17,13 @@ final class PageDocumentFactory
     public function parse(string $html, string $robotsTxt = ''): PageDocument
     {
         $dom = new DOMDocument();
-        $previous = libxml_use_internal_errors(true);
-        $loaded = $html !== '' && $dom->loadHTML(
-            '<?xml encoding="utf-8" ?>' . $html,
-            LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING,
-        );
+        $prev = libxml_use_internal_errors(true);
+        $loaded = $html !== '' && $dom->loadHTML('<?xml encoding="utf-8" ?>' . $html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
         libxml_clear_errors();
-        libxml_use_internal_errors($previous);
+        libxml_use_internal_errors($prev);
 
         if (!$loaded) {
-            return new PageDocument(
-                null, null, '', '', 0, 0, '', '', false, false, false, 0,
-                [], [], [], [], 0, 0, false, [], [], [], $robotsTxt,
-            );
+            return new PageDocument(null, null, '', '', 0, 0, '', '', false, false, false, 0, [], [], [], [], 0, 0, false, [], [], [], $robotsTxt, []);
         }
 
         $xpath = new DOMXPath($dom);
@@ -38,40 +32,24 @@ final class PageDocumentFactory
         $robots = strtolower($this->metaContent($xpath, 'name', 'robots') . ' ' . $this->metaContent($xpath, 'name', 'googlebot'));
 
         return new PageDocument(
-            dom: $dom,
-            xpath: $xpath,
-            title: $this->textOfFirst($xpath, '//head/title | //title'),
-            description: $this->metaContent($xpath, 'name', 'description'),
-            h1Count: $this->nodeCount($xpath, '//h1'),
-            h2Count: $this->nodeCount($xpath, '//h2'),
-            lang: $htmlEl instanceof DOMElement ? trim($htmlEl->getAttribute('lang')) : '',
-            canonical: $this->findLinkHref($xpath, 'canonical'),
-            hasNoindex: str_contains($robots, 'noindex'),
-            hasViewport: str_contains(strtolower($this->metaContent($xpath, 'name', 'viewport')), 'width=device-width'),
-            hasFavicon: $this->findLinkHref($xpath, 'icon', true) !== '',
-            blockingHeadScripts: $this->countBlockingHeadScripts($xpath),
-            jsonLd: $this->extractJsonLd($xpath),
-            openGraph: $this->extractOpenGraph($xpath),
-            images: $this->extractImages($xpath),
-            links: $this->extractLinks($xpath),
-            formCount: $this->nodeCount($xpath, '//form'),
-            landmarkCount: $landmarks,
-            hasMainLandmark: $hasMain,
-            scriptSrcs: $this->extractAttrList($xpath, '//script[@src]', 'src'),
-            iframeSrcs: $this->extractAttrList($xpath, '//iframe[@src]', 'src'),
-            classTokens: $this->extractClassTokens($xpath),
-            robotsTxt: $robotsTxt,
+            $dom, $xpath, $this->textOfFirst($xpath, '//head/title | //title'),
+            $this->metaContent($xpath, 'name', 'description'), $this->nodeCount($xpath, '//h1'),
+            $this->nodeCount($xpath, '//h2'), $htmlEl instanceof DOMElement ? trim($htmlEl->getAttribute('lang')) : '',
+            $this->findLinkHref($xpath, 'canonical'), str_contains($robots, 'noindex'),
+            preg_match('/width\s*=\s*device-width/i', $this->metaContent($xpath, 'name', 'viewport')) === 1,
+            $this->findLinkHref($xpath, 'icon', true) !== '', $this->countBlockingHeadScripts($xpath),
+            $this->extractJsonLd($xpath), $this->extractOpenGraph($xpath), $this->extractImages($xpath),
+            $this->extractLinks($xpath), $this->nodeCount($xpath, '//form'), $landmarks, $hasMain,
+            $this->extractAttrList($xpath, '//script[@src]', 'src'), $this->extractAttrList($xpath, '//iframe[@src]', 'src'),
+            $this->extractClassTokens($xpath), $robotsTxt, $this->extractActionButtons($xpath),
         );
     }
 
     private function textOfFirst(DOMXPath $xpath, string $query): string
     {
         $nodes = $xpath->query($query);
-        if ($nodes === false || $nodes->length === 0) {
-            return '';
-        }
 
-        return trim((string) preg_replace('/\s+/u', ' ', (string) $nodes->item(0)?->textContent));
+        return ($nodes !== false && $nodes->length > 0) ? $this->cleanText((string) $nodes->item(0)?->textContent) : '';
     }
 
     private function metaContent(DOMXPath $xpath, string $attr, string $value): string
@@ -106,12 +84,11 @@ final class PageDocumentFactory
     {
         $count = 0;
         foreach ($xpath->query('//head//script[@src]') ?: [] as $node) {
-            if (!$node instanceof DOMElement) {
-                continue;
-            }
-            $type = strtolower(trim($node->getAttribute('type')));
-            if ($type !== 'module' && $type !== 'application/ld+json' && !$node->hasAttribute('defer') && !$node->hasAttribute('async')) {
-                $count++;
+            if ($node instanceof DOMElement) {
+                $type = strtolower(trim($node->getAttribute('type')));
+                if ($type !== 'module' && $type !== 'application/ld+json' && !$node->hasAttribute('defer') && !$node->hasAttribute('async')) {
+                    $count++;
+                }
             }
         }
 
@@ -139,35 +116,49 @@ final class PageDocumentFactory
     {
         $og = [];
         foreach ($xpath->query('//meta[@property and @content]') ?: [] as $node) {
-            if ($node instanceof DOMElement) {
-                $prop = strtolower(trim($node->getAttribute('property')));
-                if (str_starts_with($prop, 'og:')) {
-                    $og[$prop] = trim($node->getAttribute('content'));
-                }
+            if ($node instanceof DOMElement && str_starts_with($prop = strtolower(trim($node->getAttribute('property'))), 'og:')) {
+                $og[$prop] = trim($node->getAttribute('content'));
             }
         }
 
         return $og;
     }
 
-    /** @return list<array{src: string, alt: ?string, hasWidth: bool, hasHeight: bool}> */
+    /** @return list<array{src: string, alt: ?string, hasWidth: bool, hasHeight: bool, hasModernSource: bool}> */
     private function extractImages(DOMXPath $xpath): array
     {
         $images = [];
         foreach ($xpath->query('//img') ?: [] as $node) {
-            if (!$node instanceof DOMElement) {
-                continue;
+            if ($node instanceof DOMElement) {
+                $src = trim($node->getAttribute('src'));
+                $images[] = [
+                    'src' => $src !== '' ? $src : trim($node->getAttribute('data-src')),
+                    'alt' => $node->hasAttribute('alt') ? trim($node->getAttribute('alt')) : null,
+                    'hasWidth' => trim($node->getAttribute('width')) !== '',
+                    'hasHeight' => trim($node->getAttribute('height')) !== '',
+                    'hasModernSource' => $this->hasModernPictureSource($node),
+                ];
             }
-            $src = trim($node->getAttribute('src'));
-            $images[] = [
-                'src' => $src !== '' ? $src : trim($node->getAttribute('data-src')),
-                'alt' => $node->hasAttribute('alt') ? trim($node->getAttribute('alt')) : null,
-                'hasWidth' => trim($node->getAttribute('width')) !== '',
-                'hasHeight' => trim($node->getAttribute('height')) !== '',
-            ];
         }
 
         return $images;
+    }
+
+    private function hasModernPictureSource(DOMElement $img): bool
+    {
+        $parent = $img->parentNode;
+        if (!$parent instanceof DOMElement || strtolower($parent->tagName) !== 'picture') {
+            return false;
+        }
+        foreach ($parent->getElementsByTagName('source') as $source) {
+            $type = strtolower($source->getAttribute('type'));
+            $srcset = strtolower($source->getAttribute('srcset'));
+            if (str_contains($type, 'webp') || str_contains($type, 'avif') || preg_match('/\.(webp|avif)(?:[\s?,]|$)/', $srcset) === 1) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** @return list<array{href: string, text: string}> */
@@ -176,14 +167,27 @@ final class PageDocumentFactory
         $links = [];
         foreach ($xpath->query('//a[@href]') ?: [] as $node) {
             if ($node instanceof DOMElement) {
-                $links[] = [
-                    'href' => trim($node->getAttribute('href')),
-                    'text' => trim((string) preg_replace('/\s+/u', ' ', $node->textContent)),
-                ];
+                $links[] = ['href' => trim($node->getAttribute('href')), 'text' => $this->cleanText($node->textContent)];
             }
         }
 
         return $links;
+    }
+
+    /** @return list<string> */
+    private function extractActionButtons(DOMXPath $xpath): array
+    {
+        $buttons = [];
+        foreach ($xpath->query('//button | //input[translate(@type,"SUBMIT","submit")="submit"]') ?: [] as $node) {
+            if ($node instanceof DOMElement) {
+                $label = strtolower($node->tagName) === 'input' ? $node->getAttribute('value') : $node->textContent;
+                if (($clean = $this->cleanText($label)) !== '') {
+                    $buttons[] = $clean;
+                }
+            }
+        }
+
+        return $buttons;
     }
 
     /** @return array{0: int, 1: bool} */
@@ -205,8 +209,8 @@ final class PageDocumentFactory
     {
         $items = [];
         foreach ($xpath->query($query) ?: [] as $node) {
-            if ($node instanceof DOMElement && trim($node->getAttribute($attr)) !== '') {
-                $items[] = strtolower(trim($node->getAttribute($attr)));
+            if ($node instanceof DOMElement && ($val = strtolower(trim($node->getAttribute($attr)))) !== '') {
+                $items[] = $val;
             }
         }
 
@@ -218,11 +222,8 @@ final class PageDocumentFactory
     {
         $tokens = [];
         foreach ($xpath->query('//*[@class or @id]') ?: [] as $node) {
-            if ($node instanceof DOMElement) {
-                $raw = strtolower(trim($node->getAttribute('class') . ' ' . $node->getAttribute('id')));
-                if ($raw !== '') {
-                    $tokens[] = $raw;
-                }
+            if ($node instanceof DOMElement && ($raw = strtolower(trim($node->getAttribute('class') . ' ' . $node->getAttribute('id')))) !== '') {
+                $tokens[] = $raw;
             }
         }
 
@@ -234,5 +235,10 @@ final class PageDocumentFactory
         $nodes = $xpath->query($query);
 
         return $nodes === false ? 0 : $nodes->length;
+    }
+
+    private function cleanText(string $text): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', $text));
     }
 }

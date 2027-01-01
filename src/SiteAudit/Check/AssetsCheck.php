@@ -62,12 +62,15 @@ final class AssetsCheck implements AuditCheckInterface
     }
 
     /**
-     * @param list<array{src: string, alt: ?string, hasWidth: bool, hasHeight: bool}> $images
+     * @param list<array{src: string, alt: ?string, hasWidth: bool, hasHeight: bool, hasModernSource?: bool}> $images
      */
     private function countHeavyImages(array $images): int
     {
         $count = 0;
         foreach ($images as $image) {
+            if (!empty($image['hasModernSource'])) {
+                continue;
+            }
             $src = strtolower(trim($image['src']));
             if ($src === '' || str_starts_with($src, 'data:image/svg')) {
                 continue;

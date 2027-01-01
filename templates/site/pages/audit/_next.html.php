@@ -19,7 +19,7 @@ $links = is_array($links ?? null) ? $links : [];
 
     <div class="service-next-grid audit-next-grid">
       <?php foreach ($cards as $card): ?>
-      <a class="service-next-card<?= $v->e(!empty($card['featured']) ? ' audit-next-dark' : '') ?>" href="<?= $v->attr((string) ($card['url'] ?? '/tarifs')) ?>">
+      <a class="service-next-card" href="<?= $v->attr((string) ($card['url'] ?? '/tarifs')) ?>">
         <p class="audit-next-price">
           <small><?= $v->txt('audit.suite.prefixe_prix') ?></small>
           <b><?= $v->typo((string) ($card['price'] ?? '')) ?></b>

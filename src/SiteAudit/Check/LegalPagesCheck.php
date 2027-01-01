@@ -35,11 +35,15 @@ final class LegalPagesCheck implements AuditCheckInterface
         $hasPrivacy = false;
 
         foreach ($page->document?->links ?? [] as $link) {
+            $hrefNorm = $this->normalize($link['href']);
             $haystack = $this->normalize($link['href'] . ' ' . $link['text']);
-            if (preg_match('/mentions?\s*legales?|legal[\-_ ]?notice|imprint/', $haystack) === 1) {
+            if (
+                preg_match('#/mentions[-_]legales\b#u', $hrefNorm) === 1
+                || preg_match('/mentions?\s*legales?|informations?\s+legales?|legal[\-_ ]?notice|imprint/u', $haystack) === 1
+            ) {
                 $hasLegal = true;
             }
-            if (preg_match('/confidentialit|vie[\-_ ]?privee|privacy|rgpd|gdpr|donnees[\-_ ]?personnelles/', $haystack) === 1) {
+            if (preg_match('/confidentialit|vie[\-_ ]?privee|privacy|rgpd|gdpr|donnees[\-_ ]?personnelles/u', $haystack) === 1) {
                 $hasPrivacy = true;
             }
         }

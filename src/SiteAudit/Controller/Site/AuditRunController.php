@@ -10,7 +10,7 @@ use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Log\Logger;
 use App\Core\Security\RateLimiter;
-use App\Localization\Contract\LocaleResolverInterface;
+use App\Localization\Contract\LocaleProviderInterface;
 use App\Shared\Security\ClientKey;
 use App\Shared\Text\ParisDate;
 use App\SiteAudit\Http\AuditFetchException;
@@ -29,7 +29,7 @@ final class AuditRunController
         private readonly RateLimiter $rateLimiter,
         private readonly ClientKey $clientKey,
         private readonly ContentReaderInterface $content,
-        private readonly LocaleResolverInterface $locales,
+        private readonly LocaleProviderInterface $locales,
         private readonly ParisDate $dates,
         private readonly Logger $logger,
     ) {

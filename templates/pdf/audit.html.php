@@ -3,7 +3,7 @@
  * Gabarit HTML du rapport PDF d'audit généré par Dompdf (toutes les données sont échappées).
  */
 $report = $report ?? null;
-$fontDirUrl = 'file:///' . str_replace('\\', '/', ltrim((string) ($fontDir ?? ''), '/'));
+$fontDirUrl = rtrim(str_replace('\\', '/', (string) ($fontDir ?? '')), '/');
 $grouped = is_array($grouped ?? null) ? $grouped : [];
 $priorities = is_array($priorities ?? null) ? $priorities : [];
 ?>
@@ -11,12 +11,13 @@ $priorities = is_array($priorities ?? null) ? $priorities : [];
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <title><?= $v->e((string) ($titleSheet ?? '')) ?> — <?= $v->e($report->host) ?></title>
+  <title><?= $v->e((string) ($titleSheet ?? '')) ?> : <?= $v->e($report->host) ?></title>
   <style>
     @font-face { font-family: 'Outfit'; font-weight: 400; font-style: normal; src: url('<?= $v->attr($fontDirUrl . '/Outfit-Regular.ttf') ?>') format('truetype'); }
     @font-face { font-family: 'Outfit'; font-weight: 600; font-style: normal; src: url('<?= $v->attr($fontDirUrl . '/Outfit-SemiBold.ttf') ?>') format('truetype'); }
     @page { margin: 20mm 18mm; }
     body { font-family: 'Outfit', sans-serif; color: #061230; font-size: 10.5pt; line-height: 1.45; margin: 0; }
+    b, strong { font-weight: 600; }
     .sheet { border: 1px solid #E1E7F2; border-radius: 18px 18px 0 0; padding: 24px 26px; }
     .top { border-bottom: 1px solid #E1E7F2; padding-bottom: 10px; margin-bottom: 18px; width: 100%; border-collapse: collapse; }
     .top td { padding: 0; font-size: 10pt; }
@@ -41,16 +42,18 @@ $priorities = is_array($priorities ?? null) ? $priorities : [];
     .empty { color: #465069; font-size: 10pt; margin: 6px 0 0; }
     .page-break { page-break-before: always; }
     .h2 { font-size: 18pt; font-weight: 600; margin: 0 0 14px; }
-    .domain-head { font-size: 12pt; font-weight: 600; background: #E8EDF7; padding: 7px 12px; border-radius: 10px 10px 10px 0; margin: 14px 0 6px; }
-    .domain-head span { float: right; color: #2F56A6; font-weight: 600; }
-    .checks { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
-    .checks td { padding: 7px 4px; border-bottom: 1px solid #E1E7F2; vertical-align: top; font-size: 9.5pt; }
-    .checks .name { width: 52%; }
-    .checks .name b { display: block; font-weight: 600; color: #061230; }
-    .checks .name em { display: block; font-style: normal; color: #465069; font-size: 8.8pt; margin-top: 2px; }
-    .checks .meas { width: 32%; text-align: right; color: #061230; padding-right: 10px; }
-    .checks .pts { width: 16%; text-align: right; font-weight: 600; white-space: nowrap; }
-    .footer-note { margin-top: 22px; padding-top: 12px; border-top: 1px solid #C9D4EA; font-size: 9pt; color: #465069; }
+    .domain-table { width: 100%; border-collapse: collapse; margin: 14px 0 6px; }
+    .domain-thead th { font-size: 12pt; font-weight: 600; background: #E8EDF7; padding: 7px 12px; text-align: left; }
+    .domain-thead th.pts-head { text-align: right; color: #2F56A6; white-space: nowrap; width: 16%; }
+    .domain-table tbody tr { page-break-inside: avoid; }
+    .domain-table tbody td { padding: 7px 4px; border-bottom: 1px solid #E1E7F2; vertical-align: top; font-size: 9.5pt; }
+    .domain-table .name { width: 52%; }
+    .domain-table .name b { display: block; font-weight: 600; color: #061230; }
+    .domain-table .name em { display: block; font-style: normal; color: #465069; font-size: 8.8pt; margin-top: 2px; }
+    .domain-table .meas { width: 32%; text-align: right; color: #061230; padding-right: 10px; }
+    .domain-table .pts { width: 16%; text-align: right; font-weight: 600; white-space: nowrap; }
+    .footer-note { margin-top: 22px; padding-top: 12px; border-top: 1px solid #C9D4EA; font-size: 9pt; color: #465069; page-break-inside: avoid; }
+    .footer-note p { margin: 2px 0; }
     .footer-note b { color: #061230; font-weight: 600; }
   </style>
 </head>
@@ -105,36 +108,42 @@ $priorities = is_array($priorities ?? null) ? $priorities : [];
   <div class="page-break"></div>
   <h2 class="h2"><?= $v->e((string) ($pointsTitle ?? '')) ?></h2>
   <?php foreach ($grouped as $domain): ?>
-    <div class="domain-head">
-      <?= $v->e($domain['label']) ?>
-      <span><?= $v->e($domain['points'] . '/' . $domain['max']) ?></span>
-    </div>
-    <table class="checks">
-      <?php foreach ($domain['checks'] as $check): ?>
-      <tr>
-        <td class="name">
-          <b><?= $v->e($check['name']) ?></b>
-          <?php if ($check['advice'] !== ''): ?>
-          <em><?= $v->e($check['advice']) ?></em>
-          <?php endif; ?>
-        </td>
-        <td class="meas"><?= $v->e($check['value']) ?></td>
-        <td class="pts"><?= $v->e($check['points'] . '/' . $check['max']) ?></td>
-      </tr>
-      <?php endforeach; ?>
+    <table class="domain-table">
+      <thead class="domain-thead">
+        <tr>
+          <th colspan="2"><?= $v->e($domain['label']) ?></th>
+          <th class="pts-head"><?= $v->e($domain['points'] . '/' . $domain['max']) ?></th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php foreach ($domain['checks'] as $check): ?>
+        <tr>
+          <td class="name">
+            <b><?= $v->e($check['name']) ?></b>
+            <?php if ($check['advice'] !== ''): ?>
+            <em><?= $v->e($check['advice']) ?></em>
+            <?php endif; ?>
+          </td>
+          <td class="meas"><?= $v->e($check['value']) ?></td>
+          <td class="pts"><?= $v->e($check['points'] . '/' . $check['max']) ?></td>
+        </tr>
+        <?php endforeach; ?>
+      </tbody>
     </table>
   <?php endforeach; ?>
 
   <div class="footer-note">
     <p><?= $v->e((string) ($closingNote ?? '')) ?></p>
-    <p>
-      <b><?= $v->e((string) ($brandName ?? '')) ?></b>
-      <?php if (($street ?? '') !== '' || ($city ?? '') !== ''): ?>
-        — <?= $v->e(trim((string) ($street ?? '') . ', ' . (string) ($city ?? ''), ', ')) ?>
-      <?php endif; ?>
-      <?php if (($phone ?? '') !== ''): ?> — <?= $v->e((string) $phone) ?><?php endif; ?>
-      <?php if (($email ?? '') !== ''): ?> — <?= $v->e((string) $email) ?><?php endif; ?>
-    </p>
+    <p><b><?= $v->e((string) ($brandName ?? '')) ?></b></p>
+    <?php if (($street ?? '') !== '' || ($city ?? '') !== ''): ?>
+    <p><?= $v->e(trim((string) ($street ?? '') . ', ' . (string) ($city ?? ''), ', ')) ?></p>
+    <?php endif; ?>
+    <?php if (($phone ?? '') !== ''): ?>
+    <p><?= $v->e((string) $phone) ?></p>
+    <?php endif; ?>
+    <?php if (($email ?? '') !== ''): ?>
+    <p><?= $v->e((string) $email) ?></p>
+    <?php endif; ?>
   </div>
 </body>
 </html>

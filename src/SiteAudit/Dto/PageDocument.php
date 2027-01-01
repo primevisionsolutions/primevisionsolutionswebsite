@@ -15,11 +15,12 @@ final readonly class PageDocument
     /**
      * @param list<array<string, mixed>> $jsonLd
      * @param array<string, string> $openGraph
-     * @param list<array{src: string, alt: ?string, hasWidth: bool, hasHeight: bool}> $images
+     * @param list<array{src: string, alt: ?string, hasWidth: bool, hasHeight: bool, hasModernSource?: bool}> $images
      * @param list<array{href: string, text: string}> $links
      * @param list<string> $scriptSrcs
      * @param list<string> $iframeSrcs
      * @param list<string> $classTokens
+     * @param list<string> $actionButtons
      */
     public function __construct(
         public ?DOMDocument $dom,
@@ -45,6 +46,7 @@ final readonly class PageDocument
         public array $iframeSrcs,
         public array $classTokens,
         public string $robotsTxt = '',
+        public array $actionButtons = [],
     ) {
     }
 }

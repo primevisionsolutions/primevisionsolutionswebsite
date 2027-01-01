@@ -632,6 +632,10 @@
   text-align: right;
 }
 
+.audit-pdf-status:empty {
+  display: none;
+}
+
 /* Section 3 : ce que les autres voient */
 .audit-views {
   padding: 136px 0;
@@ -716,7 +720,7 @@
   margin: 14px 0 6px;
 }
 
-.audit-serp-tags {
+.audit-serp .audit-serp-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -952,10 +956,8 @@
 .audit-wide-photo {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 2 / 1;
   margin-top: 52px;
   border-radius: 44px 44px 44px 0;
-  background: #061230;
 }
 
 .audit-wide-photo > img {
@@ -1020,10 +1022,6 @@
   border-top: 1px solid #D3DBEA;
 }
 
-.audit-tiers ol > li > .audit-mini-drop {
-  margin-top: 4px;
-}
-
 .audit-tiers ol > li > div {
   flex: 1;
 }
@@ -1057,13 +1055,12 @@
 
 /* Section 6 : FAQ filigrane */
 .audit-faq-watermark {
-  position: absolute;
-  right: -6%;
-  bottom: -14%;
-  width: 34%;
+  left: max(-20px, calc(50% - 700px));
+  top: 330px;
+  width: 340px;
   height: auto;
-  color: #E3E9F5;
-  fill: #E3E9F5;
+  color: #F1F4FA;
+  fill: #F1F4FA;
 }
 
 /* Section 7 : suites */
@@ -1073,31 +1070,29 @@
   min-height: 0;
   text-align: left;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 20px;
 }
 
-.audit-next-dark {
-  background: #061230;
-  color: #fff;
-}
-
-.audit-next-dark p {
-  color: #C3CCE0;
+.audit-next-grid .service-next-card p {
+  font: 400 18px/26px Outfit, sans-serif;
+  color: #465069;
 }
 
 .audit-next-grid .audit-next-price {
   margin: 0 0 72px;
-  color: inherit;
 }
 
 .audit-next-price small {
   display: block;
-  font-size: 16px;
+  font: 400 16px/22px Outfit, sans-serif;
+  color: #465069;
   opacity: 1;
 }
 
 .audit-next-price b {
   font: 400 34px/42px Outfit, sans-serif;
   letter-spacing: -.03em;
+  color: #465069;
 }
 
 /* Section 8 : bas de page */
@@ -1207,6 +1202,7 @@
 }
 
 @media (max-width: 900px) {
+  .audit-faq-watermark { width: 230px; left: auto; right: -30px; top: -20px; }
   .audit-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .audit-drop--hero { width: min(340px, 82vw); }
   .audit-report, .audit-views { padding: 92px 0 0; }
@@ -1217,7 +1213,7 @@
   .audit-tiers { padding: 84px 0; }
   .audit-tiers-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .audit-tiers h3 { font-size: 24px; line-height: 29px; }
-  .service-next-grid.audit-next-grid { grid-template-columns: minmax(0, 1fr); }
+  .service-next-grid.audit-next-grid { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
   .audit-next-grid .audit-next-price { margin-bottom: 28px; }
 }
 

@@ -11,7 +11,7 @@ use App\Core\Http\Response;
 use App\Core\Log\Logger;
 use App\Core\Security\RateLimiter;
 use App\Core\Session\Session;
-use App\Localization\Contract\LocaleResolverInterface;
+use App\Localization\Contract\LocaleProviderInterface;
 use App\Shared\Security\ClientKey;
 use App\SiteAudit\Service\AuditPdf;
 use App\SiteAudit\Service\ReportSigner;
@@ -28,7 +28,7 @@ final class AuditPdfController
         private readonly RateLimiter $rateLimiter,
         private readonly ClientKey $clientKey,
         private readonly ContentReaderInterface $content,
-        private readonly LocaleResolverInterface $locales,
+        private readonly LocaleProviderInterface $locales,
         private readonly Session $session,
         private readonly Logger $logger,
     ) {

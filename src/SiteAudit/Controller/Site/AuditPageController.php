@@ -8,7 +8,7 @@ use App\Content\Contract\ContentReaderInterface;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\View\ViewFactory;
-use App\Localization\Contract\LocaleResolverInterface;
+use App\Localization\Contract\LocaleProviderInterface;
 use App\SiteAudit\Http\UrlNormalizer;
 use App\SiteAudit\Service\AuditPageData;
 
@@ -20,7 +20,7 @@ final class AuditPageController
     public function __construct(
         private readonly ViewFactory $views,
         private readonly ContentReaderInterface $content,
-        private readonly LocaleResolverInterface $locales,
+        private readonly LocaleProviderInterface $locales,
         private readonly AuditPageData $pageData,
     ) {
     }

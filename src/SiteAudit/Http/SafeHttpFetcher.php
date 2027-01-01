@@ -16,6 +16,7 @@ final class SafeHttpFetcher
 
     public function __construct(
         private readonly PublicAddressGuard $guard,
+        private readonly UrlNormalizer $normalizer,
         private readonly Logger $logger,
     ) {
     }
@@ -27,19 +28,24 @@ final class SafeHttpFetcher
             throw new AuditFetchException('injoignable');
         }
 
+        $deadline = microtime(true) + max(1, $timeoutSec);
         $currentUrl = $url;
         $redirects = 0;
 
         for ($hop = 0; $hop <= $maxRedirects; $hop++) {
-            $target = $this->parseHopTarget($currentUrl);
+            $remaining = $this->remainingSeconds($deadline);
+            $target = $this->normalizeHopTarget($currentUrl, $hop > 0);
             $publicIp = $this->guard->resolvePublicIp($target['host']);
-            $result = $this->executeHop($currentUrl, $target, $publicIp, $timeoutSec, $maxBytes, $redirects);
+            $result = $this->executeHop($target, $publicIp, $remaining, $maxBytes, $redirects);
 
             $location = $result->header('location');
-            if ($this->isRedirect($result->statusCode) && $location !== '' && $hop < $maxRedirects) {
-                $currentUrl = $this->resolveRedirect($currentUrl, $target['scheme'], $location);
-                $redirects++;
-                continue;
+            if ($this->isRedirect($result->statusCode)) {
+                if ($location !== '' && $hop < $maxRedirects) {
+                    $currentUrl = $this->resolveRedirect($target['url'], $target['scheme'], $location);
+                    $redirects++;
+                    continue;
+                }
+                throw new AuditFetchException('injoignable');
             }
 
             return $result;
@@ -48,36 +54,35 @@ final class SafeHttpFetcher
         throw new AuditFetchException('injoignable');
     }
 
-    /**
-     * @return array{scheme: string, host: string, port: int}
-     */
-    private function parseHopTarget(string $url): array
+    private function remainingSeconds(float $deadline): int
     {
-        $parts = parse_url($url);
-        if (!is_array($parts) || empty($parts['host']) || !is_string($parts['host'])) {
-            throw new AuditFetchException('url_invalide');
+        $left = $deadline - microtime(true);
+        if ($left <= 0.0) {
+            throw new AuditFetchException('delai');
         }
 
-        if (isset($parts['user']) || isset($parts['pass'])) {
-            throw new AuditFetchException('url_invalide');
-        }
-
-        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
-        $host = strtolower(trim($parts['host'], "[] \t"));
-        $port = isset($parts['port']) ? (int) $parts['port'] : ($scheme === 'https' ? 443 : 80);
-
-        if (!in_array($scheme, ['http', 'https'], true) || !in_array($port, [80, 443], true)) {
-            throw new AuditFetchException('adresse_privee');
-        }
-
-        return ['scheme' => $scheme, 'host' => $host, 'port' => $port];
+        return max(1, (int) ceil($left));
     }
 
     /**
-     * @param array{scheme: string, host: string, port: int} $target
+     * @return array{url: string, host: string, scheme: string, port: int, explicitScheme: bool}
+     */
+    private function normalizeHopTarget(string $url, bool $isRedirect): array
+    {
+        try {
+            return $this->normalizer->normalize($url);
+        } catch (AuditFetchException $exception) {
+            if ($isRedirect && $exception->errorKey !== 'adresse_privee') {
+                throw new AuditFetchException('injoignable');
+            }
+            throw $exception;
+        }
+    }
+
+    /**
+     * @param array{url: string, host: string, scheme: string, port: int, explicitScheme: bool} $target
      */
     private function executeHop(
-        string $url,
         array $target,
         string $publicIp,
         int $timeoutSec,
@@ -90,7 +95,7 @@ final class SafeHttpFetcher
             ? sprintf('%s:%d:[%s]', $target['host'], $target['port'], $publicIp)
             : sprintf('%s:%d:%s', $target['host'], $target['port'], $publicIp);
 
-        $ch = curl_init($url);
+        $ch = curl_init($target['url']);
         if ($ch === false) {
             throw new AuditFetchException('injoignable');
         }
@@ -103,6 +108,7 @@ final class SafeHttpFetcher
         curl_exec($ch);
         $errno = curl_errno($ch);
         $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        $primaryIp = trim((string) curl_getinfo($ch, CURLINFO_PRIMARY_IP));
         $startTransfer = (float) curl_getinfo($ch, CURLINFO_STARTTRANSFER_TIME);
         $totalTime = (float) curl_getinfo($ch, CURLINFO_TOTAL_TIME);
 
@@ -112,8 +118,13 @@ final class SafeHttpFetcher
             throw new AuditFetchException($errorKey);
         }
 
+        if ($primaryIp === '' || !$this->guard->isPublicIp($primaryIp)) {
+            $this->logger->warning('Réponse d’audit refusée : adresse distante non publique.', ['type' => 'adresse_privee']);
+            throw new AuditFetchException('adresse_privee');
+        }
+
         return new FetchResult(
-            finalUrl: $url,
+            finalUrl: $target['url'],
             statusCode: $status,
             headers: $headers,
             body: $body,
@@ -159,6 +170,9 @@ final class SafeHttpFetcher
                 if ($pos !== false) {
                     $name = strtolower(trim(substr($trim, 0, $pos)));
                     $val = trim(substr($trim, $pos + 1));
+                    if ($name === 'location' && isset($headers['location'])) {
+                        return $len;
+                    }
                     $headers[$name] = isset($headers[$name]) ? $headers[$name] . ', ' . $val : $val;
                 }
 
@@ -183,7 +197,7 @@ final class SafeHttpFetcher
 
     private function resolveRedirect(string $baseUrl, string $baseScheme, string $rawLocation): string
     {
-        $location = trim(explode(',', $rawLocation)[0]);
+        $location = trim($rawLocation);
         if (str_starts_with($location, '//')) {
             return $baseScheme . ':' . $location;
         }
@@ -195,12 +209,15 @@ final class SafeHttpFetcher
         $host = strtolower((string) ($parts['host'] ?? ''));
         $port = isset($parts['port']) ? ':' . (int) $parts['port'] : '';
         $origin = $baseScheme . '://' . $host . $port;
+        $basePath = isset($parts['path']) && is_string($parts['path']) && $parts['path'] !== '' ? $parts['path'] : '/';
 
+        if (str_starts_with($location, '?')) {
+            return $origin . $basePath . $location;
+        }
         if (str_starts_with($location, '/')) {
             return $origin . $location;
         }
 
-        $basePath = (string) ($parts['path'] ?? '/');
         $dir = rtrim(substr($basePath, 0, (int) strrpos($basePath, '/') + 1), '/');
 
         return $origin . $dir . '/' . ltrim($location, '/');

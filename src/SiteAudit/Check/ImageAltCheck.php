@@ -39,7 +39,7 @@ final class ImageAltCheck implements AuditCheckInterface
 
         $withAlt = 0;
         foreach ($images as $image) {
-            if ($image['alt'] !== null && $image['alt'] !== '') {
+            if ($image['alt'] !== null) {
                 $withAlt++;
             }
         }

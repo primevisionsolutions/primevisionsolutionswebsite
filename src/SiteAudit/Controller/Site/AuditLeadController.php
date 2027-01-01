@@ -13,7 +13,7 @@ use App\Core\Session\Session;
 use App\Lead\Contract\LeadInput;
 use App\Lead\Contract\LeadRecorderInterface;
 use App\Lead\Contract\LeadSource;
-use App\Localization\Contract\LocaleResolverInterface;
+use App\Localization\Contract\LocaleProviderInterface;
 use App\Shared\Http\JsonResult;
 use App\Shared\Security\ClientKey;
 use App\Shared\Security\Honeypot;
@@ -42,7 +42,7 @@ final class AuditLeadController
         private readonly RateLimiter $rateLimiter,
         private readonly ClientKey $clientKey,
         private readonly ContentReaderInterface $content,
-        private readonly LocaleResolverInterface $locales,
+        private readonly LocaleProviderInterface $locales,
         private readonly Session $session,
     ) {
     }

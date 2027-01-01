@@ -14,6 +14,14 @@ use App\SiteAudit\Contract\PageSnapshot;
  */
 final class ContactCtaCheck implements AuditCheckInterface
 {
+    private const string CTA_PATTERN = '/(?:^|[^\p{L}\p{N}])(contact|devis|rendez-vous|rdv|reserver|réserver|appeler|ecrire|écrire|demo|démo|quote|book)(?:$|[^\p{L}\p{N}])/iu';
+
+    /** @var list<string> */
+    private const array SOCIAL_HOSTS = [
+        'facebook.com', 'fb.com', 'instagram.com', 'linkedin.com', 'twitter.com',
+        'x.com', 'youtube.com', 'tiktok.com', 'pinterest.', 'snapchat.com', 'threads.net',
+    ];
+
     public function code(): string
     {
         return 'contact_cta';
@@ -38,8 +46,15 @@ final class ContactCtaCheck implements AuditCheckInterface
 
         $ctaCount = 0;
         foreach ($doc->links as $link) {
-            $haystack = mb_strtolower($link['href'] . ' ' . $link['text'], 'UTF-8');
-            if (preg_match('/contact|devis|rendez-vous|rdv|reserver|réserver|appeler|ecrire|écrire|demo|démo|quote|book/u', $haystack) === 1) {
+            if ($this->isSocialLink($link['href'])) {
+                continue;
+            }
+            if (preg_match(self::CTA_PATTERN, $link['href'] . ' ' . $link['text']) === 1) {
+                $ctaCount++;
+            }
+        }
+        foreach ($doc->actionButtons as $buttonText) {
+            if (preg_match(self::CTA_PATTERN, $buttonText) === 1) {
                 $ctaCount++;
             }
         }
@@ -53,5 +68,20 @@ final class ContactCtaCheck implements AuditCheckInterface
         }
 
         return new CheckResult(0, 'absente');
+    }
+
+    private function isSocialLink(string $href): bool
+    {
+        $host = strtolower((string) parse_url($href, PHP_URL_HOST));
+        if ($host === '') {
+            return false;
+        }
+        foreach (self::SOCIAL_HOSTS as $social) {
+            if (str_ends_with($social, '.') ? str_contains($host, $social) : ($host === $social || str_ends_with($host, '.' . $social))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

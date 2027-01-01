@@ -513,6 +513,7 @@ return [
         'pdf' => [
             'label' => 'Rapport PDF téléchargé',
             'fields' => [
+                'marque' => ['type' => 'text', 'label' => 'Nom de marque', 'max' => 80, 'default' => 'Prime Vision Solutions'],
                 'titre_points' => ['type' => 'text', 'label' => 'Titre de la liste', 'max' => 80, 'default' => 'Les 24 points'],
                 'mention_fin' => ['type' => 'textarea', 'label' => 'Mention finale', 'max' => 240, 'default' => 'Ce rapport lit une seule page publique, à la date indiquée.'],
             ],
@@ -620,7 +621,7 @@ return [
         'demande' => [
             'label' => '8. Faites relire votre rapport',
             'fields' => [
-                'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 80, 'default' => 'Faites relire votre rapport.'],
+                'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 80, 'default' => "Faites relire\u{00A0}votre rapport."],
                 'intro' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 200, 'default' => 'Recevez un avis humain et un plan chiffré, sans engagement.'],
                 'label_url' => ['type' => 'text', 'label' => 'Champ adresse', 'max' => 60, 'default' => 'Adresse de votre site'],
                 'placeholder_url' => ['type' => 'text', 'label' => 'Indication adresse', 'max' => 60, 'default' => 'votresite.fr'],

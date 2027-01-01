@@ -11,7 +11,6 @@ $v->layout('site/layout', [
     'hasTurnstile' => $hasTurnstile,
 ]);
 $clientJson = json_encode($clientPayload ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
-$v->start('content');
 ?>
 <div class="audit-page" data-module="site-audit" data-audit-config="<?= $v->attr((string) $clientJson) ?>" data-audit-run-url="/audit-run" data-audit-pdf-url="/audit-pdf">
   <?= $v->partial('site/pages/audit/_hero', [
@@ -40,4 +39,3 @@ $v->start('content');
       'prefillUrl' => $prefillUrl ?? '',
   ]) ?>
 </div>
-<?php $v->end(); ?>

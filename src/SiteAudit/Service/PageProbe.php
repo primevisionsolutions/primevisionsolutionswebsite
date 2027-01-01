@@ -78,7 +78,7 @@ final class PageProbe
 
     private function assertHtmlResponse(FetchResult $page): void
     {
-        if ($page->statusCode < 200 || $page->statusCode >= 400 || trim($page->body) === '') {
+        if ($page->statusCode < 200 || $page->statusCode > 299 || trim($page->body) === '') {
             throw new AuditFetchException('non_html');
         }
 
