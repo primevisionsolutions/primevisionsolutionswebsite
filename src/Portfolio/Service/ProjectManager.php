@@ -177,6 +177,7 @@ final class ProjectManager
             'sector' => $input->sector,
             'duration' => $input->duration !== '' ? $input->duration : null,
             'summary' => $input->summary,
+            'card_text' => $input->cardText,
             'context_html' => $contextHtml,
             'approach_html' => $approachHtml,
             'approach_points_json' => $this->encodeJson($input->approachPoints),
@@ -197,7 +198,7 @@ final class ProjectManager
 
     private function assertAllTokens(ProjectInput $input): void
     {
-        foreach ([$input->name, $input->title, $input->sector, $input->duration, $input->summary, $input->seoTitle, $input->disclaimer] as $text) {
+        foreach ([$input->name, $input->title, $input->sector, $input->duration, $input->summary, $input->cardText, $input->seoTitle, $input->disclaimer] as $text) {
             $this->tokenValidator->assertKnownTokens($text);
         }
         foreach ($input->approachPoints as $point) {

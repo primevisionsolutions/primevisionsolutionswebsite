@@ -68,7 +68,7 @@ final class ProjectViewBuilder
         return new ProjectInput(
             locale: $locale, action: 'save', version: $project->version,
             name: $tr?->name ?? '', title: $tr?->title ?? '', sector: $tr?->sector ?? '',
-            duration: $tr?->duration ?? '', summary: $tr?->summary ?? '', seoTitle: $tr?->seoTitle ?? '',
+            duration: $tr?->duration ?? '', summary: $tr?->summary ?? '', cardText: $tr?->cardText ?? '', seoTitle: $tr?->seoTitle ?? '',
             contextHtml: $tr?->contextHtml ?? '', approachHtml: $tr?->approachHtml ?? '',
             approachPoints: $tr?->approachPoints ?? [], solution: $tr?->solution ?? [],
             contents: $tr?->contents ?? [], disclaimer: $tr?->disclaimer ?? '',
@@ -90,7 +90,7 @@ final class ProjectViewBuilder
     {
         return new ProjectInput(
             locale: 'fr', action: 'save', version: 1,
-            name: '', title: '', sector: '', duration: '', summary: '', seoTitle: '',
+            name: '', title: '', sector: '', duration: '', summary: '', cardText: '', seoTitle: '',
             contextHtml: '', approachHtml: '', approachPoints: [], solution: [],
             contents: [], disclaimer: $this->translations->get('admin.projects.default_disclaimer'),
             coverAlt: '', galleryAlts: [], slug: '',

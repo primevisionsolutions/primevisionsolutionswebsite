@@ -19,6 +19,7 @@ final class ProjectValidator
     public const int MAX_SECTOR = 160;
     public const int MAX_DURATION = 80;
     public const int MAX_SUMMARY = 200;
+    public const int MAX_CARD_TEXT = 160;
     public const int MAX_SEO_TITLE = 255;
     public const int MAX_SLUG = 160;
     public const int MAX_ALT = 255;
@@ -76,6 +77,7 @@ final class ProjectValidator
             [$input->sector, self::MAX_SECTOR, 'admin.projects.error.sector_too_long'],
             [$input->duration, self::MAX_DURATION, 'admin.projects.error.duration_too_long'],
             [$input->summary, self::MAX_SUMMARY, 'admin.projects.error.summary_too_long'],
+            [$input->cardText, self::MAX_CARD_TEXT, 'admin.projects.error.card_text_too_long'],
             [$input->seoTitle, self::MAX_SEO_TITLE, 'admin.projects.error.seo_title_too_long'],
             [$input->disclaimer, self::MAX_DISCLAIMER, 'admin.projects.error.disclaimer_too_long'],
             [$input->coverAlt, self::MAX_ALT, 'admin.projects.error.cover_alt_too_long'],

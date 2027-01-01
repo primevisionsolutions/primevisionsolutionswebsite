@@ -55,6 +55,7 @@ final class ProjectHydrator
             sector: (string) ($row['sector'] ?? ''),
             duration: (string) ($row['duration'] ?? ''),
             summary: (string) ($row['summary'] ?? ''),
+            cardText: (string) ($row['card_text'] ?? ''),
             contextHtml: (string) ($row['context_html'] ?? ''),
             approachHtml: (string) ($row['approach_html'] ?? ''),
             approachPoints: $this->decodeStrings((string) ($row['approach_points_json'] ?? '[]')),

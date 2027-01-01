@@ -4,26 +4,31 @@ declare(strict_types=1);
 
 namespace App\Portfolio;
 
+use App\Core\Console\CommandInterface;
 use App\Core\Container;
 use App\Core\ModuleInterface;
 use App\Core\Routing\RouteCollector;
 use App\Core\Security\AccountRole;
+use App\Portfolio\Command\SeedProjectsCommand;
 use App\Portfolio\Contract\ProjectStatsInterface;
 use App\Portfolio\Controller\Admin\ProjectController;
+use App\Portfolio\Controller\Site\ProjectListController;
 use App\Portfolio\Repository\ProjectStatsRepository;
 
 /**
- * Enregistre la gestion des réalisations et son compteur de projets publiés.
+ * Enregistre la page et la gestion des réalisations, leur compteur et leurs projets de démonstration.
  */
 final class PortfolioModule implements ModuleInterface
 {
     public function register(Container $container): void
     {
         $container->bind(ProjectStatsInterface::class, ProjectStatsRepository::class);
+        $container->tag(CommandInterface::class, SeedProjectsCommand::class);
     }
 
     public function routes(RouteCollector $routes): void
     {
+        $routes->add('site_projects_index', ['GET', 'HEAD'], '/realisations', [ProjectListController::class, 'index']);
         $routes->add('admin_projects_index', ['GET'], '/admin/realisations', [ProjectController::class, 'index'], AccountRole::Editor);
         $routes->add('admin_projects_new', ['GET'], '/admin/realisations/nouveau', [ProjectController::class, 'createForm'], AccountRole::Editor);
         $routes->add('admin_projects_create', ['POST'], '/admin/realisations/nouveau', [ProjectController::class, 'store'], AccountRole::Editor);

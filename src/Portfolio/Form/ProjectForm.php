@@ -55,7 +55,7 @@ final class ProjectForm
         return new ProjectInput(
             locale: $locale, action: $common['action'], version: $version,
             name: $text['name'], title: $text['title'], sector: $text['sector'],
-            duration: $text['duration'], summary: $text['summary'], seoTitle: $text['seoTitle'],
+            duration: $text['duration'], summary: $text['summary'], cardText: $text['cardText'], seoTitle: $text['seoTitle'],
             contextHtml: $text['contextHtml'], approachHtml: $text['approachHtml'],
             approachPoints: $text['approachPoints'], solution: $text['solution'],
             contents: $text['contents'], disclaimer: $text['disclaimer'],
@@ -95,6 +95,7 @@ final class ProjectForm
             'sector' => trim($this->requestInput->postString($request, 'sector')),
             'duration' => trim($this->requestInput->postString($request, 'duration')),
             'summary' => trim($this->requestInput->postString($request, 'summary')),
+            'cardText' => trim($this->requestInput->postString($request, 'card_text')),
             'seoTitle' => trim($this->requestInput->postString($request, 'seo_title')),
             'contextHtml' => $this->requestInput->postOptionalString($request, 'context_html'),
             'approachHtml' => $this->requestInput->postOptionalString($request, 'approach_html'),
