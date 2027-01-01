@@ -199,7 +199,7 @@ final class AuditPageData
 
     /**
      * @param list<array<string, mixed>> $faq
-     * @return list<array<string, mixed>>
+     * @return array<string, mixed>
      */
     private function buildStructuredData(array $faq, string $locale): array
     {

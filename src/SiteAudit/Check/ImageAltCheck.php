@@ -31,7 +31,7 @@ final class ImageAltCheck implements AuditCheckInterface
 
     public function evaluate(PageSnapshot $page): CheckResult
     {
-        $images = $page->document?->images ?? [];
+        $images = $page->document !== null ? $page->document->images : [];
         $total = count($images);
         if ($total === 0) {
             return new CheckResult(5, 'aucune_image');

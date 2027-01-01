@@ -31,8 +31,8 @@ final class HeadingsCheck implements AuditCheckInterface
 
     public function evaluate(PageSnapshot $page): CheckResult
     {
-        $h1 = $page->document?->h1Count ?? 0;
-        $h2 = $page->document?->h2Count ?? 0;
+        $h1 = $page->document !== null ? $page->document->h1Count : 0;
+        $h2 = $page->document !== null ? $page->document->h2Count : 0;
 
         if ($h1 === 0) {
             return new CheckResult(0, 'aucun_h1');

@@ -28,11 +28,9 @@ final class PublicAddressGuard
         }
 
         $candidate = null;
-        $hasAnyRecord = false;
 
         $ipv4List = gethostbynamel($normalized);
         if (is_array($ipv4List) && $ipv4List !== []) {
-            $hasAnyRecord = true;
             foreach ($ipv4List as $ip) {
                 if (!$this->isPublicIp($ip)) {
                     throw new AuditFetchException('adresse_privee');
@@ -44,7 +42,6 @@ final class PublicAddressGuard
         if (function_exists('dns_get_record')) {
             $aaaaRecords = @dns_get_record($normalized, DNS_AAAA);
             if (is_array($aaaaRecords) && $aaaaRecords !== []) {
-                $hasAnyRecord = true;
                 foreach ($aaaaRecords as $record) {
                     $ipv6 = (string) ($record['ipv6'] ?? '');
                     if ($ipv6 === '' || !$this->isPublicIp($ipv6)) {
@@ -55,7 +52,7 @@ final class PublicAddressGuard
             }
         }
 
-        if (!$hasAnyRecord || $candidate === null) {
+        if ($candidate === null) {
             throw new AuditFetchException('injoignable');
         }
 

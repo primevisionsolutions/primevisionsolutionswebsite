@@ -7,6 +7,7 @@ namespace App\SiteAudit\Service;
 use App\SiteAudit\Dto\PageDocument;
 use DOMDocument;
 use DOMElement;
+use DOMNode;
 use DOMXPath;
 
 /**
@@ -49,7 +50,12 @@ final class PageDocumentFactory
     {
         $nodes = $xpath->query($query);
 
-        return ($nodes !== false && $nodes->length > 0) ? $this->cleanText((string) $nodes->item(0)?->textContent) : '';
+        if ($nodes === false || $nodes->length === 0) {
+            return '';
+        }
+        $first = $nodes->item(0);
+
+        return $first instanceof DOMNode ? $this->cleanText($first->textContent) : '';
     }
 
     private function metaContent(DOMXPath $xpath, string $attr, string $value): string

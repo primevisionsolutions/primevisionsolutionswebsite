@@ -209,7 +209,7 @@ final class SafeHttpFetcher
         $host = strtolower((string) ($parts['host'] ?? ''));
         $port = isset($parts['port']) ? ':' . (int) $parts['port'] : '';
         $origin = $baseScheme . '://' . $host . $port;
-        $basePath = isset($parts['path']) && is_string($parts['path']) && $parts['path'] !== '' ? $parts['path'] : '/';
+        $basePath = isset($parts['path']) && $parts['path'] !== '' ? $parts['path'] : '/';
 
         if (str_starts_with($location, '?')) {
             return $origin . $basePath . $location;

@@ -31,7 +31,7 @@ final class DirectContactCheck implements AuditCheckInterface
 
     public function evaluate(PageSnapshot $page): CheckResult
     {
-        foreach ($page->document?->links ?? [] as $link) {
+        foreach ($page->document !== null ? $page->document->links : [] as $link) {
             $href = strtolower($link['href']);
             if (str_starts_with($href, 'tel:') || str_starts_with($href, 'mailto:')) {
                 return new CheckResult(3, 'cliquable');
