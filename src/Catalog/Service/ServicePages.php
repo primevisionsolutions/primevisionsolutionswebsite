@@ -218,6 +218,38 @@ final class ServicePages implements ServicePageInterface
                 ],
             ],
         ],
+        'data' => [
+            'code' => 'data',
+            'slug' => 'analyse-ingenierie-donnees-data-science',
+            'contentPage' => 'service-data',
+            'template' => 'site/pages/service/data',
+            'stylesheet' => 'styles/pages/service-data.css',
+            'leadTitleWithDot' => false,
+            'links' => [
+                'single' => [
+                    'cta_devis' => ['ouverture', 'cta_devis', '/contact?service=data', 'Demander un devis'],
+                    'cta_tarifs' => ['ouverture', 'cta_tarifs', '/simulateur?service=data', 'Simuler mon budget'],
+                    'simulateur' => ['tarifs', 'lien_simulateur', '/simulateur?service=data', 'Simuler mon budget'],
+                    'tous_tarifs' => ['tarifs', 'lien_tous_tarifs', '/tarifs#data', 'Voir tous les tarifs'],
+                    'card_restaurant' => ['suite', 'carte_restaurant_lien', '/realisations/developpement-d-une-application-web-de-gestion-pour-restaurants', 'Le tableau d’un restaurant'],
+                    'card_simulateur' => ['suite', 'carte_simulateur_lien', '/simulateur?service=data', 'Le simulateur'],
+                    'suite_tarifs' => ['suite', 'lien_tarifs', '/tarifs#data', 'Le détail des tarifs'],
+                    'suite_realisations' => ['suite', 'lien_realisations', '/realisations', 'Toutes nos réalisations'],
+                ],
+                'groups' => [
+                    'articles' => ['suite', 'article_', [
+                        1 => ['/blog/tableaux-de-bord-bi-pme-piloter-activite', 'Piloter sa marge sans tableur'],
+                    ]],
+                    'services' => ['suite', 'service_', [
+                        1 => ['/chatbot-ia-et-automatisation', 'Assistant IA'],
+                        2 => ['/application-sur-mesure', 'Application sur mesure'],
+                        3 => ['/developpement-application-mobile-ios-android', 'Application mobile'],
+                        4 => ['/creation-boutique-en-ligne', 'Boutique en ligne'],
+                        5 => ['/services', 'Tous les services'],
+                    ]],
+                ],
+            ],
+        ],
     ];
 
     public function __construct(
