@@ -21,7 +21,7 @@
 | 14 | Service : analyse de données | validé | `7d2efba` |  |
 | 15 | Service : maintenance | validé | `9545afc` |  |
 | 16 | Page Tarifs | validé | `a78952f` |  |
-| 17 | Page Contact et devis | à relire | |  |
+| 17 | Page Contact et devis | validé | `fe73cb8` |  |
 | 18 | Page Réalisations | à faire | |  |
 | 19 | Modèle d’une réalisation | à faire | |  |
 | 20 | Page Blog | à faire | |  |
