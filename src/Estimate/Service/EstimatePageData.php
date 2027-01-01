@@ -176,6 +176,7 @@ final class EstimatePageData
         'elementFallback' => 'simulateur.devis.ecran_fallback', 'noExtra' => 'simulateur.devis.sans_supplement',
         'extraFem' => 'simulateur.devis.en_plus_fem', 'extraMasc' => 'simulateur.devis.en_plus_masc',
         'pdfDone' => 'formulaires.confirmations.pdf_telecharge',
+        'pdfSession' => 'formulaires.erreurs.session_expiree',
     ];
 
     /** @param array<string, array<string, mixed>> $services @param list<array<string, mixed>> $options @param list<array<string, mixed>> $plans @return array<string, mixed> */

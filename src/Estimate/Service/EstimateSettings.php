@@ -28,17 +28,6 @@ final class EstimateSettings
         'ux' => ['defaultTier' => 1, 'hasElements' => true, 'feminine' => false],
     ];
 
-    /** @var array<string, array<int, string>> */
-    private const array CATALOG_TIERS = [
-        'web' => [0 => 'essentiel', 1 => 'professionnel', 3 => 'sur-mesure'],
-        'shop' => [0 => 'demarrage', 1 => 'complete', 3 => 'avancee'],
-        'app' => [0 => 'prototype', 1 => 'application', 3 => 'plateforme'],
-        'mobile' => [0 => 'premiere-version', 1 => 'application-complete', 3 => 'application-avancee'],
-        'data' => [0 => 'audit-data-bi', 1 => 'ingenierie-etl', 3 => 'data-science-ia'],
-        'ai' => [0 => 'chatbot', 1 => 'automatisation', 2 => 'assistant-connecte'],
-        'ux' => [0 => 'audit', 1 => 'maquettes', 2 => 'design-system'],
-    ];
-
     /** @var array<string, array{services: list<string>, included: list<string>}> */
     public const array OPTIONS_META = [
         'payment' => ['services' => ['web', 'shop', 'app', 'mobile', 'ai'], 'included' => ['shop']],
@@ -72,6 +61,7 @@ final class EstimateSettings
     public function __construct(
         private readonly ContentReaderInterface $content,
         private readonly PriceProviderInterface $prices,
+        private readonly EstimateTierFactory $tiers,
     ) {
     }
 
@@ -107,9 +97,9 @@ final class EstimateSettings
             $options[] = [
                 'code' => $code,
                 'name' => $name !== '' ? $name : (string) ($fb['nom'] ?? $code),
-                'minHt' => $this->parseInt($row['min'] ?? null, $this->parseInt($fb['min'] ?? null, 0)),
-                'maxHt' => $this->parseInt($row['max'] ?? null, $this->parseInt($fb['max'] ?? null, 0)),
-                'weeks' => $this->parseInt($row['semaines'] ?? null, $this->parseInt($fb['semaines'] ?? null, 0)),
+                'minHt' => EstimateNumber::parse($row['min'] ?? null, EstimateNumber::parse($fb['min'] ?? null, 0)),
+                'maxHt' => EstimateNumber::parse($row['max'] ?? null, EstimateNumber::parse($fb['max'] ?? null, 0)),
+                'weeks' => EstimateNumber::parse($row['semaines'] ?? null, EstimateNumber::parse($fb['semaines'] ?? null, 0)),
                 'services' => $meta['services'],
                 'included' => $meta['included'],
             ];
@@ -154,36 +144,8 @@ final class EstimateSettings
             'defaultTier' => $meta['defaultTier'],
             'includedItems' => $this->extractColumn("simulateur.services.{$code}_compris", 'texte', $locale),
             'elementNames' => $has ? $this->extractColumn("simulateur.services.{$code}_elements", 'nom', $locale) : [],
-            'tiers' => $this->buildTiers($code, $locale),
+            'tiers' => $this->tiers->build($code, $this->defaultItems('services', "{$code}_paliers"), $locale),
         ];
-    }
-
-    /** @return list<array{name: string, detail: string, minHt: int, maxHt: int, included: int, minWeeks: int, maxWeeks: int}> */
-    private function buildTiers(string $code, string $locale): array
-    {
-        $fallback = $this->defaultItems('services', "{$code}_paliers");
-        $raw = $this->content->items("simulateur.services.{$code}_paliers", $locale);
-        $catalogMap = self::CATALOG_TIERS[$code] ?? [];
-        $tiers = [];
-        foreach (array_values($raw !== [] ? $raw : $fallback) as $index => $row) {
-            $fb = $fallback[$index] ?? [];
-            $spread = $this->parseInt($row['ecart'] ?? null, $this->parseInt($fb['ecart'] ?? null, 0));
-            $planCode = $catalogMap[$index] ?? null;
-            $minHt = $planCode !== null
-                ? $this->prices->planPrice($code, $planCode)
-                : $this->parseInt($row['min_fixe'] ?? null, $this->parseInt($fb['min_fixe'] ?? null, 0));
-            $tiers[] = [
-                'name' => trim((string) ($row['nom'] ?? '')) !== '' ? (string) $row['nom'] : (string) ($fb['nom'] ?? ''),
-                'detail' => trim((string) ($row['detail'] ?? '')) !== '' ? (string) $row['detail'] : (string) ($fb['detail'] ?? ''),
-                'minHt' => $minHt,
-                'maxHt' => $minHt + $spread,
-                'included' => $this->parseInt($row['inclus'] ?? null, $this->parseInt($fb['inclus'] ?? null, 1)),
-                'minWeeks' => $this->parseInt($row['delai_min'] ?? null, $this->parseInt($fb['delai_min'] ?? null, 1)),
-                'maxWeeks' => $this->parseInt($row['delai_max'] ?? null, $this->parseInt($fb['delai_max'] ?? null, 1)),
-            ];
-        }
-
-        return $tiers;
     }
 
     /** @param list<array<string, mixed>> $items @return array<string, array<string, mixed>> */
@@ -217,16 +179,9 @@ final class EstimateSettings
     private function readInt(string $path, int $fallback, string $locale): int
     {
         [$section, $field] = explode('.', $path, 2);
-        $default = $this->parseInt($this->defaultField($section, $field), $fallback);
+        $default = EstimateNumber::parse($this->defaultField($section, $field), $fallback);
 
-        return $this->parseInt($this->content->text("simulateur.{$section}.{$field}", $locale), $default);
-    }
-
-    private function parseInt(mixed $value, int $fallback): int
-    {
-        $trimmed = is_scalar($value) ? trim((string) $value) : '';
-
-        return ($trimmed !== '' && preg_match('/^\d+$/', $trimmed) === 1) ? (int) $trimmed : $fallback;
+        return EstimateNumber::parse($this->content->text("simulateur.{$section}.{$field}", $locale), $default);
     }
 
     private function defaultField(string $section, string $field): mixed

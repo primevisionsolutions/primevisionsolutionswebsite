@@ -36,13 +36,13 @@ export default function initEstimate(root) {
   const tagInitialKeys = () => {
     const res = calculateEstimate(config, state);
     root.querySelectorAll('[data-estimate-pages-list] > li').forEach((li, i) => {
-      li.setAttribute('data-key', `${res.service.code}:${i}`);
+      li.setAttribute('data-key', `p:${i}`);
     });
     root.querySelectorAll('[data-estimate-lines] > li').forEach((li, i) => {
       if (res.lines[i]) li.setAttribute('data-key', res.lines[i].key);
     });
     root.querySelectorAll('[data-estimate-included] > li').forEach((li, i) => {
-      li.setAttribute('data-key', `${res.service.code}:inc:${i}`);
+      li.setAttribute('data-key', `inc:${i}`);
     });
     root.querySelectorAll('[data-estimate-calendar] > li').forEach((li, i) => {
       li.setAttribute('data-key', `w:${i + 1}`);
@@ -92,6 +92,10 @@ export default function initEstimate(root) {
     try {
       const response = await fetch(pdfUrl, { method: 'POST', body });
       if (!response.ok) {
+        if (response.status === 403) {
+          if (pdfStatus) pdfStatus.textContent = config.labels.pdfSession || '';
+          return;
+        }
         const err = await response.json().catch(() => null);
         if (pdfStatus) pdfStatus.textContent = (err && err.message) || config.labels.pdfError || '';
         return;

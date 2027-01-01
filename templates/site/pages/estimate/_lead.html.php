@@ -48,7 +48,7 @@ $input = $initial->input;
         <input type="hidden" name="forfait" value="<?= $v->attr($input->plan) ?>" data-estimate-field="forfait">
         <input type="hidden" name="prioritaire" value="<?= $v->attr($input->priority ? '1' : '0') ?>" data-estimate-field="prioritaire">
         <input type="hidden" name="affichage" value="<?= $v->attr($input->ttc ? 'ttc' : 'ht') ?>" data-estimate-field="affichage">
-        <span data-estimate-options-fields></span>
+        <span data-estimate-options-fields hidden></span>
 
         <div class="site-honeypot" aria-hidden="true">
           <input id="estimate-lead-website" type="text" name="website" tabindex="-1" autocomplete="off">

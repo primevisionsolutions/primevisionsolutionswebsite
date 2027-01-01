@@ -72,6 +72,7 @@ return [
                     'type' => 'list',
                     'label' => 'Paliers : web (paliers 1, 2 et 4 liés au catalogue)',
                     'of' => [
+                        'code' => ['type' => 'text', 'label' => 'Code interne (ne pas modifier)', 'max' => 30],
                         'nom' => ['type' => 'text', 'label' => 'Nom', 'max' => 40],
                         'detail' => ['type' => 'text', 'label' => 'Description', 'max' => 80],
                         'min_fixe' => ['type' => 'text', 'label' => 'Minimum HT si hors catalogue', 'max' => 10],
@@ -81,10 +82,10 @@ return [
                         'delai_max' => ['type' => 'text', 'label' => 'Semaines max', 'max' => 10],
                     ],
                     'default' => [
-                        ['nom' => 'Essentiel', 'detail' => 'Une page qui dit tout', 'min_fixe' => '', 'ecart' => '170', 'inclus' => '1', 'delai_min' => '1', 'delai_max' => '2'],
-                        ['nom' => 'Professionnel', 'detail' => 'Un site complet, 6 pages', 'min_fixe' => '', 'ecart' => '360', 'inclus' => '6', 'delai_min' => '3', 'delai_max' => '4'],
-                        ['nom' => 'Croissance', 'detail' => '10 pages, avec un blog', 'min_fixe' => '2200', 'ecart' => '480', 'inclus' => '10', 'delai_min' => '4', 'delai_max' => '6'],
-                        ['nom' => 'Sur mesure', 'detail' => 'Des fonctions rien qu’à vous', 'min_fixe' => '', 'ecart' => '810', 'inclus' => '15', 'delai_min' => '5', 'delai_max' => '8'],
+                        ['code' => 'essentiel', 'nom' => 'Essentiel', 'detail' => 'Une page qui dit tout', 'min_fixe' => '', 'ecart' => '170', 'inclus' => '1', 'delai_min' => '1', 'delai_max' => '2'],
+                        ['code' => 'professionnel', 'nom' => 'Professionnel', 'detail' => 'Un site complet, 6 pages', 'min_fixe' => '', 'ecart' => '360', 'inclus' => '6', 'delai_min' => '3', 'delai_max' => '4'],
+                        ['code' => 'croissance', 'nom' => 'Croissance', 'detail' => '10 pages, avec un blog', 'min_fixe' => '2200', 'ecart' => '480', 'inclus' => '10', 'delai_min' => '4', 'delai_max' => '6'],
+                        ['code' => 'sur-mesure', 'nom' => 'Sur mesure', 'detail' => 'Des fonctions rien qu’à vous', 'min_fixe' => '', 'ecart' => '810', 'inclus' => '15', 'delai_min' => '5', 'delai_max' => '8'],
                     ],
                 ],
 
@@ -121,6 +122,7 @@ return [
                     'type' => 'list',
                     'label' => 'Paliers : shop (paliers 1, 2 et 4 liés au catalogue)',
                     'of' => [
+                        'code' => ['type' => 'text', 'label' => 'Code interne (ne pas modifier)', 'max' => 30],
                         'nom' => ['type' => 'text', 'label' => 'Nom', 'max' => 40],
                         'detail' => ['type' => 'text', 'label' => 'Description', 'max' => 80],
                         'min_fixe' => ['type' => 'text', 'label' => 'Minimum HT si hors catalogue', 'max' => 10],
@@ -130,10 +132,10 @@ return [
                         'delai_max' => ['type' => 'text', 'label' => 'Semaines max', 'max' => 10],
                     ],
                     'default' => [
-                        ['nom' => 'Démarrage', 'detail' => 'Jusqu’à 50 produits', 'min_fixe' => '', 'ecart' => '420', 'inclus' => '4', 'delai_min' => '3', 'delai_max' => '4'],
-                        ['nom' => 'Complète', 'detail' => 'Catalogue illimité, promotions', 'min_fixe' => '', 'ecart' => '860', 'inclus' => '7', 'delai_min' => '5', 'delai_max' => '7'],
-                        ['nom' => 'Multi-gammes', 'detail' => 'Variantes, filtres, professionnels', 'min_fixe' => '5400', 'ecart' => '1080', 'inclus' => '10', 'delai_min' => '6', 'delai_max' => '9'],
-                        ['nom' => 'Avancée', 'detail' => 'Parcours sur mesure', 'min_fixe' => '', 'ecart' => '1730', 'inclus' => '14', 'delai_min' => '8', 'delai_max' => '12'],
+                        ['code' => 'demarrage', 'nom' => 'Démarrage', 'detail' => 'Jusqu’à 50 produits', 'min_fixe' => '', 'ecart' => '420', 'inclus' => '4', 'delai_min' => '3', 'delai_max' => '4'],
+                        ['code' => 'complete', 'nom' => 'Complète', 'detail' => 'Catalogue illimité, promotions', 'min_fixe' => '', 'ecart' => '860', 'inclus' => '7', 'delai_min' => '5', 'delai_max' => '7'],
+                        ['code' => 'multi-gammes', 'nom' => 'Multi-gammes', 'detail' => 'Variantes, filtres, professionnels', 'min_fixe' => '5400', 'ecart' => '1080', 'inclus' => '10', 'delai_min' => '6', 'delai_max' => '9'],
+                        ['code' => 'avancee', 'nom' => 'Avancée', 'detail' => 'Parcours sur mesure', 'min_fixe' => '', 'ecart' => '1730', 'inclus' => '14', 'delai_min' => '8', 'delai_max' => '12'],
                     ],
                 ],
 
@@ -170,6 +172,7 @@ return [
                     'type' => 'list',
                     'label' => 'Paliers : app (paliers 1, 2 et 4 liés au catalogue)',
                     'of' => [
+                        'code' => ['type' => 'text', 'label' => 'Code interne (ne pas modifier)', 'max' => 30],
                         'nom' => ['type' => 'text', 'label' => 'Nom', 'max' => 40],
                         'detail' => ['type' => 'text', 'label' => 'Description', 'max' => 80],
                         'min_fixe' => ['type' => 'text', 'label' => 'Minimum HT si hors catalogue', 'max' => 10],
@@ -179,10 +182,10 @@ return [
                         'delai_max' => ['type' => 'text', 'label' => 'Semaines max', 'max' => 10],
                     ],
                     'default' => [
-                        ['nom' => 'Prototype', 'detail' => 'Maquettes et premier module', 'min_fixe' => '', 'ecart' => '700', 'inclus' => '5', 'delai_min' => '3', 'delai_max' => '5'],
-                        ['nom' => 'Application', 'detail' => 'Outil complet, tableau de bord', 'min_fixe' => '', 'ecart' => '1740', 'inclus' => '10', 'delai_min' => '8', 'delai_max' => '14'],
-                        ['nom' => 'Portail avancé', 'detail' => 'Plusieurs profils, exports', 'min_fixe' => '11400', 'ecart' => '2280', 'inclus' => '16', 'delai_min' => '12', 'delai_max' => '18'],
-                        ['nom' => 'Plateforme', 'detail' => 'Connectée et évolutive', 'min_fixe' => '', 'ecart' => '3730', 'inclus' => '24', 'delai_min' => '16', 'delai_max' => '24'],
+                        ['code' => 'prototype', 'nom' => 'Prototype', 'detail' => 'Maquettes et premier module', 'min_fixe' => '', 'ecart' => '700', 'inclus' => '5', 'delai_min' => '3', 'delai_max' => '5'],
+                        ['code' => 'application', 'nom' => 'Application', 'detail' => 'Outil complet, tableau de bord', 'min_fixe' => '', 'ecart' => '1740', 'inclus' => '10', 'delai_min' => '8', 'delai_max' => '14'],
+                        ['code' => 'portail-avance', 'nom' => 'Portail avancé', 'detail' => 'Plusieurs profils, exports', 'min_fixe' => '11400', 'ecart' => '2280', 'inclus' => '16', 'delai_min' => '12', 'delai_max' => '18'],
+                        ['code' => 'plateforme', 'nom' => 'Plateforme', 'detail' => 'Connectée et évolutive', 'min_fixe' => '', 'ecart' => '3730', 'inclus' => '24', 'delai_min' => '16', 'delai_max' => '24'],
                     ],
                 ],
 
@@ -218,6 +221,7 @@ return [
                     'type' => 'list',
                     'label' => 'Paliers : mobile (paliers 1, 2 et 4 liés au catalogue)',
                     'of' => [
+                        'code' => ['type' => 'text', 'label' => 'Code interne (ne pas modifier)', 'max' => 30],
                         'nom' => ['type' => 'text', 'label' => 'Nom', 'max' => 40],
                         'detail' => ['type' => 'text', 'label' => 'Description', 'max' => 80],
                         'min_fixe' => ['type' => 'text', 'label' => 'Minimum HT si hors catalogue', 'max' => 10],
@@ -227,10 +231,10 @@ return [
                         'delai_max' => ['type' => 'text', 'label' => 'Semaines max', 'max' => 10],
                     ],
                     'default' => [
-                        ['nom' => 'Premier lancement', 'detail' => 'Jusqu’à 8 écrans', 'min_fixe' => '', 'ecart' => '860', 'inclus' => '8', 'delai_min' => '4', 'delai_max' => '6'],
-                        ['nom' => 'Application complète', 'detail' => 'Notifications, back-office', 'min_fixe' => '', 'ecart' => '1740', 'inclus' => '14', 'delai_min' => '8', 'delai_max' => '12'],
-                        ['nom' => 'Métier', 'detail' => 'Plusieurs rôles, statistiques', 'min_fixe' => '11400', 'ecart' => '2280', 'inclus' => '20', 'delai_min' => '11', 'delai_max' => '16'],
-                        ['nom' => 'Avancée', 'detail' => 'Temps réel, outils connectés', 'min_fixe' => '', 'ecart' => '3580', 'inclus' => '26', 'delai_min' => '14', 'delai_max' => '20'],
+                        ['code' => 'premier-lancement', 'nom' => 'Premier lancement', 'detail' => 'Jusqu’à 8 écrans', 'min_fixe' => '', 'ecart' => '860', 'inclus' => '8', 'delai_min' => '4', 'delai_max' => '6'],
+                        ['code' => 'application-complete', 'nom' => 'Application complète', 'detail' => 'Notifications, back-office', 'min_fixe' => '', 'ecart' => '1740', 'inclus' => '14', 'delai_min' => '8', 'delai_max' => '12'],
+                        ['code' => 'metier', 'nom' => 'Métier', 'detail' => 'Plusieurs rôles, statistiques', 'min_fixe' => '11400', 'ecart' => '2280', 'inclus' => '20', 'delai_min' => '11', 'delai_max' => '16'],
+                        ['code' => 'avancee', 'nom' => 'Avancée', 'detail' => 'Temps réel, outils connectés', 'min_fixe' => '', 'ecart' => '3580', 'inclus' => '26', 'delai_min' => '14', 'delai_max' => '20'],
                     ],
                 ],
 
@@ -266,6 +270,7 @@ return [
                     'type' => 'list',
                     'label' => 'Paliers : data (paliers 1, 2 et 4 liés au catalogue)',
                     'of' => [
+                        'code' => ['type' => 'text', 'label' => 'Code interne (ne pas modifier)', 'max' => 30],
                         'nom' => ['type' => 'text', 'label' => 'Nom', 'max' => 40],
                         'detail' => ['type' => 'text', 'label' => 'Description', 'max' => 80],
                         'min_fixe' => ['type' => 'text', 'label' => 'Minimum HT si hors catalogue', 'max' => 10],
@@ -275,10 +280,10 @@ return [
                         'delai_max' => ['type' => 'text', 'label' => 'Semaines max', 'max' => 10],
                     ],
                     'default' => [
-                        ['nom' => 'Tableau de bord', 'detail' => '1 à 3 sources réunies', 'min_fixe' => '', 'ecart' => '460', 'inclus' => '3', 'delai_min' => '2', 'delai_max' => '3'],
-                        ['nom' => 'Collecte automatique', 'detail' => 'Vos données à jour chaque nuit', 'min_fixe' => '', 'ecart' => '990', 'inclus' => '6', 'delai_min' => '4', 'delai_max' => '6'],
-                        ['nom' => 'Plateforme', 'detail' => 'Plusieurs sites, rapports envoyés', 'min_fixe' => '6700', 'ecart' => '1340', 'inclus' => '9', 'delai_min' => '5', 'delai_max' => '8'],
-                        ['nom' => 'Prévision', 'detail' => 'Des modèles en production', 'min_fixe' => '', 'ecart' => '2140', 'inclus' => '12', 'delai_min' => '6', 'delai_max' => '10'],
+                        ['code' => 'tableau-de-bord', 'nom' => 'Tableau de bord', 'detail' => '1 à 3 sources réunies', 'min_fixe' => '', 'ecart' => '460', 'inclus' => '3', 'delai_min' => '2', 'delai_max' => '3'],
+                        ['code' => 'collecte-automatique', 'nom' => 'Collecte automatique', 'detail' => 'Vos données à jour chaque nuit', 'min_fixe' => '', 'ecart' => '990', 'inclus' => '6', 'delai_min' => '4', 'delai_max' => '6'],
+                        ['code' => 'plateforme', 'nom' => 'Plateforme', 'detail' => 'Plusieurs sites, rapports envoyés', 'min_fixe' => '6700', 'ecart' => '1340', 'inclus' => '9', 'delai_min' => '5', 'delai_max' => '8'],
+                        ['code' => 'prevision', 'nom' => 'Prévision', 'detail' => 'Des modèles en production', 'min_fixe' => '', 'ecart' => '2140', 'inclus' => '12', 'delai_min' => '6', 'delai_max' => '10'],
                     ],
                 ],
 
@@ -298,6 +303,7 @@ return [
                     'type' => 'list',
                     'label' => 'Paliers : ai (paliers 1, 2 et 3 liés au catalogue)',
                     'of' => [
+                        'code' => ['type' => 'text', 'label' => 'Code interne (ne pas modifier)', 'max' => 30],
                         'nom' => ['type' => 'text', 'label' => 'Nom', 'max' => 40],
                         'detail' => ['type' => 'text', 'label' => 'Description', 'max' => 80],
                         'min_fixe' => ['type' => 'text', 'label' => 'Minimum HT si hors catalogue', 'max' => 10],
@@ -307,10 +313,10 @@ return [
                         'delai_max' => ['type' => 'text', 'label' => 'Semaines max', 'max' => 10],
                     ],
                     'default' => [
-                        ['nom' => 'Assistant', 'detail' => 'Répond aux questions fréquentes', 'min_fixe' => '', 'ecart' => '240', 'inclus' => '1', 'delai_min' => '1', 'delai_max' => '2'],
-                        ['nom' => 'Automatisation', 'detail' => 'Relie vos outils entre eux', 'min_fixe' => '', 'ecart' => '380', 'inclus' => '1', 'delai_min' => '2', 'delai_max' => '4'],
-                        ['nom' => 'Assistant connecté', 'detail' => 'Lit vos documents, prend rendez-vous', 'min_fixe' => '', 'ecart' => '600', 'inclus' => '1', 'delai_min' => '3', 'delai_max' => '5'],
-                        ['nom' => 'Sur mesure', 'detail' => 'Assistant et automatisations', 'min_fixe' => '3860', 'ecart' => '870', 'inclus' => '1', 'delai_min' => '5', 'delai_max' => '8'],
+                        ['code' => 'assistant', 'nom' => 'Assistant', 'detail' => 'Répond aux questions fréquentes', 'min_fixe' => '', 'ecart' => '240', 'inclus' => '1', 'delai_min' => '1', 'delai_max' => '2'],
+                        ['code' => 'automatisation', 'nom' => 'Automatisation', 'detail' => 'Relie vos outils entre eux', 'min_fixe' => '', 'ecart' => '380', 'inclus' => '1', 'delai_min' => '2', 'delai_max' => '4'],
+                        ['code' => 'assistant-connecte', 'nom' => 'Assistant connecté', 'detail' => 'Lit vos documents, prend rendez-vous', 'min_fixe' => '', 'ecart' => '600', 'inclus' => '1', 'delai_min' => '3', 'delai_max' => '5'],
+                        ['code' => 'sur-mesure', 'nom' => 'Sur mesure', 'detail' => 'Assistant et automatisations', 'min_fixe' => '3860', 'ecart' => '870', 'inclus' => '1', 'delai_min' => '5', 'delai_max' => '8'],
                     ],
                 ],
 
@@ -345,6 +351,7 @@ return [
                     'type' => 'list',
                     'label' => 'Paliers : ux (tous liés au catalogue)',
                     'of' => [
+                        'code' => ['type' => 'text', 'label' => 'Code interne (ne pas modifier)', 'max' => 30],
                         'nom' => ['type' => 'text', 'label' => 'Nom', 'max' => 40],
                         'detail' => ['type' => 'text', 'label' => 'Description', 'max' => 80],
                         'min_fixe' => ['type' => 'text', 'label' => 'Minimum HT si hors catalogue', 'max' => 10],
@@ -354,9 +361,9 @@ return [
                         'delai_max' => ['type' => 'text', 'label' => 'Semaines max', 'max' => 10],
                     ],
                     'default' => [
-                        ['nom' => 'Audit', 'detail' => 'Analyse et plan d’action', 'min_fixe' => '', 'ecart' => '150', 'inclus' => '4', 'delai_min' => '1', 'delai_max' => '1'],
-                        ['nom' => 'Maquettes', 'detail' => 'Parcours et prototype', 'min_fixe' => '', 'ecart' => '460', 'inclus' => '10', 'delai_min' => '2', 'delai_max' => '4'],
-                        ['nom' => 'Système de design', 'detail' => 'Composants et documentation', 'min_fixe' => '', 'ecart' => '940', 'inclus' => '18', 'delai_min' => '4', 'delai_max' => '6'],
+                        ['code' => 'audit', 'nom' => 'Audit', 'detail' => 'Analyse et plan d’action', 'min_fixe' => '', 'ecart' => '150', 'inclus' => '4', 'delai_min' => '1', 'delai_max' => '1'],
+                        ['code' => 'maquettes', 'nom' => 'Maquettes', 'detail' => 'Parcours et prototype', 'min_fixe' => '', 'ecart' => '460', 'inclus' => '10', 'delai_min' => '2', 'delai_max' => '4'],
+                        ['code' => 'systeme-de-design', 'nom' => 'Système de design', 'detail' => 'Composants et documentation', 'min_fixe' => '', 'ecart' => '940', 'inclus' => '18', 'delai_min' => '4', 'delai_max' => '6'],
                     ],
                 ],
             ],

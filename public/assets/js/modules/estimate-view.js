@@ -61,7 +61,7 @@ function renderPages(root, res, config) {
   setTxt(root, '[data-estimate-el-unit]', res.elements > 1 ? res.service.unitPlur : res.service.unitSing);
 
   const items = Array.from({ length: res.elements }, (_, i) => ({
-    key: `${res.service.code}:${i}`,
+    key: `p:${i}`,
     name: res.service.elementNames[i] || `${config.labels.elementFallback} ${i + 1}`,
     extra: i >= res.includedElements,
   }));
@@ -109,7 +109,7 @@ function renderLinesAndIncluded(root, res, config) {
     },
   );
 
-  const inc = res.service.includedItems.map((text, i) => ({ key: `${res.service.code}:inc:${i}`, text }));
+  const inc = res.service.includedItems.map((text, i) => ({ key: `inc:${i}`, text }));
   syncListByKey(root.querySelector('[data-estimate-included]'), inc, makeCheckLi, (li, item) => {
     const span = li.querySelector('span');
     if (span && span.textContent !== item.text) span.textContent = item.text;
@@ -150,7 +150,7 @@ function renderTierControls(root, res, ttc) {
     const maxTier = Math.max(1, res.service.tiers.length - 1);
     range.max = String(maxTier);
     range.value = String(res.tierIndex);
-    range.style.setProperty('--p', `${Math.round((res.tierIndex / maxTier) * 100)}%`);
+    range.style.setProperty('--p', `${(res.tierIndex / maxTier) * 100}%`);
   }
 
   const stepsEl = root.querySelector('[data-estimate-tier-steps]');

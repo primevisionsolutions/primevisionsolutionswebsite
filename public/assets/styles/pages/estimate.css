@@ -227,6 +227,7 @@
 
 .estimate-zone-grid--3 {
   grid-template-columns: repeat(3, 1fr);
+  font-family: Outfit, sans-serif;
 }
 
 .estimate-zone-grid--data {
@@ -791,6 +792,7 @@
   display: block;
   font: 400 28px/34px Outfit, sans-serif;
   letter-spacing: -.02em;
+  color: #465069;
 }
 
 .estimate-card-head span {
@@ -821,9 +823,9 @@
 }
 
 .estimate-range--init-0 { --p: 0%; }
-.estimate-range--init-33 { --p: 33%; }
+.estimate-range--init-33 { --p: 33.3333%; }
 .estimate-range--init-50 { --p: 50%; }
-.estimate-range--init-67 { --p: 67%; }
+.estimate-range--init-67 { --p: 66.6667%; }
 .estimate-range--init-100 { --p: 100%; }
 
 .estimate-range:active {
@@ -925,6 +927,7 @@
 .estimate-qty b {
   display: block;
   font: 400 34px/34px Outfit, sans-serif;
+  color: #465069;
 }
 
 .estimate-qty span {
@@ -1142,19 +1145,15 @@
 }
 
 .estimate-link-btn {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
   color: #061230;
-  font: inherit;
-  font-size: 16px;
+  font: 500 16px/24px Outfit, sans-serif;
   cursor: pointer;
-}
-
-.estimate-link-btn .li {
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 .estimate-pdf-status {
@@ -1479,6 +1478,11 @@
   .estimate-example-price { grid-column: 2; grid-row: 1; align-self: end; }
   .estimate-example-title { grid-row: 1 / 3; }
   .estimate-examples-list button > i { grid-column: 3; grid-row: 1 / 3; }
+}
+
+@media (max-width: 900px) {
+  .estimate-phone-top { flex-direction: column; gap: 2px; }
+  .estimate-phone-top b { white-space: normal; }
 }
 
 @media (max-width: 700px) {

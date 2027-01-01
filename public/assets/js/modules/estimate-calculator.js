@@ -31,7 +31,7 @@ function runPass(service, tier, extraElements, options, selectedSet, priority, l
   let max = tier.maxHt;
   let w = tier.minWeeks;
   let wMax = tier.maxWeeks;
-  const lines = [{ key: `base:${service.code}:${tier.name}`, label: `${service.name}, ${tier.name}`, minHt: min, maxHt: max, included: false, monthly: false }];
+  const lines = [{ key: 'base', label: `${service.name}, ${tier.name}`, minHt: min, maxHt: max, included: false, monthly: false }];
 
   if (service.hasElements && extraElements > 0) {
     const extraMin = extraElements * service.unitPriceHt;

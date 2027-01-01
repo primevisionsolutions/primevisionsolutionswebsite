@@ -143,8 +143,8 @@ $sceneLang = [
               'extraClass' => 'estimate-quote-cta',
           ]) ?>
           <div class="estimate-pdf-token" hidden><?= $v->csrf('estimate_pdf') ?></div>
-          <button type="button" class="estimate-link-btn" data-estimate-pdf><span class="li"><?= $v->txt('simulateur.devis.bouton_pdf') ?></span></button>
-          <button type="button" class="estimate-link-btn" data-estimate-reset><span class="li"><?= $v->txt('simulateur.devis.bouton_reset') ?></span></button>
+          <button type="button" class="estimate-link-btn" data-estimate-pdf><span class="site-link-underline"><?= $v->txt('simulateur.devis.bouton_pdf') ?></span></button>
+          <button type="button" class="estimate-link-btn" data-estimate-reset><span class="site-link-underline"><?= $v->txt('simulateur.devis.bouton_reset') ?></span></button>
         </div>
         <p class="estimate-pdf-status" data-estimate-pdf-status role="status"></p>
       </aside>

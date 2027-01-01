@@ -63,6 +63,7 @@ final class EstimatePdf
                 'elementsLabel' => $elementsLabel,
                 'betweenLabel' => $this->content->text('simulateur.devis.entre', $locale),
                 'andLabel' => $this->content->text('simulateur.devis.et', $locale),
+                'toLabel' => $this->content->text('simulateur.devis.a', $locale),
                 'htMin' => EstimateCalculator::formatEuro($result->minHt),
                 'htMax' => EstimateCalculator::formatEuro($result->maxHt),
                 'htLabel' => $this->content->text('simulateur.devis.ht_long', $locale),
