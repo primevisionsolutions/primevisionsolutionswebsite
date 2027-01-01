@@ -33,7 +33,7 @@
 | 26 | Page Simulateur mobile | validé | `edb749d` | `/atelier-lead` prêt pour les prompts 27 et 29 (`WorkshopSourceInterface`) |
 | 27 | Page Configurateur de style | validé | `e9f366a` | `style_config` branché sur `/atelier-lead` ; photos de 4 pages rendues modifiables |
 | 28 | Référencement et redirections | validé | `3e210e7` | à confirmer : image de partage, date de `security.txt`, petites icônes (C12 à C14) |
-| 29 | Pages en attente de maquette | en cours | | `/about` : validé (`0882ba2`) ; autres pages : maquettes à créer, voir QUESTIONS.md, B2 |
+| 29 | Pages en attente de maquette | en cours | | `/about` : validé (`0882ba2`) ; mentions légales, confidentialité, erreurs, newsletter, pages ajoutées et cookies : à relire (`feature/29-pages-simples`) ; `/equipe/{slug}` et `/demo-ia` : à faire |
 | 30 | Tests et corrections | à faire | |  |
 | 31 | Reprise des données et mise en ligne | à faire | |  |
 | 32 | Chatbot IA, après la mise en ligne | plus tard | |  |

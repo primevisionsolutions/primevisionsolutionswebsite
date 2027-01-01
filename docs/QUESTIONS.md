@@ -8,7 +8,7 @@ Le client répond dans la colonne « Réponse ».
 | N° | Question | Bloque | Réponse |
 |---|---|---|---|
 | B1 | **Polices.** Outfit, Manrope, Playfair Display, Space Grotesk et Nunito manquent dans le projet et doivent être hébergées par le site | 02, 27 | **Accordé le 2026-12-29** : l’agent les télécharge depuis Google Fonts, selon les prompts 02 et 27 |
-| B2 | **Pages sans maquette** : `/about`, `/equipe/{slug}`, `/demo-ia`, `/mentions-legales`, `/confidentialite`, page 404, `/newsletter`, pages ajoutées `/{slug}`, bandeau des cookies | 29 | |
+| B2 | **Pages sans maquette** : `/about`, `/equipe/{slug}`, `/demo-ia`, `/mentions-legales`, `/confidentialite`, page 404, `/newsletter`, pages ajoutées `/{slug}`, bandeau des cookies | 29 | Décidé le 2027-01-01 : pas de maquette, des pages simples. Restent `/equipe/{slug}` et `/demo-ia` |
 | B3 | **Écran du code à six chiffres** et activation de la double authentification : absents de la maquette du dashboard | 02 et 05, pour ces écrans seulement | **Résolu le 2026-12-29** : maquette validée, `reference/maquettes/01b-double-authentification/`. Saisie du code au prompt 02, activation, désactivation et réinitialisation au prompt 05 |
 | B4 | **Quatre articles** existent dans le code actuel mais pas dans la maquette du blog : `combien-coute-chatbot-ia-pme`, `flutter-ou-react-native-application-mobile`, `site-vitrine-ou-site-ecommerce`, `wordpress-ou-site-sur-mesure-pme`. Les réécrire, ou les rediriger vers un article proche ? | 31 | |
 | B5 | **PHP 8.5** est-il disponible sur l’offre IONOS utilisée ? À vérifier dans l’espace client | 31 | |
@@ -48,6 +48,8 @@ Le client répond dans la colonne « Réponse ».
 | C12 | Image de partage par défaut (réseaux sociaux) pour les pages sans image propre : absente des sources. En attendant, ces pages sont partagées sans image |
 | C13 | Date d’expiration de `security.txt` : 1er novembre 2027, reprise du site actuel, à confirmer |
 | C14 | Icônes : le dossier du logo ne contient que le SVG et le PNG de 512 px. Les tailles 192, 180 et 32 px et `favicon.ico` manquent ; accord à donner pour les tirer du fichier de 512 px |
+| C15 | Confidentialité : durées de conservation à confirmer, dont deux ans pour les candidatures. Aucune suppression automatique n’existe, elle se fait depuis le dashboard |
+| C16 | Newsletter : aucun e-mail envoyé par le site ne contient encore de lien de désinscription. À prévoir avec l’outil d’envoi choisi |
 
 ## Questions posées par l’agent
 
