@@ -8,7 +8,8 @@ use App\Blog\Command\SeedArticlesCommand;
 use App\Blog\Contract\ArticleChoiceProviderInterface;
 use App\Blog\Contract\ArticleStatsInterface;
 use App\Blog\Contract\PublishedArticleReaderInterface;
-use App\Blog\Controller\Admin\ArticleController;
+use App\Blog\Controller\Admin\ArticleController as AdminArticleController;
+use App\Blog\Controller\Site\ArticleController;
 use App\Blog\Controller\Site\ArticleListController;
 use App\Blog\Repository\ArticleChoiceRepository;
 use App\Blog\Repository\ArticleStatsRepository;
@@ -35,10 +36,11 @@ final class BlogModule implements ModuleInterface
     public function routes(RouteCollector $routes): void
     {
         $routes->add('site_blog_index', ['GET', 'HEAD'], '/blog', [ArticleListController::class, 'index']);
-        $routes->add('admin_articles_index', ['GET'], '/admin/articles', [ArticleController::class, 'index'], AccountRole::Editor);
-        $routes->add('admin_articles_new', ['GET'], '/admin/articles/nouveau', [ArticleController::class, 'createForm'], AccountRole::Editor);
-        $routes->add('admin_articles_create', ['POST'], '/admin/articles/nouveau', [ArticleController::class, 'store'], AccountRole::Editor);
-        $routes->add('admin_articles_edit', ['GET'], '/admin/articles/{id:\d+}', [ArticleController::class, 'editForm'], AccountRole::Editor);
-        $routes->add('admin_articles_update', ['POST'], '/admin/articles/{id:\d+}', [ArticleController::class, 'update'], AccountRole::Editor);
+        $routes->add('site_blog_show', ['GET', 'HEAD'], '/blog/{slug}', [ArticleController::class, 'show']);
+        $routes->add('admin_articles_index', ['GET'], '/admin/articles', [AdminArticleController::class, 'index'], AccountRole::Editor);
+        $routes->add('admin_articles_new', ['GET'], '/admin/articles/nouveau', [AdminArticleController::class, 'createForm'], AccountRole::Editor);
+        $routes->add('admin_articles_create', ['POST'], '/admin/articles/nouveau', [AdminArticleController::class, 'store'], AccountRole::Editor);
+        $routes->add('admin_articles_edit', ['GET'], '/admin/articles/{id:\d+}', [AdminArticleController::class, 'editForm'], AccountRole::Editor);
+        $routes->add('admin_articles_update', ['POST'], '/admin/articles/{id:\d+}', [AdminArticleController::class, 'update'], AccountRole::Editor);
     }
 }

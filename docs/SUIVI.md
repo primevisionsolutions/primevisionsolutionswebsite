@@ -25,7 +25,7 @@
 | 18 | Page Réalisations | validé | `03c3006` |  |
 | 19 | Modèle d’une réalisation | validé | `0dacc37` | articles des quatre maquettes à relier après les prompts 20 et 21 |
 | 20 | Page Blog | validé | `33d1aee` | lancer `app:seed:articles` en local ; `/blog/{slug}` attendu au prompt 21 |
-| 21 | Modèle d’un article | à faire | |  |
+| 21 | Modèle d’un article | à relire | | relier les articles des 4 réalisations après validation |
 | 22 | Page Carrières | à faire | |  |
 | 23 | Modèle d’une offre d’emploi | à faire | |  |
 | 24 | Page Audit gratuit | à faire | |  |

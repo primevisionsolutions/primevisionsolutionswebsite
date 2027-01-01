@@ -102,6 +102,22 @@ final class ArticleDirectory
         return $spans;
     }
 
+    /**
+     * Construit une carte prête à afficher à partir d'un article et de sa traduction.
+     */
+    public function buildCardFromEntity(Article $article, ArticleTranslation $translation, string $locale, string $span = 'wide'): ArticleCard
+    {
+        return $this->buildCard($article, $translation, $locale, $span);
+    }
+
+    /**
+     * @return array{src: ?string, srcset: ?string, alt: ?string, width: ?int, height: ?int}
+     */
+    public function coverForMedia(?int $mediaId, string $locale): array
+    {
+        return $this->coverData($mediaId, $locale);
+    }
+
     private function buildCard(Article $article, ArticleTranslation $translation, string $locale, string $span): ArticleCard
     {
         $topicCode = $article->topic->value;

@@ -31,6 +31,22 @@ final class ArticleRepository
         return $row !== null ? $this->hydrator->hydrateArticle($row) : null;
     }
 
+    /**
+     * Lit un article par slug quel que soit son statut (réservé à l'aperçu d'un compte connecté).
+     */
+    public function findBySlug(string $slug): ?Article
+    {
+        $row = $this->database->fetchOne(
+            'SELECT id, slug, topic, status, published_at, cover_media_id, service_code,
+                    author_id, related_article_ids, is_indexable, ever_published,
+                    reading_minutes, version, created_at, updated_at
+             FROM article WHERE slug = :slug LIMIT 1',
+            ['slug' => $slug],
+        );
+
+        return $row !== null ? $this->hydrator->hydrateArticle($row) : null;
+    }
+
     public function slugExists(string $slug, ?int $excludeId = null): bool
     {
         $sql = 'SELECT id FROM article WHERE slug = :slug';
