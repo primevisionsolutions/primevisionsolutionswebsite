@@ -20,7 +20,7 @@
 | 13 | Service : assistant IA et automatisation | validé | `dea56cb` |  |
 | 14 | Service : analyse de données | validé | `7d2efba` |  |
 | 15 | Service : maintenance | validé | `9545afc` |  |
-| 16 | Page Tarifs | à relire | |  |
+| 16 | Page Tarifs | validé | `a78952f` |  |
 | 17 | Page Contact et devis | à faire | |  |
 | 18 | Page Réalisations | à faire | |  |
 | 19 | Modèle d’une réalisation | à faire | |  |
