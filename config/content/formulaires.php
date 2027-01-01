@@ -201,5 +201,70 @@ return [
                 ],
             ],
         ],
+        'candidature' => [
+            'label' => 'Candidature : messages d’erreur',
+            'fields' => [
+                'prenom' => [
+                    'type' => 'text',
+                    'label' => 'Prénom manquant ou trop long',
+                    'max' => 160,
+                    'default' => 'Indiquez votre prénom.',
+                ],
+                'nom' => [
+                    'type' => 'text',
+                    'label' => 'Nom manquant ou trop long',
+                    'max' => 160,
+                    'default' => 'Indiquez votre nom.',
+                ],
+                'email' => [
+                    'type' => 'text',
+                    'label' => 'E-mail invalide',
+                    'max' => 200,
+                    'default' => "Vérifiez votre e-mail. Exemple\u{00A0}: nom@entreprise.fr",
+                ],
+                'telephone' => [
+                    'type' => 'text',
+                    'label' => 'Téléphone invalide',
+                    'max' => 200,
+                    'default' => 'Indiquez un numéro valide (chiffres, espaces, + . - ( ) uniquement).',
+                ],
+                'message' => [
+                    'type' => 'text',
+                    'label' => 'Message trop long',
+                    'max' => 200,
+                    'default' => "Votre message est trop long (2\u{00A0}500 caractères maximum).",
+                ],
+                'cv_absent' => [
+                    'type' => 'text',
+                    'label' => 'CV absent',
+                    'max' => 160,
+                    'default' => 'Ajoutez votre CV.',
+                ],
+                'cv_format' => [
+                    'type' => 'text',
+                    'label' => 'CV au mauvais format',
+                    'max' => 200,
+                    'default' => 'Ce format n’est pas accepté. Choisissez un fichier PDF, DOC ou DOCX.',
+                ],
+                'cv_taille' => [
+                    'type' => 'text',
+                    'label' => 'CV trop lourd',
+                    'max' => 200,
+                    'default' => 'Ce fichier dépasse 5 Mo. Choisissez une version plus légère.',
+                ],
+                'cv_recu' => [
+                    'type' => 'text',
+                    'label' => 'CV non reçu',
+                    'max' => 200,
+                    'default' => 'Votre CV n’a pas pu être reçu. Choisissez-le de nouveau.',
+                ],
+                'consentement' => [
+                    'type' => 'text',
+                    'label' => 'Consentement non coché',
+                    'max' => 200,
+                    'default' => 'Cochez cette case pour que nous puissions étudier votre candidature.',
+                ],
+            ],
+        ],
     ],
 ];

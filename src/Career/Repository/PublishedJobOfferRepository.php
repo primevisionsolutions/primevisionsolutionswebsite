@@ -47,4 +47,35 @@ final class PublishedJobOfferRepository
             ['locale' => $locale],
         );
     }
+
+    /**
+     * Retourne la traduction complète d'une offre avec repli champ par champ sur le français.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findTranslationWithFallback(int $offerId, string $locale): ?array
+    {
+        return $this->database->fetchOne(
+            "SELECT COALESCE(NULLIF(TRIM(tl.title), ''), fr.title) AS title,
+                    COALESCE(NULLIF(TRIM(tl.department), ''), fr.department) AS department,
+                    COALESCE(NULLIF(TRIM(tl.contract_type), ''), fr.contract_type) AS contract_type,
+                    COALESCE(NULLIF(TRIM(tl.location), ''), fr.location) AS location,
+                    COALESCE(NULLIF(TRIM(tl.remote_policy), ''), fr.remote_policy) AS remote_policy,
+                    COALESCE(NULLIF(TRIM(tl.work_hours), ''), fr.work_hours) AS work_hours,
+                    COALESCE(NULLIF(TRIM(tl.salary), ''), fr.salary) AS salary,
+                    COALESCE(NULLIF(TRIM(tl.experience), ''), fr.experience) AS experience,
+                    COALESCE(NULLIF(TRIM(tl.summary), ''), fr.summary) AS summary,
+                    COALESCE(NULLIF(TRIM(tl.description_html), ''), fr.description_html) AS description_html,
+                    COALESCE(NULLIF(TRIM(tl.missions_json), ''), NULLIF(TRIM(tl.missions_json), '[]'), fr.missions_json) AS missions_json,
+                    COALESCE(NULLIF(TRIM(tl.profile_json), ''), NULLIF(TRIM(tl.profile_json), '[]'), fr.profile_json) AS profile_json,
+                    COALESCE(NULLIF(TRIM(tl.benefits_json), ''), NULLIF(TRIM(tl.benefits_json), '[]'), fr.benefits_json) AS benefits_json,
+                    COALESCE(NULLIF(TRIM(tl.seo_title), ''), fr.seo_title) AS seo_title
+             FROM job_offer_translation fr
+             LEFT JOIN job_offer_translation tl
+                ON tl.job_offer_id = fr.job_offer_id AND tl.locale = :locale
+             WHERE fr.job_offer_id = :offer_id AND fr.locale = 'fr'
+             LIMIT 1",
+            ['offer_id' => $offerId, 'locale' => $locale],
+        );
+    }
 }
