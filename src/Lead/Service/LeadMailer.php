@@ -79,7 +79,7 @@ final class LeadMailer
     }
 
     /**
-     * @return array{service: string, source: string, type: string, budget: string, delay: string}
+     * @return array{service: string, source: string, type: string, budget: string, delay: string, offer: string, site: string}
      */
     private function buildMetaLabels(Lead $lead): array
     {
@@ -96,11 +96,13 @@ final class LeadMailer
             'type' => $typeCode !== '' ? $this->translations->get('admin.leads.type.' . $typeCode, [], '') : '',
             'budget' => $budgetCode !== '' ? $this->translations->get('admin.leads.budget.' . $budgetCode, [], '') : '',
             'delay' => $delayCode !== '' ? $this->translations->get('admin.leads.delay.' . $delayCode, [], '') : '',
+            'offer' => is_string($lead->details['offre'] ?? null) ? $lead->details['offre'] : '',
+            'site' => is_string($lead->details['site'] ?? null) ? $lead->details['site'] : '',
         ];
     }
 
     /**
-     * @param array{service: string, source: string, type: string, budget: string, delay: string} $meta
+     * @param array{service: string, source: string, type: string, budget: string, delay: string, offer: string, site: string} $meta
      */
     private function renderTextTemplate(string $intro, Lead $lead, array $meta, string $footer): string
     {

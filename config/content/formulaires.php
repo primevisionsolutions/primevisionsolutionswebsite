@@ -154,5 +154,52 @@ return [
                 ],
             ],
         ],
+        'demande_contact' => [
+            'label' => 'Page Contact : messages d’erreur',
+            'fields' => [
+                'service' => [
+                    'type' => 'text',
+                    'label' => 'Service non choisi',
+                    'max' => 200,
+                    'default' => 'Choisissez un service pour continuer. En cas de doute, prenez le dernier.',
+                ],
+                'message' => [
+                    'type' => 'text',
+                    'label' => 'Projet manquant ou trop court',
+                    'max' => 200,
+                    'default' => 'Décrivez votre projet en une phrase ou deux.',
+                ],
+                'site' => [
+                    'type' => 'text',
+                    'label' => 'Adresse de site invalide',
+                    'max' => 200,
+                    'default' => 'Indiquez une adresse valide, par exemple https://www.monsite.fr.',
+                ],
+                'nom' => [
+                    'type' => 'text',
+                    'label' => 'Nom manquant',
+                    'max' => 200,
+                    'default' => 'Indiquez votre nom.',
+                ],
+                'email' => [
+                    'type' => 'text',
+                    'label' => 'E-mail invalide',
+                    'max' => 200,
+                    'default' => "Vérifiez votre e-mail. Exemple\u{00A0}: nom@entreprise.fr",
+                ],
+                'tel' => [
+                    'type' => 'text',
+                    'label' => 'Téléphone invalide',
+                    'max' => 200,
+                    'default' => 'Indiquez un numéro valide (chiffres, espaces, + . - ( ) uniquement).',
+                ],
+                'consentement' => [
+                    'type' => 'text',
+                    'label' => 'Consentement non coché',
+                    'max' => 200,
+                    'default' => 'Cochez cette case pour que nous puissions vous répondre.',
+                ],
+            ],
+        ],
     ],
 ];
