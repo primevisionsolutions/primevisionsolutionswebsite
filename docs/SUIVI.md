@@ -23,7 +23,7 @@
 | 16 | Page Tarifs | validé | `a78952f` |  |
 | 17 | Page Contact et devis | validé | `fe73cb8` |  |
 | 18 | Page Réalisations | validé | `03c3006` |  |
-| 19 | Modèle d’une réalisation | à faire | |  |
+| 19 | Modèle d’une réalisation | à relire | | articles des quatre maquettes à relier après les prompts 20 et 21 |
 | 20 | Page Blog | à faire | |  |
 | 21 | Modèle d’un article | à faire | |  |
 | 22 | Page Carrières | à faire | |  |

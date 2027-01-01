@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Page\View;
 
 use App\Core\Config\Config;
+use App\Core\Security\HtmlSanitizer;
 use App\Core\Session\Session;
 use App\Core\View\ViewHelperInterface;
 use App\Localization\Contract\LocaleProviderInterface;
@@ -26,6 +27,7 @@ final class SiteViewHelper implements ViewHelperInterface
         private readonly Config $config,
         private readonly Session $session,
         private readonly FrenchTypography $typography,
+        private readonly HtmlSanitizer $sanitizer,
     ) {
     }
 
@@ -57,6 +59,7 @@ final class SiteViewHelper implements ViewHelperInterface
             'site_json_ld' => fn (array $data): string => $this->encodeJsonLd($data),
             'site_setting_bool' => fn (string $key): bool => (bool) $this->settings->get(SettingKey::from($key)),
             'typo' => fn (string $text): string => $this->escape($this->typography->apply($text)),
+            'site_html' => fn (string $html): string => $this->renderRichHtml($html),
         ];
     }
 
@@ -109,6 +112,18 @@ final class SiteViewHelper implements ViewHelperInterface
             $data,
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR,
         );
+    }
+
+    /**
+     * Réservé au HTML riche venu de la base : applique la typographie française puis nettoie les balises.
+     */
+    private function renderRichHtml(string $html): string
+    {
+        if (trim($html) === '') {
+            return '';
+        }
+
+        return $this->sanitizer->sanitize($this->typography->apply($html));
     }
 
     private function escape(string $value): string

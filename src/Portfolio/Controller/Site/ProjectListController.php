@@ -39,7 +39,7 @@ final class ProjectListController
             'title' => $this->content->text('realisations.referencement.titre'),
             'description' => $this->content->text('realisations.referencement.description'),
             'hasTurnstile' => true,
-            'pageStyles' => ['styles/pages/service.css', 'styles/pages/projects.css'],
+            'pageStyles' => ['styles/pages/service.css', 'styles/pages/projects.css', 'styles/pages/project-demos.css'],
             'structuredData' => $this->buildStructuredData($cards, $faqItems),
             'cards' => $cards,
             'technologies' => $this->directory->technologies($cards),
