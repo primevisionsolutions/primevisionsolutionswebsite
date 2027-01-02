@@ -9,7 +9,7 @@ namespace App\Chatbot\Service;
  */
 final class AnswerGuard
 {
-    private const string NUMBER = '\d{1,3}(?:[\s.\x{00A0}\x{202F}]\d{3})+|\d+';
+    private const string NUMBER = '\d{1,3}(?:[\s.,\x{00A0}\x{202F}]\d{3})+|\d+';
 
     private const string MONTHLY = 'par\s+mois|\/\s*mois|mensuels?|per\s+month|monthly|al\s+mese';
 

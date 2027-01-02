@@ -39,6 +39,17 @@ final class MediaRepository
         return $row !== null ? $this->hydrate($row) : null;
     }
 
+    public function findBySha256(string $sha256): ?Media
+    {
+        $row = $this->database->fetchOne(
+            'SELECT id, path, mime, width, height, size, sha256, created_by, created_at, updated_at
+             FROM media WHERE sha256 = :sha256 LIMIT 1',
+            ['sha256' => $sha256],
+        );
+
+        return $row !== null ? $this->hydrate($row) : null;
+    }
+
     /**
      * @return list<Media>
      */
