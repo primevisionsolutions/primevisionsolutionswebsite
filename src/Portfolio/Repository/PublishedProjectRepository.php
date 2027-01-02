@@ -41,23 +41,6 @@ final class PublishedProjectRepository
         return array_map($this->hydrator->hydrateProject(...), $rows);
     }
 
-    public function findBySlug(string $slug): ?Project
-    {
-        $row = $this->database->fetchOne(
-            "SELECT id, slug, kind, service_code, year, position, status, published_at,
-                    cover_media_id, gallery_json, demo_key, technologies_json,
-                    related_article_ids, related_project_ids, is_indexable,
-                    ever_published, version, created_at, updated_at
-             FROM project
-             WHERE slug = :slug
-               AND status = 'published' AND published_at IS NOT NULL AND published_at <= UTC_TIMESTAMP()
-             LIMIT 1",
-            ['slug' => $slug],
-        );
-
-        return $row !== null ? $this->hydrator->hydrateProject($row) : null;
-    }
-
     /**
      * Donne la traduction demandée de chaque projet avec repli champ par champ sur le français.
      *
