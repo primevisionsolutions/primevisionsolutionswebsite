@@ -41,3 +41,4 @@
 | 34 | Chatbot : une vraie conversation | validé | `31d8144` | Conversation naturelle et suivie, mots ignorés, détail des totaux et boutons |
 | 35 | Reprendre les articles en ligne de la production | validé | `9f06315` | 10 articles (FR/EN/IT), commande `app:import:articles` (usage unique à la 1re mise en ligne) ; 457 tests, PHPStan sans erreur |
 | 36 | Reprendre les offres d’emploi en ligne de la production | validé | `6b81d91` | 7 offres (FR/EN/IT), commande `app:import:job-offers` (usage unique à la 1re mise en ligne) ; 460 tests, PHPStan sans erreur |
+| 37 | Le site en français et en anglais | validé | `eb40540` | 32 fichiers `config/content/en/`, glossaire, `app:import:english-data`, compétences d’offres traduisibles (migration 0013), chatbot/e-mails/PDF EN ; 469 tests, PHPStan sans erreur |
