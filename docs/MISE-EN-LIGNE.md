@@ -1,6 +1,6 @@
 # Mise en ligne
 
-Guide de bascule en production (préparé pour le prompt 31, complété par le prompt 33). Aucun secret ne figure dans ce document.
+Guide de bascule en production (préparé et complété par les prompts 31, 33 et 38). Aucun secret ne figure dans ce document.
 
 ## 0. Version de la base de données
 
@@ -12,13 +12,23 @@ SELECT VERSION();
 
 Vérifier aussi l'accès SSH et le jeu de caractères (`utf8mb4` / `utf8mb4_unicode_ci`).
 
-## 1. Sauvegarde préalable
+## 1. Positions Google Search Console avant la bascule
+
+Avant toute modification en production :
+
+1. Ouvrir **Google Search Console** sur la propriété du domaine actuel.
+2. Exporter les performances (positions moyennes, clics, impressions, requêtes et pages principales sur les 3 et 12 derniers mois) ainsi que l'état d'indexation des pages actuelles.
+3. Archiver ces exports hors du dépôt pour comparer le référencement après la bascule.
+
+## 2. Sauvegarde préalable
 
 1. Sauvegarder l'intégralité des fichiers de l'ancien site.
-2. Exporter la base de données actuelle (fichier SQL stocké hors du dépôt Git).
-3. Vérifier que la sauvegarde est lisible et faire un essai de restauration sur une base temporaire.
+2. Exporter la base de données actuelle (fichier SQL récent stocké hors du dépôt Git).
+3. Sauvegarder l'intégralité du dossier des CV de l'ancien site (`storage/data/careers/cv/`, stocké hors du dépôt Git).
+4. Vérifier que les sauvegardes sont lisibles et faire un essai complet de restauration de l'export SQL sur une base temporaire.
+5. Rappeler que l'export SQL et les CV contiennent des données personnelles : ils ne doivent jamais entrer dans Git ni être copiés dans le dépôt, et toute copie temporaire de travail sera supprimée après la reprise avec l'accord du client.
 
-## 2. Variables d'environnement
+## 3. Variables d'environnement et secrets de déploiement
 
 À définir côté serveur (noms uniquement, relevés dans `config/app.php`). Aucune valeur ne doit être reprise depuis le poste local.
 
@@ -26,7 +36,7 @@ Vérifier aussi l'accès SSH et le jeu de caractères (`utf8mb4` / `utf8mb4_unic
 
 - `APP_ENV` : valeur `production` (indispensable ; le défaut de secours est `production`).
 - `APP_URL` : **obligatoire** — adresse canonique en `https` (sans barre finale ni `www`, ex. `https://primevisionsolutions.fr`), indispensable pour les redirections, le plan du site, les images de partage et les liens d'e-mails. En production, une valeur en `http` ou sur `localhost` écrit un avertissement dans `var/log/`.
-- `APP_RELEASE` : **obligatoire** — identifiant court de version (commit déployé), utilisé pour le cache long (1 an `immutable`) des fichiers statiques versionnés (`/assets/v…/`).
+- `APP_RELEASE` : **obligatoire** — identifiant de version (commit déployé), utilisé pour le cache long (1 an `immutable`) des fichiers statiques versionnés (`/assets/v…/`). Le déploiement manuel GitHub Actions (`.github/workflows/deploy.yml`) inscrit automatiquement l'identifiant du commit déployé ; ne la surcharger côté serveur qu'en cas de déploiement hors GitHub Actions ou de renouvellement forcé du cache.
 
 ### Clés secrètes (chacune différente du poste local)
 
@@ -58,57 +68,89 @@ Vérifier aussi l'accès SSH et le jeu de caractères (`utf8mb4` / `utf8mb4_unic
 
 > **Important : en production, sans `TURNSTILE_SITE_KEY` ni `TURNSTILE_SECRET`, aucun formulaire ne part et la connexion au dashboard est refusée.**
 
-## 3. Hébergement et PHP
+### Secrets GitHub Actions (déploiement manuel SFTP, noms uniquement)
 
-- Pointer la racine du domaine directement sur le dossier `public/`.
+À renseigner dans les **Secrets** du dépôt GitHub (jamais dans un fichier) :
+
+- `IONOS_HOST`
+- `IONOS_PORT`
+- `IONOS_USER`
+- `IONOS_PASSWORD`
+- `IONOS_KNOWN_HOSTS`
+- `IONOS_REMOTE_DIR` (chemin du **nouveau dossier dédié**, distinct de celui de l'ancien site)
+
+## 4. Hébergement, nouveau dossier et PHP
+
+- Déployer le nouveau site dans un **nouveau dossier séparé** de l'ancien site, jamais par-dessus : l'ancien dossier et l'ancienne base restent intacts pour permettre une bascule et un retour arrière immédiats.
+- Lors de la bascule, pointer la racine du domaine directement sur le dossier `public/` de ce nouveau dossier.
 - PHP **8.5** actif (à confirmer dans l'espace client IONOS).
 - Extensions PHP requises : `curl`, `fileinfo`, `gd`, `intl`, `mbstring`, `openssl`, `pdo_mysql`, `sodium`, `zip`.
 - Réglages recommandés :
   - `memory_limit` : `256M` (pour le traitement des grandes images) ;
   - `max_execution_time` : au moins `30` s (audit gratuit) ;
   - `upload_max_filesize = 8M` et `post_max_size = 10M` (déjà présents dans `public/.user.ini`, à confirmer chez l'hébergeur).
-- Connexions sortantes autorisées sur les ports `80` et `443` (audit gratuit).
+- Connexions sortantes autorisées sur les ports `80` et `443` (audit gratuit et fournisseurs d'IA).
 - Droits d'écriture pour PHP sur `var/` (`cache/`, `log/`, `sessions/`, `storage/cv/`) et `public/media/`.
-- Envoyer le dossier `data/` sur le serveur (hors `public/`, comme `config/` et `src/`), car `app:import:articles`, `app:import:job-offers` et `app:import:english-data` le lisent.
+- Le workflow `.github/workflows/deploy.yml` (déclenché manuellement) envoie notamment `bin/`, `config/`, `data/`, `migrations/`, `public/` (hors `public/media/`), `src/`, `templates/`, `translations/`, `vendor/`, `composer.json` et `composer.lock`, et exclut toujours `.env`, `.env.local`, `var/`, `public/media/`, `docs/`, `reference/`, `design-elements/` et `tests/`. Les déploiements suivants ne touchent jamais à `public/media/` ni à `var/`.
 - Vérifier que les fichiers et dossiers hors `public/` (`.env`, `.env.local`, `composer.json`, `var/`, `config/`, `data/`, `src/`) ne sont pas servis par le serveur web.
 
-## 4. Migrations, reprise des données et comptes
+## 5. Copie de la base locale, reprise des données, images et comptes
 
-Par SSH, depuis la racine du projet :
+La base de production reçoit une copie nettoyée de la base locale (avec les textes et ajouts faits dans le dashboard, sans comptes locaux, sans secrets IA chiffrés localement et sans données personnelles d'essai), complétée par la reprise des données réelles de l'ancien site :
 
-1. Exécuter les migrations (inclut la migration `0012_redirections_anciennes_adresses.php` pour les neuf redirections 301) :
+1. **Exporter la base locale** (sur le poste local, vers un dossier situé **hors du dépôt Git**) :
+   ```bash
+   php bin/console app:export:production --output-dir=/chemin/hors-depot/export-prod
+   ```
+   - Examiner le rapport affiché : vérifier les contenus signalés comme essais (brouillons, titres de test, adresses `localhost` ou `.test`, coordonnées provisoires, `chatbot.enabled` actif sans fournisseur exporté), les corriger dans le dashboard local si nécessaire, puis relancer l'export.
+   - La commande écrit `production-export.sql` et `production-media.txt` sans modifier la base locale ni supprimer aucun fichier de `public/media/`.
+2. **Importer l'export dans une base de production neuve et vide** (distincte de la base de l'ancien site), en `utf8mb4` :
+   ```bash
+   mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p "$DB_NAME" < /chemin/hors-depot/export-prod/production-export.sql
+   ```
+3. **Vérifier les migrations** par SSH depuis la racine du nouveau dossier sur le serveur :
    ```bash
    php bin/console migrate
    ```
-2. Lancer la reprise des données si prévue (prompt 31), d'abord à blanc puis avec `--execute`.
-3. Lancer les commandes de peuplement nécessaires (`app:seed:*`) si la base est vierge.
-4. Reprendre les dix articles en ligne de la production (à lancer **uniquement à la première mise en ligne**, après `app:seed:articles` ; elle lit `data/articles-prod/` et, relancée plus tard, recréerait un article supprimé depuis le dashboard) :
+   > **Attention : n'exécuter aucun `app:seed:*` ni `app:import:articles`, `app:import:job-offers` ou `app:import:english-data` en production.** L'export local contient déjà les contenus retenus ; relancer ces commandes recréerait du contenu supprimé depuis le dashboard.
+4. **Envoyer une seule fois les images téléversées** : envoyer à la main par SFTP, dans `public/media/` du nouveau dossier serveur (en conservant l'arborescence `AAAA/MM/…`), **uniquement** les fichiers et variantes listés dans `production-media.txt` produit à l'étape 1.
+5. **Créer les comptes et activer la double authentification** : créer **au moins deux comptes administrateur** (si le seul administrateur perd son téléphone, personne ne peut réinitialiser sa double authentification), puis se connecter au dashboard pour activer la double authentification (TOTP) sur chaque compte :
    ```bash
-   php bin/console app:import:articles
+   php bin/console app:account:create
    ```
-5. Reprendre les sept offres d'emploi en ligne de la production (à lancer **uniquement à la première mise en ligne**, après `app:seed:job-offers` ; elle lit `data/offres-prod/` et, relancée plus tard, recréerait une offre supprimée depuis le dashboard) :
+6. **Reprendre les demandes, candidatures (avec CV) et abonnés de l'ancien site** :
+   - Disposer hors du dépôt et hors de `public/` d'une base contenant l'export SQL récent de l'ancien site (ou des identifiants de lecture de l'ancienne base) et d'une copie du dossier des CV (`storage/data/careers/cv/`).
+   - Lancer d'abord **à blanc** (mode par défaut, aucune écriture, seconde connexion forcée en lecture seule) et contrôler le rapport (lignes lues, à écrire, ignorées et motifs ; CV attendus, prêts à copier, introuvables) :
+     ```bash
+     LEGACY_DB_PASSWORD='...' php bin/console app:import:legacy \
+       --db-host=... --db-port=3306 --db-name=... --db-user=... \
+       --cv-dir=/chemin/hors-depot/careers/cv
+     ```
+   - Lancer ensuite l'écriture réelle avec `--execute` (la commande est idempotente et peut être relancée sans doublon ; les jetons newsletter sont transformés en empreintes SHA-256 pour que les anciens liens de confirmation et de désinscription continuent de fonctionner) :
+     ```bash
+     LEGACY_DB_PASSWORD='...' php bin/console app:import:legacy \
+       --db-host=... --db-port=3306 --db-name=... --db-user=... \
+       --cv-dir=/chemin/hors-depot/careers/cv \
+       --execute
+     ```
+7. **Reconstruire l'index du chatbot** :
    ```bash
-   php bin/console app:import:job-offers
-   ```
-6. Importer les traductions anglaises des formules, réalisations et médias (idempotente, n'écrase aucune modification du dashboard ; lit `data/traductions-en/`), synchroniser les défauts SEO non personnalisés puis reconstruire l'index du chatbot :
-   ```bash
-   php bin/console app:import:english-data
-   php bin/console app:seo:sync-content
    php bin/console app:chatbot:index
    ```
-7. Créer **au moins deux comptes administrateur** (si le seul administrateur perd son téléphone, personne ne peut réinitialiser sa double authentification) et activer la double authentification.
+8. Après validation et avec l'accord du client, supprimer l'export SQL temporaire et la copie temporaire du dossier des CV utilisés pour la reprise.
 
-## 5. Essai sur une adresse de préparation
+## 6. Essai sur une adresse de préparation
 
 Avant la bascule publique :
 
-- Tester sur une adresse de préparation protégée par mot de passe et en `noindex` (vérifier `APP_ENV`, `APP_URL`, base dédiée ou copie).
-- Parcourir les pages principales, le blog, les réalisations, les offres, les simulateurs et l'audit gratuit.
-- Tester un envoi de formulaire, la réception d'e-mail, la connexion au dashboard (avec 2FA) et le téléchargement PDF.
+- Pointer un sous-domaine ou une adresse de préparation sur le nouveau `public/`, **protégée par mot de passe** (authentification HTTP serveur) et en **`noindex`** (vérifier `APP_ENV=production`, `APP_URL`, variables d'environnement).
+- Parcourir les pages principales, le blog, les réalisations, les offres, les simulateurs et l'audit gratuit, en français et en anglais (`?lang=en`).
+- Tester un envoi de formulaire, la réception d'e-mail, la connexion au dashboard (Turnstile + mot de passe + code 2FA), la consultation d'un CV repris et le téléchargement PDF.
+- Dans `/admin/chatbot`, saisir la clé d'API du vrai fournisseur d'IA (les clés locales ne sont pas exportées), lancer le bouton « Tester », activer le chatbot et **essayer une conversation complète en français et en anglais avec le vrai fournisseur**. Désactiver le chatbot si aucun fournisseur réel n'est retenu pour l'ouverture.
 
-## 6. Bascule et contrôles après la bascule
+## 7. Bascule et contrôles après la bascule
 
-Basculer le domaine sur `public/`, puis contrôler immédiatement :
+Retirer la protection HTTP et le `noindex` propres à l'adresse de préparation, basculer le domaine principal sur le nouveau `public/` (et, si une demande a pu arriver sur l'ancien site pendant la fenêtre de bascule, relancer une passe idempotente de `app:import:legacy --execute`), puis contrôler immédiatement :
 
 - [ ] `/.env.local`, `/.env`, `/composer.json` et `/var/` répondent **404**.
 - [ ] Les requêtes en `http://` et avec `www.` sont redirigées en **301** vers `https://` sans `www`.
@@ -133,16 +175,19 @@ Basculer le domaine sur `public/`, puis contrôler immédiatement :
 - [ ] La connexion au dashboard fonctionne (Turnstile + mot de passe + code 2FA).
 - [ ] Le chatbot reste **désactivé** tant qu'aucun fournisseur IA n'a été configuré et essayé.
 
-## 7. Retour arrière
+## 8. Retour arrière sans perte de demandes
 
 En cas d'anomalie bloquante après la bascule :
 
-1. Repasser le domaine sur la racine de l'ancien site.
-2. Si la base a été modifiée de façon incompatible, restaurer l'export SQL sauvegardé à l'étape 1.
-3. Vérifier la disponibilité des pages principales, du formulaire de contact et des e-mails.
-4. Consulter les journaux dans `var/log/` avant de planifier une nouvelle tentative.
+1. **Repointer immédiatement le domaine** sur le dossier `public/` de l'ancien site (resté intact dans son dossier séparé, connecté à son ancienne base restée en lecture seule pendant la reprise).
+2. **Vérifier l'ancien site** : disponibilité des pages principales, envoi du formulaire de contact et réception des e-mails.
+3. **Conserver toutes les demandes reçues entre-temps sur le nouveau site** : ne jamais supprimer ni écraser la nouvelle base ni `var/storage/cv/` avant d'avoir relevé les entrées reçues entre l'heure de la bascule et celle du retour arrière :
+   - exporter en CSV depuis `/admin/demandes/export`, `/admin/candidatures/export` et `/admin/newsletter/export` (ou extraire en SQL les lignes de `lead`, `job_application` et `newsletter_subscriber` dont `created_at` est postérieur à l'heure de la bascule) ;
+   - récupérer dans `var/storage/cv/` du nouveau dossier les fichiers CV reçus pendant cet intervalle ;
+   - traiter directement ces demandes ou les réinsérer avant la prochaine bascule (au prochain passage sur le nouveau site, la nouvelle base les contient déjà et `app:import:legacy` n'y créera aucun doublon).
+4. **Diagnostiquer** : consulter les journaux dans `var/log/` du nouveau site et corriger l'anomalie sur l'adresse de préparation avant de planifier une nouvelle bascule.
 
-## 8. Sauvegardes et maintenance
+## 9. Sauvegardes et maintenance
 
 - Planifier une sauvegarde **quotidienne** de la base de données et des fichiers utilisateurs (`public/media/`, `var/storage/cv/`).
 - Conserver une copie chiffrée hors du serveur d'hébergement et tester périodiquement la restauration.
