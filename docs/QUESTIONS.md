@@ -50,6 +50,7 @@ Le client répond dans la colonne « Réponse ».
 | C14 | Icônes : réglé le 2027-01-01. Nouvelle icône « p dans la goutte » choisie par l'utilisateur, en SVG, 32, 180, 192, 512 px et `favicon.ico` |
 | C15 | Confidentialité : durées de conservation à confirmer, dont deux ans pour les candidatures. Aucune suppression automatique n’existe, elle se fait depuis le dashboard |
 | C16 | Newsletter : aucun e-mail envoyé par le site ne contient encore de lien de désinscription. À prévoir avec l’outil d’envoi choisi |
+| C17 | Horaires anglais et italiens des offres d’emploi : « / week » et « / settimana » ont été retirés à l’import ; à corriger avant d’activer l’anglais et l’italien (ou traduire `offre.encadre.par_semaine`), pour ne pas afficher « par semaine » en français |
 
 ## Questions posées par l’agent
 
