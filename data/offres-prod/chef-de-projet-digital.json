@@ -1,0 +1,108 @@
+{
+    "slug": "chef-de-projet-digital",
+    "reference": "PVS-PM-01",
+    "skills": "Pilotage Agile / Scrum, Cadrage fonctionnel, Recette QA, UX/UI, SEO, Relation client, Notion / Jira",
+    "is_featured": false,
+    "published_at": "2026-10-24",
+    "translations": {
+        "fr": {
+            "title": "Chef de Projet Digital & Technique (H/F)",
+            "seo_title": "Chef de Projet Digital (H/F) à Paris 8e | Prime Vision",
+            "department": "Gestion de projet",
+            "contract_type": "CDI",
+            "location": "Paris (75008)",
+            "remote_policy": "Télétravail possible (hybride)",
+            "work_hours": "35 h",
+            "salary": "Selon l’expérience",
+            "experience": "3 à 6 ans d’expérience",
+            "summary": "Orchestrez de A à Z nos projets de sites web, applications métiers et solutions IA en garantissant qualité, délais et satisfaction client.",
+            "description_html": "<p>En tant que <strong>Chef de Projet Digital</strong> chez Prime Vision Solutions, vous êtes le chef d’orchestre privilégié entre nos clients dirigeants de PME et nos équipes internes (designers UI/UX, développeurs web &amp; mobile, ingénieurs Data/IA).</p><p>Du premier atelier de cadrage jusqu’à la mise en ligne et la formation client, vous structurez chaque étape avec clarté, méthode et transparence.</p>",
+            "missions": [
+                "Animer les ateliers de cadrage besoin avec les clients et rédiger les spécifications fonctionnelles claires",
+                "Élaborer et suivre les plannings, budgets et jalons de livraison sur un portefeuille de projets variés",
+                "Coordonner au quotidien les designers UI/UX, développeurs back/front/mobile et experts SEO/IA",
+                "Superviser la recette fonctionnelle (QA), l’accessibilité, la conformité RGPD et la mise en production",
+                "Accompagner les clients lors de la prise en main et identifier les opportunités d’évolution"
+            ],
+            "profile": [
+                "Expérience réussie de 3 ans minimum en gestion de projets web / applicatifs (agence digitale, ESN ou éditeur)",
+                "Bonne compréhension technique du web moderne (CMS, API, e-commerce, mobile, SEO, RGPD)",
+                "Qualités relationnelles et rédactionnelles irréprochables, sens de l’écoute et esprit de synthèse",
+                "Maîtrise des méthodes agiles et des outils collaboratifs de suivi de projet"
+            ],
+            "benefits": [
+                "CDI basé à Paris 8e avec organisation hybride souple (télétravail possible)",
+                "Semaine de 35 h et portefeuille de projets dimensionné de façon réaliste",
+                "Rémunération selon l’expérience + primes sur objectifs collectifs",
+                "Équipe pluridisciplinaire soudée, circuit de décision court et autonomie réelle",
+                "Mutuelle santé, carte titres-restaurant et remboursement transports 50 %"
+            ]
+        },
+        "en": {
+            "title": "Digital & Technical Project Manager (M/F)",
+            "seo_title": null,
+            "department": "Project Management",
+            "contract_type": "Permanent (Full-time)",
+            "location": "Paris (75008), France",
+            "remote_policy": "Remote work available (hybrid)",
+            "work_hours": "35 h",
+            "salary": "Competitive, based on experience",
+            "experience": "3 to 6 years of experience",
+            "summary": "Orchestrate custom web, mobile and AI projects from initial discovery workshops through on-time, high-quality launch.",
+            "description_html": "<p>As a <strong>Digital Project Manager</strong> at Prime Vision Solutions, you act as the trusted bridge between SMB executives and our multidisciplinary product squad (UI/UX designers, web &amp; mobile developers, Data/AI engineers).</p><p>From scoping workshops through QA sign-off and launch training, you bring clarity, structure and momentum to every delivery.</p>",
+            "missions": [
+                "Lead client discovery workshops and author crisp functional specifications",
+                "Plan roadmaps, milestones and budgets across a diverse portfolio of digital builds",
+                "Coordinate UI/UX designers, front/back/mobile developers and SEO/AI specialists daily",
+                "Oversee functional QA testing, GDPR compliance, performance checks and go-live launches",
+                "Train client teams at handover and nurture long-term client relationships"
+            ],
+            "profile": [
+                "3+ years managing web or custom software projects in a digital agency or software company",
+                "Solid technical literacy across modern web stacks, e-commerce, mobile apps, SEO and GDPR",
+                "Excellent written and verbal communication, organization and stakeholder management",
+                "Comfortable with Agile delivery workflows and modern project management tools"
+            ],
+            "benefits": [
+                "Permanent role in Paris 8th with flexible hybrid remote work",
+                "Balanced 35-hour workweek and realistic project workload",
+                "Compensation matched to experience + team performance bonuses",
+                "Short decision loops, autonomy and supportive leadership",
+                "Health coverage, meal vouchers and 50 % transit subsidy"
+            ]
+        },
+        "it": {
+            "title": "Digital & Technical Project Manager (M/F)",
+            "seo_title": null,
+            "department": "Gestione Progetti",
+            "contract_type": "Tempo indeterminato (CDI)",
+            "location": "Parigi (75008), Francia",
+            "remote_policy": "Smart working possibile (ibrido)",
+            "work_hours": "35 h",
+            "salary": "In base all’esperienza",
+            "experience": "Da 3 a 6 anni di esperienza",
+            "summary": "Coordina dalla A alla Z progetti web, mobile e soluzioni IA garantendo qualità, rispetto delle tempistiche e soddisfazione del cliente.",
+            "description_html": "<p>Come <strong>Digital Project Manager</strong> in Prime Vision Solutions sarai il punto di riferimento tra gli imprenditori clienti e i nostri team interni (designer UI/UX, sviluppatori web &amp; mobile, ingegneri Data/IA).</p><p>Dai workshop iniziali fino al collaudo e al lancio, guiderai ogni fase con metodo, chiarezza e trasparenza.</p>",
+            "missions": [
+                "Condurre i workshop di analisi con i clienti e redigere specifiche funzionali chiare",
+                "Pianificare cronoprogrammi, budget e milestone su un portafoglio vario di progetti digitali",
+                "Coordinare quotidianamente designer UI/UX, sviluppatori e specialisti SEO/IA",
+                "Supervisionare i test di qualità (QA), la conformità GDPR e la messa in produzione",
+                "Affiancare i clienti nella formazione finale e nello sviluppo evolutivo dei loro strumenti"
+            ],
+            "profile": [
+                "Almeno 3 anni di esperienza nella gestione di progetti web o software presso agenzie o software house",
+                "Buona cultura tecnica digitale (siti custom, API, e-commerce, app mobile, SEO, GDPR)",
+                "Ottime doti relazionali, organizzative e di sintesi",
+                "Padronanza delle metodologie Agile e degli strumenti collaborativi di project management"
+            ],
+            "benefits": [
+                "Contratto a tempo indeterminato a Parigi 8° con formula ibrida flessibile",
+                "Orario di 35 h / settimana e carico progettuale equilibrato",
+                "Retribuzione commisurata all’esperienza + premi su obiettivi",
+                "Team multidisciplinare affiatato e processi decisionali snelli",
+                "Assicurazione sanitaria, buoni pasto e rimborso trasporti al 50 %"
+            ]
+        }
+    }
+}

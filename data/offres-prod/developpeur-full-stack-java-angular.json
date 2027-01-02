@@ -1,0 +1,108 @@
+{
+    "slug": "developpeur-full-stack-java-angular",
+    "reference": "PVS-TECH-01",
+    "skills": "Java 17/21, Spring Boot, Angular 17+, TypeScript, REST API, PostgreSQL, Docker, Git",
+    "is_featured": true,
+    "published_at": "2026-10-20",
+    "translations": {
+        "fr": {
+            "title": "Développeur Full Stack Java / Angular (H/F)",
+            "seo_title": "Développeur Java Angular (H/F) à Paris 8e | Prime Vision",
+            "department": "Ingénierie & Tech",
+            "contract_type": "CDI",
+            "location": "Paris (75008)",
+            "remote_policy": "Télétravail possible (2 à 3 j/sem.)",
+            "work_hours": "35 h",
+            "salary": "Selon l’expérience",
+            "experience": "2 à 5 ans d’expérience",
+            "summary": "Concevez et faites évoluer des applications métiers critiques et portails clients performants en Java / Spring Boot et Angular pour nos clients PME et ETI.",
+            "description_html": "<p>Au sein du pôle Ingénierie de <strong>Prime Vision Solutions</strong> à Paris 8e, vous intervenez sur la conception, le développement et la mise en production d’applications web sur mesure à forte valeur métier (portails clients, outils de pilotage, plateformes SaaS B2B).</p><p>Vous travaillez en binôme avec nos architectes, designers UI/UX et chefs de projet dans un cadre technique exigeant (revues de code, tests automatisés, CI/CD, qualité logicielle) tout en bénéficiant d’un rythme équilibré sur <strong>35 h</strong> avec télétravail hybride.</p>",
+            "missions": [
+                "Concevoir et développer des API REST robustes et sécurisées sous Java 17/21 et Spring Boot",
+                "Réaliser des interfaces riches, réactives et accessibles avec Angular et TypeScript",
+                "Modéliser les bases de données relationnelles (PostgreSQL / MySQL) et optimiser les requêtes",
+                "Participer aux ateliers de cadrage technique, aux revues de code par les pairs et aux tests unitaires / d’intégration",
+                "Accompagner les mises en production sur nos environnements conteneurisés (Docker, CI/CD GitHub Actions)"
+            ],
+            "profile": [
+                "Formation supérieure en informatique (Bac+3 à Bac+5, école d’ingénieurs ou université) ou expérience équivalente",
+                "Maîtrise opérationnelle de Java / Spring Boot côté back-end et d’Angular (RxJS, TypeScript) côté front-end",
+                "Solide culture des bonnes pratiques de sécurité web (OWASP, authentification JWT/OAuth2) et de Clean Code",
+                "Esprit d’équipe, curiosité technique et goût pour les solutions utiles et bien conçues"
+            ],
+            "benefits": [
+                "Poste basé à Paris 8e (25 rue de Ponthieu) avec télétravail possible (2 à 3 jours par semaine)",
+                "Rythme de travail équilibré de 35 h / semaine et horaires souples",
+                "Rémunération attractive définie selon votre profil et votre expérience",
+                "Matériel neuf au choix (MacBook Pro ou PC Linux/Windows haute performance + double écran)",
+                "Mutuelle santé prise en charge à 60 %, carte titres-restaurant et remboursement Pass Navigo à 50 %"
+            ]
+        },
+        "en": {
+            "title": "Full Stack Java / Angular Developer (M/F)",
+            "seo_title": null,
+            "department": "Engineering & Tech",
+            "contract_type": "Permanent (Full-time)",
+            "location": "Paris (75008), France",
+            "remote_policy": "Remote work available (2–3 days/wk)",
+            "work_hours": "35 h",
+            "salary": "Competitive, based on experience",
+            "experience": "2 to 5 years of experience",
+            "summary": "Design and scale mission-critical business web applications and client portals built with Java / Spring Boot and Angular.",
+            "description_html": "<p>Within the Engineering division at <strong>Prime Vision Solutions</strong> in Paris 8th, you will architect, build and ship bespoke business web applications (client portals, operational dashboards, B2B SaaS platforms).</p><p>Working closely with our lead engineers, UI/UX designers and project managers, you will uphold high engineering standards (peer code reviews, automated testing, CI/CD) on a balanced <strong>35-hour</strong> schedule with hybrid remote flexibility.</p>",
+            "missions": [
+                "Design and build secure, high-throughput REST APIs using Java 17/21 and Spring Boot",
+                "Craft responsive, accessible front-end interfaces with Angular and TypeScript",
+                "Model relational schemas (PostgreSQL / MySQL) and optimize query performance",
+                "Contribute to technical scoping workshops, peer code reviews and automated unit/integration tests",
+                "Support smooth deployments across containerized CI/CD environments (Docker, GitHub Actions)"
+            ],
+            "profile": [
+                "Degree in Computer Science / Software Engineering or equivalent practical experience",
+                "Hands-on proficiency in Java / Spring Boot on the back end and Angular / TypeScript on the front end",
+                "Strong grasp of web security fundamentals (OWASP, JWT/OAuth2) and Clean Code principles",
+                "Collaborative mindset, clear communication in French and/or English, and strong product sensibility"
+            ],
+            "benefits": [
+                "Central Paris office (75008) with hybrid remote work (2 to 3 days per week)",
+                "Balanced 35-hour workweek with flexible core hours",
+                "Compensation tailored to your track record and experience",
+                "Choice of brand-new workstation (MacBook Pro or high-spec Linux/Windows laptop + dual monitors)",
+                "Comprehensive health insurance, meal vouchers and 50 % public transit pass coverage"
+            ]
+        },
+        "it": {
+            "title": "Sviluppatore Full Stack Java / Angular (M/F)",
+            "seo_title": null,
+            "department": "Ingegneria & Tech",
+            "contract_type": "Tempo indeterminato (CDI)",
+            "location": "Parigi (75008), Francia",
+            "remote_policy": "Smart working possibile (2–3 gg/sett.)",
+            "work_hours": "35 h",
+            "salary": "In base all’esperienza",
+            "experience": "Da 2 a 5 anni di esperienza",
+            "summary": "Progetta e sviluppa applicazioni aziendali su misura e portali clienti ad alte prestazioni in Java / Spring Boot e Angular.",
+            "description_html": "<p>All’interno del polo Ingegneria di <strong>Prime Vision Solutions</strong> a Parigi 8°, parteciperai alla progettazione, allo sviluppo e al rilascio in produzione di applicazioni web su misura (portali clienti, cruscotti operativi, piattaforme SaaS B2B).</p><p>Lavorerai a stretto contatto con architetti software, designer UI/UX e project manager in un contesto tecnico curato (code review, test automatizzati, CI/CD) con orario equilibrato di <strong>35 ore settimanali</strong> e lavoro ibrido.</p>",
+            "missions": [
+                "Progettare e sviluppare API REST sicure e performanti con Java 17/21 e Spring Boot",
+                "Realizzare interfacce moderne, reattive e accessibili con Angular e TypeScript",
+                "Modellare database relazionali (PostgreSQL / MySQL) e ottimizzare le query",
+                "Partecipare alle analisi tecniche, alle code review e alla scrittura di test automatici",
+                "Supportare i rilasci su ambienti containerizzati (Docker, pipeline CI/CD GitHub Actions)"
+            ],
+            "profile": [
+                "Laurea in Informatica / Ingegneria o esperienza equivalente sul campo",
+                "Padronanza operativa di Java / Spring Boot lato back-end e Angular / TypeScript lato front-end",
+                "Conoscenza solida delle buone pratiche di sicurezza web (OWASP, JWT/OAuth2) e Clean Code",
+                "Spirito di squadra, curiosità tecnica e attenzione alla qualità del prodotto finale"
+            ],
+            "benefits": [
+                "Sede nel cuore di Parigi 8° (25 rue de Ponthieu) con smart working ibrido (2–3 giorni/settimana)",
+                "Settimana lavorativa equilibrata di 35 ore con flessibilità oraria",
+                "Retribuzione commisurata al profilo e all’esperienza maturata",
+                "Dotazione hardware nuova a scelta (MacBook Pro o PC Linux/Windows ad alte prestazioni)",
+                "Assicurazione sanitaria integrativa, buoni pasto e rimborso abbonamento trasporti al 50 %"
+            ]
+        }
+    }
+}
