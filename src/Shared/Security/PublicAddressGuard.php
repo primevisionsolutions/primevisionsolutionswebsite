@@ -69,20 +69,9 @@ final class PublicAddressGuard
             return false;
         }
 
-        $bin = @inet_pton($ip);
-        if (!is_string($bin)) {
-            return false;
-        }
+        $bin = (string) @inet_pton($ip);
 
-        if (strlen($bin) === 4) {
-            return $this->isPublicIpv4($bin);
-        }
-
-        if (strlen($bin) === 16) {
-            return $this->isPublicIpv6($bin);
-        }
-
-        return false;
+        return strlen($bin) === 4 ? $this->isPublicIpv4($bin) : (strlen($bin) === 16 && $this->isPublicIpv6($bin));
     }
 
     private function isPublicIpv4(string $bin): bool

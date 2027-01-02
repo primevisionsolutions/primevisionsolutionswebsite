@@ -22,6 +22,7 @@ final class Fakes
         'App\\SiteAudit\\Http' => ['function_exists', 'curl_init', 'curl_setopt_array', 'curl_setopt', 'curl_exec', 'curl_errno', 'curl_getinfo'],
         'App\\Career\\Service' => ['move_uploaded_file', 'finfo_open', 'fopen', 'fread', 'mkdir', 'unlink', 'file_exists', 'class_exists'],
         'App\\Newsletter\\Service' => ['random_bytes'],
+        'App\\Shared\\Export' => ['fopen'],
     ];
 
     /** @var array<string, Closure> */

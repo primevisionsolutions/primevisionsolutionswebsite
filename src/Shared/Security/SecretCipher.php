@@ -55,12 +55,7 @@ final class SecretCipher
             throw $this->invalidKey();
         }
 
-        $binary = hex2bin($trimmed);
-        if ($binary === false || strlen($binary) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
-            throw $this->invalidKey();
-        }
-
-        return $binary;
+        return (string) hex2bin($trimmed);
     }
 
     private function invalidKey(): RuntimeException
