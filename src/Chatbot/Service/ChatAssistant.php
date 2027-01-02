@@ -63,7 +63,9 @@ final class ChatAssistant implements ChatbotInterface
     {
         $locale = $message->locale;
         $previous = $this->previousVisitorQuestions($history);
-        $passages = $this->search->findWithContext($locale, $message->text, $previous);
+        $terms = $this->search->terms($message->text);
+        $direct = $this->search->find($locale, $terms);
+        $passages = $this->search->completeWithContext($locale, $direct, $previous);
         $sheet = $this->replies->priceSheet($locale);
         $answer = $this->relay->ask($this->prompts->build($locale, $sheet, $passages, $history, $message->text));
         if ($answer === null) {
@@ -81,7 +83,10 @@ final class ChatAssistant implements ChatbotInterface
             ]);
             $reply = $this->replies->fallback('introuvable', $locale);
         } else {
-            $reply = $this->replies->answer($text, $locale, $passages, $this->search->asksPrice($message->text, $previous));
+            $asksPrice = $this->search->asksPrice($message->text, $previous);
+            $linkPassages = ($terms === [] || ($direct === [] && !$asksPrice)) ? [] : $passages;
+            $withPrices = $asksPrice && !$this->guard->hasTotal($text, $sheet);
+            $reply = $this->replies->answer($text, $locale, $linkPassages, $withPrices);
         }
         $this->repository->addMessage($conversationId, 'assistant', $reply->text, $answer->providerId, $result->tokensSent, $result->tokensReceived);
 

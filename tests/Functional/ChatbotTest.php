@@ -102,21 +102,54 @@ final class ChatbotTest extends FunctionalTestCase
         self::assertStringContainsString('FICHE DES PRIX', $this->poster->calls[0]['payload']['messages'][0]['content']);
     }
 
-    public function testFollowUpReusesPassagesFromPreviousQuestionAndAcceptsValidSum(): void
+    public function testRecipeConversationControlsContextButtonsCardsAndTotals(): void
     {
         $this->addProvider();
-        $this->poster->body = self::completion('Comptez 790 € HT pour le site Essentiel et 990 € HT pour le chatbot, soit 1 780 € HT, le devis fixe le prix.');
+        $this->poster->queue = [
+            ['status' => 200, 'body' => self::completion('Bonjour ! En quoi puis-je vous aider ?')],
+            ['status' => 200, 'body' => self::completion('Le chatbot IA démarre à 990 € HT.')],
+            ['status' => 200, 'body' => self::completion('Un site vitrine démarre à 790 € HT et un chatbot IA à 990 € HT.')],
+            ['status' => 200, 'body' => self::completion('Comptez 790 € HT pour le site Essentiel et 990 € HT pour le chatbot, soit 1 780 € HT, le devis fixe le prix.')],
+            ['status' => 200, 'body' => self::completion('Avec plaisir ! N’hésitez pas si vous avez d’autres questions.')],
+            ['status' => 200, 'body' => self::completion('Nous ne proposons pas de vidéos de mariage, vous pouvez contacter l’équipe pour tout projet web.')],
+        ];
 
-        $first = $this->ask(['question' => 'Combien coûte un chatbot IA et un site web ?']);
-        $followUp = $this->ask([
-            'question' => 'du coup le minimum sera quoi ?',
-            'conversation' => $first['conversation'],
-        ]);
+        $hello = $this->ask(['question' => 'bonjour']);
+        $id = $hello['conversation'];
+        self::assertSame([], $hello['cards']);
+        self::assertSame([''], array_column($hello['links'], 'url'));
 
-        self::assertStringContainsString('1 780 € HT', $followUp['message']);
-        $system = $this->poster->calls[1]['payload']['messages'][0]['content'];
-        self::assertStringNotContainsString('Aucun extrait pour cette question.', $system);
+        $chatbot = $this->ask(['question' => 'comment ça coute un chatbot ia', 'conversation' => $id]);
+        self::assertNotEmpty($chatbot['cards']);
+
+        $combined = $this->ask(['question' => 'et un site internet vitrine avec un chatbot ia intégré', 'conversation' => $id]);
+        self::assertStringContainsString('790 € HT', $combined['message']);
+
+        $minimum = $this->ask(['question' => 'du coup le minimum sera quoi ?', 'conversation' => $id]);
+        self::assertStringContainsString('1 780 € HT', $minimum['message']);
+        self::assertSame([], $minimum['cards']);
+        $system = $this->poster->calls[3]['payload']['messages'][0]['content'];
         self::assertStringContainsString('chatbot', mb_strtolower($system));
+        self::assertStringNotContainsString('Aucun extrait pour cette question.', $system);
+
+        $thanks = $this->ask(['question' => 'merci', 'conversation' => $id]);
+        self::assertSame([], $thanks['cards']);
+        self::assertSame([''], array_column($thanks['links'], 'url'));
+
+        $wedding = $this->ask(['question' => 'faites-vous des vidéos de mariage ?', 'conversation' => $id]);
+        self::assertSame([], $wedding['cards']);
+        self::assertSame([''], array_column($wedding['links'], 'url'));
+    }
+
+    public function testTotalWithoutBreakdownIsRefused(): void
+    {
+        $this->addProvider();
+        $this->poster->body = self::completion('Un site vitrine coûte 1 780 € HT.');
+
+        $reply = $this->ask(['question' => self::QUESTION]);
+
+        self::assertStringNotContainsString('1 780 €', $reply['message']);
+        self::assertStringContainsString('Je ne trouve pas cela', $reply['message']);
     }
 
     public function testAnswerIsBuiltFromTheSiteAndKeptWithItsTokens(): void

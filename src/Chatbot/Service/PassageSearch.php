@@ -52,7 +52,16 @@ final class PassageSearch
      */
     public function findWithContext(string $locale, string $question, array $previousQuestions = []): array
     {
-        $direct = $this->find($locale, $this->terms($question));
+        return $this->completeWithContext($locale, $this->find($locale, $this->terms($question)), $previousQuestions);
+    }
+
+    /**
+     * @param list<array{title: string, url: string, body: string}> $direct
+     * @param list<string> $previousQuestions
+     * @return list<array{title: string, url: string, body: string}>
+     */
+    public function completeWithContext(string $locale, array $direct, array $previousQuestions): array
+    {
         if (count($direct) >= self::LIMIT || $previousQuestions === []) {
             return $direct;
         }

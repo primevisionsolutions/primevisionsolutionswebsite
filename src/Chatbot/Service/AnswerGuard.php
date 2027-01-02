@@ -33,18 +33,24 @@ final class AnswerGuard
             return ['reason' => 'external_link', 'amounts' => []];
         }
 
-        $sheet = $this->sheetPrices($priceSheet !== '' ? $priceSheet : $sources);
+        $answerAmounts = $this->amounts($answer);
         $allowed = array_values(array_unique([
             ...$this->amounts($sources),
-            ...$this->pairAndTripleSums($sheet['oneTime']),
-            ...$this->pairAndTripleSums($sheet['monthly']),
+            ...$this->validSums($answerAmounts, $priceSheet !== '' ? $priceSheet : $sources),
         ]));
-        $rejected = array_values(array_diff($this->amounts($answer), $allowed));
+        $rejected = array_values(array_diff($answerAmounts, $allowed));
         if ($rejected !== []) {
             return ['reason' => 'unverified_amounts', 'amounts' => $rejected];
         }
 
         return null;
+    }
+
+    public function hasTotal(string $answer, string $priceSheet): bool
+    {
+        $answerAmounts = $this->amounts($answer);
+
+        return array_intersect($answerAmounts, $this->validSums($answerAmounts, $priceSheet)) !== [];
     }
 
     /** Retire la mise en forme qu'un modèle ajoute malgré la consigne. */
@@ -79,6 +85,28 @@ final class AnswerGuard
 
             return $digits . $thousands . ($decimals !== '' ? ',' . $decimals : '');
         }, $matches)));
+    }
+
+    /**
+     * @param list<string> $answerAmounts
+     * @return list<string>
+     */
+    private function validSums(array $answerAmounts, string $priceSheet): array
+    {
+        $sheet = $this->sheetPrices($priceSheet);
+        $citedOneTime = array_values(array_filter(
+            $sheet['oneTime'],
+            static fn (int $price): bool => in_array((string) $price, $answerAmounts, true),
+        ));
+        $citedMonthly = array_values(array_filter(
+            $sheet['monthly'],
+            static fn (int $price): bool => in_array((string) $price, $answerAmounts, true),
+        ));
+
+        return array_values(array_unique([
+            ...$this->pairAndTripleSums($citedOneTime),
+            ...$this->pairAndTripleSums($citedMonthly),
+        ]));
     }
 
     /** @return array{oneTime: list<int>, monthly: list<int>} */
