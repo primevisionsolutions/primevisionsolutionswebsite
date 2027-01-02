@@ -34,6 +34,6 @@
 | 27 | Page Configurateur de style | validé | `e9f366a` | `style_config` branché sur `/atelier-lead` ; photos de 4 pages rendues modifiables |
 | 28 | Référencement et redirections | validé | `3e210e7` | à confirmer : image de partage, date de `security.txt`, petites icônes (C12 à C14) |
 | 29 | Pages en attente de maquette | validé | | `/about` : validé (`0882ba2`) ; mentions légales, confidentialité, erreurs, newsletter, pages ajoutées et cookies : validés (`13d102a`) ; `/demo-ia` : validée (`b20f941`) ; `/equipe/{slug}` : non faite, pas d’équipe pour le moment (décision du 2027-01-01) |
-| 30 | Tests et corrections | à faire | |  |
+| 30 | Tests et corrections | à relire | `73f8b32` | tests fusionnés dans `develop` le 2027-01-02 : 448 tests, couverture des lignes PHP de `src/` à 100 % (JavaScript non mesuré) |
 | 31 | Reprise des données et mise en ligne | à faire | |  |
-| 32 | Chatbot IA | à relire | | lots 1 à 3 sur `feature/32-chatbot` ; créer `AI_ENCRYPTION_KEY` (64 caractères hexadécimaux) dans `.env.local` puis en production |
+| 32 | Chatbot IA | à relire | `73f8b32` | lots 1 à 3 fusionnés dans `develop` le 2027-01-02, pas encore validés ni mis en service ; créer `AI_ENCRYPTION_KEY` (64 caractères hexadécimaux) dans `.env.local` puis en production |
