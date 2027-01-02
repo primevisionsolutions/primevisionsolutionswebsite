@@ -34,7 +34,7 @@ final class PublishedJobOfferRepository
                     COALESCE(NULLIF(TRIM(tl.salary), ''), fr.salary) AS salary,
                     COALESCE(NULLIF(TRIM(tl.experience), ''), fr.experience) AS experience,
                     COALESCE(NULLIF(TRIM(tl.summary), ''), fr.summary) AS summary,
-                    COALESCE(NULLIF(TRIM(tl.seo_title), ''), fr.seo_title) AS seo_title
+                    CASE WHEN NULLIF(TRIM(tl.title), '') IS NOT NULL THEN NULLIF(TRIM(tl.seo_title), '') ELSE NULLIF(TRIM(fr.seo_title), '') END AS seo_title
              FROM job_offer o
              INNER JOIN job_offer_translation fr
                 ON fr.job_offer_id = o.id AND fr.locale = 'fr'
@@ -88,7 +88,7 @@ final class PublishedJobOfferRepository
                     COALESCE(NULLIF(NULLIF(TRIM(tl.missions_json), ''), '[]'), fr.missions_json) AS missions_json,
                     COALESCE(NULLIF(NULLIF(TRIM(tl.profile_json), ''), '[]'), fr.profile_json) AS profile_json,
                     COALESCE(NULLIF(NULLIF(TRIM(tl.benefits_json), ''), '[]'), fr.benefits_json) AS benefits_json,
-                    COALESCE(NULLIF(TRIM(tl.seo_title), ''), fr.seo_title) AS seo_title
+                    CASE WHEN NULLIF(TRIM(tl.title), '') IS NOT NULL THEN NULLIF(TRIM(tl.seo_title), '') ELSE NULLIF(TRIM(fr.seo_title), '') END AS seo_title
              FROM job_offer_translation fr
              LEFT JOIN job_offer_translation tl
                 ON tl.job_offer_id = fr.job_offer_id AND tl.locale = :locale

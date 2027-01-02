@@ -48,7 +48,7 @@ final class MobileEstimateFormatter
 
     public function range(MobileEstimateResult $result, string $locale): string
     {
-        return EstimateCalculator::formatEuro($result->minHt) . ' ' . $this->text('a', $locale) . ' ' . EstimateCalculator::formatEuro($result->maxHt);
+        return EstimateCalculator::formatEuro($result->minHt, $locale) . ' ' . $this->text('a', $locale) . ' ' . EstimateCalculator::formatEuro($result->maxHt, $locale);
     }
 
     public function summary(MobileEstimateResult $result, string $locale): string

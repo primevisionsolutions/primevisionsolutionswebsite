@@ -19,7 +19,7 @@ $unitLabel = $input->elements > 1 ? (string) ($active['unitPlur'] ?? '') : (stri
 $elementNames = is_array($active['elementNames'] ?? null) ? $active['elementNames'] : [];
 $fallbackName = html_entity_decode($v->txt('simulateur.devis.ecran_fallback'), ENT_QUOTES, 'UTF-8');
 $calWeeks = max(12, (int) (ceil($initial->baseMaxWeeks / 6) * 6));
-$formatEuro = [\App\Estimate\Service\EstimateCalculator::class, 'formatEuro'];
+$formatEuro = static fn (int $amount): string => \App\Estimate\Service\EstimateCalculator::formatEuro($amount, $v->site_locale());
 $rangeMin = $formatEuro($initial->minHt);
 $rangeMax = $formatEuro($initial->maxHt);
 $monthShort = html_entity_decode($v->txt('simulateur.devis.mois_court'), ENT_QUOTES, 'UTF-8');

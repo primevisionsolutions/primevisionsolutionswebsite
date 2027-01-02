@@ -6,7 +6,7 @@ $opt = is_array($option ?? null) ? $option : [];
 $code = (string) ($opt['code'] ?? '');
 $name = (string) ($opt['name'] ?? '');
 $minHt = (int) ($opt['minHt'] ?? 0);
-$priceText = \App\Estimate\Service\EstimateCalculator::formatEuro($minHt);
+$priceText = \App\Estimate\Service\EstimateCalculator::formatEuro($minHt, $v->site_locale());
 $extraClass = trim((string) ($extraClass ?? ''));
 $classes = 'estimate-zone' . ($extraClass !== '' ? ' ' . $extraClass : '');
 $ariaLabel = $name . ', ' . $priceText;

@@ -9,6 +9,7 @@ use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Security\SafeUrl;
 use App\Core\View\ViewFactory;
+use App\Localization\Contract\LocaleProviderInterface;
 use App\Portfolio\Dto\ProjectCard;
 use App\Portfolio\Service\ProjectDirectory;
 use App\Seo\Contract\PageSchemasInterface;
@@ -25,12 +26,13 @@ final class ProjectListController
         private readonly ContentReaderInterface $content,
         private readonly ViewFactory $views,
         private readonly PageSchemasInterface $pageSchemas,
+        private readonly LocaleProviderInterface $locales,
     ) {
     }
 
     public function index(Request $request): Response
     {
-        $cards = $this->directory->cards();
+        $cards = $this->directory->cards($this->locales->current());
         $faqItems = $this->content->items('realisations.questions.liste');
         $next = $this->content->section('realisations', 'suite');
 

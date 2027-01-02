@@ -2,7 +2,7 @@
 /**
  * Taille de l'application, choix technique, publication et barre du budget.
  */
-$euro = [\App\Estimate\Service\EstimateCalculator::class, 'formatEuro'];
+$euro = static fn (int $amount): string => \App\Estimate\Service\EstimateCalculator::formatEuro($amount, $v->site_locale());
 $input = $initial->input;
 $tier = $tiers[$input->tier];
 ?>
