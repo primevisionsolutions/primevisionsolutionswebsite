@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Mail;
 
 use App\Core\Log\Logger;
+use Closure;
 use PHPMailer\PHPMailer\Exception as MailerException;
 use PHPMailer\PHPMailer\PHPMailer;
 
@@ -13,6 +14,9 @@ use PHPMailer\PHPMailer\PHPMailer;
  */
 final class SmtpMailer implements MailerInterface
 {
+    /** Fabrique du transport, remplaçable pour vérifier le message sans serveur SMTP. */
+    private readonly Closure $createTransport;
+
     public function __construct(
         private readonly string $host,
         private readonly int $port,
@@ -21,7 +25,9 @@ final class SmtpMailer implements MailerInterface
         private readonly string $fromAddress,
         private readonly string $fromName,
         private readonly Logger $logger,
+        ?callable $createTransport = null,
     ) {
+        $this->createTransport = Closure::fromCallable($createTransport ?? static fn (): PHPMailer => new PHPMailer(true));
     }
 
     public function send(Mail $mail): bool
@@ -32,7 +38,7 @@ final class SmtpMailer implements MailerInterface
             return false;
         }
 
-        $mailer = new PHPMailer(true);
+        $mailer = ($this->createTransport)();
         try {
             $this->configureTransport($mailer);
             $mailer->setFrom($this->cleanHeader($this->fromAddress), $this->cleanHeader($this->fromName));

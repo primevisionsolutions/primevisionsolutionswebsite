@@ -41,12 +41,8 @@ final class HtmlSanitizer
 
         $wrapped = '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>' . $html . '</body></html>';
         $document = HTMLDocument::createFromString($wrapped, LIBXML_NOERROR);
-        $body = $document->body;
-        if ($body === null) {
-            return '';
-        }
-
-        return $this->renderTopLevel($body);
+        // Le document est toujours construit avec un corps ; le repli ne sert qu'à l'analyse statique.
+        return $this->renderTopLevel($document->body ?? $document);
     }
 
     private function renderTopLevel(Node $body): string
@@ -67,11 +63,8 @@ final class HtmlSanitizer
         return $output . $this->flushInlineBuffer($inlineBuffer);
     }
 
-    private function isTopLevelBlock(Node $node): bool
+    private function isTopLevelBlock(Element $node): bool
     {
-        if (!$node instanceof Element) {
-            return false;
-        }
         $tag = $this->normalizeTag(strtolower($node->tagName));
 
         return in_array($tag, self::BLOCK_TAGS, true);

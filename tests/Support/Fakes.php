@@ -16,7 +16,8 @@ final class Fakes
 {
     /** Fonctions interceptables, par espace de noms. Les relais doivent exister avant le premier appel. */
     private const array INTERCEPTED = [
-        'App\\Core\\Http' => ['is_uploaded_file'],
+        'App\\Core\\Http' => ['is_uploaded_file', 'curl_init', 'curl_setopt_array', 'curl_exec', 'curl_errno', 'curl_getinfo'],
+        'App\\Core\\Config' => ['file'],
         'App\\Career\\Service' => ['move_uploaded_file', 'finfo_open', 'fopen', 'fread', 'mkdir', 'unlink', 'file_exists', 'class_exists'],
     ];
 
@@ -25,6 +26,12 @@ final class Fakes
 
     public static function declare(): void
     {
+        // Relais écrit à part : les résultats reviennent par référence.
+        if (!function_exists('App\\Core\\Routing\\preg_match_all')) {
+            eval('namespace App\\Core\\Routing; function preg_match_all(string $p, string $s, mixed &$m = null, int $f = 0): int|false {'
+                . ' return \\' . self::class . '::isSet("preg_match_all") ? false : \\preg_match_all($p, $s, $m, $f); }');
+        }
+
         foreach (self::INTERCEPTED as $namespace => $functions) {
             foreach ($functions as $function) {
                 if (function_exists($namespace . '\\' . $function)) {
@@ -45,6 +52,11 @@ final class Fakes
     public static function set(string $name, Closure $replacement): void
     {
         self::$overrides[$name] = $replacement;
+    }
+
+    public static function isSet(string $name): bool
+    {
+        return isset(self::$overrides[$name]);
     }
 
     public static function reset(): void
