@@ -31,7 +31,7 @@ final class TitleCheck implements AuditCheckInterface
 
     public function evaluate(PageSnapshot $page): CheckResult
     {
-        $length = mb_strlen($page->document?->title ?? '', 'UTF-8');
+        $length = mb_strlen($page->document !== null ? $page->document->title : '', 'UTF-8');
         if ($length === 0) {
             return new CheckResult(0, 'absent');
         }

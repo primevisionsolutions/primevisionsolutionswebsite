@@ -8,6 +8,7 @@ use App\Account\Repository\AccountRepository;
 use App\Account\Security\PasswordHasher;
 use App\Core\Console\CommandInterface;
 use App\Core\Console\ConsoleOutput;
+use App\Core\Console\ConsolePrompt;
 use App\Core\Security\AccountRole;
 use App\Core\Validation\Validator;
 
@@ -22,6 +23,7 @@ final class CreateAccountCommand implements CommandInterface
         private readonly AccountRepository $accountRepository,
         private readonly PasswordHasher $passwordHasher,
         private readonly Validator $validator,
+        private readonly ConsolePrompt $prompt = new ConsolePrompt(),
     ) {
     }
 
@@ -40,7 +42,7 @@ final class CreateAccountCommand implements CommandInterface
      */
     public function run(array $arguments, ConsoleOutput $output): int
     {
-        $email = mb_strtolower(trim($this->prompt('Adresse e-mail : ')), 'UTF-8');
+        $email = mb_strtolower(trim($this->prompt->visible('Adresse e-mail : ')), 'UTF-8');
         if (!$this->validator->email($email, 190)) {
             $output->error('Adresse e-mail invalide.');
 
@@ -52,14 +54,14 @@ final class CreateAccountCommand implements CommandInterface
             return 1;
         }
 
-        $displayName = trim($this->prompt('Nom affiché : '));
+        $displayName = trim($this->prompt->visible('Nom affiché : '));
         if (!$this->validator->length($displayName, 2, 120)) {
             $output->error('Le nom affiché doit contenir entre 2 et 120 caractères.');
 
             return 1;
         }
 
-        $roleInput = strtolower(trim($this->prompt('Rôle (admin/editor) [admin] : ')));
+        $roleInput = strtolower(trim($this->prompt->visible('Rôle (admin/editor) [admin] : ')));
         $role = AccountRole::tryFrom($roleInput !== '' ? $roleInput : AccountRole::Admin->value);
         if ($role === null) {
             $output->error('Rôle invalide : utilisez « admin » ou « editor ».');
@@ -67,14 +69,14 @@ final class CreateAccountCommand implements CommandInterface
             return 1;
         }
 
-        $password = $this->promptHidden('Mot de passe (12 caractères min.) : ');
+        $password = $this->prompt->hidden('Mot de passe (12 caractères min.) : ');
         if (mb_strlen($password, 'UTF-8') < self::MIN_PASSWORD_LENGTH) {
             $output->error('Le mot de passe doit contenir au moins 12 caractères.');
 
             return 1;
         }
 
-        $confirm = $this->promptHidden('Confirmer le mot de passe : ');
+        $confirm = $this->prompt->hidden('Confirmer le mot de passe : ');
         if (!hash_equals($password, $confirm)) {
             $output->error('Les mots de passe ne correspondent pas.');
 
@@ -85,37 +87,5 @@ final class CreateAccountCommand implements CommandInterface
         $output->info(sprintf('Compte créé (ID #%d, rôle : %s).', $id, $role->value));
 
         return 0;
-    }
-
-    private function prompt(string $label): string
-    {
-        fwrite(STDOUT, $label);
-        $line = fgets(STDIN);
-
-        return $line === false ? '' : rtrim($line, "\r\n");
-    }
-
-    private function promptHidden(string $label): string
-    {
-        if (DIRECTORY_SEPARATOR === '\\') {
-            fwrite(STDOUT, $label);
-            $script = '$ProgressPreference="SilentlyContinue";[Console]::OutputEncoding=[Text.Encoding]::UTF8;$p = Read-Host -AsSecureString;'
-                . '$b=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($p);'
-                . 'try{[Runtime.InteropServices.Marshal]::PtrToStringBSTR($b)}'
-                . 'finally{[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b)}';
-            $encoded = base64_encode(mb_convert_encoding($script, 'UTF-16LE', 'UTF-8'));
-            $result = shell_exec('powershell -NoProfile -EncodedCommand ' . $encoded);
-            fwrite(STDOUT, PHP_EOL);
-
-            return $result === null ? '' : rtrim($result, "\r\n");
-        }
-
-        fwrite(STDOUT, $label);
-        shell_exec('stty -echo');
-        $line = fgets(STDIN);
-        shell_exec('stty echo');
-        fwrite(STDOUT, PHP_EOL);
-
-        return $line === false ? '' : rtrim($line, "\r\n");
     }
 }

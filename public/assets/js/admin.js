@@ -11,6 +11,7 @@ import { initMediaPickers, initGalleryPickers } from './admin/media-picker.js';
 import { initContentLists } from './admin/content-list.js';
 import { initSortables } from './admin/sortable.js';
 import { initTwoFactor } from './admin/two-factor.js';
+import { initChatbot } from './admin/chatbot.js';
 
 initNavigation();
 initToast();
@@ -28,3 +29,4 @@ initGalleryPickers();
 initContentLists();
 initSortables();
 initTwoFactor();
+initChatbot();

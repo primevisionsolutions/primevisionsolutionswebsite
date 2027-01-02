@@ -148,7 +148,10 @@ final class EstimateSettings
         ];
     }
 
-    /** @param list<array<string, mixed>> $items @return array<string, array<string, mixed>> */
+    /**
+     * @param list<array<string, mixed>> $items
+     * @return array<string, array<string, mixed>>
+     */
     private function indexByCode(array $items): array
     {
         $map = [];

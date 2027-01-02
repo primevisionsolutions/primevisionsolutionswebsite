@@ -36,4 +36,4 @@
 | 29 | Pages en attente de maquette | validé | | `/about` : validé (`0882ba2`) ; mentions légales, confidentialité, erreurs, newsletter, pages ajoutées et cookies : validés (`13d102a`) ; `/demo-ia` : validée (`b20f941`) ; `/equipe/{slug}` : non faite, pas d’équipe pour le moment (décision du 2027-01-01) |
 | 30 | Tests et corrections | à faire | |  |
 | 31 | Reprise des données et mise en ligne | à faire | |  |
-| 32 | Chatbot IA, après la mise en ligne | plus tard | |  |
+| 32 | Chatbot IA | à relire | | lots 1 à 3 sur `feature/32-chatbot` ; créer `AI_ENCRYPTION_KEY` (64 caractères hexadécimaux) dans `.env.local` puis en production |

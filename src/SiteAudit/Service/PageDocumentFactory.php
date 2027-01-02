@@ -7,6 +7,7 @@ namespace App\SiteAudit\Service;
 use App\SiteAudit\Dto\PageDocument;
 use DOMDocument;
 use DOMElement;
+use DOMNode;
 use DOMXPath;
 
 /**
@@ -49,7 +50,12 @@ final class PageDocumentFactory
     {
         $nodes = $xpath->query($query);
 
-        return ($nodes !== false && $nodes->length > 0) ? $this->cleanText((string) $nodes->item(0)?->textContent) : '';
+        if ($nodes === false || $nodes->length === 0) {
+            return '';
+        }
+        $first = $nodes->item(0);
+
+        return $first instanceof DOMNode ? $this->cleanText($first->textContent) : '';
     }
 
     private function metaContent(DOMXPath $xpath, string $attr, string $value): string
@@ -65,10 +71,9 @@ final class PageDocumentFactory
 
     private function findLinkHref(DOMXPath $xpath, string $relMatch, bool $partial = false): string
     {
-        foreach ($xpath->query('//link[@rel and @href]') ?: [] as $node) {
-            if (!$node instanceof DOMElement) {
-                continue;
-            }
+        /** @var iterable<DOMElement> $nodes La requête ne vise que des éléments. */
+        $nodes = $xpath->query('//link[@rel and @href]') ?: [];
+        foreach ($nodes as $node) {
             $rel = strtolower(trim($node->getAttribute('rel')));
             $matched = $partial ? str_contains($rel, $relMatch) : in_array($relMatch, preg_split('/\s+/', $rel) ?: [], true);
             $href = trim($node->getAttribute('href'));

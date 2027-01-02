@@ -32,15 +32,11 @@ final class UrlNormalizer
 
         $candidate = $explicitScheme ? $trimmed : 'https://' . ltrim($trimmed, '/');
         $parts = parse_url($candidate);
-        if (!is_array($parts) || empty($parts['host']) || !is_string($parts['host'])) {
+        if ($parts === false || !isset($parts['host']) || $parts['host'] === '') {
             throw new AuditFetchException('url_invalide');
         }
 
         $scheme = strtolower((string) ($parts['scheme'] ?? 'https'));
-        if (!in_array($scheme, ['http', 'https'], true)) {
-            throw new AuditFetchException('url_invalide');
-        }
-
         if (isset($parts['user']) || isset($parts['pass'])) {
             throw new AuditFetchException('url_invalide');
         }
@@ -51,8 +47,8 @@ final class UrlNormalizer
         }
 
         $host = $this->normalizeHost($parts['host']);
-        $path = isset($parts['path']) && is_string($parts['path']) && $parts['path'] !== '' ? $parts['path'] : '/';
-        $query = isset($parts['query']) && is_string($parts['query']) && $parts['query'] !== '' ? '?' . $parts['query'] : '';
+        $path = isset($parts['path']) && $parts['path'] !== '' ? $parts['path'] : '/';
+        $query = isset($parts['query']) && $parts['query'] !== '' ? '?' . $parts['query'] : '';
         $defaultPort = $scheme === 'https' ? 443 : 80;
         $portPart = $port !== $defaultPort ? ':' . $port : '';
 

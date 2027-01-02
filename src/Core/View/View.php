@@ -174,9 +174,9 @@ final class View
         $initialLevel = ob_get_level();
         ob_start();
         try {
-            (static function (View $v): void {
-                extract(func_get_arg(2), EXTR_SKIP);
-                require func_get_arg(1);
+            (static function (View $v, string $__templateFile, array $__templateData): void {
+                extract($__templateData, EXTR_SKIP);
+                require $__templateFile;
             })($this, $file, $data);
             $output = ob_get_clean();
         } catch (Throwable $exception) {

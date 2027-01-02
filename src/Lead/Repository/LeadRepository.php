@@ -186,7 +186,7 @@ final class LeadRepository
             $params['q_service'] = $term;
             $params['q_message'] = $term;
 
-            foreach (array_values($matchedServices) as $index => $code) {
+            foreach ($matchedServices as $index => $code) {
                 $key = 'svc_' . $index;
                 $or[] = 'service_code = :' . $key;
                 $params[$key] = $code;

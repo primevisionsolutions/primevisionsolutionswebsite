@@ -70,7 +70,6 @@ final class ContentValueValidator
             FieldType::Link => ['label' => trim($this->normalizeNewlines((string) ($value['label'] ?? ''))), 'url' => trim((string) ($value['url'] ?? ''))],
             FieldType::Image => ['file' => ltrim(trim((string) ($value['file'] ?? '')), '/'), 'alt' => trim($this->normalizeNewlines((string) ($value['alt'] ?? ''))), 'is_media' => (bool) ($value['is_media'] ?? false)],
             FieldType::List => $this->normalizeListForCompare($field, $value),
-            default => $value,
         });
     }
 

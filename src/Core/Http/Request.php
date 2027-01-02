@@ -121,7 +121,7 @@ final class Request
         if ($this->body === '' || strlen($this->body) > $maxBytes) {
             return null;
         }
-        $decoded = json_decode($this->body, true, $maxDepth);
+        $decoded = json_decode($this->body, true, max(1, $maxDepth));
 
         return is_array($decoded) ? $decoded : null;
     }

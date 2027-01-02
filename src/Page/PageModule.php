@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Page;
 
+use App\Chatbot\Contract\KnowledgeSourceInterface;
 use App\Core\Container;
 use App\Core\Error\ErrorPageInterface;
 use App\Core\ModuleInterface;
@@ -18,6 +19,7 @@ use App\Page\Controller\Site\LegalController;
 use App\Page\Controller\Site\PricingController;
 use App\Page\Controller\Site\ServiceController;
 use App\Page\Controller\Site\ServicesController;
+use App\Page\Service\CustomPageKnowledgeSource;
 use App\Page\Service\PageSitemapProvider;
 use App\Page\Service\ReservedPageSlugs;
 use App\Page\Service\SiteErrorPage;
@@ -31,6 +33,7 @@ final class PageModule implements ModuleInterface
 {
     public function register(Container $container): void
     {
+        $container->tag(KnowledgeSourceInterface::class, CustomPageKnowledgeSource::class);
         $container->factory(
             ReservedPageSlugs::class,
             static fn (Container $c): ReservedPageSlugs => new ReservedPageSlugs($c->get(RouteCollector::class)),

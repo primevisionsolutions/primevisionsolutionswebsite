@@ -29,9 +29,8 @@ final class EnvLoader
         // Les variables déjà fournies par l'environnement serveur restent prioritaires.
         foreach ($values as $key => $value) {
             if (array_key_exists($key, $_SERVER) || getenv($key) !== false) {
-                $serverValue = array_key_exists($key, $_SERVER) ? (string) $_SERVER[$key] : (string) getenv($key);
-                $values[$key] = $serverValue;
-                continue;
+                $value = array_key_exists($key, $_SERVER) ? (string) $_SERVER[$key] : (string) getenv($key);
+                $values[$key] = $value;
             }
             $_SERVER[$key] = $value;
             $_ENV[$key] = $value;

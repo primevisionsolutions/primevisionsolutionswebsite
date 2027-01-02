@@ -62,7 +62,7 @@ final class ProjectListController
      */
     private function buildStructuredData(array $cards, array $faqItems): array
     {
-        $items = array_map(static fn (ProjectCard $card): array => ['name' => $card->name, 'path' => $card->url], array_values($cards));
+        $items = array_map(static fn (ProjectCard $card): array => ['name' => $card->name, 'path' => $card->url], $cards);
 
         return $this->pageSchemas->graph(
             $this->pageSchemas->breadcrumbs(self::PATH, [

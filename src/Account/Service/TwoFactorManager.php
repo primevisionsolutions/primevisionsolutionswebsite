@@ -14,6 +14,7 @@ use App\Account\Security\TotpReplayGuard;
 use App\Activity\Contract\ActivityLoggerInterface;
 use App\Core\Security\AccountRole;
 use App\Core\Session\Session;
+use App\Shared\Security\SecretCipher;
 use RuntimeException;
 
 /**

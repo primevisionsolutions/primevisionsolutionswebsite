@@ -10,9 +10,11 @@ use App\Catalog\Contract\PriceProviderInterface;
 use App\Catalog\Contract\ServicePageInterface;
 use App\Catalog\Controller\Admin\CatalogController;
 use App\Catalog\Service\PlanDirectory;
+use App\Catalog\Service\PlanKnowledgeSource;
 use App\Catalog\Service\PriceProvider;
 use App\Catalog\Service\ServicePages;
 use App\Catalog\View\PriceHelper;
+use App\Chatbot\Contract\KnowledgeSourceInterface;
 use App\Core\Console\CommandInterface;
 use App\Core\Container;
 use App\Core\ModuleInterface;
@@ -27,6 +29,7 @@ final class CatalogModule implements ModuleInterface
 {
     public function register(Container $container): void
     {
+        $container->tag(KnowledgeSourceInterface::class, PlanKnowledgeSource::class);
         $container->bind(PriceProviderInterface::class, PriceProvider::class);
         $container->bind(ServicePageInterface::class, ServicePages::class);
         $container->bind(PlanDirectoryInterface::class, PlanDirectory::class);

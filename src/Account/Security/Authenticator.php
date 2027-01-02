@@ -6,9 +6,9 @@ namespace App\Account\Security;
 
 use App\Account\Entity\Account;
 use App\Account\Repository\AccountRepository;
-use App\Account\Service\SecretCipher;
 use App\Activity\Contract\ActivityLoggerInterface;
 use App\Core\Session\Session;
+use App\Shared\Security\SecretCipher;
 
 /**
  * Orchestre la connexion en deux étapes (mot de passe puis TOTP), la déconnexion et la journalisation.
@@ -49,16 +49,12 @@ final class Authenticator
         }
 
         $account = $normalizedEmail !== '' ? $this->accountRepository->findByEmail($normalizedEmail) : null;
-        if ($account === null) {
-            $this->passwordHasher->verify($password, $this->passwordHasher->dummyHash());
-            $this->activityLogger->log('account.login.failed', 'inconnu', ['step' => 'password']);
-
-            return self::RESULT_INVALID;
-        }
-
-        $passwordValid = $this->passwordHasher->verify($password, $account->passwordHash);
-        if (!$passwordValid || !$account->isActive) {
-            $this->activityLogger->log('account.login.failed', (string) $account->id, ['step' => 'password']);
+        // Vérification systématique (hash factice si compte inconnu) contre la mesure du temps de réponse.
+        $hashToVerify = $account !== null ? $account->passwordHash : $this->passwordHasher->dummyHash();
+        $passwordValid = $this->passwordHasher->verify($password, $hashToVerify);
+        if ($account === null || !$passwordValid || !$account->isActive) {
+            $subject = $account !== null ? (string) $account->id : 'inconnu';
+            $this->activityLogger->log('account.login.failed', $subject, ['step' => 'password']);
 
             return self::RESULT_INVALID;
         }
@@ -82,53 +78,24 @@ final class Authenticator
         return self::RESULT_AUTHENTICATED;
     }
 
+    /**
+     * État de l'étape du code : « ok », « expired » ou « missing ».
+     */
     public function pendingStatus(): string
     {
-        $accountId = (int) $this->session->get(self::SESSION_PENDING_ID, 0);
-        $startedAt = (int) $this->session->get(self::SESSION_PENDING_AT, 0);
-        if ($accountId <= 0 || $startedAt <= 0) {
-            return self::RESULT_MISSING;
-        }
-
-        if ((time() - $startedAt) > self::PENDING_TTL_SECONDS) {
-            $this->cancelPendingTotp();
-
-            return self::RESULT_EXPIRED;
-        }
-
-        $account = $this->accountRepository->findById($accountId);
-        if ($account === null || !$account->isActive || !$account->hasTotp()) {
-            $this->cancelPendingTotp();
-
-            return self::RESULT_MISSING;
-        }
-
-        return 'ok';
+        return $this->pendingLookup()[0];
     }
 
     public function pendingAccount(): ?Account
     {
-        if ($this->pendingStatus() !== 'ok') {
-            return null;
-        }
-
-        $accountId = (int) $this->session->get(self::SESSION_PENDING_ID, 0);
-
-        return $accountId > 0 ? $this->accountRepository->findById($accountId) : null;
+        return $this->pendingLookup()[1];
     }
 
     public function verifyTotp(string $code, string $ip): string
     {
-        $status = $this->pendingStatus();
-        if ($status !== 'ok') {
+        [$status, $account] = $this->pendingLookup();
+        if ($account === null) {
             return $status;
-        }
-
-        $account = $this->accountRepository->findById((int) $this->session->get(self::SESSION_PENDING_ID, 0));
-        if ($account === null || !$account->isActive || !$account->hasTotp()) {
-            $this->cancelPendingTotp();
-
-            return self::RESULT_MISSING;
         }
 
         $normalizedEmail = mb_strtolower(trim($account->email), 'UTF-8');
@@ -149,6 +116,35 @@ final class Authenticator
         $this->completeLogin($account, $ip, $normalizedEmail, true);
 
         return self::RESULT_AUTHENTICATED;
+    }
+
+    /**
+     * Relit le compte en attente de son code et abandonne l'étape si elle n'est plus valable.
+     *
+     * @return array{string, ?Account}
+     */
+    private function pendingLookup(): array
+    {
+        $accountId = (int) $this->session->get(self::SESSION_PENDING_ID, 0);
+        $startedAt = (int) $this->session->get(self::SESSION_PENDING_AT, 0);
+        if ($accountId <= 0 || $startedAt <= 0) {
+            return [self::RESULT_MISSING, null];
+        }
+
+        if ((time() - $startedAt) > self::PENDING_TTL_SECONDS) {
+            $this->cancelPendingTotp();
+
+            return [self::RESULT_EXPIRED, null];
+        }
+
+        $account = $this->accountRepository->findById($accountId);
+        if ($account === null || !$account->isActive || !$account->hasTotp()) {
+            $this->cancelPendingTotp();
+
+            return [self::RESULT_MISSING, null];
+        }
+
+        return ['ok', $account];
     }
 
     public function cancelPendingTotp(): void

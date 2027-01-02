@@ -34,12 +34,21 @@ final class EstimateModule implements ModuleInterface
     public function register(Container $container): void
     {
         $container->tag(WorkshopSourceInterface::class, MobileLeadSource::class, StyleLeadSource::class, DemoLeadSource::class);
-        $container->factory(WorkshopLeadHandler::class, static fn (Container $c): WorkshopLeadHandler => new WorkshopLeadHandler(
-            array_values($c->tagged(WorkshopSourceInterface::class)),
-            $c->get(EstimateLeadForm::class),
-            $c->get(ContentReaderInterface::class),
-            $c->get(TokenReplacerInterface::class),
-        ));
+        $container->factory(WorkshopLeadHandler::class, static function (Container $c): WorkshopLeadHandler {
+            $sources = [];
+            foreach ($c->tagged(WorkshopSourceInterface::class) as $source) {
+                if ($source instanceof WorkshopSourceInterface) {
+                    $sources[] = $source;
+                }
+            }
+
+            return new WorkshopLeadHandler(
+                $sources,
+                $c->get(EstimateLeadForm::class),
+                $c->get(ContentReaderInterface::class),
+                $c->get(TokenReplacerInterface::class),
+            );
+        });
         $container->tag(SitemapProviderInterface::class, EstimateSitemapProvider::class);
     }
 

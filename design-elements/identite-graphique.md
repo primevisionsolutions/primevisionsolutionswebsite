@@ -14,7 +14,8 @@ Version 27F. La présentation complète est dans `Identite-graphique-Prime-Visio
 | `logo-couleur` | Version principale, sur fond clair |
 | `logo-fond` | Version inversée, sur bleu marine |
 | `logo-mono-couleur`, `logo-mono-fond` | Une seule couleur : bleu marine ou blanc |
-| `icone-nuit`, `icone-carree-nuit`, `icone-blanche` | Favicon, application, photo de profil |
+| `icone-goutte` | Icône d'onglet du site : le « p » dans la goutte |
+| `icone-nuit`, `icone-carree-nuit`, `icone-blanche` | Application, photo de profil |
 | `symbole`, `symbole-blanc` | Le « p » et sa goutte, sans fond |
 | `goutte` | La goutte seule |
 

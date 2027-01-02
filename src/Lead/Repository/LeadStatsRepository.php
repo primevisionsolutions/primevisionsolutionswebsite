@@ -69,10 +69,7 @@ final class LeadStatsRepository implements LeadStatsInterface
 
         $nowTs = $now->getTimestamp();
         foreach ($rows as $row) {
-            $created = strtotime((string) ($row['created_at'] ?? '') . ' UTC');
-            if ($created === false) {
-                continue;
-            }
+            $created = (int) strtotime((string) $row['created_at'] . ' UTC');
             $daysAgo = (int) floor(max(0, $nowTs - $created) / 86400);
             $index = ($weeks - 1) - intdiv($daysAgo, 7);
             if ($index >= 0 && $index < $weeks) {
@@ -80,7 +77,7 @@ final class LeadStatsRepository implements LeadStatsInterface
             }
         }
 
-        return $buckets;
+        return array_values($buckets);
     }
 
     /**

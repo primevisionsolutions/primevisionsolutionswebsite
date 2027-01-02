@@ -73,7 +73,7 @@ final class ContentWriter
 
         $changed = $this->commitPrepared($prepared, $this->repository->findByPage($pageCode), $loc);
         if ($changed !== []) {
-            $this->activity->log('content.section_update', $pageCode . '.' . $sectionCode, ['locale' => $loc, 'keys' => $changed]);
+            $this->activity->log('content.section_update', $pageCode . '.' . $sectionCode, ['locale' => $loc, 'keys' => implode(', ', $changed)]);
         }
 
         return $changed;

@@ -12,6 +12,7 @@ use App\Account\Security\TotpGenerator;
 use App\Account\Security\TotpReplayGuard;
 use App\Activity\Contract\ActivityLoggerInterface;
 use App\Core\Security\AccountRole;
+use App\Shared\Security\SecretCipher;
 
 /**
  * Gère les comptes d'administration, les garde-fous de rôle et la logique TOTP (activation, retrait, réinitialisation).

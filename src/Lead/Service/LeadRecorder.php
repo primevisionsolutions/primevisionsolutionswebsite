@@ -67,13 +67,12 @@ final class LeadRecorder implements LeadRecorderInterface
 
     private function uniqueReference(string $prefix, DateTimeImmutable $now): string
     {
-        for ($attempt = 0; $attempt < 10; $attempt++) {
+        // Dix essais suffisent : au-delà, la contrainte d'unicité de la base refuserait l'enregistrement.
+        $attempt = 0;
+        do {
             $candidate = $this->referenceGenerator->generate($prefix, $now);
-            if (!$this->leadRepository->referenceExists($candidate)) {
-                return $candidate;
-            }
-        }
+        } while ($this->leadRepository->referenceExists($candidate) && ++$attempt < 10);
 
-        return $this->referenceGenerator->generate($prefix, $now);
+        return $candidate;
     }
 }

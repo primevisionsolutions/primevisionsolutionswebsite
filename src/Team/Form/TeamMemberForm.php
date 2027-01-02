@@ -38,7 +38,7 @@ final class TeamMemberForm
     {
         $locale = $existing === null ? 'fr' : $this->resolveLocale($this->requestInput->postString($request, 'locale'));
         $versionRaw = trim($this->requestInput->postString($request, 'version'));
-        $version = ctype_digit($versionRaw) ? max(1, (int) $versionRaw) : ($existing?->version ?? 1);
+        $version = ctype_digit($versionRaw) ? max(1, (int) $versionRaw) : ($existing !== null ? $existing->version : 1);
         $roleTitle = trim($this->requestInput->postString($request, 'role_title'));
         $bio = trim($this->requestInput->postString($request, 'bio'));
         $photoAlt = trim($this->requestInput->postString($request, 'cover_alt'));
@@ -57,7 +57,7 @@ final class TeamMemberForm
         $action = in_array($actionRaw, ['save', 'publish', 'hide', 'delete'], true) ? $actionRaw : 'save';
         $isVisible = match ($action) {
             'publish' => true, 'hide' => false,
-            default => $existing?->isVisible ?? false,
+            default => $existing !== null ? $existing->isVisible : false,
         };
         $fullName = trim($this->requestInput->postString($request, 'full_name'));
         $rawSlug = trim((string) preg_replace('#^/?equipe/#i', '', trim($this->requestInput->postString($request, 'slug'))));

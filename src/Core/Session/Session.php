@@ -46,7 +46,9 @@ final class Session
 
     public function id(): string
     {
-        return session_id();
+        $id = session_id();
+
+        return $id === false ? '' : $id;
     }
 
     public function regenerate(): void
@@ -82,6 +84,15 @@ final class Session
         unset($_SESSION['_flash'][$key]);
 
         return $value;
+    }
+
+    /** Libère le verrou du fichier de session avant un long appel externe ; plus rien n'y est écrit ensuite. */
+    public function close(): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE && !headers_sent()) {
+            session_write_close();
+        }
+        $this->started = false;
     }
 
     public function destroy(): void

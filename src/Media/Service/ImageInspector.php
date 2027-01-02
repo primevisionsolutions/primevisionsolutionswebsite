@@ -46,13 +46,8 @@ final class ImageInspector
         }
 
         $info = getimagesize($filePath);
-        if (!is_array($info)) {
-            throw new RuntimeException('Impossible de lire les dimensions de l\'image.');
-        }
-
-        $imageType = (int) ($info[2] ?? 0);
-        if (!isset(self::ALLOWED_TYPES[$imageType]) || self::ALLOWED_TYPES[$imageType] !== $detectedMime) {
-            throw new RuntimeException('La signature réelle de l\'image ne correspond pas à son type.');
+        if (!is_array($info) || (self::ALLOWED_TYPES[$info[2]] ?? null) !== $detectedMime) {
+            throw new RuntimeException(is_array($info) ? 'La signature réelle de l\'image ne correspond pas à son type.' : 'Impossible de lire les dimensions de l\'image.');
         }
 
         $width = (int) $info[0];

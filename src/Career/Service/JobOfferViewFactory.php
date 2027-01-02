@@ -53,6 +53,12 @@ final class JobOfferViewFactory
         return $this->buildView($offer, $locale, $isPreview);
     }
 
+    /** Vue d'une offre en ligne, déjà vérifiée par l'appelant. */
+    public function viewFor(JobOffer $offer, string $locale): JobOfferView
+    {
+        return $this->buildView($offer, $locale, false);
+    }
+
     public function isOnline(JobOffer $offer): bool
     {
         if ($offer->status !== JobOfferStatus::Published || $offer->publishedAt === null) {

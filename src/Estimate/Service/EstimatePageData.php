@@ -138,7 +138,10 @@ final class EstimatePageData
         return $examples;
     }
 
-    /** @param list<array<string, mixed>> $options @return array<string, array<string, mixed>> */
+    /**
+     * @param list<array<string, mixed>> $options
+     * @return array<string, array<string, mixed>>
+     */
     private function indexOptions(array $options): array
     {
         $map = [];
@@ -179,7 +182,12 @@ final class EstimatePageData
         'pdfSession' => 'formulaires.erreurs.session_expiree',
     ];
 
-    /** @param array<string, array<string, mixed>> $services @param list<array<string, mixed>> $options @param list<array<string, mixed>> $plans @return array<string, mixed> */
+    /**
+     * @param array<string, array<string, mixed>> $services
+     * @param list<array<string, mixed>> $options
+     * @param list<array<string, mixed>> $plans
+     * @return array<string, mixed>
+     */
     private function buildClientPayload(array $services, array $options, array $plans, string $locale): array
     {
         $labels = [];
@@ -199,7 +207,10 @@ final class EstimatePageData
         return str_starts_with($url, '/') ? $url : '/simulateur-mobile';
     }
 
-    /** @param list<array{question: string, answer: string}> $faq @return list<array<string, mixed>> */
+    /**
+     * @param list<array{question: string, answer: string}> $faq
+     * @return array<string, mixed>
+     */
     private function buildStructuredData(string $locale, array $faq): array
     {
         return $this->pageSchemas->graph(

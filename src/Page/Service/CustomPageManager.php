@@ -66,7 +66,7 @@ final class CustomPageManager
         $previous = $this->translations->findTranslation($existing->id, $input->locale);
         $bodyHtml = $input->bodyHtml !== null
             ? $this->sanitizeAndValidate($input->bodyHtml)
-            : ($previous?->bodyHtml ?? '');
+            : ($previous !== null ? $previous->bodyHtml : '');
         $this->assertTextTokens($input);
         $wasOnlineBefore = $existing->status->isOnline($existing->publishedAt);
         $isOnlineNow = $input->status->isOnline($input->publishedAtUtc);

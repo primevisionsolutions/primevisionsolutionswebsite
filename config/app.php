@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Account\Middleware\AccessMiddleware;
+use App\Chatbot\Middleware\KnowledgeRefreshMiddleware;
 use App\Core\Error\ErrorMiddleware;
 use App\Core\Security\CsrfMiddleware;
 use App\Core\Security\SecurityHeadersMiddleware;
@@ -40,6 +41,7 @@ return [
     'keys' => [
         'audit_signing' => $_SERVER['AUDIT_SIGNING_KEY'] ?? '',
         'totp_encryption' => $_SERVER['TOTP_ENCRYPTION_KEY'] ?? '',
+        'ai_encryption' => $_SERVER['AI_ENCRYPTION_KEY'] ?? '',
     ],
     'paths' => [
         'config' => 'config',
@@ -61,5 +63,6 @@ return [
         LocaleMiddleware::class,
         AccessMiddleware::class,
         CsrfMiddleware::class,
+        KnowledgeRefreshMiddleware::class,
     ],
 ];

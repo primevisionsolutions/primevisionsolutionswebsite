@@ -81,7 +81,7 @@ final class Router
             $pos = $token[0][1];
             $length = strlen($token[0][0]);
             $regex .= preg_quote(substr($pattern, $offset, $pos - $offset), '#');
-            $constraint = isset($token[2]) && $token[2][0] !== '' ? $token[2][0] : '[a-z0-9-]+';
+            $constraint = ($token[2][0] ?? '') !== '' ? $token[2][0] : '[a-z0-9-]+';
             $regex .= sprintf('(?P<%s>%s)', $token[1][0], $constraint);
             $offset = $pos + $length;
         }

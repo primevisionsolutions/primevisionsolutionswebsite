@@ -34,7 +34,7 @@ final class LegalPagesCheck implements AuditCheckInterface
         $hasLegal = false;
         $hasPrivacy = false;
 
-        foreach ($page->document?->links ?? [] as $link) {
+        foreach ($page->document !== null ? $page->document->links : [] as $link) {
             $hrefNorm = $this->normalize($link['href']);
             $haystack = $this->normalize($link['href'] . ' ' . $link['text']);
             if (

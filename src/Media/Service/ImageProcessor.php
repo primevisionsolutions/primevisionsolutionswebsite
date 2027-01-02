@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Media\Service;
 
+use App\Media\Contract\MediaStorageInterface;
 use GdImage;
 use RuntimeException;
 use Throwable;
@@ -14,7 +15,7 @@ use Throwable;
 final class ImageProcessor
 {
     /** @var list<int> */
-    public const array VARIANT_WIDTHS = [480, 960, 1440, 1920];
+    public const array VARIANT_WIDTHS = MediaStorageInterface::VARIANT_WIDTHS;
 
     public const int MAX_OUTPUT_WIDTH = 1920;
 
@@ -138,12 +139,8 @@ final class ImageProcessor
             default => false,
         };
 
-        if (!$image instanceof GdImage) {
-            throw new RuntimeException('Impossible de décoder l\'image avec GD.');
-        }
-
-        if (!imageistruecolor($image) && !imagepalettetotruecolor($image)) {
-            throw new RuntimeException('Impossible de convertir l\'image en couleurs vraies.');
+        if (!$image instanceof GdImage || (!imageistruecolor($image) && !imagepalettetotruecolor($image))) {
+            throw new RuntimeException('Impossible de décoder l\'image avec GD en couleurs vraies.');
         }
 
         imagealphablending($image, true);
@@ -220,6 +217,9 @@ final class ImageProcessor
 
     private function createTransparentCanvas(int $width, int $height): GdImage
     {
+        if ($width < 1 || $height < 1) {
+            throw new RuntimeException('Dimensions de destination invalides.');
+        }
         $canvas = imagecreatetruecolor($width, $height);
         if (!$canvas instanceof GdImage) {
             throw new RuntimeException('Impossible de créer l\'image redimensionnée.');

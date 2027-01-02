@@ -80,7 +80,7 @@ final class ArticleManager
     public function update(Article $existing, ArticleInput $input): string
     {
         $previousTranslation = $this->translations->findTranslation($existing->id, $input->locale);
-        $bodyJson = $this->resolveBodyJson($input->bodyJson, $previousTranslation?->bodyJson ?? '[]');
+        $bodyJson = $this->resolveBodyJson($input->bodyJson, $previousTranslation !== null ? $previousTranslation->bodyJson : '[]');
         $blocks = $this->codec->decodeStored($bodyJson);
         $readingMinutes = $this->readingTime->fromBlocks($blocks);
         $wasOnlineBefore = $existing->status->isOnline($existing->publishedAt);
@@ -198,6 +198,6 @@ final class ArticleManager
      */
     private function encodeIds(array $ids): string
     {
-        return (string) json_encode(array_values($ids), JSON_THROW_ON_ERROR);
+        return (string) json_encode($ids, JSON_THROW_ON_ERROR);
     }
 }

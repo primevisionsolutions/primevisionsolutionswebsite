@@ -123,6 +123,7 @@ final class AdminMenu
                     new MenuEntry('admin.nav.locales', 'admin_locales_index', AccountRole::Admin, 'globe'),
                     new MenuEntry('admin.nav.accounts', 'admin_accounts_index', AccountRole::Admin, 'user'),
                     new MenuEntry('admin.nav.contact', 'admin_settings_contact', AccountRole::Admin, 'map-pin'),
+                    new MenuEntry('admin.nav.chatbot', 'admin_chatbot_index', AccountRole::Admin, 'chat'),
                     new MenuEntry('admin.nav.security', 'admin_security', AccountRole::Editor, 'shield'),
                 ],
             ],

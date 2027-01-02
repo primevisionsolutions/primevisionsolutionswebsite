@@ -23,12 +23,12 @@ final class ClientLogoForm
     public function fromRequest(Request $request, ?ClientLogo $existing = null): ClientLogoInput
     {
         $versionRaw = trim($this->requestInput->postString($request, 'version'));
-        $version = ctype_digit($versionRaw) ? max(1, (int) $versionRaw) : ($existing?->version ?? 1);
+        $version = ctype_digit($versionRaw) ? max(1, (int) $versionRaw) : ($existing !== null ? $existing->version : 1);
         $actionRaw = $this->requestInput->postString($request, 'action');
         $action = in_array($actionRaw, ['save', 'publish', 'hide', 'delete'], true) ? $actionRaw : 'save';
         $isVisible = match ($action) {
             'publish' => true, 'hide' => false,
-            default => $existing?->isVisible ?? false,
+            default => $existing !== null ? $existing->isVisible : false,
         };
         $logoRaw = trim($this->requestInput->postString($request, 'cover_media_id'));
         $orderInput = trim($this->requestInput->postString($request, 'sort_order'));

@@ -14,7 +14,9 @@ use App\Blog\Controller\Site\ArticleListController;
 use App\Blog\Repository\ArticleChoiceRepository;
 use App\Blog\Repository\ArticleStatsRepository;
 use App\Blog\Repository\PublishedArticleReaderRepository;
+use App\Blog\Service\ArticleKnowledgeSource;
 use App\Blog\Service\BlogSitemapProvider;
+use App\Chatbot\Contract\KnowledgeSourceInterface;
 use App\Core\Console\CommandInterface;
 use App\Core\Container;
 use App\Core\ModuleInterface;
@@ -29,6 +31,7 @@ final class BlogModule implements ModuleInterface
 {
     public function register(Container $container): void
     {
+        $container->tag(KnowledgeSourceInterface::class, ArticleKnowledgeSource::class);
         $container->bind(ArticleStatsInterface::class, ArticleStatsRepository::class);
         $container->bind(ArticleChoiceProviderInterface::class, ArticleChoiceRepository::class);
         $container->bind(PublishedArticleReaderInterface::class, PublishedArticleReaderRepository::class);

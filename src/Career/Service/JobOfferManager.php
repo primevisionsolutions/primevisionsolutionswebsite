@@ -60,7 +60,7 @@ final class JobOfferManager
         $previous = $this->translations->findTranslation($existing->id, $input->locale);
         $descriptionHtml = $input->descriptionHtml !== null
             ? $this->sanitizeAndValidate($input->descriptionHtml)
-            : ($previous?->descriptionHtml ?? '');
+            : ($previous !== null ? $previous->descriptionHtml : '');
         $this->assertAllTokens($input);
         $wasOnlineBefore = $existing->status->isOnline($existing->publishedAt);
         $isOnlineNow = $input->status->isOnline($input->publishedAtUtc);

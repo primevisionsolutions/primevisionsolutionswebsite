@@ -68,13 +68,12 @@ final class ApplicationRecorder
 
     private function uniqueReference(DateTimeImmutable $now): string
     {
-        for ($attempt = 0; $attempt < 10; $attempt++) {
+        $attempt = 0;
+        do {
             $candidate = $this->references->generate('CAND', $now);
-            if (!$this->applications->referenceExists($candidate)) {
-                return $candidate;
-            }
-        }
+            $attempt++;
+        } while ($attempt < 10 && $this->applications->referenceExists($candidate));
 
-        return $this->references->generate('CAND', $now);
+        return $candidate;
     }
 }

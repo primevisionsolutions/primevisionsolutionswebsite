@@ -182,14 +182,14 @@ final class CatalogController
                 'isMonthly' => $plan->isMonthly,
                 'price' => is_array($raw) ? (string) ($raw['price'] ?? $plan->price) : (string) $plan->price,
                 'isHighlighted' => is_array($raw) ? (bool) ($raw['is_highlighted'] ?? $plan->isHighlighted) : $plan->isHighlighted,
-                'name' => is_array($raw) ? (string) ($raw['name'] ?? '') : ($tr?->name ?? ''),
-                'tagline' => is_array($raw) ? (string) ($raw['tagline'] ?? '') : ($tr?->tagline ?? ''),
-                'delay' => is_array($raw) ? (string) ($raw['delay'] ?? '') : ($tr?->delay ?? ''),
-                'features' => is_array($raw) ? (string) ($raw['features'] ?? '') : implode("\n", $tr?->features ?? []),
-                'frName' => $frTr?->name ?? $plan->code,
-                'frTagline' => $frTr?->tagline ?? '',
-                'frDelay' => $frTr?->delay ?? '',
-                'frFeatures' => implode("\n", $frTr?->features ?? []),
+                'name' => is_array($raw) ? (string) ($raw['name'] ?? '') : ($tr !== null ? $tr->name : ''),
+                'tagline' => is_array($raw) ? (string) ($raw['tagline'] ?? '') : ($tr !== null ? $tr->tagline : ''),
+                'delay' => is_array($raw) ? (string) ($raw['delay'] ?? '') : ($tr !== null ? $tr->delay : ''),
+                'features' => is_array($raw) ? (string) ($raw['features'] ?? '') : implode("\n", $tr !== null ? $tr->features : []),
+                'frName' => $frTr !== null ? $frTr->name : $plan->code,
+                'frTagline' => $frTr !== null ? $frTr->tagline : '',
+                'frDelay' => $frTr !== null ? $frTr->delay : '',
+                'frFeatures' => implode("\n", $frTr !== null ? $frTr->features : []),
             ];
         }
 

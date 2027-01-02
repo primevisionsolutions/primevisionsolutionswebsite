@@ -54,7 +54,7 @@ final class TeamMemberViewBuilder
             fullName: $member->fullName, slug: $member->slug,
             photoMediaId: $member->photoMediaId, photoAlt: $photoAlt,
             sortOrder: $member->sortOrder, sortOrderInput: (string) $member->sortOrder,
-            isVisible: $member->isVisible, roleTitle: $tr?->roleTitle ?? '', bio: $tr?->bio ?? '',
+            isVisible: $member->isVisible, roleTitle: $tr !== null ? $tr->roleTitle : '', bio: $tr !== null ? $tr->bio : '',
         );
     }
 
@@ -82,8 +82,8 @@ final class TeamMemberViewBuilder
         string $toast,
     ): array {
         $photoMedia = $input->photoMediaId !== null ? $this->media->find($input->photoMediaId) : null;
-        $isVisible = $member?->isVisible ?? $input->isVisible;
-        $heading = $isNew ? $this->translations->get('admin.team.new_title') : ($member?->fullName ?? $this->translations->get('admin.team.new_title'));
+        $isVisible = $member !== null ? $member->isVisible : $input->isVisible;
+        $heading = $isNew ? $this->translations->get('admin.team.new_title') : ($member !== null ? $member->fullName : $this->translations->get('admin.team.new_title'));
 
         return [
             'title' => $heading, 'activeRoute' => 'admin_team_index',

@@ -108,7 +108,7 @@ final class CatalogManager
             if ($max !== null && $plan->price > $max) {
                 $tr = $this->repository->findPlanTranslation($plan->id, 'fr');
                 $warnings[] = $this->translations->get('admin.catalog.warning.simulator_range', [
-                    'plan' => $tr?->name ?? $plan->code,
+                    'plan' => $tr !== null ? $tr->name : $plan->code,
                     'price' => $this->formatEuro($plan->price),
                     'max' => $this->formatEuro($max),
                 ]);

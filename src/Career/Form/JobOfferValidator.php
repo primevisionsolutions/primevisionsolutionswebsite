@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Career\Form;
 
 use App\Career\Dto\JobOfferInput;
-use App\Career\Enum\JobOfferStatus;
 use App\Shared\Text\AdminTranslations;
 
 /**
@@ -122,9 +121,6 @@ final class JobOfferValidator
         }
         if ($input->publishedAtInput !== '' && $input->publishedAtUtc === null) {
             $errors[] = $this->translations->get('admin.jobs.error.date_invalid');
-        }
-        if (!in_array($input->status, JobOfferStatus::cases(), true)) {
-            $errors[] = $this->translations->get('admin.jobs.error.status_invalid');
         }
 
         return $errors;

@@ -26,6 +26,7 @@ final class CurrentAccount implements CurrentAccountInterface
     public function __construct(
         private readonly Session $session,
         private readonly AccountRepository $accountRepository,
+        private readonly string $sapi = PHP_SAPI,
     ) {
     }
 
@@ -36,7 +37,7 @@ final class CurrentAccount implements CurrentAccountInterface
 
     public function account(): ?Account
     {
-        if (PHP_SAPI === 'cli') {
+        if ($this->sapi === 'cli') {
             return null;
         }
 

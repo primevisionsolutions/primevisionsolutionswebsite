@@ -53,8 +53,8 @@ final class CustomPageViewBuilder
 
         return new CustomPageInput(
             locale: $locale, action: 'save', version: $page->version,
-            title: $tr?->title ?? '', summary: $tr?->summary ?? '',
-            seoTitle: $tr?->seoTitle ?? '', bodyHtml: $tr?->bodyHtml ?? '',
+            title: $tr !== null ? $tr->title : '', summary: $tr !== null ? $tr->summary : '',
+            seoTitle: $tr !== null ? ($tr->seoTitle ?? '') : '', bodyHtml: $tr !== null ? $tr->bodyHtml : '',
             slug: $page->slug, status: $page->status,
             publishedAtInput: $this->parisDate->toInputValue($page->publishedAt),
             publishedAtUtc: $page->publishedAt, isIndexable: $page->isIndexable,
@@ -84,8 +84,8 @@ final class CustomPageViewBuilder
         array $errors,
         string $toast,
     ): array {
-        $status = $page?->status ?? $input->status;
-        $publishedAt = $page?->publishedAt ?? $input->publishedAtUtc;
+        $status = $page !== null ? $page->status : $input->status;
+        $publishedAt = $page !== null ? $page->publishedAt : $input->publishedAtUtc;
 
         return [
             'title' => $this->resolveHeading($isNew, $page, $input),
@@ -116,13 +116,14 @@ final class CustomPageViewBuilder
             return $input->title;
         }
         if ($input->locale !== 'fr' && $page !== null) {
-            $frTitle = $this->pageTranslations->findTranslation($page->id, 'fr')?->title ?? '';
+            $frTr = $this->pageTranslations->findTranslation($page->id, 'fr');
+            $frTitle = $frTr !== null ? $frTr->title : '';
             if ($frTitle !== '') {
                 return $frTitle;
             }
         }
 
-        return $page?->slug ?? $this->translations->get('admin.pages.new_title');
+        return $page !== null ? $page->slug : $this->translations->get('admin.pages.new_title');
     }
 
     private function resolveBodyHtml(?CustomPage $page, CustomPageInput $input): string
@@ -134,7 +135,9 @@ final class CustomPageViewBuilder
             return '';
         }
 
-        return $this->pageTranslations->findTranslation($page->id, $input->locale)?->bodyHtml ?? '';
+        $tr = $this->pageTranslations->findTranslation($page->id, $input->locale);
+
+        return $tr !== null ? $tr->bodyHtml : '';
     }
 
     private function googleAdvice(CustomPageInput $input): string

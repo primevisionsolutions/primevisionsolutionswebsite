@@ -31,7 +31,7 @@ final class DescriptionCheck implements AuditCheckInterface
 
     public function evaluate(PageSnapshot $page): CheckResult
     {
-        $length = mb_strlen($page->document?->description ?? '', 'UTF-8');
+        $length = mb_strlen($page->document !== null ? $page->document->description : '', 'UTF-8');
         if ($length === 0) {
             return new CheckResult(0, 'absente');
         }

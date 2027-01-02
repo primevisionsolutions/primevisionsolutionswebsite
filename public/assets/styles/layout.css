@@ -69,6 +69,10 @@
   gap: 20px;
 }
 
+.site-nav-phone {
+  white-space: nowrap;
+}
+
 .site-nav > a:not(.site-btn):not(.site-btn-arrow),
 .site-nav button {
   min-height: 44px;
@@ -325,7 +329,8 @@ body .site-footer-grid a:hover {
     gap: 20px;
   }
 
-  .site-nav-phone {
+  /* Même précision que la règle des liens du menu, qui sinon réaffiche le numéro. */
+  .site-nav > a.site-nav-phone:not(.site-btn):not(.site-btn-arrow) {
     display: none;
   }
 
@@ -334,16 +339,8 @@ body .site-footer-grid a:hover {
   }
 }
 
-@media (max-width: 900px) {
-  .site-wrap {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-
-  .site-section {
-    padding: 84px 0;
-  }
-
+/* L'en-tête passe au menu mobile avant le reste de la page : entre 901 et 960 px, le bouton de devis était coupé. */
+@media (max-width: 960px) {
   .site-nav {
     display: none;
   }
@@ -377,6 +374,17 @@ body .site-footer-grid a:hover {
     min-height: 50px;
     font: 500 21px/26px Outfit, sans-serif;
     border-top: 1px solid var(--bord);
+  }
+}
+
+@media (max-width: 900px) {
+  .site-wrap {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .site-section {
+    padding: 84px 0;
   }
 
   .site-split {

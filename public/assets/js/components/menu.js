@@ -64,14 +64,14 @@ export function initMenu(root) {
   };
 
   document.addEventListener('click', onClick);
-  header.addEventListener('keydown', onKeyDown);
+  document.addEventListener('keydown', onKeyDown);
   render();
 
   return {
     isOpen: () => active !== '',
     destroy: () => {
       document.removeEventListener('click', onClick);
-      header.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('keydown', onKeyDown);
     },
   };
 }

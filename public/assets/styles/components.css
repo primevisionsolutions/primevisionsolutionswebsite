@@ -315,7 +315,6 @@ textarea.site-input {
 .site-breadcrumb {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 12px;
   font-size: 16px;
   color: var(--ardoise);
