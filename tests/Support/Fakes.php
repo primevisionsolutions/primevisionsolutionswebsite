@@ -23,6 +23,7 @@ final class Fakes
         'App\\Career\\Service' => ['move_uploaded_file', 'finfo_open', 'fopen', 'fread', 'mkdir', 'unlink', 'file_exists', 'class_exists'],
         'App\\Newsletter\\Service' => ['random_bytes'],
         'App\\Shared\\Export' => ['fopen'],
+        'App\\Chatbot\\Service' => ['time'],
     ];
 
     /** @var array<string, Closure> */
