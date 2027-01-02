@@ -1,0 +1,108 @@
+{
+    "slug": "data-engineer-ia-automatisation",
+    "reference": "PVS-DATA-01",
+    "skills": "Python, SQL, Pipelines ETL, RAG / LLM, API REST, Tableaux de bord BI, Docker, Souveraineté RGPD",
+    "is_featured": false,
+    "published_at": "2026-10-29",
+    "translations": {
+        "fr": {
+            "title": "Ingénieur Data & Automatisation IA (H/F)",
+            "seo_title": "Ingénieur Data & IA (H/F) à Paris 8e | Prime Vision",
+            "department": "Data & IA",
+            "contract_type": "CDI",
+            "location": "Paris (75008)",
+            "remote_policy": "Télétravail possible (2 à 3 j/sem.)",
+            "work_hours": "35 h",
+            "salary": "Selon l’expérience",
+            "experience": "2 à 5 ans d’expérience",
+            "summary": "Déployez des pipelines de données fiables, des tableaux de bord décisionnels et des assistants IA / RAG conformes au RGPD pour les PME.",
+            "description_html": "<p>Au sein de notre pôle <strong>Data Science &amp; Intelligence Artificielle</strong> à Paris, vous aidez les PME à valoriser leurs données dispersées (ERP, CRM, e-commerce) et à automatiser leurs tâches chronophages grâce à des pipelines ETL propres et des assistants IA maîtrisés.</p><p>Nous privilégions les architectures pragmatiques, sobres, sécurisées et respectueuses de la confidentialité des données (RGPD).</p>",
+            "missions": [
+                "Concevoir et automatiser des pipelines d’intégration de données multi-sources (ETL / API Python & SQL)",
+                "Structurer des entrepôts de données propres et créer des tableaux de bord décisionnels temps réel (BI)",
+                "Développer des assistants métiers RAG connectés aux bases documentaires vérifiées de nos clients",
+                "Automatiser des processus opérationnels (synchronisation CRM/ERP, génération documentaire, alertes)",
+                "Garantir la gouvernance des données, le cloisonnement des accès et la conformité RGPD"
+            ],
+            "profile": [
+                "Formation Bac+5 (école d’ingénieurs ou Master Data / IA / Informatique) et 2 ans minimum d’expérience",
+                "Maîtrise solide de Python, SQL avancé, des API REST et des architectures d’intégration de données",
+                "Expérience concrète sur des architectures RAG, embeddings ou automatisation de workflows métiers",
+                "Rigueur analytique, pédagogie et souci constant de l’impact concret pour l’utilisateur final"
+            ],
+            "benefits": [
+                "Poste en CDI basé à Paris 8e avec télétravail hybride (2 à 3 jours / semaine)",
+                "Contrat 35 h / semaine",
+                "Rémunération attractive selon votre expérience",
+                "Projets variés à impact mesurable sans bureaucratie lourde",
+                "Matériel haute performance, mutuelle santé, titres-restaurant et transports 50 %"
+            ]
+        },
+        "en": {
+            "title": "Data & AI Automation Engineer (M/F)",
+            "seo_title": null,
+            "department": "Data & AI",
+            "contract_type": "Permanent (Full-time)",
+            "location": "Paris (75008), France",
+            "remote_policy": "Remote work available (2–3 days/wk)",
+            "work_hours": "35 h",
+            "salary": "Competitive, based on experience",
+            "experience": "2 to 5 years of experience",
+            "summary": "Build reliable ETL pipelines, executive BI dashboards and GDPR-compliant RAG AI assistants for growing SMBs.",
+            "description_html": "<p>Within our <strong>Data Science &amp; AI</strong> practice in Paris, you help SMBs unify fragmented data (ERP, CRM, e-commerce) and eliminate repetitive work through clean ETL pipelines and grounded AI assistants.</p><p>We champion pragmatic, secure and privacy-first architectures fully aligned with European GDPR standards.</p>",
+            "missions": [
+                "Design and automate multi-source data integration pipelines using Python, SQL and REST APIs",
+                "Model clean data warehouses and deliver real-time Business Intelligence KPI dashboards",
+                "Build grounded RAG assistants connected to verified company knowledge bases",
+                "Automate operational workflows across CRMs, ERPs and document pipelines",
+                "Enforce strict data quality, access controls and GDPR compliance"
+            ],
+            "profile": [
+                "MSc / Engineering degree in Data, AI or Computer Science with 2+ years of practical experience",
+                "Strong proficiency in Python, advanced SQL, REST APIs and modern ETL workflows",
+                "Hands-on experience with RAG pipelines, vector search or workflow automation",
+                "Analytical rigor and passion for delivering measurable business value"
+            ],
+            "benefits": [
+                "Permanent role in Paris 8th with hybrid remote work (2–3 days/week)",
+                "35-hour workweek",
+                "Compensation tailored to your experience",
+                "High-impact projects across diverse industries without red tape",
+                "High-spec workstation, health insurance, meal vouchers and 50 % transit coverage"
+            ]
+        },
+        "it": {
+            "title": "Data & AI Automation Engineer (M/F)",
+            "seo_title": null,
+            "department": "Dati & IA",
+            "contract_type": "Tempo indeterminato (CDI)",
+            "location": "Parigi (75008), Francia",
+            "remote_policy": "Smart working possibile (2–3 gg/sett.)",
+            "work_hours": "35 h",
+            "salary": "In base all’esperienza",
+            "experience": "Da 2 a 5 anni di esperienza",
+            "summary": "Realizza pipeline ETL affidabili, dashboard BI direzionali e assistenti IA / RAG conformi al GDPR per le PMI.",
+            "description_html": "<p>Nel polo <strong>Data Science &amp; Intelligenza Artificiale</strong> a Parigi aiuterai le PMI a valorizzare i dati aziendali (ERP, CRM, e-commerce) e ad automatizzare i processi ripetitivi con pipeline ETL pulite e assistenti IA sicuri.</p><p>Privilegiamo architetture concrete, veloci e pienamente conformi al GDPR europeo.</p>",
+            "missions": [
+                "Progettare e automatizzare pipeline di integrazione dati multi-sorgente in Python e SQL",
+                "Strutturare data warehouse affidabili e realizzare dashboard BI in tempo reale",
+                "Sviluppare assistenti aziendali RAG collegati alle basi documentali verificate dei clienti",
+                "Automatizzare flussi operativi tra CRM, gestionali ed elaborazione documentale",
+                "Garantire qualità del dato, sicurezza degli accessi e conformità GDPR"
+            ],
+            "profile": [
+                "Laurea magistrale in Informatica, Data Science o Ingegneria e almeno 2 anni di esperienza",
+                "Ottima padronanza di Python, SQL avanzato, API REST e architetture ETL",
+                "Esperienza pratica su architetture RAG, LLM o automazione di processi aziendali",
+                "Rigore analitico e orientamento a risultati concreti per il cliente"
+            ],
+            "benefits": [
+                "Contratto CDI a Parigi 8° con smart working ibrido (2–3 giorni/settimana)",
+                "Orario di 35 h / settimana",
+                "Retribuzione commisurata all’esperienza",
+                "Progetti ad alto impatto senza burocrazia superflua",
+                "Workstation ad alte prestazioni, assicurazione sanitaria, buoni pasto e trasporti al 50 %"
+            ]
+        }
+    }
+}

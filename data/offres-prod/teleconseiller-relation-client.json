@@ -1,0 +1,108 @@
+{
+    "slug": "teleconseiller-relation-client",
+    "reference": "PVS-CRC-01",
+    "skills": "Accueil téléphonique B2B, Qualification de besoins, Prise de RDV, Support niveau 1, CRM, Élocution soignée",
+    "is_featured": false,
+    "published_at": "2026-10-26",
+    "translations": {
+        "fr": {
+            "title": "Téléconseiller / Chargé de Relation Client B2B (H/F)",
+            "seo_title": "Chargé Relation Client B2B (H/F) à Paris 8e | Prime Vision",
+            "department": "Relation Client",
+            "contract_type": "CDI",
+            "location": "Paris (75008)",
+            "remote_policy": "Télétravail possible après intégration",
+            "work_hours": "35 h",
+            "salary": "Selon l’expérience + primes",
+            "experience": "1 à 3 ans d’expérience",
+            "summary": "Assurez le premier contact chaleureux avec nos prospects et clients professionnels, qualifiez leurs projets et planifiez les rendez-vous experts.",
+            "description_html": "<p>Premier visage et première voix de <strong>Prime Vision Solutions</strong>, vous accompagnez nos prospects dirigeants et nos clients sous contrat de suivi avec réactivité, courtoisie et professionnalisme.</p><p>Loin des plateaux d’appels impersonnels, vous évoluez au cœur de notre équipe à Paris 8e sur des horaires confortables de <strong>35 h / semaine</strong>, avec formation complète à nos métiers digitaux.</p>",
+            "missions": [
+                "Contacter rapidement les prospects ayant demandé un rappel sur le site, le chatbot ou les simulateurs",
+                "Qualifier avec bienveillance leur besoin initial (site web, e-commerce, application, IA) et leur calendrier",
+                "Planifier les rendez-vous qualifiés dans les agendas de nos consultants et chefs de projet",
+                "Assurer le suivi de satisfaction des clients existants et orienter leurs demandes d’évolution ou de support",
+                "Tenir à jour les fiches contacts et comptes-rendus d’échanges dans notre outil interne"
+            ],
+            "profile": [
+                "Première expérience réussie en relation client, téléconseil B2B, assistanat commercial ou sédentaire",
+                "Sourire au téléphone, excellente élocution française et orthographe soignée à l’écrit",
+                "Sens du service, ponctualité, organisation et aisance avec les outils bureautiques / web",
+                "Curiosité pour le secteur du numérique (une formation interne complète est assurée dès votre arrivée)"
+            ],
+            "benefits": [
+                "Poste en CDI basé à Paris 8e avec télétravail partiel possible après la période d’intégration",
+                "Horaires fixes en journée du lundi au vendredi (35 h / semaine, aucun travail le week-end)",
+                "Rémunération fixe selon expérience + primes mensuelles sur rendez-vous qualifiés",
+                "Parcours d’intégration complet et perspectives d’évolution vers un poste de Commercial(e) B2B ou CSM",
+                "Mutuelle santé, titres-restaurant et remboursement Pass Navigo 50 %"
+            ]
+        },
+        "en": {
+            "title": "B2B Client Relations & Inside Sales Advisor (M/F)",
+            "seo_title": null,
+            "department": "Client Relations",
+            "contract_type": "Permanent (Full-time)",
+            "location": "Paris (75008), France",
+            "remote_policy": "Hybrid remote available after onboarding",
+            "work_hours": "35 h",
+            "salary": "Based on experience + monthly bonuses",
+            "experience": "1 to 3 years of experience",
+            "summary": "Deliver a warm, responsive first contact for B2B prospects and clients, qualify digital projects and book expert consultations.",
+            "description_html": "<p>As the welcoming voice of <strong>Prime Vision Solutions</strong>, you support business prospects and existing clients with courtesy, clarity and responsiveness.</p><p>Working directly alongside our Paris 8th team on a daytime <strong>35-hour Monday–Friday</strong> schedule, you receive full onboarding across all our digital offerings.</p>",
+            "missions": [
+                "Promptly follow up with prospects who requested a callback via our website, chatbot or estimators",
+                "Qualify initial project goals, timelines and scope in a helpful, consultative tone",
+                "Schedule qualified discovery calls on our consultants’ and project managers’ calendars",
+                "Follow up on client satisfaction and route support or upgrade requests to the right squad",
+                "Keep contact records and call notes clean and up to date in our CRM"
+            ],
+            "profile": [
+                "1+ year of experience in B2B client relations, inside sales or customer care",
+                "Warm phone presence, fluent French communication and accurate written notes",
+                "Organized, reliable and comfortable with modern web & CRM tools",
+                "Interest in digital services (full internal training provided on arrival)"
+            ],
+            "benefits": [
+                "Permanent role in Paris 8th with hybrid remote work available after onboarding",
+                "Regular daytime schedule (35 h/week Monday–Friday, zero weekend shifts)",
+                "Base salary according to experience + monthly qualification bonuses",
+                "Clear career path toward B2B Account Executive or Customer Success Manager",
+                "Health coverage, meal vouchers and 50 % transit pass reimbursement"
+            ]
+        },
+        "it": {
+            "title": "Consulente Telefonico & Relazione Clienti B2B (M/F)",
+            "seo_title": null,
+            "department": "Relazione Clienti",
+            "contract_type": "Tempo indeterminato (CDI)",
+            "location": "Parigi (75008), Francia",
+            "remote_policy": "Smart working possibile dopo l’inserimento",
+            "work_hours": "35 h",
+            "salary": "In base all’esperienza + premi mensili",
+            "experience": "Da 1 a 3 anni di esperienza",
+            "summary": "Cura il primo contatto professionale con prospect e clienti B2B, qualifica le esigenze digitali e fissa gli appuntamenti con i consulenti.",
+            "description_html": "<p>Prima voce accogliente di <strong>Prime Vision Solutions</strong>, affiancherai i potenziali clienti aziendali e i clienti attivi con cortesia, rapidità e precisione.</p><p>Inserito nel nostro team di Parigi 8° con orario diurno regolare di <strong>35 ore settimanali</strong>, riceverai una formazione completa sui nostri servizi digitali.</p>",
+            "missions": [
+                "Ricontattare tempestivamente i prospect che hanno richiesto una chiamata sul sito o sui simulatori",
+                "Qualificare con cura il progetto iniziale (sito web, e-commerce, app, IA) e le tempistiche",
+                "Pianificare gli appuntamenti qualificati nelle agende dei consulenti e project manager",
+                "Monitorare la soddisfazione dei clienti attivi e indirizzare le richieste di supporto o evoluzione",
+                "Aggiornare con precisione le schede anagrafiche e le note nel CRM interno"
+            ],
+            "profile": [
+                "Esperienza pregressa nella relazione clienti B2B, assistenza commerciale o inside sales",
+                "Ottima dizione francese, cortesia telefonica e cura nella comunicazione scritta",
+                "Organizzazione, affidabilità e dimestichezza con gli strumenti digitali e CRM",
+                "Interesse per il settore digitale (formazione interna completa garantita all’ingresso)"
+            ],
+            "benefits": [
+                "Contratto CDI a Parigi 8° con smart working parziale dopo il periodo iniziale",
+                "Orario diurno dal lunedì al venerdì (35 h / settimana, nessun turno nel weekend)",
+                "Fisso in base all’esperienza + premi mensili sugli appuntamenti qualificati",
+                "Percorso di crescita concreta verso ruoli Commerciali B2B o Customer Success",
+                "Assicurazione sanitaria, buoni pasto e rimborso trasporti al 50 %"
+            ]
+        }
+    }
+}

@@ -69,7 +69,7 @@ Vérifier aussi l'accès SSH et le jeu de caractères (`utf8mb4` / `utf8mb4_unic
   - `upload_max_filesize = 8M` et `post_max_size = 10M` (déjà présents dans `public/.user.ini`, à confirmer chez l'hébergeur).
 - Connexions sortantes autorisées sur les ports `80` et `443` (audit gratuit).
 - Droits d'écriture pour PHP sur `var/` (`cache/`, `log/`, `sessions/`, `storage/cv/`) et `public/media/`.
-- Envoyer le dossier `data/` sur le serveur (hors `public/`, comme `config/` et `src/`), car `app:import:articles` le lit.
+- Envoyer le dossier `data/` sur le serveur (hors `public/`, comme `config/` et `src/`), car `app:import:articles` et `app:import:job-offers` le lisent.
 - Vérifier que les fichiers et dossiers hors `public/` (`.env`, `.env.local`, `composer.json`, `var/`, `config/`, `data/`, `src/`) ne sont pas servis par le serveur web.
 
 ## 4. Migrations, reprise des données et comptes
@@ -86,7 +86,11 @@ Par SSH, depuis la racine du projet :
    ```bash
    php bin/console app:import:articles
    ```
-5. Créer **au moins deux comptes administrateur** (si le seul administrateur perd son téléphone, personne ne peut réinitialiser sa double authentification) et activer la double authentification.
+5. Reprendre les sept offres d'emploi en ligne de la production (à lancer **uniquement à la première mise en ligne**, après `app:seed:job-offers` ; elle lit `data/offres-prod/` et, relancée plus tard, recréerait une offre supprimée depuis le dashboard) :
+   ```bash
+   php bin/console app:import:job-offers
+   ```
+6. Créer **au moins deux comptes administrateur** (si le seul administrateur perd son téléphone, personne ne peut réinitialiser sa double authentification) et activer la double authentification.
 
 ## 5. Essai sur une adresse de préparation
 

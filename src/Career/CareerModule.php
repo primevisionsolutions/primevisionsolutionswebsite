@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Career;
 
+use App\Career\Command\ImportJobOffersCommand;
 use App\Career\Command\SeedJobOffersCommand;
 use App\Career\Contract\ApplicationStatsInterface;
 use App\Career\Contract\CvStorageInterface;
@@ -44,7 +45,7 @@ final class CareerModule implements ModuleInterface
         $container->bind(JobOfferStatsInterface::class, JobOfferStatsRepository::class);
         $container->factory(CvStorageInterface::class, static fn (Container $c): CvStorageInterface => self::createCvStorage($c));
         $container->factory(ApplicationMailer::class, static fn (Container $c): ApplicationMailer => self::createApplicationMailer($c));
-        $container->tag(CommandInterface::class, SeedJobOffersCommand::class);
+        $container->tag(CommandInterface::class, SeedJobOffersCommand::class, ImportJobOffersCommand::class);
         $container->tag(SitemapProviderInterface::class, CareerSitemapProvider::class);
     }
 
