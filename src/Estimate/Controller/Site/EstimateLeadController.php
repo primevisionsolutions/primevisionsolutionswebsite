@@ -71,9 +71,7 @@ final class EstimateLeadController
         if (!$result->isValid()) {
             $errors = $result->errors();
             $firstField = array_key_first($errors);
-            $firstMessage = $firstField !== null
-                ? $errors[$firstField]
-                : $this->tokens->replace($this->content->text('formulaires.erreurs.echec_envoi', $locale));
+            $firstMessage = reset($errors) ?: $this->tokens->replace($this->content->text('formulaires.erreurs.echec_envoi', $locale));
 
             return $this->respondError($request, $firstMessage, is_string($firstField) ? $firstField : null, 422, $result->old(), $errors);
         }
