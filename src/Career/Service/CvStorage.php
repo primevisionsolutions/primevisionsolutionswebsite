@@ -34,10 +34,6 @@ final class CvStorage implements CvStorageInterface
         }
 
         $storedName = sprintf('cv-%s-%s.%s', gmdate('Ymd'), bin2hex(random_bytes(12)), $ext);
-        if (preg_match(self::NAME_PATTERN, $storedName) !== 1) {
-            throw new RuntimeException('Nom de stockage CV invalide.');
-        }
-
         $destination = rtrim($this->storageDir, '/\\') . DIRECTORY_SEPARATOR . $storedName;
         if (!move_uploaded_file($tmpPath, $destination)) {
             $this->logger->error('Déplacement d’un fichier CV refusé.');

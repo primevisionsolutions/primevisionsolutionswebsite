@@ -7,6 +7,8 @@ use App\Core\Database\Migrator;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
+App\Tests\Support\Fakes::declare();
+
 // Lecture prioritaire depuis l'environnement du processus (aucune lecture de .env / .env.local).
 $rawDbName = $_SERVER['DB_NAME'] ?? getenv('DB_NAME');
 $dbName = is_string($rawDbName) ? trim($rawDbName) : '';

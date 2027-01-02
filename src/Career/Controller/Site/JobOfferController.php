@@ -93,10 +93,7 @@ final class JobOfferController
         if ($this->honeypot->isTriggered($request)) {
             return $this->confirm($slug, $this->content->text('formulaires.confirmations.demande_simple', $locale));
         }
-        $view = $this->factory->resolveForGet($slug, $locale);
-        if (!$view instanceof JobOfferView) {
-            return new RedirectResponse('/carrieres', 303);
-        }
+        $view = $this->factory->viewFor($offer, $locale);
 
         return $this->processApplication($request, $offer, $view, $slug, $locale);
     }
