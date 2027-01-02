@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Page\Controller\Site;
 
+use App\Blog\Contract\PublishedArticleUrlCheckerInterface;
 use App\Catalog\Contract\ServicePageInterface;
 use App\Content\Contract\ContentReaderInterface;
 use App\Core\Http\Request;
@@ -24,6 +25,7 @@ final class ServiceController
         private readonly ViewFactory $views,
         private readonly PageSchemasInterface $pageSchemas,
         private readonly ContentSchemasInterface $contentSchemas,
+        private readonly PublishedArticleUrlCheckerInterface $articleUrls,
     ) {
     }
 
@@ -95,7 +97,10 @@ final class ServiceController
     {
         $items = [];
         foreach ($defaults as $index => [$url, $label]) {
-            $items[] = $this->extractLink($section[$prefix . $index] ?? null, $url, $label);
+            $link = $this->extractLink($section[$prefix . $index] ?? null, $url, $label);
+            if ($link['url'] !== '' && $link['label'] !== '') {
+                $items[] = $link;
+            }
         }
 
         return $items;
@@ -127,13 +132,23 @@ final class ServiceController
     private function extractLink(mixed $raw, string $fallbackUrl, string $fallbackLabel): array
     {
         if (!is_array($raw)) {
-            return ['label' => $fallbackLabel, 'url' => $fallbackUrl];
+            return $this->articleUrls->isAccessibleUrl($fallbackUrl)
+                ? ['label' => $fallbackLabel, 'url' => $fallbackUrl]
+                : ['label' => '', 'url' => ''];
+        }
+        $rawUrl = is_string($raw['url'] ?? null) ? trim($raw['url']) : '';
+        if ($rawUrl === '') {
+            return ['label' => '', 'url' => ''];
         }
         $label = trim((string) ($raw['label'] ?? ''));
+        $url = SafeUrl::sanitize($rawUrl, allowAnchor: true) ?? $fallbackUrl;
+        if (!$this->articleUrls->isAccessibleUrl($url)) {
+            return ['label' => '', 'url' => ''];
+        }
 
         return [
             'label' => $label !== '' ? $label : $fallbackLabel,
-            'url' => SafeUrl::sanitize(is_string($raw['url'] ?? null) ? $raw['url'] : null, allowAnchor: true) ?? $fallbackUrl,
+            'url' => $url,
         ];
     }
 }

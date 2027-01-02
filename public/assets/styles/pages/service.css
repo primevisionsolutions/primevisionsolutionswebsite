@@ -550,6 +550,16 @@
   transition: padding .35s cubic-bezier(.2, .8, .2, 1);
 }
 
+.service-next-articles a:only-of-type {
+  flex: 0 0 auto;
+}
+
+@media (min-width: 901px) {
+  .service-next-grid:not(.audit-next-grid):not(:has(.service-next-articles)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .service-next-articles a:hover {
   padding-left: 12px;
 }

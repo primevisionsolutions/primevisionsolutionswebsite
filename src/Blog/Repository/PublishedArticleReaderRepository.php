@@ -38,6 +38,36 @@ final class PublishedArticleReaderRepository implements PublishedArticleReaderIn
     }
 
     /**
+     * Retourne les slugs des articles publiés dont la date est passée dans la langue demandée (repli français).
+     *
+     * @return array<string, true>
+     */
+    public function findPublishedSlugs(string $locale = 'fr'): array
+    {
+        $rows = $this->database->fetchAll(
+            "SELECT DISTINCT a.slug
+             FROM article a
+             INNER JOIN article_translation t ON t.article_id = a.id
+             WHERE a.status = 'published'
+               AND a.published_at IS NOT NULL
+               AND a.published_at <= UTC_TIMESTAMP()
+               AND t.locale IN (:locale, :fallback)
+               AND TRIM(t.title) <> ''",
+            ['locale' => $locale, 'fallback' => self::FALLBACK_LOCALE],
+        );
+
+        $slugs = [];
+        foreach ($rows as $row) {
+            $slug = (string) ($row['slug'] ?? '');
+            if ($slug !== '') {
+                $slugs[$slug] = true;
+            }
+        }
+
+        return $slugs;
+    }
+
+    /**
      * @param list<int> $ids
      * @return list<int>
      */

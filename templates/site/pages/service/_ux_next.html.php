@@ -12,6 +12,9 @@ $relatedServices = is_array($relatedServices ?? null) ? $relatedServices : [];
 $nextTitle = html_entity_decode($v->txt($contentPage . '.suite.titre'), ENT_QUOTES, 'UTF-8');
 $showProjects = $v->site_setting_bool('links.related_projects');
 $showArticles = $v->site_setting_bool('links.related_articles');
+$hasProtoArchi = $showProjects && ($protoArchi['url'] ?? '') !== '' && ($protoArchi['label'] ?? '') !== '';
+$hasAllProjects = $showProjects && ($allProjectsLink['url'] ?? '') !== '' && ($allProjectsLink['label'] ?? '') !== '';
+$hasReadingList = ($showArticles && $articles !== []) || $hasProtoArchi || $hasAllProjects;
 ?>
 <section class="service-next">
   <div class="site-wrap">
@@ -46,6 +49,7 @@ $showArticles = $v->site_setting_bool('links.related_articles');
         <i aria-hidden="true"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i>
       </a>
       <?php endif; ?>
+      <?php if ($hasReadingList): ?>
       <div class="service-next-articles">
         <h3 class="site-title"><?= $v->txt($contentPage . '.suite.articles_titre') ?></h3>
         <?php if ($showArticles): ?>
@@ -56,17 +60,20 @@ $showArticles = $v->site_setting_bool('links.related_articles');
         </a>
         <?php endforeach; ?>
         <?php endif; ?>
-        <?php if ($showProjects): ?>
-        <a href="<?= $v->attr((string) ($protoArchi['url'] ?? '/realisations')) ?>">
-          <span><?= $v->typo((string) ($protoArchi['label'] ?? '')) ?></span>
+        <?php if ($hasProtoArchi): ?>
+        <a href="<?= $v->attr((string) $protoArchi['url']) ?>">
+          <span><?= $v->typo((string) $protoArchi['label']) ?></span>
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
         </a>
-        <a href="<?= $v->attr((string) ($allProjectsLink['url'] ?? '/realisations')) ?>">
-          <span><?= $v->typo((string) ($allProjectsLink['label'] ?? '')) ?></span>
+        <?php endif; ?>
+        <?php if ($hasAllProjects): ?>
+        <a href="<?= $v->attr((string) $allProjectsLink['url']) ?>">
+          <span><?= $v->typo((string) $allProjectsLink['label']) ?></span>
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
         </a>
         <?php endif; ?>
       </div>
+      <?php endif; ?>
     </div>
     <?php if ($relatedServices !== []): ?>
     <div class="service-pills">

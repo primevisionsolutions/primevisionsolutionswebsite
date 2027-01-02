@@ -8,6 +8,7 @@ use App\Blog\Command\SeedArticlesCommand;
 use App\Blog\Contract\ArticleChoiceProviderInterface;
 use App\Blog\Contract\ArticleStatsInterface;
 use App\Blog\Contract\PublishedArticleReaderInterface;
+use App\Blog\Contract\PublishedArticleUrlCheckerInterface;
 use App\Blog\Controller\Admin\ArticleController as AdminArticleController;
 use App\Blog\Controller\Site\ArticleController;
 use App\Blog\Controller\Site\ArticleListController;
@@ -16,6 +17,7 @@ use App\Blog\Repository\ArticleStatsRepository;
 use App\Blog\Repository\PublishedArticleReaderRepository;
 use App\Blog\Service\ArticleKnowledgeSource;
 use App\Blog\Service\BlogSitemapProvider;
+use App\Blog\Service\PublishedArticleUrlChecker;
 use App\Chatbot\Contract\KnowledgeSourceInterface;
 use App\Core\Console\CommandInterface;
 use App\Core\Container;
@@ -35,6 +37,7 @@ final class BlogModule implements ModuleInterface
         $container->bind(ArticleStatsInterface::class, ArticleStatsRepository::class);
         $container->bind(ArticleChoiceProviderInterface::class, ArticleChoiceRepository::class);
         $container->bind(PublishedArticleReaderInterface::class, PublishedArticleReaderRepository::class);
+        $container->bind(PublishedArticleUrlCheckerInterface::class, PublishedArticleUrlChecker::class);
         $container->tag(CommandInterface::class, SeedArticlesCommand::class);
         $container->tag(SitemapProviderInterface::class, BlogSitemapProvider::class);
     }
