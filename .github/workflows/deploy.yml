@@ -120,7 +120,10 @@ jobs:
           PORT: ${{ secrets.IONOS_PORT }}
           USER: ${{ secrets.IONOS_USER }}
           PASSWORD: ${{ secrets.IONOS_PASSWORD }}
-          REMOTE_DIR: ${{ secrets.IONOS_REMOTE_DIR }}
+          # Variable (et non secret) propre au nouveau site : IONOS_REMOTE_DIR reste
+          # celle de l'ancien site, qui ne doit jamais être écrasé.
+          REMOTE_DIR: ${{ vars.IONOS_NEW_SITE_DIR }}
+          OLD_SITE_DIR: ${{ vars.IONOS_REMOTE_DIR }}
         run: |
           set -eu
           HOST=$(printf %s "$HOST" | tr -d '[:space:]')
@@ -135,6 +138,11 @@ jobs:
           test -n "$REMOTE_DIR"
           test "$REMOTE_DIR" != "/"
           test "$REMOTE_DIR" != "."
+          OLD_SITE_DIR=$(printf %s "$OLD_SITE_DIR" | tr -d '\r\n')
+          if [ "${REMOTE_DIR%/}" = "${OLD_SITE_DIR%/}" ]; then
+            echo "IONOS_NEW_SITE_DIR désigne le dossier de l'ancien site : envoi annulé."
+            exit 1
+          fi
 
           cat > "$RUNNER_TEMP/deploy.lftp" <<LFTP
           set cmd:fail-exit yes

@@ -70,14 +70,17 @@ Avant toute modification en production :
 
 ### Secrets GitHub Actions (déploiement manuel SFTP, noms uniquement)
 
-À renseigner dans les **Secrets** du dépôt GitHub (jamais dans un fichier) :
+**Secrets** du dépôt GitHub (jamais dans un fichier). L'ancien site utilise déjà ces cinq noms : dans le même dépôt, il n'y a rien à ressaisir.
 
 - `IONOS_HOST`
 - `IONOS_PORT`
 - `IONOS_USER`
 - `IONOS_PASSWORD`
 - `IONOS_KNOWN_HOSTS`
-- `IONOS_REMOTE_DIR` (chemin du **nouveau dossier dédié**, distinct de celui de l'ancien site)
+
+Une seule **variable** à créer (onglet *Variables*, pas *Secrets*) :
+
+- `IONOS_NEW_SITE_DIR` : chemin du **nouveau dossier dédié**. La variable `IONOS_REMOTE_DIR` de l'ancien site reste inchangée ; l'envoi est refusé si les deux désignent le même dossier.
 
 ## 4. Hébergement, nouveau dossier et PHP
 
