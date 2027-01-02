@@ -36,6 +36,9 @@ final class ContactDetailsForm
         $instagram = trim($this->input->postString($request, 'instagram'));
         $linkedin = trim($this->input->postString($request, 'linkedin'));
         $localAddress = $this->input->postString($request, 'seo_local_address') === '1';
+        $shareImagePosted = array_key_exists('cover_media_id', $request->post());
+        $shareImage = trim($this->input->postString($request, 'cover_media_id'));
+        $shareAlt = trim($this->input->postString($request, 'cover_alt'));
 
         $errors = [];
         $this->validatePhone($phone, $errors);
@@ -45,18 +48,29 @@ final class ContactDetailsForm
         $this->validateHttpsUrl($facebook, 'facebook', $errors);
         $this->validateHttpsUrl($instagram, 'instagram', $errors);
         $this->validateHttpsUrl($linkedin, 'linkedin', $errors);
+        if ($shareImagePosted && $shareImage !== '' && ctype_digit($shareImage) === false) {
+            $errors[] = $this->translations->get('admin.contact.error.share_image_invalid');
+        }
+
+        $values = [
+            SettingKey::ContactPhone->value => $phone,
+            SettingKey::ContactEmail->value => $email,
+            SettingKey::ContactStreet->value => $street,
+            SettingKey::ContactCity->value => $city,
+            SettingKey::SocialFacebook->value => $facebook,
+            SettingKey::SocialInstagram->value => $instagram,
+            SettingKey::SocialLinkedin->value => $linkedin,
+            SettingKey::SeoLocalAddress->value => $localAddress,
+        ];
+        if ($shareImagePosted) {
+            $values[SettingKey::SeoShareImage->value] = $shareImage;
+            if ($shareAlt !== '') {
+                $values['seo_share_image_alt'] = mb_substr($shareAlt, 0, 255, 'UTF-8');
+            }
+        }
 
         return [
-            'values' => [
-                SettingKey::ContactPhone->value => $phone,
-                SettingKey::ContactEmail->value => $email,
-                SettingKey::ContactStreet->value => $street,
-                SettingKey::ContactCity->value => $city,
-                SettingKey::SocialFacebook->value => $facebook,
-                SettingKey::SocialInstagram->value => $instagram,
-                SettingKey::SocialLinkedin->value => $linkedin,
-                SettingKey::SeoLocalAddress->value => $localAddress,
-            ],
+            'values' => $values,
             'errors' => $errors,
         ];
     }

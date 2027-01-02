@@ -4,7 +4,7 @@ $title = is_string($title ?? null) ? $title : '';
 $description = is_string($description ?? null) ? $description : '';
 $isIndexable = (bool) ($isIndexable ?? true) && $v->seo_locale_is_indexable();
 $structuredData = is_array($structuredData ?? null) ? $structuredData : [];
-$shareImage = is_array($shareImage ?? null) ? $shareImage : null;
+$shareImage = $v->seo_share_image($currentPath, is_array($shareImage ?? null) ? $shareImage : null);
 $articleDates = is_array($articleDates ?? null) ? $articleDates : null;
 $openGraphLocale = $v->seo_og_locale();
 ?>

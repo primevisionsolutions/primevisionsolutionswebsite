@@ -8,6 +8,7 @@ use App\Core\View\ViewHelperInterface;
 use App\Localization\Contract\LocaleProviderInterface;
 use App\Seo\Service\CanonicalUrl;
 use App\Seo\Service\HreflangBuilder;
+use App\Seo\Service\ShareImageResolver;
 use Closure;
 
 /**
@@ -22,6 +23,7 @@ final class SeoHelper implements ViewHelperInterface
         private readonly LocaleProviderInterface $locales,
         private readonly CanonicalUrl $canonicalUrl,
         private readonly HreflangBuilder $hreflang,
+        private readonly ShareImageResolver $shareImages,
     ) {
     }
 
@@ -36,6 +38,7 @@ final class SeoHelper implements ViewHelperInterface
             'seo_alternates' => fn (string $path): array => $this->hreflang->forPath($path),
             'seo_locale_is_indexable' => fn (): bool => in_array($this->locales->current(), $this->hreflang->indexableCodes(), true),
             'seo_og_locale' => fn (): string => self::OPEN_GRAPH_LOCALES[$this->locales->current()] ?? '',
+            'seo_share_image' => fn (string $path, ?array $provided = null): array => $this->shareImages->resolve($path, $provided),
             'seo_json_ld' => fn (array $data): string => $this->encodeJsonLd($data),
         ];
     }
