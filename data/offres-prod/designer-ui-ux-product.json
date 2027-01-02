@@ -15,6 +15,7 @@
             "work_hours": "35 h",
             "salary": "Selon l’expérience",
             "experience": "2 à 5 ans d’expérience",
+            "skills": "Figma, Design System, Prototypage interactif, UX Research, Mobile-First, Accessibilité RGAA/WCAG",
             "summary": "Imaginez des identités digitales élégantes, des parcours utilisateurs limpides et des Design Systems modulaires sur Figma pour le web et le mobile.",
             "description_html": "<p>Chez <strong>Prime Vision Solutions</strong>, chaque projet démarre par une expérience utilisateur claire et validée sur maquette avant d’écrire la moindre ligne de code. Nous recrutons un(e) <strong>Designer UI/UX</strong> passionné(e) pour concevoir des sites vitrines haut de gamme, des boutiques e-commerce convertissantes et des interfaces d’applications web &amp; mobiles iOS/Android.</p><p>Vous travaillez main dans la main avec nos développeurs front-end et mobiles pour que le rendu final en production soit fidèle au pixel près à votre vision.</p>",
             "missions": [
@@ -48,6 +49,7 @@
             "work_hours": "35 h / week",
             "salary": "Competitive, based on experience",
             "experience": "2 to 5 years of experience",
+            "skills": "Figma, Design System, Interactive prototyping, UX Research, Mobile-First, WCAG accessibility",
             "summary": "Craft refined digital identities, intuitive user journeys and modular Figma Design Systems across web and mobile.",
             "description_html": "<p>At <strong>Prime Vision Solutions</strong>, every build begins with a crystal-clear prototype validated before a single line of code is written. We are hiring a <strong>UI/UX Designer</strong> to shape high-impact websites, e-commerce experiences and custom web &amp; iOS/Android apps.</p><p>You will partner closely with front-end and mobile engineers so shipped products match your craft down to the last micro-interaction.</p>",
             "missions": [

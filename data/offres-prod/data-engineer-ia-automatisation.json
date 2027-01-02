@@ -15,6 +15,7 @@
             "work_hours": "35 h",
             "salary": "Selon l’expérience",
             "experience": "2 à 5 ans d’expérience",
+            "skills": "Python, SQL, Pipelines ETL, RAG / LLM, API REST, Tableaux de bord BI, Docker, Souveraineté RGPD",
             "summary": "Déployez des pipelines de données fiables, des tableaux de bord décisionnels et des assistants IA / RAG conformes au RGPD pour les PME.",
             "description_html": "<p>Au sein de notre pôle <strong>Data Science &amp; Intelligence Artificielle</strong> à Paris, vous aidez les PME à valoriser leurs données dispersées (ERP, CRM, e-commerce) et à automatiser leurs tâches chronophages grâce à des pipelines ETL propres et des assistants IA maîtrisés.</p><p>Nous privilégions les architectures pragmatiques, sobres, sécurisées et respectueuses de la confidentialité des données (RGPD).</p>",
             "missions": [
@@ -48,6 +49,7 @@
             "work_hours": "35 h / week",
             "salary": "Competitive, based on experience",
             "experience": "2 to 5 years of experience",
+            "skills": "Python, SQL, ETL pipelines, RAG / LLM, REST API, BI dashboards, Docker, GDPR compliance",
             "summary": "Build reliable ETL pipelines, executive BI dashboards and GDPR-compliant RAG AI assistants for growing SMBs.",
             "description_html": "<p>Within our <strong>Data Science &amp; AI</strong> practice in Paris, you help SMBs unify fragmented data (ERP, CRM, e-commerce) and eliminate repetitive work through clean ETL pipelines and grounded AI assistants.</p><p>We champion pragmatic, secure and privacy-first architectures fully aligned with European GDPR standards.</p>",
             "missions": [

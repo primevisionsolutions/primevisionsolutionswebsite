@@ -66,6 +66,25 @@ final class EnglishSiteCoverageTest extends FunctionalTestCase
         '/\bmaintenance\s+de\s+site\b/iu',
         '/\banalyse\s+de\s+données\b/iu',
         '/\bprototype\s+de\s+démonstration\b/iu',
+        '/\bvente\s+conseil\b/iu',
+        '/\bnégociation\b/iu',
+        '/\bélocution\b/iu',
+        '/\bsouveraineté\b/iu',
+        '/\brgpd\b/iu',
+        '/\btableaux\s+de\s+bord\b/iu',
+        '/\bpipelines\s+etl\b/iu',
+        '/\bprise\s+de\s+rdv\b/iu',
+        '/\bprototypage\b/iu',
+        '/\bpilotage\s+agile\b/iu',
+        '/\bcadrage\s+fonctionnel\b/iu',
+        '/\barchitecture\s+hexagonale\b/iu',
+        '/\brecette\s+qa\b/iu',
+        '/\brelation\s+client\b/iu',
+        '/\baccessibilité\b/iu',
+        '/\baccueil\s+téléphonique\b/iu',
+        '/\bpropositions\s+commerciales\b/iu',
+        '/\bqualification\s+de\s+besoins\b/iu',
+        '/\bsupport\s+niveau\b/iu',
     ];
 
     /**
@@ -117,7 +136,6 @@ final class EnglishSiteCoverageTest extends FunctionalTestCase
         'autocare-connect.exemple',
         'mediflow.exemple',
         'cabinet-vauclair.exemple',
-        'Accueil téléphonique',
     ];
 
     protected function setUp(): void
@@ -181,6 +199,14 @@ final class EnglishSiteCoverageTest extends FunctionalTestCase
         $mobEn = $this->get('/simulateur-mobile', ['lang' => 'en'], ['host' => 'primevisionsolutions.fr'], true);
         self::assertStringContainsString('€1,100', $mobEn->content());
         self::assertStringNotContainsString("1\u{00A0}100\u{00A0}€", $mobEn->content());
+
+        // Vérifie les compétences anglaises sur /carrieres (cartes, filtre, data-skills, data-search).
+        $careersEn = $this->get('/carrieres', ['lang' => 'en'], ['host' => 'primevisionsolutions.fr'], true);
+        foreach (['Consultative B2B sales', 'ETL pipelines', 'B2B phone reception', 'WCAG accessibility', 'GDPR compliance', 'Hexagonal Architecture', 'Agile / Scrum delivery'] as $enSkill) {
+            self::assertStringContainsString($enSkill, $careersEn->content(), "Compétence anglaise absente sur /carrieres : $enSkill");
+        }
+        self::assertStringNotContainsString('Accueil téléphonique', $careersEn->content());
+        self::assertStringNotContainsString('Vente conseil B2B', $careersEn->content());
     }
 
     /** @return list<string> */

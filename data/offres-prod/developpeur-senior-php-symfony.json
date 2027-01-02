@@ -15,6 +15,7 @@
             "work_hours": "35 h",
             "salary": "Selon l’expérience",
             "experience": "5 ans et plus",
+            "skills": "PHP 8.3, Symfony 6/7, Doctrine, API Platform, MySQL, Redis, Architecture Hexagonale, PHPUnit",
             "summary": "Pilotez l’architecture back-end de nos plateformes web, e-commerce sur mesure et API métiers sous PHP 8.3 et Symfony.",
             "description_html": "<p>Nous recherchons un(e) <strong>Développeur(se) Senior PHP / Symfony</strong> pour accompagner la croissance technique de notre pôle Web &amp; Applications sur mesure à Paris. Véritable référent(e) sur l’écosystème PHP 8+ / Symfony, vous concevez des architectures pérennes, rapides et hautement sécurisées.</p><p>Vous intervenez aussi bien sur des projets from scratch (plateformes métiers, connecteurs ERP/CRM, e-commerce B2B) que sur le mentorat bienveillant des développeurs de l’équipe.</p>",
             "missions": [
@@ -48,6 +49,7 @@
             "work_hours": "35 h / week",
             "salary": "Competitive, based on experience",
             "experience": "5+ years of experience",
+            "skills": "PHP 8.3, Symfony 6/7, Doctrine, API Platform, MySQL, Redis, Hexagonal Architecture, PHPUnit",
             "summary": "Lead the back-end architecture of our custom web platforms, B2B e-commerce systems and business APIs powered by PHP 8.3 & Symfony.",
             "description_html": "<p>We are looking for a <strong>Senior PHP / Symfony Developer</strong> to strengthen our custom web engineering team in Paris. As a technical lead on PHP 8+ and Symfony 6/7, you will design maintainable, fast and secure architectures.</p><p>You will ship greenfield platforms (custom portals, ERP/CRM integrations, high-conversion e-commerce) while mentoring fellow engineers in a supportive 35 h hybrid environment.</p>",
             "missions": [

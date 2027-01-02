@@ -80,7 +80,7 @@ final class JobOfferViewFactory
         $department = trim((string) ($row['department'] ?? ''));
         $contractType = trim((string) ($row['contract_type'] ?? ''));
         $location = $this->directory->formatLocationParts((string) ($row['location'] ?? ''));
-        $skills = $this->directory->parseSkills($offer->skills);
+        $skills = $this->directory->parseSkills((string) ($row['skills'] ?? $offer->skills));
         [$otherOffers, $allOffersLabel] = $this->buildOthers($offer->id, $department);
 
         return new JobOfferView(

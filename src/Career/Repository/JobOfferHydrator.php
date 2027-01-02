@@ -50,6 +50,7 @@ final class JobOfferHydrator
             workHours: (string) ($row['work_hours'] ?? ''),
             salary: (string) ($row['salary'] ?? ''),
             experience: (string) ($row['experience'] ?? ''),
+            skills: (string) ($row['skills'] ?? ''),
             summary: (string) ($row['summary'] ?? ''),
             descriptionHtml: (string) ($row['description_html'] ?? ''),
             missions: $this->decodeStrings((string) ($row['missions_json'] ?? '[]')),

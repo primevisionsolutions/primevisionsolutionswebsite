@@ -22,7 +22,7 @@ final class JobOfferTranslationRepository
     {
         $row = $this->database->fetchOne(
             'SELECT job_offer_id, locale, title, department, contract_type, location,
-                    remote_policy, work_hours, salary, experience, summary, description_html,
+                    remote_policy, work_hours, salary, experience, skills, summary, description_html,
                     missions_json, profile_json, benefits_json, seo_title, created_at, updated_at
              FROM job_offer_translation
              WHERE job_offer_id = :job_offer_id AND locale = :locale
@@ -60,11 +60,11 @@ final class JobOfferTranslationRepository
         $this->database->execute(
             'INSERT INTO job_offer_translation (
                 job_offer_id, locale, title, department, contract_type, location,
-                remote_policy, work_hours, salary, experience, summary, description_html,
+                remote_policy, work_hours, salary, experience, skills, summary, description_html,
                 missions_json, profile_json, benefits_json, seo_title, created_at, updated_at
              ) VALUES (
                 :job_offer_id, :locale, :title, :department, :contract_type, :location,
-                :remote_policy, :work_hours, :salary, :experience, :summary, :description_html,
+                :remote_policy, :work_hours, :salary, :experience, :skills, :summary, :description_html,
                 :missions_json, :profile_json, :benefits_json, :seo_title, UTC_TIMESTAMP(), UTC_TIMESTAMP()
              )
              ON DUPLICATE KEY UPDATE
@@ -76,6 +76,7 @@ final class JobOfferTranslationRepository
                 work_hours = VALUES(work_hours),
                 salary = VALUES(salary),
                 experience = VALUES(experience),
+                skills = VALUES(skills),
                 summary = VALUES(summary),
                 description_html = VALUES(description_html),
                 missions_json = VALUES(missions_json),
@@ -85,5 +86,17 @@ final class JobOfferTranslationRepository
                 updated_at = UTC_TIMESTAMP()',
             $params,
         );
+    }
+
+    public function updateSkillsIfEmpty(int $jobOfferId, string $locale, string $skills): bool
+    {
+        $affected = $this->database->execute(
+            "UPDATE job_offer_translation
+             SET skills = :skills, updated_at = UTC_TIMESTAMP()
+             WHERE job_offer_id = :job_offer_id AND locale = :locale AND TRIM(skills) = ''",
+            ['job_offer_id' => $jobOfferId, 'locale' => $locale, 'skills' => $skills],
+        );
+
+        return $affected === 1;
     }
 }

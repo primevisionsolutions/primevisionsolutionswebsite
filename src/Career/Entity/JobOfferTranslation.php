@@ -25,6 +25,7 @@ final readonly class JobOfferTranslation
         public string $workHours,
         public string $salary,
         public string $experience,
+        public string $skills,
         public string $summary,
         public string $descriptionHtml,
         public array $missions,

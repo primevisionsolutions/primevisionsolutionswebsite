@@ -78,6 +78,7 @@ final class SeedJobOffersCommand implements CommandInterface
             'work_hours' => $entry['work_hours'],
             'salary' => $entry['salary'],
             'experience' => $entry['experience'],
+            'skills' => $entry['skills'],
             'summary' => $entry['summary'],
             'description_html' => $entry['description_html'],
             'missions_json' => json_encode($entry['missions'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),

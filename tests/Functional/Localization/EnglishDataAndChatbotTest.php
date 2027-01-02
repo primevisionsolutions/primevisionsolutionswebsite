@@ -91,4 +91,40 @@ final class EnglishDataAndChatbotTest extends AdminFunctionalTestCase
         self::assertStringNotContainsString('per week', $view->contractHoursLine);
         self::assertStringNotContainsString('par semaine', $view->contractHoursLine);
     }
+
+    public function testOfferSkillsEditablePerLocaleAndProtectedFromOverwrite(): void
+    {
+        $this->container->get(ImportJobOffersCommand::class)->run([], new ConsoleOutput());
+        $offers = $this->container->get(\App\Career\Repository\JobOfferRepository::class);
+        $tr = $this->container->get(\App\Career\Repository\JobOfferTranslationRepository::class);
+        $offer = $offers->findBySlug('commercial-b2b-solutions-digitales');
+        self::assertNotNull($offer);
+
+        $this->container->get(\App\Career\Service\JobOfferManager::class)->update(
+            $offer,
+            new \App\Career\Dto\JobOfferInput(
+                locale: 'en', action: 'save', version: $offer->version,
+                title: 'Edited B2B Title', department: 'Sales & Growth', contractType: 'Permanent (Full-time)',
+                location: 'Paris (75008), France', remotePolicy: 'Remote work available', workHours: "35\u{00A0}h / week",
+                salary: 'Based on experience', experience: '2 to 5 years', summary: 'Summary',
+                seoTitle: '', descriptionHtml: '<p>Desc</p>', missions: ['M'], profile: ['P'], benefits: ['B'],
+                slug: $offer->slug, reference: $offer->reference, skills: 'Custom EN Skill, CRM',
+                isFeatured: $offer->isFeatured, status: $offer->status,
+                publishedAtInput: '', publishedAtUtc: $offer->publishedAt, isIndexable: $offer->isIndexable,
+            ),
+        );
+
+        self::assertSame('Custom EN Skill, CRM', $tr->findTranslation($offer->id, 'en')?->skills);
+        self::assertStringContainsString('Vente conseil B2B', $tr->findTranslation($offer->id, 'fr')?->skills ?? '');
+
+        $this->container->get(ImportEnglishDataCommand::class)->run([], new ConsoleOutput());
+        self::assertSame('Custom EN Skill, CRM', $tr->findTranslation($offer->id, 'en')?->skills);
+
+        $this->container->get(ImportJobOffersCommand::class)->run([], new ConsoleOutput());
+        self::assertSame('Custom EN Skill, CRM', $tr->findTranslation($offer->id, 'en')?->skills);
+
+        // Restaure l'offre d'origine pour ne pas polluer les autres tests.
+        $this->db->execute("DELETE FROM job_offer WHERE slug = 'commercial-b2b-solutions-digitales'");
+        $this->container->get(ImportJobOffersCommand::class)->run([], new ConsoleOutput());
+    }
 }
