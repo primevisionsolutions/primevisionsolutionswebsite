@@ -51,7 +51,19 @@ jobs:
           DB_NAME: refonte_primevision_test
           DB_USER: root
           DB_PASSWORD: root
+        # Le serveur HTTP des tests ne lit les réglages que dans les fichiers .env :
+        # .env.local est créé avec des valeurs jetables, puis supprimé avant l'envoi.
         run: |
+          set -eu
+          trap 'rm -f .env.local' EXIT
+          {
+            for name in APP_ENV APP_URL DB_HOST DB_PORT DB_NAME DB_USER DB_PASSWORD; do
+              printf '%s=%s\n' "$name" "${!name}"
+            done
+            for name in APP_SECRET AUDIT_SIGNING_KEY TOTP_ENCRYPTION_KEY AI_ENCRYPTION_KEY; do
+              printf '%s=%s\n' "$name" "$(openssl rand -hex 32)"
+            done
+          } > .env.local
           vendor/bin/phpstan analyse --no-progress
           vendor/bin/phpunit
 
