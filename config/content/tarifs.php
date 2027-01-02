@@ -20,7 +20,7 @@ return [
                 'fil_accueil' => ['type' => 'text', 'label' => 'Fil d’Ariane : accueil', 'max' => 30, 'default' => 'Accueil'],
                 'fil_courant' => ['type' => 'text', 'label' => 'Fil d’Ariane : page courante', 'max' => 30, 'default' => 'Tarifs'],
                 'titre' => ['type' => 'text', 'label' => 'Titre principal', 'max' => 90, 'default' => "Combien ça coûte\u{00A0}?"],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Un prix de départ HT pour chaque formule : création de site internet, boutique, app ou suivi. Devis écrit exact.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Un prix de départ hors taxes pour chaque formule, de la création de site internet à l’application. Votre devis écrit fixe le montant exact.'],
                 'defile_ux' => ['type' => 'text', 'label' => 'Prix qui défilent : design', 'max' => 50, 'default' => 'Un audit de design, dès'],
                 'defile_web' => ['type' => 'text', 'label' => 'Prix qui défilent : site web', 'max' => 50, 'default' => 'Un site web, dès'],
                 'defile_ai' => ['type' => 'text', 'label' => 'Prix qui défilent : assistant IA', 'max' => 50, 'default' => 'Un chatbot, dès'],

@@ -11,7 +11,7 @@ return [
         'fil_accueil' => 'Home',
         'fil_courant' => 'Pricing',
         'titre' => 'How much does it cost?',
-        'introduction' => 'A starting price excl. VAT for each plan: website creation, online store, app or maintenance. Exact written quote.',
+        'introduction' => 'A starting price excl. VAT for each plan, from website creation to custom applications. Your written quote confirms the exact amount.',
         'defile_ux' => 'A design audit, from',
         'defile_web' => 'A website, from',
         'defile_ai' => 'A chatbot, from',

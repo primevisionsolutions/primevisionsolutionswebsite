@@ -11,7 +11,7 @@ return [
         'surtitre' => 'Web agency in Paris',
         'titre_ligne_1' => 'Your vision',
         'titre_ligne_2' => 'comes to life on the web',
-        'sous_titre' => 'Your web agency in Paris for small businesses and SMBs. You have the ideas; we have the expertise to help them grow online.',
+        'sous_titre' => 'For small businesses and SMBs. You have the ideas; we have the expertise to help them grow online.',
         'cta_devis' => ['label' => 'Request a quote', 'url' => '/contact'],
         'cta_realisations' => ['label' => 'View our portfolio', 'url' => '/realisations'],
         'lames_aria' => 'Our services in pictures',

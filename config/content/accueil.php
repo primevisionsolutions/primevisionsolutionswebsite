@@ -30,7 +30,7 @@ return [
                 'surtitre' => ['type' => 'text', 'label' => 'Surtitre au-dessus du titre', 'max' => 40, 'default' => 'Agence web à Paris'],
                 'titre_ligne_1' => ['type' => 'text', 'label' => 'Titre (ligne 1)', 'max' => 60, 'default' => 'Votre vision'],
                 'titre_ligne_2' => ['type' => 'text', 'label' => 'Titre (ligne 2)', 'max' => 80, 'default' => 'prend vie sur le web'],
-                'sous_titre' => ['type' => 'textarea', 'label' => 'Sous-titre', 'max' => 220, 'default' => 'Votre agence web à Paris pour TPE et PME. Vous avez les idées, nous avons le savoir-faire pour les faire grandir en ligne.'],
+                'sous_titre' => ['type' => 'textarea', 'label' => 'Sous-titre', 'max' => 220, 'default' => 'Pour les TPE et PME. Vous avez les idées, nous avons le savoir-faire pour les faire grandir en ligne.'],
                 'cta_devis' => ['type' => 'link', 'label' => 'Bouton principal', 'max' => 60, 'default' => ['label' => 'Demander un devis', 'url' => '/contact']],
                 'cta_realisations' => ['type' => 'link', 'label' => 'Lien secondaire', 'max' => 60, 'default' => ['label' => 'Voir nos réalisations', 'url' => '/realisations']],
                 'lames_aria' => ['type' => 'text', 'label' => 'Nom accessible des panneaux', 'max' => 80, 'default' => 'Nos services en photo'],
