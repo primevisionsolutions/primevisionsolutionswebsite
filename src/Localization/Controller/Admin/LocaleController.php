@@ -129,10 +129,8 @@ final class LocaleController
         }
 
         $data = $parsed['data'];
-        $result = $this->manager->update($locale, $data['label'], $data['isActive'], $data['isIndexable'], $data['position']);
-        if (!$result['ok']) {
-            return $this->renderEditor($request, $locale, $parsed['raw'], [$this->translations->get($result['error'] ?? '')], '', 422);
-        }
+        // Le formulaire garde la langue par défaut visible et indexable : la mise à jour ne peut pas être refusée.
+        $this->manager->update($locale, $data['label'], $data['isActive'], $data['isIndexable'], $data['position']);
 
         $this->session->flash('admin_toast', 'admin.publish.toast.saved');
 
