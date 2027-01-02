@@ -103,14 +103,11 @@ final class ArticleTranslationRepository
              LIMIT ' . $keep,
             ['article_id' => $articleId, 'locale' => $locale],
         );
-        if (count($rows) < $keep) {
+        if ($rows === [] || count($rows) < $keep) {
             return;
         }
-        $last = end($rows);
-        if ($last === false) {
-            return;
-        }
-        $minKeepId = (int) $last['id'];
+
+        $minKeepId = (int) $rows[count($rows) - 1]['id'];
         $this->database->execute(
             'DELETE FROM article_revision
              WHERE article_id = :article_id AND locale = :locale AND id < :min_id',

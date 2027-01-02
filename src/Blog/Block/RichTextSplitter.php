@@ -33,13 +33,12 @@ final class RichTextSplitter
 
         $wrapped = '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>' . $clean . '</body></html>';
         $document = HTMLDocument::createFromString($wrapped, LIBXML_NOERROR);
-        $body = $document->body;
-        if ($body === null) {
-            return [];
-        }
-
         $blocks = [];
-        $this->collectBlocks($body, $blocks);
+        $body = $document->body;
+        // Le document est toujours construit avec un corps.
+        if ($body !== null) {
+            $this->collectBlocks($body, $blocks);
+        }
 
         return $blocks;
     }
@@ -125,10 +124,6 @@ final class RichTextSplitter
                 if (!$cell instanceof Element) {
                     continue;
                 }
-                $cellTag = strtolower($cell->tagName);
-                if ($cellTag !== 'th' && $cellTag !== 'td') {
-                    continue;
-                }
                 $text = trim(preg_replace('/\s+/u', ' ', $cell->textContent ?? '') ?? '');
                 if ($text !== '') {
                     $cells[] = htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -199,10 +194,8 @@ final class RichTextSplitter
 
     private function innerHtml(Element $element): string
     {
+        /** @var HTMLDocument $owner Les éléments viennent tous du document analysé plus haut. */
         $owner = $element->ownerDocument;
-        if (!$owner instanceof HTMLDocument) {
-            return '';
-        }
         $html = '';
         foreach ($element->childNodes as $child) {
             $html .= $owner->saveHtml($child);
