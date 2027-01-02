@@ -17,7 +17,7 @@
                 {
                     "type": "paragraph",
                     "data": {
-                        "html": "<strong>En bref :</strong> pour une TPE ou une PME, un site vitrine professionnel coûte généralement entre <strong>1 500 € et 4 000 €</strong>, une boutique en ligne entre <strong>2 000 € et 10 000 €</strong>, et il faut ajouter quelques dizaines d’euros par mois de frais récurrents. Ce qui fait vraiment varier le prix, c’est le périmètre : nombre de pages, fonctionnalités, rédaction, délai."
+                        "html": "<strong>En bref :</strong> pour une TPE ou une PME, un site vitrine professionnel coûte généralement entre <strong>1 500 € et 4 000 €</strong>, une boutique en ligne entre <strong>2 000 € et 10 000 €</strong>, et il faut ajouter quelques dizaines d’euros par mois de frais récurrents. Ce qui fait vraiment varier le prix, c’est le périmètre : nombre de pages, fonctionnalités, rédaction, délai."
                     }
                 },
                 {
@@ -55,22 +55,22 @@
                         "rows": [
                             [
                                 "Site d’une page",
-                                "500 € à 1 500 €",
+                                "500 € à 1 500 €",
                                 "Être trouvé et joignable : artisan, indépendant, démarrage d’activité"
                             ],
                             [
                                 "Site vitrine de 5 à 10 pages",
-                                "1 500 € à 4 000 €",
+                                "1 500 € à 4 000 €",
                                 "Présenter ses services, rassurer, générer des demandes de devis"
                             ],
                             [
                                 "Site avec blog ou fonctions spécifiques",
-                                "3 000 € à 8 000 €",
+                                "3 000 € à 8 000 €",
                                 "Attirer du trafic, réserver en ligne, espace client"
                             ],
                             [
                                 "Boutique en ligne",
-                                "2 000 € à 10 000 € et plus",
+                                "2 000 € à 10 000 € et plus",
                                 "Vendre des produits, gérer paiement, livraison et commandes"
                             ]
                         ]
@@ -195,7 +195,7 @@
                     "data": {
                         "items": [
                             {
-                                "question": "Peut-on avoir un site professionnel pour moins de 500 € ?",
+                                "question": "Peut-on avoir un site professionnel pour moins de 500 € ?",
                                 "answer": "C’est possible avec un constructeur en ligne et vos propres textes, mais le résultat sera limité (peu de personnalisation, référencement basique, dépendance à la plateforme). Pour un site qui doit générer des demandes, prévoyez plutôt un budget supérieur."
                             },
                             {
@@ -422,7 +422,7 @@
                 {
                     "type": "paragraph",
                     "data": {
-                        "html": "<strong>In sintesi:</strong> per una piccola o media impresa, un sito vetrina professionale su misura si colloca generalmente tra <strong>1.500 € e 4.000 €</strong>, un negozio e-commerce tra <strong>2.000 € e 10.000 €+</strong>, a cui si aggiungono contenuti costi mensili di hosting e manutenzione. A determinare il prezzo reale è il perimetro: numero di pagine, funzioni su misura, redazione testi e tempistiche."
+                        "html": "<strong>In sintesi:</strong> per una piccola o media impresa, un sito vetrina professionale su misura si colloca generalmente tra <strong>1.500 € e 4.000 €</strong>, un negozio e-commerce tra <strong>2.000 € e 10.000 €+</strong>, a cui si aggiungono contenuti costi mensili di hosting e manutenzione. A determinare il prezzo reale è il perimetro: numero di pagine, funzioni su misura, redazione testi e tempistiche."
                     }
                 },
                 {
@@ -460,22 +460,22 @@
                         "rows": [
                             [
                                 "Sito vetrina monopagina",
-                                "da 500 € a 1.500 €",
+                                "da 500 € a 1.500 €",
                                 "Partire rapidamente con una presenza online credibile: artigiani, consulenti, nuove attività"
                             ],
                             [
                                 "Sito aziendale da 5 a 10 pagine",
-                                "da 1.500 € a 4.000 €",
+                                "da 1.500 € a 4.000 €",
                                 "Presentare ogni servizio in chiave SEO su Google, rassicurare i clienti e generare richieste di preventivo"
                             ],
                             [
                                 "Sito ricco di contenuti o interattivo",
-                                "da 3.000 € a 8.000 €",
+                                "da 3.000 € a 8.000 €",
                                 "SEO multilingua, prenotazioni online, configuratori, simulatori o area riservata clienti"
                             ],
                             [
                                 "Negozio e-commerce",
-                                "da 2.000 € a 10.000 €+",
+                                "da 2.000 € a 10.000 €+",
                                 "Vendere prodotti online con pagamento sicuro, spedizioni automatizzate e gestione magazzino"
                             ]
                         ]
@@ -515,8 +515,8 @@
                     "type": "list",
                     "data": {
                         "items": [
-                            "<strong>Nome a dominio:</strong> circa 10–20 €/anno (sempre intestato direttamente alla tua azienda).",
-                            "<strong>Hosting web e certificato SSL:</strong> indicativamente 5–25 €/mese in base a traffico e architettura.",
+                            "<strong>Nome a dominio:</strong> circa 10–20 €/anno (sempre intestato direttamente alla tua azienda).",
+                            "<strong>Hosting web e certificato SSL:</strong> indicativamente 5–25 €/mese in base a traffico e architettura.",
                             "<strong>Manutenzione tecnica e backup:</strong> aggiornamenti di sicurezza, backup esterni e monitoraggio 24/7. In Prime Vision Solutions la <a href=\"/maintenance-site-web\">manutenzione siti web</a> parte da <strong>[prix:maint.essentiel] IVA escl./mese</strong>.",
                             "<strong>Contenuti visivi e conformità legale:</strong> servizio fotografico aziendale, informativa GDPR e note legali."
                         ]
@@ -593,7 +593,7 @@
                     "data": {
                         "items": [
                             {
-                                "question": "Posso avere un sito aziendale professionale con meno di 500 €?",
+                                "question": "Posso avere un sito aziendale professionale con meno di 500 €?",
                                 "answer": "Solo realizzandolo in autonomia su una piattaforma fai-da-te con un modello standard e scrivendo personalmente tutti i testi. Per un sito progettato su misura e strutturato per generare contatti su Google, prevedi da [prix:web.essentiel] IVA esclusa secondo il numero di pagine."
                             },
                             {

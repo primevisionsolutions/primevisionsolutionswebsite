@@ -196,8 +196,8 @@
                     "type": "list",
                     "data": {
                         "items": [
-                            "<strong>Apple Developer Program</strong> : 99 $ par an (nécessite un numéro D-U-N-S gratuit pour publier au nom de votre société).",
-                            "<strong>Google Play Console</strong> : 25 $ en paiement unique à l’ouverture du compte éditeur."
+                            "<strong>Apple Developer Program</strong> : 99 $ par an (nécessite un numéro D-U-N-S gratuit pour publier au nom de votre société).",
+                            "<strong>Google Play Console</strong> : 25 $ en paiement unique à l’ouverture du compte éditeur."
                         ]
                     }
                 },
@@ -628,8 +628,8 @@
                     "type": "list",
                     "data": {
                         "items": [
-                            "<strong>Apple Developer Program:</strong> 99 $/anno (richiede il numero gratuito D-U-N-S per pubblicare a nome della tua società).",
-                            "<strong>Google Play Console:</strong> 25 $ una tantum alla registrazione."
+                            "<strong>Apple Developer Program:</strong> 99 $/anno (richiede il numero gratuito D-U-N-S per pubblicare a nome della tua società).",
+                            "<strong>Google Play Console:</strong> 25 $ una tantum alla registrazione."
                         ]
                     }
                 },

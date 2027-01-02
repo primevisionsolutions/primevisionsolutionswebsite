@@ -65,7 +65,6 @@ final class ImportArticlesCommand implements CommandInterface
             return 0;
         }
         $this->database->transaction(fn () => $this->importAll($entries, $output));
-
         return 0;
     }
 
@@ -175,11 +174,13 @@ final class ImportArticlesCommand implements CommandInterface
         foreach ($entry['translations'] as $locale => $tr) {
             $this->translations->upsertTranslation($articleId, $locale, $tr['title'], $tr['summary'], $tr['body_json'], $tr['seo_title']);
         }
-
         return $articleId;
     }
 
-    /** @param ImportEntry $entry  @param list<int> $relatedIds */
+    /**
+     * @param ImportEntry $entry
+     * @param list<int> $relatedIds
+     */
     private function syncExisting(Article $existing, array $entry, array $relatedIds, ConsoleOutput $output): void
     {
         $target = $this->buildRow($entry, $existing->coverMediaId, $existing->authorId, $relatedIds);
@@ -209,7 +210,11 @@ final class ImportArticlesCommand implements CommandInterface
         $output->info(sprintf('Article %s : mis à jour', $entry['slug']));
     }
 
-    /** @param ImportEntry $entry  @param list<int> $relatedIds  @return array<string, mixed> */
+    /**
+     * @param ImportEntry $entry
+     * @param list<int> $relatedIds
+     * @return array<string, mixed>
+     */
     private function buildRow(array $entry, ?int $coverMediaId, ?int $authorId, array $relatedIds): array
     {
         $publishedAt = (new DateTimeImmutable($entry['date'] . ' 12:00:00', new DateTimeZone('Europe/Paris')))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
@@ -222,7 +227,11 @@ final class ImportArticlesCommand implements CommandInterface
         ];
     }
 
-    /** @param list<string> $relatedSlugs  @param array<string, int> $idsBySlug  @return list<int> */
+    /**
+     * @param list<string> $relatedSlugs
+     * @param array<string, int> $idsBySlug
+     * @return list<int>
+     */
     private function resolveRelatedIds(string $currentSlug, array $relatedSlugs, array $idsBySlug): array
     {
         $ids = [];
