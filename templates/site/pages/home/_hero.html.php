@@ -44,7 +44,7 @@ $blades = [
       $url = (string) ($bladeLink['url'] ?? '/');
       ?>
     <div class="home-blade home-blade--<?= $v->attr((string) $index) ?><?php if ($isActive): ?> is-active<?php endif; ?>" data-blade="<?= $v->attr((string) $index) ?>">
-      <?= $v->site_image($blade['img'], ['eager' => $blade['eager']]) ?>
+      <?= $v->site_image($blade['img'], ['eager' => $blade['eager'], 'sizes' => '(max-width: 900px) 100vw, 46vw']) ?>
       <span class="home-blade-bar" aria-hidden="true"></span>
       <span class="site-blade-label" aria-hidden="true"><?= $v->e($titleRaw) ?></span>
       <span class="site-blade-caption" aria-hidden="true"><?= $v->e($titleRaw) ?><small><?= $v->e($textRaw) ?></small></span>
@@ -62,10 +62,10 @@ $blades = [
                 <div class="home-m15-top"><b><?= $v->txt('accueil.vignettes.site_marque') ?></b><span><?= $v->txt('accueil.vignettes.site_nav_1') ?></span><span><?= $v->txt('accueil.vignettes.site_nav_2') ?></span><span><?= $v->txt('accueil.vignettes.site_nav_3') ?></span></div>
                 <div class="home-m15-hero">
                   <div><h6><?= $v->txt('accueil.vignettes.site_titre') ?></h6><p><?= $v->txt('accueil.vignettes.site_texte') ?></p><span class="home-m15-btn"><?= $v->txt('accueil.vignettes.site_bouton') ?></span></div>
-                  <?= $v->site_image('accueil.vignettes.site_img_1') ?>
+                  <?= $v->site_image('accueil.vignettes.site_img_1', ['eager' => true, 'priority' => false, 'sizes' => '220px']) ?>
                 </div>
                 <p class="home-m15-row-title"><?= $v->txt('accueil.vignettes.site_section') ?></p>
-                <div class="home-m15-grid"><?= $v->site_image('accueil.vignettes.site_img_2') ?><?= $v->site_image('accueil.vignettes.site_img_3') ?><?= $v->site_image('accueil.vignettes.site_img_1') ?></div>
+                <div class="home-m15-grid"><?= $v->site_image('accueil.vignettes.site_img_2', ['sizes' => '120px']) ?><?= $v->site_image('accueil.vignettes.site_img_3', ['sizes' => '120px']) ?><?= $v->site_image('accueil.vignettes.site_img_1', ['sizes' => '120px']) ?></div>
               </div>
             </div>
           </div>
@@ -77,10 +77,10 @@ $blades = [
     <div class="home-mock home-mock--shop" aria-hidden="true">
       <div class="home-mock-win">
         <div class="home-mock-head"><b><?= $v->txt('accueil.vignettes.boutique_marque') ?></b><span class="home-mock-cart"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6h12l-1 9.5H4L3 6zM6 6a3 3 0 0 1 6 0"/></svg><i><u><?= $v->txt('accueil.vignettes.boutique_panier_0') ?></u><u><?= $v->txt('accueil.vignettes.boutique_panier_1') ?></u></i></span></div>
-        <?= $v->site_image('accueil.vignettes.boutique_img_1') ?>
+        <?= $v->site_image('accueil.vignettes.boutique_img_1', ['sizes' => '240px']) ?>
         <div class="site-meta-row"><span><?= $v->txt('accueil.vignettes.boutique_produit') ?></span><b><?= $v->txt('accueil.vignettes.boutique_prix') ?></b></div>
         <div class="home-mock-btn"><span><?= $v->txt('accueil.vignettes.boutique_btn_avant') ?></span><span><?= $v->txt('accueil.vignettes.boutique_btn_apres') ?></span></div>
-        <div class="home-mock-grid"><?= $v->site_image('accueil.vignettes.boutique_img_2') ?><?= $v->site_image('accueil.vignettes.boutique_img_3') ?></div>
+        <div class="home-mock-grid"><?= $v->site_image('accueil.vignettes.boutique_img_2', ['sizes' => '120px']) ?><?= $v->site_image('accueil.vignettes.boutique_img_3', ['sizes' => '120px']) ?></div>
       </div>
     </div>
     <div class="home-mock home-mock--app" aria-hidden="true">
@@ -112,7 +112,7 @@ $blades = [
         <div class="home-ui-head"><b class="home-mock-drop"></b><span><?= $v->txt('accueil.vignettes.ui_titre') ?></span><em><?= $v->txt('accueil.vignettes.ui_typo') ?></em></div>
         <div class="home-ui-body">
           <div class="home-ui-card">
-            <?= $v->site_image('accueil.vignettes.ui_img') ?>
+            <?= $v->site_image('accueil.vignettes.ui_img', ['sizes' => '220px']) ?>
             <div class="home-ui-copy"><b><?= $v->txt('accueil.vignettes.ui_plat') ?></b><p><?= $v->txt('accueil.vignettes.ui_plat_desc') ?></p><span class="home-ui-btn"><?= $v->txt('accueil.vignettes.ui_bouton') ?></span></div>
           </div>
           <div class="home-ui-palette"><span><?= $v->txt('accueil.vignettes.ui_couleur') ?></span><u class="home-ui-swatch home-ui-swatch--1"></u><u class="home-ui-swatch home-ui-swatch--2"></u><u class="home-ui-swatch home-ui-swatch--3"></u></div>
