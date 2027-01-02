@@ -1,0 +1,499 @@
+{
+    "slug": "maintenance-site-web-pourquoi-combien",
+    "date": "2026-11-27",
+    "topic": "maint",
+    "service_code": "maint",
+    "related": [
+        "audit-seo-performance-site-web-guide",
+        "prix-site-internet-tpe-pme",
+        "agence-web-paris-choisir-son-agence"
+    ],
+    "translations": {
+        "fr": {
+            "title": "Maintenance de site web : pourquoi elle est indispensable et combien elle coûte",
+            "seo_title": "Maintenance de site web : pourquoi et combien ? | Prime Vision",
+            "summary": "Maintenance de site web : mises à jour, sauvegardes et sécurité. Ce que comprend un forfait, les risques sans suivi et le budget à prévoir.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "<strong>En bref :</strong> un site web n’est pas terminé le jour de sa mise en ligne. Sans mises à jour, sauvegardes et surveillance, il devient plus lent, plus vulnérable et plus fragile. Un forfait de maintenance coûte généralement de quelques dizaines à quelques centaines d’euros par mois, bien moins qu’une panne ou une remise en état en urgence."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "On pense souvent à la maintenance d’un site quand il est trop tard : il ne s’affiche plus, un formulaire n’envoie plus les messages, ou le site a été piraté. Voici ce qu’elle recouvre et comment choisir un forfait adapté."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Que comprend la maintenance d’un site web ?"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Les mises à jour de sécurité</strong> du site et de ses composants, pour corriger les failles connues.",
+                            "<strong>Les sauvegardes régulières</strong>, pour pouvoir restaurer le site en cas de problème.",
+                            "<strong>La surveillance de disponibilité</strong> : vous êtes alerté si le site cesse de répondre.",
+                            "<strong>Les modifications et petites évolutions</strong> : changer un texte, une image, ajouter une page.",
+                            "<strong>Un rapport</strong> pour savoir ce qui a été fait."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Les risques d’un site sans maintenance"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Failles de sécurité :</strong> les composants anciens sont les premières cibles des attaques automatisées.",
+                            "<strong>Pannes silencieuses :</strong> un formulaire ou un paiement en panne peut passer inaperçu pendant des semaines.",
+                            "<strong>Lenteur :</strong> un site qui se dégrade fait fuir les visiteurs.",
+                            "<strong>Perte de données :</strong> sans sauvegarde, une erreur de manipulation ou une attaque peut être irréversible.",
+                            "<strong>Incompatibilités :</strong> les navigateurs et les serveurs évoluent ; un site figé finit par mal s’afficher."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Sauvegardes : les points à vérifier"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Elles sont <strong>automatiques</strong> et régulières, pas dépendantes d’un oubli.",
+                            "Elles sont <strong>conservées ailleurs</strong> que sur le serveur du site.",
+                            "La <strong>restauration a déjà été testée</strong> : une sauvegarde jamais restaurée n’est qu’une hypothèse."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Combien coûte la maintenance d’un site web ?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Le budget dépend de la taille du site, du temps de modifications inclus et de la rapidité d’intervention souhaitée. À titre de repère, les forfaits du marché vont de quelques dizaines à quelques centaines d’euros par mois. Nos formules, en euros hors taxes, sans durée minimale imposée :"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Essentiel</strong> : à partir de <strong>[prix:maint.essentiel]/mois HT</strong>. mises à jour de sécurité, sauvegardes, surveillance de disponibilité.",
+                            "<strong>Équilibre</strong> : à partir de <strong>[prix:maint.equilibre]/mois HT</strong>. tout l’offre Essentiel, 2 h de modifications par mois, rapport mensuel.",
+                            "<strong>Premium</strong> : à partir de <strong>[prix:maint.premium]/mois HT</strong>. tout l’offre Équilibre, 5 h de modifications par mois, intervention prioritaire."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Détail : maintenance de site web."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Forfait mensuel ou intervention à la demande ?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "L’intervention à la demande semble moins chère, mais vous ne payez qu’une fois le problème survenu, souvent dans l’urgence. Le forfait mensuel prévient les problèmes et vous donne un interlocuteur identifié. Pour un site qui apporte des demandes ou des ventes, c’est généralement le choix le plus sûr."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Les questions à poser à votre prestataire"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Quelles tâches sont incluses, et combien d’heures de modifications par mois ?",
+                            "Où sont stockées les sauvegardes, et à quelle fréquence ?",
+                            "Quel est le délai d’intervention en cas de panne ?",
+                            "Y a-t-il une durée d’engagement minimale ?",
+                            "Comment suis-je informé de ce qui a été fait ?"
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Si votre site vient d’être créé, découvrez aussi notre guide sur le prix d’un site internet pour TPE et PME, qui détaille les coûts à prévoir en plus de la création."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Prime Vision Solutions est une agence web à Paris qui accompagne les entreprises partout en France."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Questions fréquentes"
+                    }
+                },
+                {
+                    "type": "faq",
+                    "data": {
+                        "items": [
+                            {
+                                "question": "Ai-je besoin de maintenance pour un petit site vitrine ?",
+                                "answer": "Oui, même un petit site a besoin de sauvegardes, de mises à jour de sécurité et d’une surveillance. L’offre d’entrée de gamme est faite pour cela."
+                            },
+                            {
+                                "question": "Pouvez-vous maintenir un site que vous n’avez pas créé ?",
+                                "answer": "Souvent oui, après un audit rapide pour vérifier l’état du site et décider s’il vaut mieux l’améliorer ou le refaire."
+                            },
+                            {
+                                "question": "Que se passe-t-il si mon site tombe en panne ?",
+                                "answer": "La surveillance vous alerte, puis la remise en service est traitée selon la formule choisie, avec une intervention prioritaire pour les formules supérieures."
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "en": {
+            "title": "Website Maintenance: Why Ongoing Care Is Essential & What It Really Costs",
+            "seo_title": "Website Maintenance: Why It Matters & How Much It Costs | Prime Vision",
+            "summary": "Website maintenance explained: security patching, off-site backups and 24/7 monitoring. What a monthly plan covers, risks of neglect and SMB pricing.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "<strong>In short:</strong> a website is never “finished” the day it goes live. Without regular security updates, off-site backups and uptime monitoring, it gradually becomes slower, vulnerable and brittle. A structured monthly maintenance plan costs a fraction of recovering from an emergency outage or security breach."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Most companies only think about website maintenance once something breaks: an expired SSL certificate blocking visitors, a contact form silently dropping enquiries for weeks, or a compromised plugin. Here is what proactive maintenance covers and how to pick the right plan."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "What does professional website maintenance include?"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Security &amp; server updates</strong> across core dependencies to patch known vulnerabilities early.",
+                            "<strong>Automated off-site backups</strong> so files and databases can be restored cleanly in minutes.",
+                            "<strong>24/7 uptime &amp; SSL monitoring</strong> alerting engineers immediately if your site slows down or stops responding.",
+                            "<strong>Content updates &amp; minor evolutions:</strong> updating copy, swapping visuals, adding a new section or landing page.",
+                            "<strong>Clear status reporting</strong> so you always know what maintenance actions were carried out."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "5 real risks of leaving a business website unmaintained"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Automated security exploits:</strong> outdated libraries and plugins are the #1 target of automated bots.",
+                            "<strong>Silent lead loss:</strong> a broken SMTP mail relay or checkout step can go unnoticed for weeks without monitoring.",
+                            "<strong>Performance drift:</strong> unoptimized uploads and database bloat slow down mobile load times and hurt SEO.",
+                            "<strong>Irreversible data loss:</strong> without tested off-site backups, a server failure or human error can wipe years of content.",
+                            "<strong>Browser &amp; OS regressions:</strong> web standards, PHP runtimes and mobile browsers evolve continuously."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Backups: 3 non-negotiable checks"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Backups run <strong>automatically on schedule</strong>, never relying on someone remembering manually.",
+                            "Backup archives are stored <strong>off-site on separate infrastructure</strong> from your production server.",
+                            "<strong>Restoration is actually tested:</strong> an untested backup is just an assumption."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "How much does website maintenance cost?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Pricing depends on application complexity, included monthly evolution hours and SLA response time. Our transparent monthly plans (excl. VAT) carry <strong>no minimum lock-in period</strong>:"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Essential</strong>: starting from <strong>[prix:maint.essentiel]/mo excl. VAT</strong>. Security updates, Automated backups, Uptime monitoring.",
+                            "<strong>Balanced</strong>: starting from <strong>[prix:maint.equilibre]/mo excl. VAT</strong>. Everything in Essential, 2 hrs of monthly updates, Monthly health report.",
+                            "<strong>Premium</strong>: starting from <strong>[prix:maint.premium]/mo excl. VAT</strong>. Everything in Balanced, 5 hrs of monthly updates, Priority turnaround."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Explore full details on our <a href=\"/maintenance-site-web\">website maintenance &amp; DevOps</a> page."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Monthly maintenance plan vs. ad-hoc emergency fixes?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Ad-hoc support looks cheaper on paper until an urgent outage strikes on a Friday afternoon with no recent backup available. A monthly plan prevents incidents proactively and gives you a dedicated technical partner who already knows your codebase inside out."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Questions to ask before choosing a maintenance partner"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Which preventive tasks are included, and how many hours of content/feature updates per month?",
+                            "Where are backups stored, how frequently do they run and how fast can you restore?",
+                            "What is the target response time if our site goes offline?",
+                            "Is there any multi-year contract lock-in?",
+                            "Do we receive a clear summary of work completed?"
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Planning a new build too? Read our guide on <a href=\"/blog/prix-site-internet-tpe-pme\">how much a business website costs for SMBs</a>."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Frequently asked questions"
+                    }
+                },
+                {
+                    "type": "faq",
+                    "data": {
+                        "items": [
+                            {
+                                "question": "Does a simple showcase website really need maintenance?",
+                                "answer": "Yes — even a lightweight showcase site relies on DNS, SSL certificates, server runtimes and contact forms that require backups, security updates and monitoring. Our Essential plan is tailored specifically for that."
+                            },
+                            {
+                                "question": "Can you take over maintenance for a website built by another agency?",
+                                "answer": "In most cases, yes. We run a quick initial technical health check to verify code quality and hosting before onboarding your site cleanly."
+                            },
+                            {
+                                "question": "What happens if an outage occurs?",
+                                "answer": "Our 24/7 monitoring alerts our team immediately and restoration begins according to your plan’s SLA, with priority response on Balanced and Premium tiers."
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "it": {
+            "title": "Manutenzione di un Sito Web: Perché la Cura Continua È Indispensabile e Quanto Costa Davvero",
+            "seo_title": "Manutenzione Sito Web: Perché È Essenziale e Quanto Costa | Prime Vision",
+            "summary": "Manutenzione sito web spiegata con chiarezza: aggiornamenti di sicurezza, backup esterni e monitoraggio 24/7. Cosa copre un piano mensile, rischi e prezzi per PMI.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "<strong>In sintesi:</strong> un sito web non è mai “finito” il giorno della messa online. Senza aggiornamenti di sicurezza regolari, backup esterni e monitoraggio della disponibilità, diventa progressivamente più lento, vulnerabile e fragile. Un piano mensile strutturato costa una frazione rispetto alla gestione d’urgenza di un blocco o di un’intrusione."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Spesso ci si ricorda della manutenzione solo quando qualcosa si rompe: un certificato SSL scaduto che blocca i visitatori, un modulo contatti che smette silenziosamente di recapitare le email per settimane o un componente violato. Ecco cosa copre una manutenzione proattiva e come scegliere il piano giusto."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Cosa include una manutenzione professionale del sito web?"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Aggiornamenti di sicurezza e sistema</strong> su tutte le dipendenze tecniche per chiudere tempestivamente le vulnerabilità note.",
+                            "<strong>Backup automatici esternalizzati</strong> per ripristinare file e database in pochi minuti in caso di necessità.",
+                            "<strong>Monitoraggio 24/7 di disponibilità e SSL</strong> che avvisa immediatamente i tecnici se il sito rallenta o smette di rispondere.",
+                            "<strong>Aggiornamenti contenuti e piccole evoluzioni:</strong> modifica testi, sostituzione immagini, aggiunta di una nuova sezione o pagina dedicata.",
+                            "<strong>Report chiaro degli interventi</strong> per sapere sempre quali controlli e aggiornamenti sono stati eseguiti."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "5 rischi concreti di lasciare un sito aziendale senza manutenzione"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Attacchi automatizzati:</strong> librerie e plugin non aggiornati sono il bersaglio numero uno dei bot automatici.",
+                            "<strong>Perdita silenziosa di contatti:</strong> un invio SMTP interrotto o un passaggio di pagamento bloccato può passare inosservato per settimane senza monitoraggio.",
+                            "<strong>Degrado delle prestazioni:</strong> immagini non ottimizzate e archivi appesantiti rallentano il caricamento da mobile penalizzando il SEO.",
+                            "<strong>Perdita irreversibile di dati:</strong> senza backup esterni testati, un guasto o un errore umano può cancellare anni di contenuti.",
+                            "<strong>Incompatibilità con browser e sistemi recenti:</strong> standard web, versioni PHP e browser mobile evolvono di continuo."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Backup: 3 verifiche irrinunciabili"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "I salvataggi partono <strong>automaticamente a scadenze fisse</strong>, senza dipendere dalla memoria di qualcuno.",
+                            "Le copie sono conservate <strong>all’esterno su un’infrastruttura separata</strong> rispetto al server principale.",
+                            "<strong>Il ripristino viene realmente testato:</strong> un backup mai provato resta solo un’ipotesi."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Quanto costa la manutenzione di un sito web?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Il canone dipende dalla complessità tecnica, dalle ore mensili di evoluzione incluse e dai tempi di presa in carico. I nostri piani mensili trasparenti (IVA escl.) sono tutti <strong>senza vincolo minimo di durata</strong>:"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Essenziale</strong>: a partire da <strong>[prix:maint.essentiel]/mese IVA escl.</strong>. Aggiornamenti di sicurezza, Backup automatici regolari, Monitoraggio disponibilità 24/7.",
+                            "<strong>Equilibrio</strong>: a partire da <strong>[prix:maint.equilibre]/mese IVA escl.</strong>. Tutto il piano Essenziale, 2 ore di evoluzioni mensili incluse, Report mensile sullo stato del servizio.",
+                            "<strong>Premium</strong>: a partire da <strong>[prix:maint.premium]/mese IVA escl.</strong>. Tutto il piano Equilibrio, 5 ore di evoluzioni mensili incluse, Presa in carico prioritaria."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Consulta tutti i dettagli nella pagina <a href=\"/maintenance-site-web\">manutenzione siti web &amp; DevOps</a>."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Meglio un piano mensile o interventi spot in emergenza?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "L’intervento a chiamata sembra più economico sulla carta finché non si verifica un blocco urgente il venerdì pomeriggio senza un backup recente disponibile. Un piano mensile previene gli incidenti e ti mette a disposizione un referente tecnico che conosce già a fondo il tuo codice."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Domande da porre prima di scegliere un partner di manutenzione"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Quali controlli preventivi sono inclusi e quante ore mensili di modifiche/evoluzioni comprende il piano?",
+                            "Dove sono archiviati i backup, con quale frequenza vengono eseguiti e in quanto tempo avviene il ripristino?",
+                            "Qual è il tempo di reazione garantito se il sito va offline?",
+                            "È previsto un vincolo contrattuale pluriennale?",
+                            "Riceviamo un riepilogo periodico delle attività svolte?"
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Stai valutando anche un nuovo sito? Leggi la nostra guida su <a href=\"/blog/prix-site-internet-tpe-pme\">quanto costa un sito web aziendale per una PMI</a>."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Domande frequenti"
+                    }
+                },
+                {
+                    "type": "faq",
+                    "data": {
+                        "items": [
+                            {
+                                "question": "Anche un semplice sito vetrina ha davvero bisogno di manutenzione?",
+                                "answer": "Sì: anche un sito vetrina leggero poggia su DNS, certificati SSL, ambiente server e moduli di contatto che richiedono backup, aggiornamenti di sicurezza e sorveglianza. Il nostro piano Essenziale nasce esattamente per questo."
+                            },
+                            {
+                                "question": "Potete prendere in carico un sito realizzato da un’altra agenzia?",
+                                "answer": "Nella maggior parte dei casi sì. Eseguiamo un rapido check-up tecnico iniziale di codice e hosting prima di attivare la presa in carico in piena sicurezza."
+                            },
+                            {
+                                "question": "Cosa succede in caso di anomalia o disservizio?",
+                                "answer": "Il monitoraggio 24/7 allerta subito il nostro team e il ripristino parte secondo il livello di servizio previsto dal piano, con priorità sui profili Equilibrio e Premium."
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    }
+}

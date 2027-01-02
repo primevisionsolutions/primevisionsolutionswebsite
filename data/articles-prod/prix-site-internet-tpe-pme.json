@@ -1,0 +1,617 @@
+{
+    "slug": "prix-site-internet-tpe-pme",
+    "date": "2026-10-23",
+    "topic": "web",
+    "service_code": "web",
+    "related": [
+        "agence-web-paris-choisir-son-agence",
+        "creer-boutique-en-ligne-etapes-budget",
+        "audit-seo-performance-site-web-guide"
+    ],
+    "translations": {
+        "fr": {
+            "title": "Combien coûte un site internet pour une TPE ou une PME en 2026 ?",
+            "seo_title": "Prix d’un site internet pour TPE et PME en 2026 | Prime Vision",
+            "summary": "Site vitrine, e-commerce, sur mesure : fourchettes de prix, coûts cachés et conseils pour comparer vos devis et choisir un site adapté à votre budget.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "<strong>En bref :</strong> pour une TPE ou une PME, un site vitrine professionnel coûte généralement entre <strong>1 500 € et 4 000 €</strong>, une boutique en ligne entre <strong>2 000 € et 10 000 €</strong>, et il faut ajouter quelques dizaines d’euros par mois de frais récurrents. Ce qui fait vraiment varier le prix, c’est le périmètre : nombre de pages, fonctionnalités, rédaction, délai."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Demander « combien coûte un site internet » revient à demander « combien coûte un véhicule » : tout dépend de ce que vous mettez dedans. Voici comment lire les prix du marché, ce qu’ils comprennent, et comment comparer deux devis sans vous tromper."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Les prix d’un site internet en un coup d’œil"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Les fourchettes ci-dessous sont des ordres de grandeur couramment constatés en France pour un projet réalisé par un freelance ou une petite agence. Elles ne remplacent pas un devis, mais elles vous aident à repérer une offre anormalement basse ou trop élevée."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Fourchettes de prix indicatives selon le type de site"
+                    }
+                },
+                {
+                    "type": "table",
+                    "data": {
+                        "headers": [
+                            "Type de projet",
+                            "Budget indicatif (HT)",
+                            "Pour qui ?"
+                        ],
+                        "rows": [
+                            [
+                                "Site d’une page",
+                                "500 € à 1 500 €",
+                                "Être trouvé et joignable : artisan, indépendant, démarrage d’activité"
+                            ],
+                            [
+                                "Site vitrine de 5 à 10 pages",
+                                "1 500 € à 4 000 €",
+                                "Présenter ses services, rassurer, générer des demandes de devis"
+                            ],
+                            [
+                                "Site avec blog ou fonctions spécifiques",
+                                "3 000 € à 8 000 €",
+                                "Attirer du trafic, réserver en ligne, espace client"
+                            ],
+                            [
+                                "Boutique en ligne",
+                                "2 000 € à 10 000 € et plus",
+                                "Vendre des produits, gérer paiement, livraison et commandes"
+                            ]
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Ce qui fait varier le prix de création d’un site"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Le nombre de pages.</strong> Une page « services » détaillée par prestation demande plus de travail (et rapporte plus en référencement) qu’une simple page d’accueil.",
+                            "<strong>Le design.</strong> Un modèle adapté coûte moins cher qu’une création sur mesure, mais se ressemble d’un site à l’autre.",
+                            "<strong>La rédaction.</strong> Des textes écrits pour vos clients et vos mots-clés prennent du temps. Fournir vous-même des textes soignés réduit la facture.",
+                            "<strong>Les fonctionnalités.</strong> Formulaire de contact, prise de rendez-vous, paiement en ligne, espace client, connexion à vos outils : chacune ajoute du développement.",
+                            "<strong>Le délai.</strong> Un projet urgent mobilise plus de ressources et coûte plus cher."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Les coûts annexes souvent oubliés"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Le devis de création n’est qu’une partie du budget. Prévoyez aussi :"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Le nom de domaine :</strong> de l’ordre d’une dizaine d’euros par an pour un .fr, à renouveler chaque année.",
+                            "<strong>L’hébergement :</strong> de quelques euros à une vingtaine d’euros par mois selon le trafic et les besoins techniques.",
+                            "<strong>La maintenance :</strong> mises à jour, sauvegardes et sécurité. Chez nous, la maintenance de site web démarre à <strong>[prix:maint.essentiel] HT par mois</strong>.",
+                            "<strong>Les contenus :</strong> photos professionnelles, logo, textes si vous ne les rédigez pas vous-même.",
+                            "<strong>Les obligations légales :</strong> mentions légales, politique de confidentialité et, si vous utilisez des traceurs soumis au consentement, un bandeau cookies conforme."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Constructeur en ligne, WordPress ou site sur mesure ?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Les <strong>constructeurs en ligne</strong> sont économiques et rapides à démarrer, mais vous restez dépendant de la plateforme et de son abonnement. <strong>WordPress</strong> offre beaucoup de flexibilité et d’extensions, à condition de le mettre à jour régulièrement pour limiter les failles de sécurité. Un <strong>site sur mesure</strong> léger se charge plus vite et se règle exactement sur votre besoin, mais demande un prestataire compétent. Le bon choix dépend de votre budget, de votre autonomie et de ce que vous attendez du site dans trois ans."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Comment comparer deux devis de site internet"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Deux devis au même montant peuvent couvrir des choses très différentes. Vérifiez point par point :"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Le <strong>périmètre écrit</strong> : nombre de pages, fonctionnalités, nombre d’allers-retours de corrections.",
+                            "La <strong>propriété du code et des contenus</strong> : vous doivent-ils être remis à la livraison ?",
+                            "Le <strong>référencement de base</strong> : balises, vitesse, version mobile, plan du site. Est-il inclus ou facturé à part ?",
+                            "Le <strong>délai</strong> et le calendrier des validations.",
+                            "Les <strong>frais récurrents</strong> : hébergement, maintenance, licences et leur durée d’engagement.",
+                            "Les <strong>conditions de paiement</strong> : acompte, étapes, solde à la livraison."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Nos prix de départ chez Prime Vision Solutions"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Nos tarifs sont publics, en euros hors taxes. Le devis écrit fixe ensuite le prix exact, sans engagement."
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Essentiel</strong> : à partir de <strong>[prix:web.essentiel] HT</strong>, délai indicatif de 1 à 2 semaines. site d’une page, adapté au mobile, formulaire de contact, mise en ligne et nom de domaine.",
+                            "<strong>Professionnel</strong> : à partir de <strong>[prix:web.professionnel] HT</strong>, délai indicatif de 3 à 4 semaines. jusqu’à 6 pages sur mesure, rédaction accompagnée et SEO de base, statistiques de visites.",
+                            "<strong>Sur mesure</strong> : à partir de <strong>[prix:web.sur-mesure] HT</strong>, délai indicatif de 5 à 8 semaines. fonctionnalités spécifiques, blog ou espace client, optimisation avancée des performances.",
+                            "<strong>Boutique en ligne</strong> : à partir de <strong>[prix:shop.demarrage] HT</strong> (formule Démarrage)."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Pour le détail de chaque formule, consultez notre page création de site web, notre offre de boutique en ligne et la grille complète des tarifs."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Questions fréquentes"
+                    }
+                },
+                {
+                    "type": "faq",
+                    "data": {
+                        "items": [
+                            {
+                                "question": "Peut-on avoir un site professionnel pour moins de 500 € ?",
+                                "answer": "C’est possible avec un constructeur en ligne et vos propres textes, mais le résultat sera limité (peu de personnalisation, référencement basique, dépendance à la plateforme). Pour un site qui doit générer des demandes, prévoyez plutôt un budget supérieur."
+                            },
+                            {
+                                "question": "Combien de temps faut-il pour créer un site internet ?",
+                                "answer": "Comptez de une à deux semaines pour un site d’une page et de trois à huit semaines pour un site de plusieurs pages ou sur mesure. Le délai dépend surtout de la rapidité avec laquelle vous fournissez textes, images et validations."
+                            },
+                            {
+                                "question": "Le référencement est-il inclus dans le prix ?",
+                                "answer": "Un référencement de base (titres, descriptions, structure des pages, vitesse, version mobile, plan du site) devrait toujours être inclus. Le référencement dans la durée (contenus, articles, popularité) est un travail continu, et aucun prestataire sérieux ne peut garantir une position sur Google."
+                            },
+                            {
+                                "question": "Dois-je prévoir un budget de maintenance ?",
+                                "answer": "Oui. Un site non mis à jour finit par devenir lent ou vulnérable. Un forfait mensuel de maintenance (mises à jour, sauvegardes, surveillance) est la façon la plus simple de rester tranquille."
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "en": {
+            "title": "How Much Does a Business Website Cost for an SMB in 2026?",
+            "seo_title": "How Much Does a Business Website Cost in 2026? | Prime Vision",
+            "summary": "Showcase website, online store or custom build: realistic 2026 price ranges, hidden recurring costs and how to compare web agency quotes confidently.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "<strong>In short:</strong> for a small or mid-sized business, a bespoke professional showcase website typically ranges from <strong>€1,500 to €4,000</strong>, an online store from <strong>€2,000 to €10,000+</strong>, plus modest monthly hosting and maintenance costs. What truly drives price is scope: page count, custom features, copywriting and timeline."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Asking “how much does a website cost?” is a lot like asking “how much does a commercial vehicle cost?” — everything depends on what it needs to carry. Here is how to read real market benchmarks, spot hidden costs and compare quotes apples-to-apples."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "2026 business website price ranges at a glance"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "The indicative ranges below reflect typical European market rates for work delivered by an experienced freelancer or human-sized digital agency:"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Indicative website price ranges by project type"
+                    }
+                },
+                {
+                    "type": "table",
+                    "data": {
+                        "headers": [
+                            "Project Type",
+                            "Indicative Budget (excl. VAT)",
+                            "Best Suited For"
+                        ],
+                        "rows": [
+                            [
+                                "Single-page showcase site",
+                                "€500 to €1,500",
+                                "Launching fast with a credible online presence: tradespeople, solo consultants, new ventures"
+                            ],
+                            [
+                                "5-to-10-page business website",
+                                "€1,500 to €4,000",
+                                "Detailing each core service for Google SEO, reassuring prospects and generating quote requests"
+                            ],
+                            [
+                                "Content-rich or interactive website",
+                                "€3,000 to €8,000",
+                                "Multi-language SEO, online booking, calculators, simulators or client portals"
+                            ],
+                            [
+                                "Online e-commerce store",
+                                "€2,000 to €10,000+",
+                                "Selling products online with secure checkout, carrier shipping and inventory management"
+                            ]
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "5 factors that drive website pricing"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Number of structured pages:</strong> crafting a dedicated, SEO-optimized page per service takes more work than a single homepage — and generates far more Google traffic.",
+                            "<strong>Custom UX/UI design vs. generic template:</strong> bespoke design tailored to your brand converts better and stands apart from competitors.",
+                            "<strong>Copywriting &amp; media:</strong> persuasive, client-focused copy takes real editorial skill; supplying polished texts yourself lowers the initial quote.",
+                            "<strong>Interactive features &amp; integrations:</strong> appointment booking, online payments, CRM connectors, multilingual setup or custom calculators.",
+                            "<strong>Delivery timeline:</strong> rush turnarounds require dedicated parallel capacity."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Recurring costs you should factor in upfront"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Your build quote covers creation; remember to budget for ongoing operations:"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Domain name:</strong> roughly €10–€20/year (always registered under your company’s name).",
+                            "<strong>Web hosting &amp; SSL:</strong> typically €5–€25/month depending on traffic and stack.",
+                            "<strong>Technical maintenance &amp; backups:</strong> security updates, off-site backups and 24/7 monitoring. At Prime Vision Solutions, <a href=\"/maintenance-site-web\">website maintenance</a> starts at <strong>[prix:maint.essentiel] excl. VAT/month</strong>.",
+                            "<strong>Visual assets &amp; legal compliance:</strong> brand photography, GDPR privacy policy and legal notices."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "DIY builder, CMS or lightweight bespoke build?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "<strong>DIY SaaS builders</strong> are cheap in month one but lock you into recurring platform fees and rigid templates. <strong>Traditional plugin-heavy CMS setups</strong> offer flexibility provided they are patched continuously against security flaws. A <strong>clean, lightweight custom build</strong> with an intuitive admin panel loads dramatically faster, scores higher on Google Core Web Vitals and belongs 100% to your company."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "How to compare two website quotes fairly"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Written scope:</strong> exact page count, features and included revision rounds.",
+                            "<strong>Full ownership:</strong> explicit handover of source code, content and hosting credentials upon delivery.",
+                            "<strong>Technical SEO foundation:</strong> metadata, mobile speed, Schema.org markup and XML sitemap included — not billed as a surprise add-on.",
+                            "<strong>Delivery schedule</strong> and validation milestones.",
+                            "<strong>Recurring fees</strong> and lock-in clauses (we enforce zero lock-in).",
+                            "<strong>Milestone payment schedule</strong> tied to tangible progress."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Our transparent starting prices at Prime Vision Solutions"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "All our starting prices are published openly in euros excluding VAT. Your written quote then sets a fixed, binding price before any commitment — or test your scope right now in our <a href=\"/simulateur\">interactive Budget Simulator</a>."
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Essential</strong>: starting from <strong>[prix:web.essentiel] excl. VAT</strong>, indicative timeline: 1 to 2 weeks. Single-page mobile-ready website, Qualified contact form, Deployment &amp; domain setup.",
+                            "<strong>Professional</strong>: starting from <strong>[prix:web.professionnel] excl. VAT</strong>, indicative timeline: 3 to 4 weeks. Up to 6 custom pages, Guided copywriting &amp; foundational SEO, Visitor analytics.",
+                            "<strong>Bespoke</strong>: starting from <strong>[prix:web.sur-mesure] excl. VAT</strong>, indicative timeline: 5 to 8 weeks. Custom interactive features, Blog or client portal, Advanced performance optimization.",
+                            "<strong>Online E-commerce Store:</strong> starting from <strong>[prix:shop.demarrage] excl. VAT</strong> (Starter package)."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Compare every tier on our <a href=\"/creation-site-web\">website design</a> page, our <a href=\"/creation-boutique-en-ligne\">online store</a> page, and our complete <a href=\"/tarifs\">pricing schedule</a>."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Frequently asked questions"
+                    }
+                },
+                {
+                    "type": "faq",
+                    "data": {
+                        "items": [
+                            {
+                                "question": "Can I get a professional business website for under €500?",
+                                "answer": "Only by building it yourself on a DIY platform using a standard template and writing your own copy. For a custom-designed, SEO-structured website built to generate leads, plan from [prix:web.essentiel] excl. VAT depending on page count."
+                            },
+                            {
+                                "question": "How long does it take to launch a business website?",
+                                "answer": "Plan on 1 to 2 weeks for a single-page site and 3 to 8 weeks for a multi-page or bespoke build, depending on content readiness and review speed."
+                            },
+                            {
+                                "question": "Is Google SEO included in the website price?",
+                                "answer": "Complete technical and on-page SEO foundations (titles, descriptions, heading structure, Core Web Vitals speed, mobile UX, sitemap) should always be included — and are included in all our packages."
+                            },
+                            {
+                                "question": "Do I really need a monthly maintenance budget?",
+                                "answer": "Yes — unmaintained sites eventually suffer slowdowns, SSL issues or security exploits. A lightweight monthly plan keeps backups, patches and monitoring running smoothly."
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "it": {
+            "title": "Quanto Costa un Sito Web Aziendale per una PMI nel 2026?",
+            "seo_title": "Quanto Costa un Sito Web Aziendale nel 2026? | Prime Vision",
+            "summary": "Sito vetrina, e-commerce o progetto su misura: fasce di prezzo reali nel 2026, costi ricorrenti da prevedere e metodo pratico per confrontare i preventivi web.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "<strong>In sintesi:</strong> per una piccola o media impresa, un sito vetrina professionale su misura si colloca generalmente tra <strong>1.500 € e 4.000 €</strong>, un negozio e-commerce tra <strong>2.000 € e 10.000 €+</strong>, a cui si aggiungono contenuti costi mensili di hosting e manutenzione. A determinare il prezzo reale è il perimetro: numero di pagine, funzioni su misura, redazione testi e tempistiche."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Chiedere “quanto costa un sito web?” è un po’ come chiedere “quanto costa un veicolo commerciale?”: tutto dipende da cosa deve trasportare ogni giorno. Vediamo le fasce reali di mercato, le voci ricorrenti da non dimenticare e come confrontare due preventivi in modo equo."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Fasce di prezzo 2026 per tipologia di sito aziendale"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Le forchette indicative qui sotto riflettono i valori medi europei per un progetto curato da un professionista esperto o da un’agenzia digitale a misura d’uomo:"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Fasce indicative di prezzo per tipologia di sito web"
+                    }
+                },
+                {
+                    "type": "table",
+                    "data": {
+                        "headers": [
+                            "Tipologia di Progetto",
+                            "Budget Indicativo (IVA escl.)",
+                            "Ideale Per"
+                        ],
+                        "rows": [
+                            [
+                                "Sito vetrina monopagina",
+                                "da 500 € a 1.500 €",
+                                "Partire rapidamente con una presenza online credibile: artigiani, consulenti, nuove attività"
+                            ],
+                            [
+                                "Sito aziendale da 5 a 10 pagine",
+                                "da 1.500 € a 4.000 €",
+                                "Presentare ogni servizio in chiave SEO su Google, rassicurare i clienti e generare richieste di preventivo"
+                            ],
+                            [
+                                "Sito ricco di contenuti o interattivo",
+                                "da 3.000 € a 8.000 €",
+                                "SEO multilingua, prenotazioni online, configuratori, simulatori o area riservata clienti"
+                            ],
+                            [
+                                "Negozio e-commerce",
+                                "da 2.000 € a 10.000 €+",
+                                "Vendere prodotti online con pagamento sicuro, spedizioni automatizzate e gestione magazzino"
+                            ]
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "5 fattori che incidono direttamente sul preventivo"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Numero di pagine strutturate:</strong> progettare una pagina dedicata e ottimizzata SEO per ciascun servizio richiede più lavoro di una singola home page — ma genera molto più traffico qualificato da Google.",
+                            "<strong>Design UX/UI su misura vs. template standard:</strong> un’interfaccia creata attorno al tuo brand converte meglio e ti distingue immediatamente dai concorrenti.",
+                            "<strong>Redazione testi e materiali visivi:</strong> scrivere testi chiari e persuasivi richiede competenza editoriale; fornire contenuti già pronti riduce l’investimento iniziale.",
+                            "<strong>Funzionalità interattive e integrazioni:</strong> agenda appuntamenti, pagamenti online, collegamento CRM, gestione multilingua o simulatori su misura.",
+                            "<strong>Urgenza di consegna:</strong> una messa online accelerata richiede capacità produttiva dedicata in parallelo."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Costi ricorrenti da considerare fin dall’inizio"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Il preventivo di realizzazione copre la creazione del sito; ricorda di mettere a budget anche la gestione ordinaria:"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Nome a dominio:</strong> circa 10–20 €/anno (sempre intestato direttamente alla tua azienda).",
+                            "<strong>Hosting web e certificato SSL:</strong> indicativamente 5–25 €/mese in base a traffico e architettura.",
+                            "<strong>Manutenzione tecnica e backup:</strong> aggiornamenti di sicurezza, backup esterni e monitoraggio 24/7. In Prime Vision Solutions la <a href=\"/maintenance-site-web\">manutenzione siti web</a> parte da <strong>[prix:maint.essentiel] IVA escl./mese</strong>.",
+                            "<strong>Contenuti visivi e conformità legale:</strong> servizio fotografico aziendale, informativa GDPR e note legali."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Piattaforma fai-da-te, CMS tradizionale o sviluppo leggero su misura?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "I <strong>costruttori SaaS fai-da-te</strong> costano poco il primo mese ma vincolano a canoni perpetui e layout rigidi. I <strong>CMS tradizionali ricchi di plugin</strong> offrono flessibilità a patto di essere aggiornati costantemente contro le vulnerabilità. Uno <strong>sviluppo leggero e su misura</strong> dotato di un pannello admin intuitivo si carica molto più velocemente, ottiene punteggi eccellenti nei Core Web Vitals di Google e appartiene al 100% alla tua società."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Come confrontare due preventivi web a parità di condizioni"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Perimetro scritto:</strong> numero esatto di pagine, funzionalità e cicli di revisione compresi.",
+                            "<strong>Piena proprietà:</strong> consegna esplicita di codice sorgente, contenuti e credenziali di hosting a fine lavori.",
+                            "<strong>Fondamenta SEO tecniche:</strong> metadati, velocità mobile, dati strutturati Schema.org e sitemap XML inclusi — non fatturati come extra a sorpresa.",
+                            "<strong>Calendario di lavoro</strong> e tappe intermedie di approvazione.",
+                            "<strong>Canoni ricorrenti</strong> ed eventuali clausole di vincolo (noi applichiamo zero vincoli).",
+                            "<strong>Modalità di pagamento scaglionate</strong> sull’avanzamento reale."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "I nostri prezzi di partenza trasparenti in Prime Vision Solutions"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Tutti i nostri prezzi di partenza sono pubblicati apertamente in euro IVA esclusa. Il preventivo scritto fissa poi un importo fisso e definitivo prima di qualsiasi impegno — oppure calcola subito il tuo progetto nel nostro <a href=\"/simulateur\">Simulatore interattivo di Budget</a>."
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Essenziale</strong>: a partire da <strong>[prix:web.essentiel] IVA escl.</strong>, tempistica indicativa: 1 – 2 settimane. Sito monopagina ottimizzato mobile, Modulo di contatto qualificato, Messa online e configurazione dominio.",
+                            "<strong>Professionale</strong>: a partire da <strong>[prix:web.professionnel] IVA escl.</strong>, tempistica indicativa: 3 – 4 settimane. Fino a 6 pagine su misura, Supporto ai testi e basi SEO tecniche, Statistiche di visita conformi GDPR.",
+                            "<strong>Su misura</strong>: a partire da <strong>[prix:web.sur-mesure] IVA escl.</strong>, tempistica indicativa: 5 – 8 settimane. Funzionalità interattive dedicate, Blog aziendale o area clienti, Ottimizzazione avanzata delle prestazioni.",
+                            "<strong>Negozio E-commerce:</strong> a partire da <strong>[prix:shop.demarrage] IVA escl.</strong> (pacchetto Starter)."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Confronta ogni formula nella pagina <a href=\"/creation-site-web\">realizzazione siti web</a>, nella pagina <a href=\"/creation-boutique-en-ligne\">negozi e-commerce</a> e nel nostro <a href=\"/tarifs\">listino prezzi completo</a>."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Domande frequenti"
+                    }
+                },
+                {
+                    "type": "faq",
+                    "data": {
+                        "items": [
+                            {
+                                "question": "Posso avere un sito aziendale professionale con meno di 500 €?",
+                                "answer": "Solo realizzandolo in autonomia su una piattaforma fai-da-te con un modello standard e scrivendo personalmente tutti i testi. Per un sito progettato su misura e strutturato per generare contatti su Google, prevedi da [prix:web.essentiel] IVA esclusa secondo il numero di pagine."
+                            },
+                            {
+                                "question": "Quanto tempo serve per mettere online un sito aziendale?",
+                                "answer": "Considera da 1 a 2 settimane per un sito monopagina e da 3 a 8 settimane per un sito multipagina o su misura, in funzione della prontezza dei contenuti e dei tempi di validazione."
+                            },
+                            {
+                                "question": "L’ottimizzazione SEO per Google è inclusa nel prezzo del sito?",
+                                "answer": "Le fondamenta SEO tecniche ed editoriali (titoli, meta description, gerarchia H1–H3, velocità Core Web Vitals, usabilità mobile, sitemap) devono sempre essere incluse — e sono incluse in tutti i nostri pacchetti."
+                            },
+                            {
+                                "question": "Serve davvero prevedere un budget mensile di manutenzione?",
+                                "answer": "Sì: un sito abbandonato a sé stesso va incontro nel tempo a rallentamenti, problemi SSL o falle di sicurezza. Un piano mensile leggero mantiene attivi backup, aggiornamenti e sorveglianza continua."
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    }
+}

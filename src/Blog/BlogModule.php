@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Blog;
 
+use App\Blog\Command\ImportArticlesCommand;
 use App\Blog\Command\SeedArticlesCommand;
 use App\Blog\Contract\ArticleChoiceProviderInterface;
 use App\Blog\Contract\ArticleStatsInterface;
@@ -39,6 +40,7 @@ final class BlogModule implements ModuleInterface
         $container->bind(PublishedArticleReaderInterface::class, PublishedArticleReaderRepository::class);
         $container->bind(PublishedArticleUrlCheckerInterface::class, PublishedArticleUrlChecker::class);
         $container->tag(CommandInterface::class, SeedArticlesCommand::class);
+        $container->tag(CommandInterface::class, ImportArticlesCommand::class);
         $container->tag(SitemapProviderInterface::class, BlogSitemapProvider::class);
     }
 
