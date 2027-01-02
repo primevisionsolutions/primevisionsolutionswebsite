@@ -9,6 +9,7 @@ use App\Chatbot\Dto\KnowledgeDocument;
 use App\Content\Enum\FieldType;
 use App\Content\Repository\ContentValueRepository;
 use App\Content\Schema\FieldDefinition;
+use App\Content\Schema\LocalePackLoader;
 use App\Content\Schema\SchemaLoader;
 
 /**
@@ -26,6 +27,7 @@ final class ContentKnowledgeSource implements KnowledgeSourceInterface
         private readonly ContentValueRepository $repository,
         private readonly TokenReplacer $tokens,
         private readonly array $sources,
+        private readonly ?LocalePackLoader $localePacks = null,
     ) {
     }
 
@@ -74,8 +76,14 @@ final class ContentKnowledgeSource implements KnowledgeSourceInterface
             return null;
         }
         $stored = $values[$field->key] ?? [];
+        if (array_key_exists($locale, $stored)) {
+            return $stored[$locale];
+        }
+        if ($locale !== 'fr' && $this->localePacks !== null && $this->localePacks->has($locale, $field->key)) {
+            return $this->localePacks->get($locale, $field->key);
+        }
 
-        return $stored[$locale] ?? $stored['fr'] ?? $field->default;
+        return $stored['fr'] ?? $field->default;
     }
 
     /**

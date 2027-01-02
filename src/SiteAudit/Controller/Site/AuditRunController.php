@@ -65,7 +65,7 @@ final class AuditRunController
         $payload = [
             'ok' => true,
             'report' => $report->toArray(),
-            'dateLabel' => $this->dates->toFrenchDate($report->auditedAt),
+            'dateLabel' => $this->dates->toLocalizedDate($report->auditedAt, $locale),
             'report_json' => $signed['json'],
             'report_signature' => $signed['signature'],
         ];

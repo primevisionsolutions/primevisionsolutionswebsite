@@ -52,7 +52,7 @@ final class SiteViewHelper implements ViewHelperInterface
             'site_flash' => fn (string $key): mixed => $this->session->consumeFlash($key),
             'site_words' => fn (string $text): array => $this->splitWords($text),
             'site_setting_bool' => fn (string $key): bool => (bool) $this->settings->get(SettingKey::from($key)),
-            'typo' => fn (string $text): string => $this->escape($this->typography->apply($text)),
+            'typo' => fn (string $text): string => $this->escape($this->typography->applyForLocale($text, $this->locales->current())),
             'site_html' => fn (string $html): string => $this->renderRichHtml($html),
         ];
     }
@@ -62,7 +62,7 @@ final class SiteViewHelper implements ViewHelperInterface
      */
     private function splitWords(string $text): array
     {
-        $normalized = trim($this->typography->apply($text));
+        $normalized = trim($this->typography->applyForLocale($text, $this->locales->current()));
         if ($normalized === '') {
             return [];
         }
@@ -81,7 +81,7 @@ final class SiteViewHelper implements ViewHelperInterface
             return '';
         }
 
-        return $this->sanitizer->sanitize($this->typography->apply($html));
+        return $this->sanitizer->sanitize($this->typography->applyForLocale($html, $this->locales->current()));
     }
 
     private function escape(string $value): string

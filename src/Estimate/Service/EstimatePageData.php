@@ -81,7 +81,7 @@ final class EstimatePageData
                 $service['feminine'] ? 'simulateur.devis.en_plus_fem' : 'simulateur.devis.en_plus_masc',
                 $locale,
             );
-            $price = EstimateCalculator::formatEuro($result->extraElements * $result->extraUnitPriceHt);
+            $price = EstimateCalculator::formatEuro($result->extraElements * $result->extraUnitPriceHt, $locale);
 
             return str_replace(
                 ['{inc}', '{s}', '{ex}', '{prix}'],
@@ -104,9 +104,9 @@ final class EstimatePageData
         $names = array_map(static fn ($line): string => $line->label, $result->lines);
 
         return implode(', ', $names)
-            . '. ' . EstimateCalculator::formatEuro($result->minHt)
+            . '. ' . EstimateCalculator::formatEuro($result->minHt, $locale)
             . ' ' . $this->content->text('simulateur.devis.a', $locale)
-            . ' ' . EstimateCalculator::formatEuro($result->maxHt)
+            . ' ' . EstimateCalculator::formatEuro($result->maxHt, $locale)
             . ' ' . $this->content->text('simulateur.devis.ht', $locale) . '.';
     }
 
@@ -129,7 +129,7 @@ final class EstimatePageData
                 'index' => $index,
                 'title' => (string) ($row['titre'] ?? ''),
                 'detail' => (string) ($row['detail'] ?? ''),
-                'price' => EstimateCalculator::formatEuro($calc->minHt) . ' ' . $aWord . ' ' . EstimateCalculator::formatEuro($calc->maxHt),
+                'price' => EstimateCalculator::formatEuro($calc->minHt, $locale) . ' ' . $aWord . ' ' . EstimateCalculator::formatEuro($calc->maxHt, $locale),
                 'delay' => $this->calculator->formatDelay($calc->minWeeks, $calc->maxWeeks, $locale),
                 'spec' => $spec,
             ];

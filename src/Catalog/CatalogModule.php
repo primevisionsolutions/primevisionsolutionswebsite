@@ -9,6 +9,7 @@ use App\Catalog\Contract\PlanDirectoryInterface;
 use App\Catalog\Contract\PriceProviderInterface;
 use App\Catalog\Contract\ServicePageInterface;
 use App\Catalog\Controller\Admin\CatalogController;
+use App\Catalog\Service\CatalogEnglishImporter;
 use App\Catalog\Service\PlanDirectory;
 use App\Catalog\Service\PlanKnowledgeSource;
 use App\Catalog\Service\PriceProvider;
@@ -21,6 +22,7 @@ use App\Core\ModuleInterface;
 use App\Core\Routing\RouteCollector;
 use App\Core\Security\AccountRole;
 use App\Core\View\ViewHelperInterface;
+use App\Localization\Contract\EnglishDataImporterInterface;
 
 /**
  * Enregistre le fournisseur de prix, l'administration des services et tarifs, et le peuplement du catalogue.
@@ -35,6 +37,7 @@ final class CatalogModule implements ModuleInterface
         $container->bind(PlanDirectoryInterface::class, PlanDirectory::class);
         $container->tag(ViewHelperInterface::class, PriceHelper::class);
         $container->tag(CommandInterface::class, SeedCatalogCommand::class);
+        $container->tag(EnglishDataImporterInterface::class, CatalogEnglishImporter::class);
     }
 
     public function routes(RouteCollector $routes): void

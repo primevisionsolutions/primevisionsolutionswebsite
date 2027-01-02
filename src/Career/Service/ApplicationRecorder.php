@@ -27,7 +27,7 @@ final class ApplicationRecorder
     ) {
     }
 
-    public function record(JobOffer $offer, string $offerTitle, ApplicationInput $input): string
+    public function record(JobOffer $offer, string $offerTitle, ApplicationInput $input, string $locale = 'fr'): string
     {
         $nowUtc = new DateTimeImmutable('now', new DateTimeZone('UTC'));
         $storedName = $this->cvStorage->store($input->cvTmpPath, $input->cvExtension);
@@ -60,7 +60,7 @@ final class ApplicationRecorder
         $application = $this->applications->findById($id);
         if ($application !== null) {
             $this->applications->markAdminMailSent($id, $this->mailer->sendTeamNotification($application));
-            $this->applications->markCandidateMailSent($id, $this->mailer->sendCandidateConfirmation($application));
+            $this->applications->markCandidateMailSent($id, $this->mailer->sendCandidateConfirmation($application, $locale));
         }
 
         return $reference;

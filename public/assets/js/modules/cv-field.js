@@ -7,11 +7,14 @@ const HIDDEN_CLASS = 'job-hidden';
 const DRAG_CLASS = 'is-dragover';
 const SELECTED_CLASS = 'is-selected';
 
-const formatSize = (bytes) => (
-  bytes < 1_048_576
-    ? `${Math.max(1, Math.round(bytes / 1024))} Ko`
-    : `${(bytes / 1_048_576).toFixed(1).replace('.', ',')} Mo`
-);
+const formatSize = (bytes) => {
+  const isEn = (document.documentElement.lang || 'fr').toLowerCase().startsWith('en');
+  if (bytes < 1_048_576) {
+    return `${Math.max(1, Math.round(bytes / 1024))} ${isEn ? 'KB' : 'Ko'}`;
+  }
+  const mb = (bytes / 1_048_576).toFixed(1);
+  return `${isEn ? mb : mb.replace('.', ',')} ${isEn ? 'MB' : 'Mo'}`;
+};
 
 export default function initCvField(container) {
   const zone = container.querySelector('[data-cv-zone]');

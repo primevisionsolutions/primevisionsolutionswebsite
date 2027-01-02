@@ -69,7 +69,7 @@ Vérifier aussi l'accès SSH et le jeu de caractères (`utf8mb4` / `utf8mb4_unic
   - `upload_max_filesize = 8M` et `post_max_size = 10M` (déjà présents dans `public/.user.ini`, à confirmer chez l'hébergeur).
 - Connexions sortantes autorisées sur les ports `80` et `443` (audit gratuit).
 - Droits d'écriture pour PHP sur `var/` (`cache/`, `log/`, `sessions/`, `storage/cv/`) et `public/media/`.
-- Envoyer le dossier `data/` sur le serveur (hors `public/`, comme `config/` et `src/`), car `app:import:articles` et `app:import:job-offers` le lisent.
+- Envoyer le dossier `data/` sur le serveur (hors `public/`, comme `config/` et `src/`), car `app:import:articles`, `app:import:job-offers` et `app:import:english-data` le lisent.
 - Vérifier que les fichiers et dossiers hors `public/` (`.env`, `.env.local`, `composer.json`, `var/`, `config/`, `data/`, `src/`) ne sont pas servis par le serveur web.
 
 ## 4. Migrations, reprise des données et comptes
@@ -90,7 +90,12 @@ Par SSH, depuis la racine du projet :
    ```bash
    php bin/console app:import:job-offers
    ```
-6. Créer **au moins deux comptes administrateur** (si le seul administrateur perd son téléphone, personne ne peut réinitialiser sa double authentification) et activer la double authentification.
+6. Importer les traductions anglaises des formules, réalisations et médias (idempotente, n'écrase aucune modification du dashboard ; lit `data/traductions-en/`) puis reconstruire l'index du chatbot :
+   ```bash
+   php bin/console app:import:english-data
+   php bin/console app:chatbot:index
+   ```
+7. Créer **au moins deux comptes administrateur** (si le seul administrateur perd son téléphone, personne ne peut réinitialiser sa double authentification) et activer la double authentification.
 
 ## 5. Essai sur une adresse de préparation
 

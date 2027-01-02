@@ -25,17 +25,20 @@ final class PlanKnowledgeSource implements KnowledgeSourceInterface
 
     public function documents(string $locale): iterable
     {
+        $isEn = strtolower(trim($locale)) === 'en';
+        $pattern = $isEn ? '%s, %s plan: %s excl. VAT%s. Timeline: %s. %s' : '%s, formule %s : %s HT%s. Délai : %s. %s';
+        $monthly = $isEn ? ' per month' : ' par mois';
         $names = $this->serviceNames($locale);
         foreach ($this->plans->groupedByService($locale) as $serviceCode => $plans) {
             $slug = $this->servicePages->findByCode($serviceCode)['slug'] ?? '';
             $url = '/' . ltrim($slug, '/');
             $name = $names[$url] ?? $serviceCode;
             $lines = array_map(static fn (PlanView $plan): string => sprintf(
-                '%s, formule %s : %s HT%s. Délai : %s. %s',
+                $pattern,
                 $name,
                 $plan->name,
                 $plan->formattedPrice,
-                $plan->isMonthly ? ' par mois' : '',
+                $plan->isMonthly ? $monthly : '',
                 $plan->delay,
                 implode(', ', $plan->features),
             ), $plans);

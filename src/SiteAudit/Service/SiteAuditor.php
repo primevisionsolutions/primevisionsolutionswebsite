@@ -107,6 +107,9 @@ final class SiteAuditor
      */
     private function formatValue(string $key, array $params, string $locale): string
     {
+        if ($key === 'secondes' && strtolower(trim($locale)) === 'en' && isset($params['n'])) {
+            $params['n'] = str_replace(',', '.', (string) $params['n']);
+        }
         $template = $this->content->text('audit.valeurs.' . $key, $locale);
         foreach ($params as $name => $value) {
             $template = str_replace('{' . $name . '}', (string) $value, $template);

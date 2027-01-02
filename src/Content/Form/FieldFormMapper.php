@@ -33,7 +33,7 @@ final class FieldFormMapper
         };
     }
 
-    public function valueForForm(FieldDefinition $field, mixed $stored, bool $isDefaultLocale, mixed $frenchValue = null): mixed
+    public function valueForForm(FieldDefinition $field, mixed $stored, bool $isDefaultLocale, mixed $frenchValue = null, mixed $packValue = null): mixed
     {
         if ($stored !== null) {
             return $stored;
@@ -43,6 +43,9 @@ final class FieldFormMapper
         }
         if ($isDefaultLocale && $field->default !== null) {
             return $field->default;
+        }
+        if (!$isDefaultLocale && $packValue !== null) {
+            return $packValue;
         }
 
         return match ($field->type) {

@@ -8,8 +8,10 @@ use App\Catalog\Contract\PriceProviderInterface;
 use App\Content\Contract\TokenReplacerInterface;
 use App\Content\Contract\TokenValidatorInterface;
 use App\Core\Log\Logger;
+use App\Localization\Contract\LocaleProviderInterface;
 use App\Settings\Contract\SettingsInterface;
 use App\Settings\Enum\SettingKey;
+use App\Shared\Text\MoneyFormatter;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -18,8 +20,6 @@ use RuntimeException;
  */
 final class TokenReplacer implements TokenReplacerInterface, TokenValidatorInterface
 {
-    private const string NBSP = "\u{00A0}";
-
     private const string BROAD_PATTERN = '/\[[^\[\]:\s]+:[^\[\]]+\]/u';
 
     private const string VALID_TARGET = '/^[a-z0-9-]+(?:\.[a-z0-9-]+)?$/';
@@ -29,6 +29,7 @@ final class TokenReplacer implements TokenReplacerInterface, TokenValidatorInter
         private readonly SettingsInterface $settings,
         private readonly Logger $logger,
         private readonly string $env = 'production',
+        private readonly ?LocaleProviderInterface $locales = null,
     ) {
     }
 
@@ -106,6 +107,6 @@ final class TokenReplacer implements TokenReplacerInterface, TokenValidatorInter
             $price = $this->prices->startingPrice($target);
         }
 
-        return number_format($price, 0, ',', self::NBSP) . self::NBSP . '€';
+        return MoneyFormatter::euro($price, $this->locales?->current() ?? 'fr');
     }
 }

@@ -11,6 +11,7 @@ use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Security\SafeUrl;
 use App\Core\View\ViewFactory;
+use App\Localization\Contract\LocaleProviderInterface;
 use App\Seo\Contract\ContentSchemasInterface;
 use App\Seo\Contract\PageSchemasInterface;
 
@@ -27,12 +28,13 @@ final class ArticleListController
         private readonly ViewFactory $views,
         private readonly PageSchemasInterface $pageSchemas,
         private readonly ContentSchemasInterface $contentSchemas,
+        private readonly LocaleProviderInterface $locales,
     ) {
     }
 
     public function index(Request $request): Response
     {
-        $cards = $this->directory->cards();
+        $cards = $this->directory->cards($this->locales->current());
         $next = $this->content->section('blog', 'suite');
 
         $html = $this->views->create($request)->render('site/pages/blog/index', [

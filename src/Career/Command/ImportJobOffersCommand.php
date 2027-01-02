@@ -22,7 +22,7 @@ use RuntimeException;
 /**
  * Importe les offres d'emploi de production depuis data/offres-prod/*.json sans écraser celles modifiées depuis le dashboard.
  *
- * @phpstan-type ImportOfferTranslation array{title: string, seo_title: ?string, department: string, contract_type: string, location: string, remote_policy: string, work_hours: string, salary: string, experience: string, summary: string, description_html: string, missions: list<string>, profile: list<string>, benefits: list<string>}
+ * @phpstan-type ImportOfferTranslation array{title: string, seo_title: ?string, department: string, contract_type: string, location: string, remote_policy: string, work_hours: string, salary: string, experience: string, skills: string, summary: string, description_html: string, missions: list<string>, profile: list<string>, benefits: list<string>}
  * @phpstan-type ImportOfferEntry array{slug: string, reference: string, skills: string, is_featured: bool, published_at: string, translations: array<string, ImportOfferTranslation>}
  */
 final class ImportJobOffersCommand implements CommandInterface
@@ -109,7 +109,7 @@ final class ImportJobOffersCommand implements CommandInterface
         $translations = [];
         foreach ($data['translations'] as $locale => $tr) {
             if (is_string($locale) && is_array($tr)) {
-                $translations[$locale] = $this->parseTranslation($tr);
+                $translations[$locale] = $this->parseTranslation($tr, $locale === 'fr' ? $skills : '', $data['slug'] . '/' . $locale);
             }
         }
 
@@ -120,16 +120,20 @@ final class ImportJobOffersCommand implements CommandInterface
      * @param array<mixed> $tr
      * @return ImportOfferTranslation
      */
-    private function parseTranslation(array $tr): array
+    private function parseTranslation(array $tr, string $fallbackSkills, string $label): array
     {
         $seo = is_string($tr['seo_title'] ?? null) && trim($tr['seo_title']) !== '' ? $tr['seo_title'] : null;
+        $skills = is_string($tr['skills'] ?? null) ? $tr['skills'] : $fallbackSkills;
+        if (mb_strlen($skills, 'UTF-8') > JobOfferValidator::MAX_SKILLS) {
+            throw new InvalidArgumentException(sprintf('Compétences trop longues pour %s.', $label));
+        }
         $descriptionHtml = $this->sanitizer->sanitize(is_string($tr['description_html'] ?? null) ? $tr['description_html'] : '');
         $fields = [
             'title' => (string) ($tr['title'] ?? ''), 'department' => (string) ($tr['department'] ?? ''),
             'contract_type' => (string) ($tr['contract_type'] ?? ''), 'location' => (string) ($tr['location'] ?? ''),
             'remote_policy' => (string) ($tr['remote_policy'] ?? ''), 'work_hours' => (string) ($tr['work_hours'] ?? ''),
             'salary' => (string) ($tr['salary'] ?? ''), 'experience' => (string) ($tr['experience'] ?? ''),
-            'summary' => (string) ($tr['summary'] ?? ''),
+            'skills' => $skills, 'summary' => (string) ($tr['summary'] ?? ''),
         ];
         $missions = $this->stringList($tr['missions'] ?? []);
         $profile = $this->stringList($tr['profile'] ?? []);
@@ -195,7 +199,7 @@ final class ImportJobOffersCommand implements CommandInterface
             if ($cur === null || $cur->title !== $tr['title'] || $cur->department !== $tr['department']
                 || $cur->contractType !== $tr['contract_type'] || $cur->location !== $tr['location']
                 || $cur->remotePolicy !== $tr['remote_policy'] || $cur->workHours !== $tr['work_hours']
-                || $cur->salary !== $tr['salary'] || $cur->experience !== $tr['experience']
+                || $cur->salary !== $tr['salary'] || $cur->experience !== $tr['experience'] || $cur->skills !== $tr['skills']
                 || $cur->summary !== $tr['summary'] || $cur->descriptionHtml !== $tr['description_html']
                 || $cur->missions !== $tr['missions'] || $cur->profile !== $tr['profile']
                 || $cur->benefits !== $tr['benefits'] || $cur->seoTitle !== $tr['seo_title']
@@ -233,7 +237,7 @@ final class ImportJobOffersCommand implements CommandInterface
         return [
             'title' => $tr['title'], 'department' => $tr['department'], 'contract_type' => $tr['contract_type'],
             'location' => $tr['location'], 'remote_policy' => $tr['remote_policy'], 'work_hours' => $tr['work_hours'],
-            'salary' => $tr['salary'], 'experience' => $tr['experience'], 'summary' => $tr['summary'],
+            'salary' => $tr['salary'], 'experience' => $tr['experience'], 'skills' => $tr['skills'], 'summary' => $tr['summary'],
             'description_html' => $tr['description_html'], 'missions_json' => json_encode($tr['missions'], $flags),
             'profile_json' => json_encode($tr['profile'], $flags), 'benefits_json' => json_encode($tr['benefits'], $flags),
             'seo_title' => $tr['seo_title'],

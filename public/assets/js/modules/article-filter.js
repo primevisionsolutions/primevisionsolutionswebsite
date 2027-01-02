@@ -46,7 +46,8 @@ const sortArticles = (articles, mode) => {
     ranked.reverse();
   }
   if (mode === 'z') {
-    ranked.sort((first, second) => first.title.localeCompare(second.title, 'fr'));
+    const lang = (document.documentElement.lang || 'fr').toLowerCase().startsWith('en') ? 'en' : 'fr';
+    ranked.sort((first, second) => first.title.localeCompare(second.title, lang));
   }
   return ranked;
 };

@@ -23,10 +23,14 @@ final class ProjectKnowledgeSource implements KnowledgeSourceInterface
 
     public function documents(string $locale): iterable
     {
+        $isEn = strtolower(trim($locale)) === 'en';
+        $note = $isEn
+            ? 'Demo prototype designed by our team, not a client project.'
+            : 'Prototype de démonstration conçu par notre équipe, et non le projet d’un client.';
         foreach ($this->repository->findPublished($locale) as $row) {
             $name = trim((string) $row['name']) !== '' ? (string) $row['name'] : (string) $row['title'];
             $text = PlainText::lines([
-                'Prototype de démonstration conçu par notre équipe, et non le projet d’un client.',
+                $note,
                 (string) $row['title'],
                 (string) $row['summary'],
                 PlainText::fromHtml((string) $row['context_html']),
@@ -39,7 +43,7 @@ final class ProjectKnowledgeSource implements KnowledgeSourceInterface
             yield new KnowledgeDocument(
                 'project',
                 (string) $row['slug'],
-                'Prototype : ' . $name,
+                $isEn ? 'Prototype: ' . $name : 'Prototype : ' . $name,
                 '/realisations/' . $row['slug'],
                 $this->tokens->replace($text),
                 (string) $row['published_at'],

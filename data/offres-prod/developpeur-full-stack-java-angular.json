@@ -15,6 +15,7 @@
             "work_hours": "35 h",
             "salary": "Selon l’expérience",
             "experience": "2 à 5 ans d’expérience",
+            "skills": "Java 17/21, Spring Boot, Angular 17+, TypeScript, REST API, PostgreSQL, Docker, Git",
             "summary": "Concevez et faites évoluer des applications métiers critiques et portails clients performants en Java / Spring Boot et Angular pour nos clients PME et ETI.",
             "description_html": "<p>Au sein du pôle Ingénierie de <strong>Prime Vision Solutions</strong> à Paris 8e, vous intervenez sur la conception, le développement et la mise en production d’applications web sur mesure à forte valeur métier (portails clients, outils de pilotage, plateformes SaaS B2B).</p><p>Vous travaillez en binôme avec nos architectes, designers UI/UX et chefs de projet dans un cadre technique exigeant (revues de code, tests automatisés, CI/CD, qualité logicielle) tout en bénéficiant d’un rythme équilibré sur <strong>35 h</strong> avec télétravail hybride.</p>",
             "missions": [
@@ -45,9 +46,10 @@
             "contract_type": "Permanent (Full-time)",
             "location": "Paris (75008), France",
             "remote_policy": "Remote work available (2–3 days/wk)",
-            "work_hours": "35 h",
+            "work_hours": "35 h / week",
             "salary": "Competitive, based on experience",
             "experience": "2 to 5 years of experience",
+            "skills": "Java 17/21, Spring Boot, Angular 17+, TypeScript, REST API, PostgreSQL, Docker, Git",
             "summary": "Design and scale mission-critical business web applications and client portals built with Java / Spring Boot and Angular.",
             "description_html": "<p>Within the Engineering division at <strong>Prime Vision Solutions</strong> in Paris 8th, you will architect, build and ship bespoke business web applications (client portals, operational dashboards, B2B SaaS platforms).</p><p>Working closely with our lead engineers, UI/UX designers and project managers, you will uphold high engineering standards (peer code reviews, automated testing, CI/CD) on a balanced <strong>35-hour</strong> schedule with hybrid remote flexibility.</p>",
             "missions": [

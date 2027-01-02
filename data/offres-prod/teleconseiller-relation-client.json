@@ -15,6 +15,7 @@
             "work_hours": "35 h",
             "salary": "Selon l’expérience + primes",
             "experience": "1 à 3 ans d’expérience",
+            "skills": "Accueil téléphonique B2B, Qualification de besoins, Prise de RDV, Support niveau 1, CRM, Élocution soignée",
             "summary": "Assurez le premier contact chaleureux avec nos prospects et clients professionnels, qualifiez leurs projets et planifiez les rendez-vous experts.",
             "description_html": "<p>Premier visage et première voix de <strong>Prime Vision Solutions</strong>, vous accompagnez nos prospects dirigeants et nos clients sous contrat de suivi avec réactivité, courtoisie et professionnalisme.</p><p>Loin des plateaux d’appels impersonnels, vous évoluez au cœur de notre équipe à Paris 8e sur des horaires confortables de <strong>35 h / semaine</strong>, avec formation complète à nos métiers digitaux.</p>",
             "missions": [
@@ -45,9 +46,10 @@
             "contract_type": "Permanent (Full-time)",
             "location": "Paris (75008), France",
             "remote_policy": "Hybrid remote available after onboarding",
-            "work_hours": "35 h",
+            "work_hours": "35 h / week",
             "salary": "Based on experience + monthly bonuses",
             "experience": "1 to 3 years of experience",
+            "skills": "B2B phone reception, Needs qualification, Appointment booking, Level 1 support, CRM, Clear communication",
             "summary": "Deliver a warm, responsive first contact for B2B prospects and clients, qualify digital projects and book expert consultations.",
             "description_html": "<p>As the welcoming voice of <strong>Prime Vision Solutions</strong>, you support business prospects and existing clients with courtesy, clarity and responsiveness.</p><p>Working directly alongside our Paris 8th team on a daytime <strong>35-hour Monday–Friday</strong> schedule, you receive full onboarding across all our digital offerings.</p>",
             "missions": [

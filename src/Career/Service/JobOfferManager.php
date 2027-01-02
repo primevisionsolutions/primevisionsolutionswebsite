@@ -136,6 +136,7 @@ final class JobOfferManager
             'work_hours' => $input->workHours,
             'salary' => $input->salary,
             'experience' => $input->experience,
+            'skills' => $input->skills,
             'summary' => $input->summary,
             'description_html' => $descriptionHtml,
             'missions_json' => $this->encodeJson($input->missions),

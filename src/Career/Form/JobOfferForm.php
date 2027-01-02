@@ -54,7 +54,7 @@ final class JobOfferForm
             salary: $text['salary'], experience: $text['experience'], summary: $text['summary'],
             seoTitle: $text['seoTitle'], descriptionHtml: $text['descriptionHtml'],
             missions: $text['missions'], profile: $text['profile'], benefits: $text['benefits'],
-            slug: $common['slug'], reference: $common['reference'], skills: $common['skills'],
+            slug: $common['slug'], reference: $common['reference'], skills: $text['skills'],
             isFeatured: $common['isFeatured'], status: $common['status'],
             publishedAtInput: $common['publishedAtInput'], publishedAtUtc: $common['publishedAtUtc'],
             isIndexable: $common['isIndexable'],
@@ -83,6 +83,7 @@ final class JobOfferForm
             'workHours' => trim($this->requestInput->postString($request, 'work_hours')),
             'salary' => trim($this->requestInput->postString($request, 'salary')),
             'experience' => trim($this->requestInput->postString($request, 'experience')),
+            'skills' => trim($this->requestInput->postString($request, 'skills')),
             'summary' => trim($this->requestInput->postString($request, 'summary')),
             'seoTitle' => trim($this->requestInput->postString($request, 'seo_title')),
             'descriptionHtml' => $this->requestInput->postOptionalString($request, 'description_html'),
@@ -99,7 +100,7 @@ final class JobOfferForm
     {
         return [
             'action' => 'save', 'slug' => $existing->slug, 'reference' => $existing->reference,
-            'skills' => $existing->skills, 'isFeatured' => $existing->isFeatured,
+            'isFeatured' => $existing->isFeatured,
             'status' => $existing->status,
             'publishedAtInput' => $this->parisDate->toInputValue($existing->publishedAt),
             'publishedAtUtc' => $existing->publishedAt, 'isIndexable' => $existing->isIndexable,
@@ -128,7 +129,6 @@ final class JobOfferForm
         return [
             'action' => $action, 'slug' => $slug,
             'reference' => trim($this->requestInput->postString($request, 'reference')),
-            'skills' => trim($this->requestInput->postString($request, 'skills')),
             'isFeatured' => $this->requestInput->postString($request, 'is_featured') === '1',
             'status' => $status,
             'publishedAtInput' => $publishedAtInput !== '' ? $publishedAtInput : $this->parisDate->toInputValue($publishedAtUtc),

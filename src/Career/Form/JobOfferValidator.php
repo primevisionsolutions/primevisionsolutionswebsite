@@ -66,6 +66,7 @@ final class JobOfferValidator
             [$input->workHours, self::MAX_HOURS, 'admin.jobs.error.hours_too_long'],
             [$input->salary, self::MAX_SALARY, 'admin.jobs.error.salary_too_long'],
             [$input->experience, self::MAX_EXPERIENCE, 'admin.jobs.error.experience_too_long'],
+            [$input->skills, self::MAX_SKILLS, 'admin.jobs.error.skills_too_long'],
         ];
         foreach ($limits as [$value, $max, $errorKey]) {
             if (mb_strlen($value) > $max) {
@@ -115,9 +116,6 @@ final class JobOfferValidator
         }
         if (mb_strlen($input->reference) > self::MAX_REFERENCE) {
             $errors[] = $this->translations->get('admin.jobs.error.reference_too_long');
-        }
-        if (mb_strlen($input->skills) > self::MAX_SKILLS) {
-            $errors[] = $this->translations->get('admin.jobs.error.skills_too_long');
         }
         if ($input->publishedAtInput !== '' && $input->publishedAtUtc === null) {
             $errors[] = $this->translations->get('admin.jobs.error.date_invalid');

@@ -4,7 +4,10 @@
 const CHART_MAX = 60;
 const BAR_MAX = 26;
 
-const formatNumber = (value) => value.toFixed(1).replace('.', ',');
+const formatNumber = (value) => {
+  const fixed = value.toFixed(1);
+  return (document.documentElement.lang || 'fr').toLowerCase().startsWith('en') ? fixed : fixed.replace('.', ',');
+};
 const fill = (pattern, value) => pattern.split('{n}').join(value);
 
 export default function initMonthChart(container) {

@@ -9,14 +9,13 @@ use App\Catalog\Entity\ServicePlan;
 use App\Catalog\Entity\ServicePlanTranslation;
 use App\Catalog\Repository\ServiceRepository;
 use App\Localization\Contract\LocaleProviderInterface;
+use App\Shared\Text\MoneyFormatter;
 
 /**
  * Associe les codes de service à leurs gabarits et assemble les formules depuis le catalogue.
  */
 final class ServicePages implements ServicePageInterface
 {
-    private const string NBSP = "\u{00A0}";
-
     /**
      * @var array<string, array{code: string, slug: string, contentPage: string, template: string, stylesheet: string, leadTitleWithDot: bool, links: array{single: array<string, array{0: string, 1: string, 2: string, 3: string}>, groups: array<string, array{0: string, 1: string, 2: array<int, array{0: string, 1: string}>}>}}>
      */
@@ -338,7 +337,7 @@ final class ServicePages implements ServicePageInterface
         return [
             'code' => $plan->code,
             'price' => $plan->price,
-            'formattedPrice' => number_format($plan->price, 0, ',', self::NBSP) . self::NBSP . '€',
+            'formattedPrice' => MoneyFormatter::euro($plan->price, $locale),
             'isMonthly' => $plan->isMonthly,
             'isHighlighted' => $plan->isHighlighted,
             'name' => $name,

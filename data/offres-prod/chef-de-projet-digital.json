@@ -15,6 +15,7 @@
             "work_hours": "35 h",
             "salary": "Selon l’expérience",
             "experience": "3 à 6 ans d’expérience",
+            "skills": "Pilotage Agile / Scrum, Cadrage fonctionnel, Recette QA, UX/UI, SEO, Relation client, Notion / Jira",
             "summary": "Orchestrez de A à Z nos projets de sites web, applications métiers et solutions IA en garantissant qualité, délais et satisfaction client.",
             "description_html": "<p>En tant que <strong>Chef de Projet Digital</strong> chez Prime Vision Solutions, vous êtes le chef d’orchestre privilégié entre nos clients dirigeants de PME et nos équipes internes (designers UI/UX, développeurs web &amp; mobile, ingénieurs Data/IA).</p><p>Du premier atelier de cadrage jusqu’à la mise en ligne et la formation client, vous structurez chaque étape avec clarté, méthode et transparence.</p>",
             "missions": [
@@ -45,9 +46,10 @@
             "contract_type": "Permanent (Full-time)",
             "location": "Paris (75008), France",
             "remote_policy": "Remote work available (hybrid)",
-            "work_hours": "35 h",
+            "work_hours": "35 h / week",
             "salary": "Competitive, based on experience",
             "experience": "3 to 6 years of experience",
+            "skills": "Agile / Scrum delivery, Functional scoping, QA testing, UX/UI, SEO, Client relations, Notion / Jira",
             "summary": "Orchestrate custom web, mobile and AI projects from initial discovery workshops through on-time, high-quality launch.",
             "description_html": "<p>As a <strong>Digital Project Manager</strong> at Prime Vision Solutions, you act as the trusted bridge between SMB executives and our multidisciplinary product squad (UI/UX designers, web &amp; mobile developers, Data/AI engineers).</p><p>From scoping workshops through QA sign-off and launch training, you bring clarity, structure and momentum to every delivery.</p>",
             "missions": [

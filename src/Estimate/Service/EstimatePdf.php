@@ -43,32 +43,33 @@ final class EstimatePdf
             if ($line->included || $line->minHt === 0) {
                 $amount = $includedLabel;
             } elseif ($line->monthly) {
-                $amount = EstimateCalculator::formatEuro($line->minHt) . $monthShort;
+                $amount = EstimateCalculator::formatEuro($line->minHt, $locale) . $monthShort;
             } else {
-                $amount = EstimateCalculator::formatEuro($line->minHt);
+                $amount = EstimateCalculator::formatEuro($line->minHt, $locale);
             }
             $lines[] = ['label' => $line->label, 'amount' => $amount];
         }
 
         $planLabel = $result->planMonthlyHt > 0
-            ? $result->planName . ', ' . EstimateCalculator::formatEuro($result->planMonthlyHt) . ' ' . $monthLong
+            ? $result->planName . ', ' . EstimateCalculator::formatEuro($result->planMonthlyHt, $locale) . ' ' . $monthLong
             : $this->content->text('simulateur.devis.sans_forfait', $locale);
 
         $bytes = $this->renderer->render(
             template: 'pdf/estimate',
             data: [
+                'lang' => $locale,
                 'headerTitle' => $this->content->text('simulateur.pdf.titre', $locale),
-                'dateLabel' => $this->dates->toFrenchDate($nowUtc),
+                'dateLabel' => $this->dates->toLocalizedDate($nowUtc, $locale),
                 'serviceLine' => $result->serviceName . ', ' . $result->tierName,
                 'elementsLabel' => $elementsLabel,
                 'betweenLabel' => $this->content->text('simulateur.devis.entre', $locale),
                 'andLabel' => $this->content->text('simulateur.devis.et', $locale),
                 'toLabel' => $this->content->text('simulateur.devis.a', $locale),
-                'htMin' => EstimateCalculator::formatEuro($result->minHt),
-                'htMax' => EstimateCalculator::formatEuro($result->maxHt),
+                'htMin' => EstimateCalculator::formatEuro($result->minHt, $locale),
+                'htMax' => EstimateCalculator::formatEuro($result->maxHt, $locale),
                 'htLabel' => $this->content->text('simulateur.devis.ht_long', $locale),
-                'ttcMin' => EstimateCalculator::formatEuro(EstimateResult::toTtc($result->minHt)),
-                'ttcMax' => EstimateCalculator::formatEuro(EstimateResult::toTtc($result->maxHt)),
+                'ttcMin' => EstimateCalculator::formatEuro(EstimateResult::toTtc($result->minHt), $locale),
+                'ttcMax' => EstimateCalculator::formatEuro(EstimateResult::toTtc($result->maxHt), $locale),
                 'ttcLabel' => $this->content->text('simulateur.devis.ttc_long', $locale),
                 'delayTitle' => $this->content->text('simulateur.devis.delai', $locale),
                 'delayLabel' => $this->calculator->formatDelay($result->minWeeks, $result->maxWeeks, $locale),
@@ -88,8 +89,10 @@ final class EstimatePdf
             requestPath: '/simulateur-pdf',
         );
 
+        $prefix = strtolower(trim($locale)) === 'en' ? 'estimate-prime-vision-solutions-' : 'estimation-prime-vision-solutions-';
+
         return [
-            'filename' => 'estimation-prime-vision-solutions-' . $this->dates->toIsoDate($nowUtc) . '.pdf',
+            'filename' => $prefix . $this->dates->toIsoDate($nowUtc) . '.pdf',
             'bytes' => $bytes,
         ];
     }

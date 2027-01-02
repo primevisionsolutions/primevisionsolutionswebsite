@@ -67,13 +67,13 @@ final class ArticleDirectory
     {
         $present = [];
         foreach ($cards as $card) {
-            $present[$card->topic] = true;
+            $present[$card->topic] = $card->topicLabel;
         }
 
         $topics = [];
         foreach (self::TOPIC_ORDER as $code) {
             if (isset($present[$code])) {
-                $topics[] = ['code' => $code, 'label' => $this->topicLabel($code)];
+                $topics[] = ['code' => $code, 'label' => $present[$code]];
             }
         }
 
@@ -121,7 +121,7 @@ final class ArticleDirectory
     private function buildCard(Article $article, ArticleTranslation $translation, string $locale, string $span): ArticleCard
     {
         $topicCode = $article->topic->value;
-        $topicLabel = $this->topicLabel($topicCode);
+        $topicLabel = $this->topicLabel($topicCode, $locale);
         $cover = $this->coverData($article->coverMediaId, $locale);
         $searchText = trim($topicLabel . ' ' . $translation->title . ' ' . $translation->summary);
 
@@ -134,7 +134,7 @@ final class ArticleDirectory
             title: $translation->title,
             summary: $translation->summary,
             publishedAtIso: $this->dates->toIsoDate($article->publishedAt),
-            publishedAtFrench: $this->dates->toFrenchDate($article->publishedAt),
+            publishedAtFrench: $this->dates->toLocalizedDate($article->publishedAt, $locale),
             readingMinutes: $article->readingMinutes,
             coverUrl: $cover['src'],
             coverSrcset: $cover['srcset'],
@@ -170,8 +170,8 @@ final class ArticleDirectory
         ];
     }
 
-    private function topicLabel(string $code): string
+    private function topicLabel(string $code, string $locale): string
     {
-        return $this->content->text('blog.sujets.' . $code);
+        return $this->content->text('blog.sujets.' . $code, $locale);
     }
 }

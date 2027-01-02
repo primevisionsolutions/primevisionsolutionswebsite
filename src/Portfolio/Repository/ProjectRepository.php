@@ -32,6 +32,20 @@ final class ProjectRepository
         return $row !== null ? $this->hydrator->hydrateProject($row) : null;
     }
 
+    public function findBySlug(string $slug): ?Project
+    {
+        $row = $this->database->fetchOne(
+            'SELECT id, slug, kind, service_code, year, position, status, published_at,
+                    cover_media_id, gallery_json, demo_key, technologies_json,
+                    related_article_ids, related_project_ids, is_indexable,
+                    ever_published, version, created_at, updated_at
+             FROM project WHERE slug = :slug LIMIT 1',
+            ['slug' => $slug],
+        );
+
+        return $row !== null ? $this->hydrator->hydrateProject($row) : null;
+    }
+
     public function slugExists(string $slug, ?int $excludeId = null): bool
     {
         $sql = 'SELECT id FROM project WHERE slug = :slug';

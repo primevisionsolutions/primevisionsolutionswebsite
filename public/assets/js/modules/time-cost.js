@@ -37,12 +37,18 @@ export default function initTimeCost(container) {
       minutesOut.textContent = `${minutes}${nbsp}${unitMin}`;
     }
 
-    const formattedHours = Math.round(hours).toLocaleString('fr-FR').replace(/\s/g, nbsp);
+    const isEn = (document.documentElement.lang || 'fr').toLowerCase().startsWith('en');
+    const formattedHours = isEn
+      ? Math.round(hours).toLocaleString('en-GB')
+      : Math.round(hours).toLocaleString('fr-FR').replace(/\s/g, nbsp);
     hoursOut.textContent = `${formattedHours}${nbsp}${unitHours}`;
 
+    const formattedMonths = isEn
+      ? months.toFixed(1).replace(/\.0$/, '')
+      : months.toFixed(1).replace('.', ',').replace(',0', '');
     monthsOut.textContent = months < 1
       ? lessMonth
-      : `${months.toFixed(1).replace('.', ',').replace(',0', '')}${nbsp}${unitMonths}`;
+      : `${formattedMonths}${nbsp}${unitMonths}`;
 
     bars.forEach((bar, index) => {
       const pct = Math.round(Math.min(1, Math.max(0, months - index)) * 100);

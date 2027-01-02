@@ -54,7 +54,7 @@ final class MobileEstimatePageData
             'delay' => $this->formatter->delay($initial, $locale),
             'count' => $this->formatter->count($initial, $locale),
             'summary' => $this->formatter->summary($initial, $locale),
-            'publishLabel' => str_replace('{prix}', EstimateCalculator::formatEuro($this->settings->publicationPriceHt($locale)), $this->text('budget.publication_bouton', $locale)),
+            'publishLabel' => str_replace('{prix}', EstimateCalculator::formatEuro($this->settings->publicationPriceHt($locale), $locale), $this->text('budget.publication_bouton', $locale)),
             'sharedPoints' => $this->content->items(MobileEstimateSettings::PAGE . '.comparaison.base_points', $locale),
             'nativePoints' => $this->content->items(MobileEstimateSettings::PAGE . '.comparaison.natif_points', $locale),
             'steps' => $this->content->items(MobileEstimateSettings::PAGE . '.prototype.etapes', $locale),

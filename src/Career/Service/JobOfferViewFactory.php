@@ -80,7 +80,7 @@ final class JobOfferViewFactory
         $department = trim((string) ($row['department'] ?? ''));
         $contractType = trim((string) ($row['contract_type'] ?? ''));
         $location = $this->directory->formatLocationParts((string) ($row['location'] ?? ''));
-        $skills = $this->directory->parseSkills($offer->skills);
+        $skills = $this->directory->parseSkills((string) ($row['skills'] ?? $offer->skills));
         [$otherOffers, $allOffersLabel] = $this->buildOthers($offer->id, $department);
 
         return new JobOfferView(
@@ -117,8 +117,13 @@ final class JobOfferViewFactory
 
     private function buildContractHours(string $contractType, string $workHours, string $locale): string
     {
-        if ($workHours !== '' && mb_stripos($workHours, 'semaine') === false) {
-            $workHours .= ' ' . $this->content->text('offre.encadre.par_semaine', $locale);
+        $suffix = $this->content->text('offre.encadre.par_semaine', $locale);
+        $alreadyHasUnit = mb_stripos($workHours, 'semaine') !== false
+            || mb_stripos($workHours, 'week') !== false
+            || mb_stripos($workHours, 'settimana') !== false
+            || ($suffix !== '' && mb_stripos($workHours, $suffix) !== false);
+        if ($workHours !== '' && !$alreadyHasUnit) {
+            $workHours .= ' ' . $suffix;
         }
 
         return implode(', ', array_filter([$contractType, $workHours], static fn (string $v): bool => $v !== ''));

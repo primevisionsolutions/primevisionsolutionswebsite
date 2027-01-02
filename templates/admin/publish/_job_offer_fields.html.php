@@ -81,20 +81,19 @@ $isFrench = ($locale ?? 'fr') === 'fr';
 ]) ?>
 
 <div class="admin-field">
+  <label class="admin-label" for="job-skills"><?= $v->t('admin.jobs.field.skills') ?></label>
+  <input id="job-skills" class="admin-input" type="text" name="skills" value="<?= $v->attr($input->skills) ?>" maxlength="450">
+</div>
+
+<div class="admin-field">
   <label class="admin-label" for="seo-title"><?= $v->t('admin.publish.google.seo_title') ?></label>
   <input id="seo-title" class="admin-input" type="text" name="seo_title" value="<?= $v->attr($input->seoTitle) ?>" maxlength="255" data-google-input="title">
 </div>
 
 <?php if ($isFrench): ?>
-<div class="admin-field-grid">
-  <div class="admin-field">
-    <label class="admin-label" for="job-reference"><?= $v->t('admin.jobs.field.reference') ?></label>
-    <input id="job-reference" class="admin-input" type="text" name="reference" value="<?= $v->attr($input->reference) ?>" maxlength="40">
-  </div>
-  <div class="admin-field">
-    <label class="admin-label" for="job-skills"><?= $v->t('admin.jobs.field.skills') ?></label>
-    <input id="job-skills" class="admin-input" type="text" name="skills" value="<?= $v->attr($input->skills) ?>" maxlength="450">
-  </div>
+<div class="admin-field">
+  <label class="admin-label" for="job-reference"><?= $v->t('admin.jobs.field.reference') ?></label>
+  <input id="job-reference" class="admin-input" type="text" name="reference" value="<?= $v->attr($input->reference) ?>" maxlength="40">
 </div>
 
 <div class="admin-field">

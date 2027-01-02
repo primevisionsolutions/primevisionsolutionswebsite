@@ -112,7 +112,7 @@ final class JobOfferController
             return $this->render($request, $view, $locale, $formResult->old(), $formResult->errors(), '', 422);
         }
         try {
-            $reference = $this->recorder->record($offer, $view->titlePlain, $input);
+            $reference = $this->recorder->record($offer, $view->titlePlain, $input, $locale);
         } catch (Throwable $exception) {
             $this->logger->error('Échec d’enregistrement d’une candidature.', ['offer_id' => $offer->id, 'class' => $exception::class]);
 

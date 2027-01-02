@@ -6,10 +6,13 @@ namespace App\Localization;
 
 use App\Core\Console\CommandInterface;
 use App\Core\Container;
+use App\Core\Database\Database;
 use App\Core\ModuleInterface;
 use App\Core\Routing\RouteCollector;
 use App\Core\Security\AccountRole;
+use App\Localization\Command\ImportEnglishDataCommand;
 use App\Localization\Command\SeedLocalesCommand;
+use App\Localization\Contract\EnglishDataImporterInterface;
 use App\Localization\Contract\LocaleProviderInterface;
 use App\Localization\Controller\Admin\LocaleController;
 use App\Localization\Service\LocaleProvider;
@@ -22,7 +25,13 @@ final class LocalizationModule implements ModuleInterface
     public function register(Container $container): void
     {
         $container->bind(LocaleProviderInterface::class, LocaleProvider::class);
-        $container->tag(CommandInterface::class, SeedLocalesCommand::class);
+        $container->factory(ImportEnglishDataCommand::class, static function (Container $c): ImportEnglishDataCommand {
+            /** @var list<EnglishDataImporterInterface> $importers */
+            $importers = $c->tagged(EnglishDataImporterInterface::class);
+
+            return new ImportEnglishDataCommand($c->get(Database::class), $importers);
+        });
+        $container->tag(CommandInterface::class, SeedLocalesCommand::class, ImportEnglishDataCommand::class);
     }
 
     public function routes(RouteCollector $routes): void

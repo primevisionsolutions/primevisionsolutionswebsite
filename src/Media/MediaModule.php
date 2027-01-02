@@ -9,11 +9,13 @@ use App\Core\Container;
 use App\Core\ModuleInterface;
 use App\Core\Routing\RouteCollector;
 use App\Core\Security\AccountRole;
+use App\Localization\Contract\EnglishDataImporterInterface;
 use App\Media\Contract\MediaStorageInterface;
 use App\Media\Controller\Admin\MediaController;
 use App\Media\Repository\MediaRepository;
 use App\Media\Service\ImageInspector;
 use App\Media\Service\ImageProcessor;
+use App\Media\Service\MediaEnglishImporter;
 use App\Media\Service\MediaStorage;
 
 /**
@@ -41,6 +43,7 @@ final class MediaModule implements ModuleInterface
         });
 
         $container->bind(MediaStorageInterface::class, MediaStorage::class);
+        $container->tag(EnglishDataImporterInterface::class, MediaEnglishImporter::class);
     }
 
     public function routes(RouteCollector $routes): void

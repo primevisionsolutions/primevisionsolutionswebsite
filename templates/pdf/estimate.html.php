@@ -10,7 +10,7 @@ $sheetTitle = (string) ($headerTitle ?? '');
 $sheetDate = (string) ($dateLabel ?? '');
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= $v->attr((string) ($lang ?? 'fr')) ?>">
 <head>
   <meta charset="utf-8">
   <title><?= $v->e($sheetTitle) ?> : <?= $v->e((string) ($serviceLine ?? '')) ?></title>

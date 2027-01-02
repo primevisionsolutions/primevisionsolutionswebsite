@@ -23,9 +23,10 @@ final class JobOfferKnowledgeSource implements KnowledgeSourceInterface
 
     public function documents(string $locale): iterable
     {
+        $prefix = strtolower(trim($locale)) === 'en' ? 'Open position: ' : 'Offre d’emploi à pourvoir : ';
         foreach ($this->repository->findPublished($locale) as $row) {
             $text = PlainText::lines([
-                'Offre d’emploi à pourvoir : ' . $row['title'],
+                $prefix . $row['title'],
                 implode(', ', array_filter([(string) $row['contract_type'], (string) $row['location'], (string) $row['remote_policy'], (string) $row['salary']])),
                 (string) $row['summary'],
                 PlainText::fromHtml((string) $row['description_html']),

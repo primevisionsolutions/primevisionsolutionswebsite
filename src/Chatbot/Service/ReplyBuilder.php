@@ -87,11 +87,13 @@ final class ReplyBuilder
     /** Fiche courte des services et des prix, jointe à chaque question envoyée à l'IA. */
     public function priceSheet(string $locale): string
     {
+        $taxes = $this->content->text('chatbot.boutons.ht', $locale);
+        $monthly = $this->content->text('chatbot.boutons.par_mois', $locale);
         $lines = [];
         foreach ($this->plans->groupedByService($locale) as $serviceCode => $plans) {
             $url = $this->servicePages->findByCode($serviceCode)['slug'] ?? $serviceCode;
             $entries = array_map(
-                static fn (PlanView $plan): string => $plan->name . ' ' . $plan->formattedPrice . ' HT' . ($plan->isMonthly ? ' par mois' : ''),
+                static fn (PlanView $plan): string => trim($plan->name . ' ' . $plan->formattedPrice . ' ' . $taxes . ($plan->isMonthly ? ' ' . $monthly : '')),
                 $plans,
             );
             $lines[] = $url . ' : ' . implode(' ; ', $entries);
