@@ -1,0 +1,110 @@
+{
+    "slug": "developpeur-senior-php-symfony",
+    "reference": "PVS-TECH-02",
+    "skills": "PHP 8.3, Symfony 6/7, Doctrine, API Platform, MySQL, Redis, Architecture Hexagonale, PHPUnit",
+    "is_featured": true,
+    "published_at": "2026-10-22",
+    "translations": {
+        "fr": {
+            "title": "Développeur Senior PHP / Symfony (H/F)",
+            "seo_title": "Développeur PHP Symfony (H/F) à Paris 8e | Prime Vision",
+            "department": "Ingénierie & Tech",
+            "contract_type": "CDI",
+            "location": "Paris (75008)",
+            "remote_policy": "Télétravail possible (2 à 3 j/sem.)",
+            "work_hours": "35 h",
+            "salary": "Selon l’expérience",
+            "experience": "5 ans et plus",
+            "skills": "PHP 8.3, Symfony 6/7, Doctrine, API Platform, MySQL, Redis, Architecture Hexagonale, PHPUnit",
+            "summary": "Pilotez l’architecture back-end de nos plateformes web, e-commerce sur mesure et API métiers sous PHP 8.3 et Symfony.",
+            "description_html": "<p>Nous recherchons un(e) <strong>Développeur(se) Senior PHP / Symfony</strong> pour accompagner la croissance technique de notre pôle Web &amp; Applications sur mesure à Paris. Véritable référent(e) sur l’écosystème PHP 8+ / Symfony, vous concevez des architectures pérennes, rapides et hautement sécurisées.</p><p>Vous intervenez aussi bien sur des projets from scratch (plateformes métiers, connecteurs ERP/CRM, e-commerce B2B) que sur le mentorat bienveillant des développeurs de l’équipe.</p>",
+            "missions": [
+                "Définir l’architecture logicielle et développer des applications robustes sous PHP 8.3 et Symfony 6/7",
+                "Concevoir des API performantes (API Platform / REST) et des connecteurs métiers (Stripe, ERP, CRM, webhooks)",
+                "Garantir la sécurité applicative (RGPD, prévention XSS/CSRF/SQLi), la performance SQL et le cache (Redis)",
+                "Mettre en place et maintenir les suites de tests automatisés (PHPUnit, PHPStan) et les pipelines CI/CD",
+                "Participer aux choix technologiques et accompagner la montée en compétences de l’équipe"
+            ],
+            "profile": [
+                "Minimum 5 ans d’expérience significative en développement PHP orienté objet et sur le framework Symfony",
+                "Excellente maîtrise de PHP 8.x, Doctrine ORM, MySQL/MariaDB, et des principes SOLID / Clean Architecture",
+                "Sensibilité marquée pour la performance web (Core Web Vitals, TTFB), la sécurité et l’hébergement Linux",
+                "Capacité à vulgariser des sujets techniques auprès des chefs de projet et des clients"
+            ],
+            "benefits": [
+                "Poste en CDI basé à Paris 8e avec télétravail possible jusqu’à 3 jours par semaine",
+                "Contrat 35 h / semaine respectueux de l’équilibre vie professionnelle / vie personnelle",
+                "Rémunération évolutive selon expérience + budget veille, livres et conférences (SymfonyLive, AFUP)",
+                "Équipement premium personnalisé et environnement de développement moderne",
+                "Mutuelle d’entreprise, titres-restaurant et prise en charge transports 50 %"
+            ]
+        },
+        "en": {
+            "title": "Senior PHP / Symfony Developer (M/F)",
+            "seo_title": null,
+            "department": "Engineering & Tech",
+            "contract_type": "Permanent (Full-time)",
+            "location": "Paris (75008), France",
+            "remote_policy": "Remote work available (2–3 days/wk)",
+            "work_hours": "35 h / week",
+            "salary": "Competitive, based on experience",
+            "experience": "5+ years of experience",
+            "skills": "PHP 8.3, Symfony 6/7, Doctrine, API Platform, MySQL, Redis, Hexagonal Architecture, PHPUnit",
+            "summary": "Lead the back-end architecture of our custom web platforms, B2B e-commerce systems and business APIs powered by PHP 8.3 & Symfony.",
+            "description_html": "<p>We are looking for a <strong>Senior PHP / Symfony Developer</strong> to strengthen our custom web engineering team in Paris. As a technical lead on PHP 8+ and Symfony 6/7, you will design maintainable, fast and secure architectures.</p><p>You will ship greenfield platforms (custom portals, ERP/CRM integrations, high-conversion e-commerce) while mentoring fellow engineers in a supportive 35 h hybrid environment.</p>",
+            "missions": [
+                "Architect and build scalable applications on PHP 8.3 and Symfony 6/7",
+                "Develop clean REST APIs (API Platform) and third-party integrations (Stripe, ERPs, CRMs, webhooks)",
+                "Ensure top-tier application security (GDPR, OWASP), SQL optimization and caching (Redis)",
+                "Maintain automated test suites (PHPUnit, PHPStan) and CI/CD pipelines",
+                "Mentor mid-level developers and contribute to technical architecture decisions"
+            ],
+            "profile": [
+                "5+ years of hands-on experience in object-oriented PHP and the Symfony framework",
+                "Deep command of PHP 8.x, Doctrine ORM, MySQL/MariaDB and SOLID / Clean Architecture principles",
+                "Strong focus on web performance (TTFB, Core Web Vitals), security and Linux deployment",
+                "Clear communicator able to translate business challenges into pragmatic technical solutions"
+            ],
+            "benefits": [
+                "Paris 8th headquarters with hybrid remote work up to 3 days per week",
+                "35-hour workweek supporting healthy work-life balance",
+                "Salary aligned with senior expertise + dedicated training & conference budget",
+                "Premium laptop & workstation setup of your choice",
+                "Health insurance, meal card and 50 % transit pass reimbursement"
+            ]
+        },
+        "it": {
+            "title": "Sviluppatore Senior PHP / Symfony (M/F)",
+            "seo_title": null,
+            "department": "Ingegneria & Tech",
+            "contract_type": "Tempo indeterminato (CDI)",
+            "location": "Parigi (75008), Francia",
+            "remote_policy": "Smart working possibile (2–3 gg/sett.)",
+            "work_hours": "35 h",
+            "salary": "In base all’esperienza",
+            "experience": "5+ anni di esperienza",
+            "summary": "Guida l’architettura back-end delle nostre piattaforme web su misura, soluzioni e-commerce e API aziendali con PHP 8.3 e Symfony.",
+            "description_html": "<p>Cerchiamo uno <strong>Sviluppatore Senior PHP / Symfony</strong> per rafforzare il nostro team di ingegneria web a Parigi. Punto di riferimento su PHP 8+ e Symfony 6/7, progetterai architetture solide, veloci e sicure.</p><p>Interverrai sia su nuovi progetti (portali aziendali, connettori ERP/CRM, e-commerce B2B) sia nel supporto tecnico e mentoring del team, con contratto di 35 ore settimanali e lavoro ibrido.</p>",
+            "missions": [
+                "Definire l’architettura software e sviluppare applicativi robusti in PHP 8.3 e Symfony 6/7",
+                "Progettare API performanti (API Platform / REST) e integrazioni con sistemi esterni (Stripe, ERP, CRM)",
+                "Garantire sicurezza applicativa (GDPR, OWASP), ottimizzazione SQL e strategie di caching (Redis)",
+                "Gestire test automatizzati (PHPUnit, PHPStan) e pipeline di integrazione continua",
+                "Contribuire alle scelte architetturali e accompagnare la crescita tecnica del team"
+            ],
+            "profile": [
+                "Almeno 5 anni di esperienza nello sviluppo PHP orientato agli oggetti e sul framework Symfony",
+                "Ottima padronanza di PHP 8.x, Doctrine ORM, MySQL/MariaDB e principi SOLID",
+                "Forte attenzione a performance web (TTFB, Core Web Vitals), sicurezza e ambienti Linux",
+                "Capacità di dialogare in modo chiaro con project manager e clienti"
+            ],
+            "benefits": [
+                "Sede a Parigi 8° con smart working fino a 3 giorni a settimana",
+                "Orario di 35 h / settimana attento all’equilibrio vita-lavoro",
+                "Retribuzione commisurata all’esperienza + budget formazione e conferenze",
+                "Postazione di lavoro premium personalizzata",
+                "Assicurazione sanitaria, buoni pasto e rimborso trasporti al 50 %"
+            ]
+        }
+    }
+}

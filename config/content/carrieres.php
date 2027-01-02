@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'page' => 'carrieres',
+    'label' => 'Carrières',
+    'url' => '/carrieres',
+    'sections' => [
+        'referencement' => [
+            'label' => 'Référencement Google',
+            'fields' => [
+                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'Carrières et offres d’emploi à Paris | Prime Vision'],
+                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'Carrières et offres d’emploi à Paris chez Prime Vision Solutions : nous recrutons des profils curieux pour des projets concrets. Postulez en ligne.'],
+            ],
+        ],
+        'ouverture' => [
+            'label' => 'Ouverture',
+            'fields' => [
+                'fil_accueil' => ['type' => 'text', 'label' => 'Fil d’Ariane : accueil', 'max' => 30, 'default' => 'Accueil'],
+                'fil_courant' => ['type' => 'text', 'label' => 'Fil d’Ariane : page courante', 'max' => 30, 'default' => 'Carrières'],
+                'titre' => ['type' => 'text', 'label' => 'Titre principal', 'max' => 90, 'default' => 'Votre prochain bureau est à Paris'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Prime Vision Solutions recrute des personnes curieuses, qui aiment le travail bien fait et les projets concrets.'],
+                'bouton_un' => ['type' => 'text', 'label' => 'Bouton : un poste ouvert', 'max' => 40, 'default' => 'Voir le poste'],
+                'bouton_plusieurs' => ['type' => 'text', 'label' => 'Bouton : plusieurs postes ({n} remplacé)', 'max' => 50, 'default' => 'Voir les {n} postes'],
+                'photo' => ['type' => 'image', 'label' => 'Photo d’ouverture', 'default' => ['file' => 'carrieres/sv69.webp', 'alt' => 'Quatre collègues de l’agence échangent en souriant autour d’une table haute, un site ouvert devant eux']],
+                'fait_1_titre' => ['type' => 'text', 'label' => 'Repère 1 : titre', 'max' => 30, 'default' => 'Paris 8'],
+                'fait_1_exposant' => ['type' => 'text', 'label' => 'Repère 1 : exposant', 'max' => 10, 'default' => 'e'],
+                'fait_1_suite' => ['type' => 'text', 'label' => 'Repère 1 : suite après l’adresse', 'max' => 90, 'default' => ', à deux pas des Champs-Élysées'],
+                'fait_2_titre' => ['type' => 'text', 'label' => 'Repère 2 : titre', 'max' => 30, 'default' => "35\u{00A0}h"],
+                'fait_2_texte' => ['type' => 'text', 'label' => 'Repère 2 : texte', 'max' => 90, 'default' => 'par semaine, avec des horaires souples'],
+                'fait_3_titre' => ['type' => 'text', 'label' => 'Repère 3 : titre', 'max' => 30, 'default' => 'Hybride'],
+                'fait_3_texte' => ['type' => 'text', 'label' => 'Repère 3 : texte', 'max' => 90, 'default' => 'du télétravail possible sur tous les postes'],
+            ],
+        ],
+        'offres' => [
+            'label' => 'Postes ouverts et filtres',
+            'fields' => [
+                'titre' => ['type' => 'text', 'label' => 'Titre de section', 'max' => 60, 'default' => 'Les postes ouverts'],
+                'a_la_une' => ['type' => 'text', 'label' => 'Badge « À la une »', 'max' => 30, 'default' => 'À la une'],
+                'filtre_recherche' => ['type' => 'text', 'label' => 'Recherche : libellé', 'max' => 40, 'default' => 'Rechercher'],
+                'filtre_recherche_placeholder' => ['type' => 'text', 'label' => 'Recherche : exemple', 'max' => 60, 'default' => 'Design, PHP, commercial'],
+                'filtre_equipe' => ['type' => 'text', 'label' => 'Équipe : libellé', 'max' => 40, 'default' => 'Équipe'],
+                'filtre_equipe_toutes' => ['type' => 'text', 'label' => 'Équipe : premier choix', 'max' => 30, 'default' => 'Toutes'],
+                'filtre_competence' => ['type' => 'text', 'label' => 'Compétence : libellé', 'max' => 40, 'default' => 'Compétence'],
+                'filtre_competence_toutes' => ['type' => 'text', 'label' => 'Compétence : premier choix', 'max' => 30, 'default' => 'Toutes'],
+                'compteur_un' => ['type' => 'text', 'label' => 'Compteur : un poste', 'max' => 30, 'default' => 'poste'],
+                'compteur_plusieurs' => ['type' => 'text', 'label' => 'Compteur : plusieurs postes', 'max' => 30, 'default' => 'postes'],
+                'tout_afficher' => ['type' => 'text', 'label' => 'Bouton : tout afficher', 'max' => 40, 'default' => 'Tout afficher'],
+                'teletravail_prefixe' => ['type' => 'text', 'label' => 'Préfixe télétravail', 'max' => 30, 'default' => 'Télétravail :'],
+                'bouton_postuler' => ['type' => 'text', 'label' => 'Bouton : postuler', 'max' => 30, 'default' => 'Postuler'],
+                'bouton_voir' => ['type' => 'text', 'label' => 'Lien : voir l’offre', 'max' => 30, 'default' => 'Voir l’offre'],
+                'aria_postuler' => ['type' => 'text', 'label' => 'Libellé accessible : postuler ({title} remplacé)', 'max' => 60, 'default' => 'Postuler, {title}'],
+                'aria_voir' => ['type' => 'text', 'label' => 'Libellé accessible : voir l’offre ({title} remplacé)', 'max' => 60, 'default' => 'Voir l’offre, {title}'],
+                'vide_titre' => ['type' => 'text', 'label' => 'Aucun résultat : titre', 'max' => 80, 'default' => 'Aucun poste ne correspond.'],
+                'vide_texte' => ['type' => 'textarea', 'label' => 'Aucun résultat : texte', 'max' => 160, 'default' => 'Élargissez la recherche, ou envoyez-nous une candidature libre.'],
+                'vide_bouton' => ['type' => 'link', 'label' => 'Aucun résultat : bouton', 'max' => 40, 'default' => ['label' => 'Nous écrire', 'url' => '/contact']],
+            ],
+        ],
+        'avantages' => [
+            'label' => 'Ce que vous trouverez ici',
+            'fields' => [
+                'titre' => ['type' => 'text', 'label' => 'Titre de section', 'max' => 60, 'default' => 'Ce que vous trouverez ici'],
+                'item_1_titre' => ['type' => 'text', 'label' => 'Point 1 : titre', 'max' => 50, 'default' => 'Du temps pour vous'],
+                'item_1_texte' => ['type' => 'textarea', 'label' => 'Point 1 : texte', 'max' => 180, 'default' => "35\u{00A0}h par semaine, des horaires souples et du télétravail selon le poste."],
+                'item_2_titre' => ['type' => 'text', 'label' => 'Point 2 : titre', 'max' => 50, 'default' => 'Des projets variés'],
+                'item_2_texte' => ['type' => 'textarea', 'label' => 'Point 2 : texte', 'max' => 180, 'default' => "Sites, boutiques, applications, données\u{00A0}: vous suivez votre travail jusqu’à la mise en ligne."],
+                'item_3_titre' => ['type' => 'text', 'label' => 'Point 3 : titre', 'max' => 50, 'default' => 'De quoi progresser'],
+                'item_3_texte' => ['type' => 'textarea', 'label' => 'Point 3 : texte', 'max' => 180, 'default' => 'Des relectures bienveillantes, du matériel neuf et un budget pour la veille.'],
+                'item_4_titre' => ['type' => 'text', 'label' => 'Point 4 : titre', 'max' => 50, 'default' => 'Une rémunération juste'],
+                'item_4_texte' => ['type' => 'textarea', 'label' => 'Point 4 : texte', 'max' => 180, 'default' => 'Selon l’expérience, avec mutuelle, titres-restaurant et remboursement des transports.'],
+                'lien_agence' => ['type' => 'link', 'label' => 'Lien vers l’agence', 'max' => 40, 'default' => ['label' => 'Découvrir l’agence', 'url' => '/about']],
+            ],
+        ],
+        'etapes' => [
+            'label' => 'Du CV au premier jour',
+            'fields' => [
+                'titre' => ['type' => 'text', 'label' => 'Titre de section', 'max' => 60, 'default' => 'Du CV au premier jour'],
+                'etape_1_titre' => ['type' => 'text', 'label' => 'Étape 1 : titre', 'max' => 50, 'default' => 'Vous postulez'],
+                'etape_1_texte' => ['type' => 'textarea', 'label' => 'Étape 1 : texte', 'max' => 160, 'default' => 'Un formulaire court et votre CV. Un e-mail confirme aussitôt la réception.'],
+                'etape_2_titre' => ['type' => 'text', 'label' => 'Étape 2 : titre', 'max' => 50, 'default' => 'On fait connaissance'],
+                'etape_2_texte' => ['type' => 'textarea', 'label' => 'Étape 2 : texte', 'max' => 160, 'default' => 'Vingt minutes au téléphone ou en visio, pour parler de vous et du poste.'],
+                'etape_3_titre' => ['type' => 'text', 'label' => 'Étape 3 : titre', 'max' => 50, 'default' => 'On se rencontre'],
+                'etape_3_texte' => ['type' => 'textarea', 'label' => 'Étape 3 : texte', 'max' => 160, 'default' => 'Un cas concret avec le responsable de l’équipe, à Paris ou à distance.'],
+                'etape_4_titre' => ['type' => 'text', 'label' => 'Étape 4 : titre', 'max' => 50, 'default' => 'Vous nous rejoignez'],
+                'etape_4_texte' => ['type' => 'textarea', 'label' => 'Étape 4 : texte', 'max' => 160, 'default' => "Une proposition écrite sous 48\u{00A0}h. Votre poste est prêt le premier jour."],
+                'libre_titre' => ['type' => 'text', 'label' => 'Candidature libre : titre', 'max' => 60, 'default' => "Pas de poste pour vous\u{00A0}?"],
+                'libre_texte' => ['type' => 'textarea', 'label' => 'Candidature libre : texte', 'max' => 160, 'default' => 'Présentez-vous quand même. Dites-nous ce que vous savez faire et ce que vous cherchez.'],
+                'libre_bouton' => ['type' => 'link', 'label' => 'Candidature libre : bouton', 'max' => 40, 'default' => ['label' => 'Candidature libre', 'url' => '/contact']],
+            ],
+        ],
+    ],
+];

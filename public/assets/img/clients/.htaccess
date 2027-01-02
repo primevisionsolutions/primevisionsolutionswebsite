@@ -1,6 +1,0 @@
-# Dossier des logos clients : images uniquement, aucun script exécutable
-<FilesMatch "\.(?i:php\d?|phtml|phar)$">
-<IfModule mod_authz_core.c>
-Require all denied
-</IfModule>
-</FilesMatch>

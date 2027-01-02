@@ -1,0 +1,478 @@
+{
+    "slug": "design-ui-ux-site-application",
+    "date": "2026-11-20",
+    "topic": "ux",
+    "service_code": "ux",
+    "related": [
+        "prix-site-internet-tpe-pme",
+        "application-sur-mesure-entreprise",
+        "application-mobile-pme-cout-etapes"
+    ],
+    "translations": {
+        "fr": {
+            "title": "Design UI/UX : à quoi servent un audit et des maquettes avant de développer ?",
+            "seo_title": "Design UI/UX : audit et maquettes, le guide | Prime Vision",
+            "summary": "Design UI/UX pour site web ou application : différence UX et UI, intérêt d’un audit et des maquettes, contenu d’une mission et budget pour une PME.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "<strong>En bref :</strong> l’UX (expérience utilisateur) décide si votre site ou votre application est facile à utiliser ; l’UI (interface) décide de son apparence. Les travailler sur maquette avant de développer coûte beaucoup moins cher que de corriger un produit déjà construit, et évite de découvrir les défauts une fois en ligne."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Un site peut être beau et pourtant décourager ses visiteurs : menu confus, formulaire trop long, texte illisible sur téléphone. Le design UI/UX sert à prévenir ces problèmes. Voici ce qu’il recouvre et quand y investir."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "UX et UI : quelle différence ?"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>L’UX (User eXperience)</strong> concerne le parcours : comment un visiteur trouve l’information, comment il passe de « je cherche » à « je vous contacte » ou « j’achète ».",
+                            "<strong>L’UI (User Interface)</strong> concerne l’apparence : couleurs, typographies, boutons, icônes, cohérence visuelle."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Les deux sont liés : une belle interface qui ne guide pas l’utilisateur ne sert à rien, et un bon parcours mal présenté inspire peu confiance."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Pourquoi maquetter avant de développer ?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Modifier une maquette prend quelques heures ; modifier un site déjà programmé prend des jours. En validant d’abord les écrans et un <strong>prototype cliquable</strong>, vous voyez le résultat avant d’engager le développement, vous évitez les malentendus et vous gardez un budget maîtrisé."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Les signes qu’une interface doit être revue"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Vos visiteurs <strong>quittent le site</strong> très vite ou n’atteignent jamais la page de contact.",
+                            "Le site est <strong>difficile à utiliser sur téléphone</strong> : texte trop petit, boutons trop proches.",
+                            "Vos clients <strong>posent des questions</strong> dont la réponse figure déjà sur le site, mais introuvable.",
+                            "Votre application interne est <strong>mal prise en main</strong> par vos équipes.",
+                            "Votre identité visuelle est <strong>incohérente</strong> d’une page ou d’un outil à l’autre."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Ce que contient une mission de design UI/UX"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Un audit</strong> de votre site ou application : une analyse suivie d’une liste d’améliorations classées par priorité.",
+                            "<strong>Les parcours et la structure</strong> : quelles pages, dans quel ordre, avec quel message.",
+                            "<strong>Les maquettes</strong> mobile et ordinateur, puis un prototype cliquable à tester.",
+                            "<strong>Une charte graphique digitale</strong> : couleurs, typographies, boutons.",
+                            "<strong>Une bibliothèque de composants</strong> (design system) pour que les équipes gardent une interface cohérente dans le temps."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Lisibilité et accessibilité : des bonnes pratiques pour tous"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Des contrastes suffisants, des textes lisibles, des boutons assez grands et une navigation au clavier profitent à tous vos visiteurs, y compris sur un petit écran ou en plein soleil. Des règles d’accessibilité (comme le RGAA) s’imposent à certaines organisations ; même quand ce n’est pas votre cas, les appliquer est un réflexe de qualité."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Nos prix de départ en design d’interface"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "En euros hors taxes ; le devis écrit fixe le prix exact, sans engagement."
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Audit</strong> : à partir de <strong>[prix:ux.audit] HT</strong>, délai indicatif de 1 semaine. analyse de votre site ou application, liste d’améliorations classées, restitution commentée.",
+                            "<strong>Maquettes</strong> : à partir de <strong>[prix:ux.maquettes] HT</strong>, délai indicatif de 2 à 4 semaines. parcours et maquettes mobile et ordinateur, prototype cliquable, charte graphique de base.",
+                            "<strong>Design system</strong> : à partir de <strong>[prix:ux.design-system] HT</strong>, délai indicatif de 4 à 6 semaines. bibliothèque de composants, documentation pour les développeurs, accompagnement à l’intégration."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Détail : design UI/UX. Les maquettes s’intègrent ensuite à votre création de site web ou à votre application sur mesure."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Prime Vision Solutions est une agence web à Paris qui accompagne les entreprises partout en France."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Questions fréquentes"
+                    }
+                },
+                {
+                    "type": "faq",
+                    "data": {
+                        "items": [
+                            {
+                                "question": "Un audit UX est-il utile si mon site fonctionne déjà ?",
+                                "answer": "Oui, justement : il identifie ce qui freine vos visiteurs sans tout refaire. C’est souvent le moyen le plus économique d’améliorer un site existant."
+                            },
+                            {
+                                "question": "Puis-je faire les maquettes chez vous et le développement ailleurs ?",
+                                "answer": "Oui, c’est possible. Les maquettes et la documentation sont livrées pour pouvoir être reprises par un autre prestataire."
+                            },
+                            {
+                                "question": "Combien de temps dure une mission de maquettes ?",
+                                "answer": "De une à quatre semaines selon le nombre d’écrans et d’allers-retours. Le planning exact figure dans le devis."
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "en": {
+            "title": "UX/UI Design: Why Run an Audit & Clickable Prototype Before Writing Code?",
+            "seo_title": "UX/UI Design: Why Audit & Prototype Before Coding? | Prime Vision",
+            "summary": "UX/UI design for websites and business applications: UX vs UI explained, why clickable prototypes save development budget, deliverables and SMB pricing.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "<strong>In short:</strong> UX (User Experience) determines how effortlessly visitors or staff accomplish their goal; UI (User Interface) shapes visual clarity and brand trust. Designing and testing screens on a clickable prototype before writing code costs a fraction of reworking an already built product."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "A website can look stylish at first glance yet still frustrate visitors: confusing menus, overwhelming forms or tiny tap targets on mobile. Structured UX/UI design eliminates those bottlenecks early. Here is what it covers and when it pays off."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "UX vs. UI: what is the practical difference?"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>UX (User Experience)</strong> focuses on structure and flow: how effortlessly someone moves from “I have a problem” to “I understand your offer and request a quote”.",
+                            "<strong>UI (User Interface)</strong> focuses on visual craft: color contrast, typography, spacing, button hierarchy and cohesive brand aesthetics."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Both work hand in hand: a gorgeous interface with a confusing flow fails to convert, while a logical flow dressed in dated visuals undermines credibility."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Why prototype before writing a single line of code?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Adjusting a screen layout on an interactive mockup takes an hour; refactoring a coded database-driven workflow takes days. Validating high-fidelity mockups and a <strong>clickable prototype</strong> lets you test the real experience on your phone and laptop, align stakeholders and lock scope before engineering starts."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "5 signs your current interface needs a UX review"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Visitors <strong>bounce quickly</strong> or rarely reach your quote/contact page.",
+                            "Mobile navigation feels <strong>cramped or slow</strong>: tiny text, crowded buttons, awkward scrolling.",
+                            "Prospects repeatedly <strong>call to ask questions</strong> already answered somewhere on your site.",
+                            "Internal staff <strong>struggle to adopt</strong> your business web app or make frequent input mistakes.",
+                            "Visual styling looks <strong>inconsistent</strong> from one page or tool to another."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "What a UX/UI engagement includes"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Usability audit</strong> of your existing site or app, delivered with an impact-prioritized action plan.",
+                            "<strong>Information architecture &amp; user flows:</strong> mapping pages, key messages and conversion paths.",
+                            "<strong>Mobile &amp; desktop mockups</strong> assembled into an interactive clickable prototype you can test live.",
+                            "<strong>Digital style guide:</strong> accessible color palette, typographic scale and interactive states.",
+                            "<strong>Reusable Design System</strong> (documented UI component library) so future features stay visually consistent."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Readability & accessibility: better UX for everyone"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Strong contrast ratios, legible font sizes, generous touch targets and clean keyboard navigation help every visitor — especially someone browsing outdoors on a smartphone. Following WCAG / RGAA accessibility standards is a hallmark of durable digital engineering."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Our starting prices for UX/UI design"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Published in euros excluding VAT; your written quote locks in an exact fixed price with zero obligation."
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>UX Audit</strong>: starting from <strong>[prix:ux.audit] excl. VAT</strong>, indicative timeline: 1 week. Ergonomic review of your site or app, Prioritized improvement roadmap, Guided walkthrough session.",
+                            "<strong>Mockups</strong>: starting from <strong>[prix:ux.maquettes] excl. VAT</strong>, indicative timeline: 2 to 4 weeks. User flows &amp; mobile/desktop designs, Clickable prototype, Core digital style guide.",
+                            "<strong>Design System</strong>: starting from <strong>[prix:ux.design-system] excl. VAT</strong>, indicative timeline: 4 to 6 weeks. Reusable UI component library, Developer handoff documentation, Integration support."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Explore our <a href=\"/design-ui-ux\">UX/UI design service</a>, or test live palettes and typography right now in our <a href=\"/configurateur-style\">Interactive Web Style Configurator</a>."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Frequently asked questions"
+                    }
+                },
+                {
+                    "type": "faq",
+                    "data": {
+                        "items": [
+                            {
+                                "question": "Is a UX audit worthwhile if my website is already live?",
+                                "answer": "Yes — pinpointing the exact friction points holding back conversions is often the most cost-effective way to boost leads without rebuilding from scratch."
+                            },
+                            {
+                                "question": "Can you design the mockups and hand them over to our in-house developers?",
+                                "answer": "Absolutely. Our mockups and Design Systems are cleanly structured and documented so any engineering team can integrate them smoothly."
+                            },
+                            {
+                                "question": "How long does a UX/UI mockup engagement take?",
+                                "answer": "Typically 1 to 4 weeks depending on screen count and review cycles. Exact milestones are committed in your written quote."
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "it": {
+            "title": "Design UX/UI: Perché Eseguire un Audit e un Prototipo Cliccabile Prima di Scrivere Codice?",
+            "seo_title": "Design UX/UI: Perché Fare Audit e Prototipo Prima del Codice? | Prime Vision",
+            "summary": "Design UX/UI per siti web e software aziendali: differenza concreta tra UX e UI, perché un prototipo cliccabile fa risparmiare budget, deliverable e prezzi per PMI.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "<strong>In sintesi:</strong> la UX (User Experience) determina quanto sia semplice per un visitatore o un collaboratore raggiungere il proprio obiettivo; la UI (User Interface) costruisce chiarezza visiva e fiducia nel brand. Progettare e testare le schermate su un prototipo cliccabile prima di programmare costa una frazione rispetto a correggere un software già sviluppato."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Un sito può sembrare elegante al primo sguardo e tuttavia scoraggiare chi lo usa: menu poco chiari, moduli troppo lunghi o pulsanti minuscoli su smartphone. Un lavoro strutturato di design UX/UI elimina questi ostacoli a monte. Vediamo cosa comprende e quando conviene."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "UX e UI: qual è la differenza pratica?"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>La UX (User Experience)</strong> riguarda struttura e percorso: con quanta naturalezza un utente passa da “ho un’esigenza” a “ho capito la vostra offerta e chiedo un preventivo”.",
+                            "<strong>La UI (User Interface)</strong> riguarda la cura visiva: contrasti cromatici, tipografia, spaziature, gerarchia dei pulsanti e coerenza con l’identità del marchio."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Le due dimensioni lavorano insieme: una grafica curata con un percorso confuso non converte, mentre un flusso logico ma visivamente datato riduce subito la credibilità."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Perché prototipare prima di scrivere una sola riga di codice?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Spostare o semplificare una schermata su un mockup interattivo richiede un’ora; ripensare un flusso già programmato e collegato al database richiede giorni. Validare mockup ad alta fedeltà e un <strong>prototipo cliccabile</strong> ti permette di provare l’esperienza reale su smartphone e computer, allineare i decisori e bloccare il perimetro prima dello sviluppo."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "5 segnali che la tua interfaccia attuale richiede una revisione UX"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "I visitatori <strong>abbandonano rapidamente il sito</strong> o arrivano raramente alla pagina contatti/preventivo.",
+                            "La navigazione da smartphone risulta <strong>scomoda o faticosa</strong>: testi piccoli, pulsanti vicini, scorrimenti confusi.",
+                            "I potenziali clienti <strong>telefonano continuamente per chiedere informazioni</strong> già presenti sul sito ma difficili da trovare.",
+                            "Il personale interno <strong>fatica a usare</strong> il gestionale web o commette frequenti errori di inserimento.",
+                            "L’aspetto grafico appare <strong>incoerente</strong> passando da una pagina o da uno strumento all’altro."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Cosa comprende un intervento di design UX/UI"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Audit di usabilità</strong> del sito o dell’applicazione esistente, con piano d’azione ordinato per priorità e impatto.",
+                            "<strong>Architettura informativa e flussi utente:</strong> organizzazione di pagine, messaggi chiave e percorsi di conversione.",
+                            "<strong>Mockup mobile e desktop</strong> assemblati in un prototipo interattivo cliccabile testabile dal vivo.",
+                            "<strong>Guida di stile digitale:</strong> palette accessibile, scala tipografica e stati dei componenti interattivi.",
+                            "<strong>Design System riutilizzabile</strong> (libreria documentata di componenti UI) per mantenere coerenti anche le evoluzioni future."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Leggibilità e accessibilità: un’esperienza migliore per tutti"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Contrasti netti, caratteri ben leggibili, aree di tocco generose e navigazione pulita da tastiera aiutano ogni visitatore — soprattutto chi consulta il sito all’aperto dallo smartphone. Rispettare gli standard di accessibilità WCAG / RGAA è segno di un’ingegneria digitale solida e duratura."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "I nostri prezzi di partenza per il design UX/UI"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Pubblicati in euro IVA esclusa; il preventivo scritto fissa l’importo esatto senza impegno."
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Audit UX</strong>: a partire da <strong>[prix:ux.audit] IVA escl.</strong>, tempistica indicativa: 1 settimana. Analisi ergonomica del tuo sito o applicativo, Piano d’azione prioritizzato, Sessione di restituzione commentata.",
+                            "<strong>Mockup UX/UI</strong>: a partire da <strong>[prix:ux.maquettes] IVA escl.</strong>, tempistica indicativa: 2 – 4 settimane. Percorsi utente e interfacce mobile/desktop, Prototipo interattivo cliccabile, Guida di stile digitale essenziale.",
+                            "<strong>Design System</strong>: a partire da <strong>[prix:ux.design-system] IVA escl.</strong>, tempistica indicativa: 4 – 6 settimane. Libreria di componenti UI riutilizzabili, Documentazione completa per gli sviluppatori, Affiancamento durante l’integrazione."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Scopri il servizio <a href=\"/design-ui-ux\">Design UX/UI</a> oppure prova subito palette colori e tipografie dal vivo nel nostro <a href=\"/configurateur-style\">Configuratore Interattivo di Stile Web</a>."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Domande frequenti"
+                    }
+                },
+                {
+                    "type": "faq",
+                    "data": {
+                        "items": [
+                            {
+                                "question": "Un audit UX è utile anche se il mio sito è già online?",
+                                "answer": "Sì: individuare i punti esatti di attrito che frenano le richieste di contatto è spesso il modo più rapido ed economico per aumentare i risultati senza rifare tutto da zero."
+                            },
+                            {
+                                "question": "Potete realizzare i mockup e consegnarli ai nostri sviluppatori interni?",
+                                "answer": "Assolutamente sì. I nostri mockup e Design System sono strutturati e documentati affinché qualsiasi team tecnico possa implementarli senza incertezze."
+                            },
+                            {
+                                "question": "Quanto dura mediamente un progetto di mockup UX/UI?",
+                                "answer": "Generalmente da 1 a 4 settimane in base al numero di schermate e ai cicli di revisione. Le scadenze precise sono confermate nel preventivo scritto."
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    }
+}

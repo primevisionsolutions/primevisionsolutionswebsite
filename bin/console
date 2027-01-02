@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Core\Kernel;
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+
+$projectRoot = dirname(__DIR__);
+require $projectRoot . '/vendor/autoload.php';
+
+$kernel = new Kernel($projectRoot);
+exit($kernel->runConsole($argv ?? []));

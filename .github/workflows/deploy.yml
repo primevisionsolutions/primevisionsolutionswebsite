@@ -1,9 +1,6 @@
 name: Deploy Prime Vision Solutions
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
@@ -17,9 +14,90 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
 
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: refonte_primevision_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up PHP 8.5
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: curl, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, zip
+          coverage: none
+
+      - name: Install dependencies for test suite
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Run static analysis and tests
+        env:
+          APP_ENV: local
+          APP_URL: http://localhost
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_NAME: refonte_primevision_test
+          DB_USER: root
+          DB_PASSWORD: root
+        # Le serveur HTTP des tests ne lit les réglages que dans les fichiers .env :
+        # .env.local est créé avec des valeurs jetables, puis supprimé avant l'envoi.
+        run: |
+          set -eu
+          trap 'rm -f .env.local' EXIT
+          {
+            for name in APP_ENV APP_URL DB_HOST DB_PORT DB_NAME DB_USER DB_PASSWORD; do
+              printf '%s=%s\n' "$name" "${!name}"
+            done
+            for name in APP_SECRET AUDIT_SIGNING_KEY TOTP_ENCRYPTION_KEY AI_ENCRYPTION_KEY; do
+              printf '%s=%s\n' "$name" "$(openssl rand -hex 32)"
+            done
+          } > .env.local
+          vendor/bin/phpstan analyse --no-progress
+          vendor/bin/phpunit
+
+      - name: Build production vendor without dev packages
+        run: |
+          rm -rf .phpunit.cache
+          composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+
+      - name: Set APP_RELEASE to commit identifier
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          php -r '
+            $sha = trim((string) ($argv[1] ?? ""));
+            if (preg_match("/^[0-9a-f]{7,40}$/i", $sha) !== 1) {
+                fwrite(STDERR, "Identifiant de commit invalide.\n");
+                exit(1);
+            }
+            $file = "config/app.php";
+            $source = (string) file_get_contents($file);
+            $updated = str_replace(
+                "\x27release\x27 => \$_SERVER[\x27APP_RELEASE\x27] ?? \x27dev\x27,",
+                "\x27release\x27 => (\$_SERVER[\x27APP_RELEASE\x27] ?? \x27\x27) !== \x27\x27 ? (string) \$_SERVER[\x27APP_RELEASE\x27] : \x27" . $sha . "\x27,",
+                $source,
+                $count
+            );
+            if ($count !== 1) {
+                fwrite(STDERR, "Impossible de fixer APP_RELEASE dans config/app.php.\n");
+                exit(1);
+            }
+            file_put_contents($file, $updated);
+          ' "$COMMIT_SHA"
+          php -l config/app.php
 
       - name: Install lftp
         run: |
@@ -36,13 +114,16 @@ jobs:
           chmod 600 "$HOME/.ssh/known_hosts"
           test -s "$HOME/.ssh/known_hosts"
 
-      - name: Deploy over SFTP
+      - name: Deploy over SFTP into dedicated directory
         env:
           HOST: ${{ secrets.IONOS_HOST }}
           PORT: ${{ secrets.IONOS_PORT }}
           USER: ${{ secrets.IONOS_USER }}
           PASSWORD: ${{ secrets.IONOS_PASSWORD }}
-          REMOTE_DIR: ${{ vars.IONOS_REMOTE_DIR }}
+          # Variable (et non secret) propre au nouveau site : IONOS_REMOTE_DIR reste
+          # celle de l'ancien site, qui ne doit jamais être écrasé.
+          REMOTE_DIR: ${{ vars.IONOS_NEW_SITE_DIR }}
+          OLD_SITE_DIR: ${{ vars.IONOS_REMOTE_DIR }}
         run: |
           set -eu
           HOST=$(printf %s "$HOST" | tr -d '[:space:]')
@@ -55,13 +136,20 @@ jobs:
           test -n "$USER"
           test -n "$PASSWORD"
           test -n "$REMOTE_DIR"
+          test "$REMOTE_DIR" != "/"
+          test "$REMOTE_DIR" != "."
+          OLD_SITE_DIR=$(printf %s "$OLD_SITE_DIR" | tr -d '\r\n')
+          if [ "${REMOTE_DIR%/}" = "${OLD_SITE_DIR%/}" ]; then
+            echo "IONOS_NEW_SITE_DIR désigne le dossier de l'ancien site : envoi annulé."
+            exit 1
+          fi
 
           cat > "$RUNNER_TEMP/deploy.lftp" <<LFTP
           set cmd:fail-exit yes
           set sftp:connect-program "ssh -a -x -p $PORT -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
           cd "$REMOTE_DIR"
           pwd
-          mirror --reverse --verbose --exclude-glob .git/ --exclude-glob .github/ --exclude-glob .gitignore --exclude-glob docs/ --exclude-glob migrate.php --exclude-glob config/app.php --exclude-glob config/app.local.php --exclude-glob storage/data/ --exclude-glob storage/logs/ --exclude-glob storage/sessions/ --exclude-glob storage/cache/  --exclude-glob public/assets/img/realisations/ --exclude-glob public/assets/img/clients/ ./ .
+          mirror --reverse --verbose --exclude-glob .git/ --exclude-glob .github/ --exclude-glob .gitignore --exclude-glob .claude/ --exclude-glob .phpunit.cache/ --exclude-glob .env --exclude-glob .env.local --exclude-glob .env.*.local --exclude-glob AGENTS.md --exclude-glob CLAUDE.md --exclude-glob README.md --exclude-glob phpstan.neon --exclude-glob phpunit.xml --exclude-glob phpunit.xml.dist --exclude-glob var/ --exclude-glob public/media/ --exclude-glob docs/ --exclude-glob reference/ --exclude-glob design-elements/ --exclude-glob images-ia/ --exclude-glob tests/ ./ .
           bye
           LFTP
 

@@ -1,0 +1,393 @@
+/*
+ * Démonstration IA (/demo-ia), page sans maquette : téléphone, fiche de l'entreprise et demande.
+ */
+
+.demo-hero {
+  padding-top: 18px;
+}
+
+.demo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+  margin-top: 22px;
+}
+
+.demo-head h1 {
+  max-width: 760px;
+  font-size: 76px;
+  line-height: 78px;
+  letter-spacing: -.045em;
+}
+
+.demo-head p {
+  max-width: 380px;
+  margin-bottom: 10px;
+  font: 400 19px/28px Outfit, sans-serif;
+  color: var(--ardoise);
+}
+
+.demo-stage {
+  margin: 40px 16px 0;
+  padding: 44px 0 40px;
+  border-radius: 44px 44px 44px 0;
+  background: var(--brume);
+}
+
+.demo-stage .site-wrap {
+  padding-left: 64px;
+  padding-right: 64px;
+}
+
+.demo-trades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.demo-trades .site-chip[aria-pressed="false"] {
+  background: #fff;
+}
+
+html:not(.js) .demo-trades,
+html:not(.js) .demo-input,
+html:not(.js) .demo-restart {
+  display: none;
+}
+
+.demo-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+  gap: 64px;
+  align-items: center;
+  margin-top: 32px;
+}
+
+.demo-phone {
+  display: flex;
+  flex-direction: column;
+  height: 620px;
+  padding: 12px;
+  overflow: hidden;
+  border-radius: 44px 44px 44px 0;
+  background: var(--marine);
+}
+
+.demo-phone-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px 18px;
+  color: #fff;
+}
+
+.demo-phone-head b,
+.demo-phone-head p span {
+  display: block;
+}
+
+.demo-phone-head b {
+  font: 500 19px/25px Outfit, sans-serif;
+}
+
+.demo-phone-head p span {
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--texte-nuit);
+}
+
+.demo-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--gt);
+  background: var(--ambre);
+  color: var(--marine);
+  font: 500 17px/1 Outfit, sans-serif;
+}
+
+.demo-messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 22px 18px;
+  overflow-y: auto;
+  border-radius: 32px 32px 0 0;
+  background: #fff;
+}
+
+.demo-messages > :first-child {
+  margin-top: auto;
+}
+
+.demo-message {
+  align-self: flex-start;
+  max-width: 84%;
+  padding: 11px 17px;
+  border-radius: 22px 22px 22px 0;
+  background: var(--brume);
+  font-size: 16px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.demo-message--visitor {
+  align-self: flex-end;
+  border-radius: 22px 22px 0;
+  background: var(--bleu);
+  color: #fff;
+}
+
+.demo-typing {
+  display: flex;
+  gap: 5px;
+  padding: 19px 17px;
+}
+
+.demo-typing i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ardoise);
+}
+
+.demo-answers {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-end;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 18px 12px;
+  background: #fff;
+}
+
+.demo-answers .site-chip {
+  padding: 0 15px;
+}
+
+.demo-input {
+  display: flex;
+  gap: 8px;
+  padding: 0 12px 12px 18px;
+  border-radius: 0 0 32px;
+  background: #fff;
+}
+
+.demo-hidden-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.demo-input input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--bord-champ);
+  border-radius: 24px 24px 24px 0;
+  font-size: 16px;
+}
+
+.demo-input input:disabled {
+  border-color: var(--bord);
+}
+
+.demo-input button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--gt);
+  background: var(--ambre);
+}
+
+.demo-input button:hover {
+  background: var(--ambre-clair);
+}
+
+.demo-sheet h2 {
+  font: 400 46px/50px Outfit, sans-serif;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.demo-sheet dl {
+  margin-top: 22px;
+}
+
+.demo-sheet dl > div {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 20px;
+  align-items: baseline;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--bord-fort);
+}
+
+.demo-sheet dt,
+.demo-sheet dd {
+  color: var(--ardoise);
+}
+
+.demo-sheet dd {
+  overflow-wrap: anywhere;
+}
+
+.demo-sheet .is-filled dd {
+  font: 500 21px/28px Outfit, sans-serif;
+  color: var(--marine);
+}
+
+.demo-next {
+  min-height: 108px;
+  margin-top: 26px;
+  padding: 22px 28px;
+  border-radius: 28px 28px 28px 0;
+  background: #fff;
+  transition: background-color .4s;
+}
+
+.demo-next b {
+  font: 500 19px/26px Outfit, sans-serif;
+}
+
+.demo-next p {
+  margin-top: 4px;
+  color: var(--ardoise);
+}
+
+.demo-next.is-ready {
+  background: var(--ambre);
+}
+
+.demo-next.is-ready p {
+  color: var(--marine);
+}
+
+.demo-restart {
+  margin-top: 20px;
+  border: 1px solid var(--marine);
+}
+
+.demo-restart:hover {
+  background: var(--marine);
+  color: #fff;
+}
+
+.demo-note {
+  margin-top: 26px;
+  font-size: 16px;
+  color: var(--ardoise);
+}
+
+.demo-lead-section {
+  scroll-margin-top: 80px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo-message,
+  .demo-sheet .is-filled dd {
+    animation: demo-appear .35s var(--courbe);
+  }
+
+  .demo-typing i {
+    animation: demo-dot 1s ease-in-out infinite;
+  }
+
+  .demo-typing i:nth-child(2) {
+    animation-delay: .15s;
+  }
+
+  .demo-typing i:nth-child(3) {
+    animation-delay: .3s;
+  }
+}
+
+@keyframes demo-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes demo-dot {
+  50% {
+    opacity: .3;
+    transform: translateY(-3px);
+  }
+}
+
+@media (max-width: 1100px) {
+  .demo-columns {
+    gap: 40px;
+  }
+
+  .demo-sheet dl > div {
+    grid-template-columns: 130px minmax(0, 1fr);
+  }
+
+  .demo-sheet h2 {
+    font-size: 38px;
+    line-height: 42px;
+  }
+}
+
+@media (max-width: 900px) {
+  .demo-head {
+    display: block;
+  }
+
+  .demo-head h1 {
+    font-size: 46px;
+    line-height: 48px;
+  }
+
+  .demo-head p {
+    margin-top: 16px;
+  }
+
+  .demo-stage {
+    margin: 30px 8px 0;
+    padding: 24px 0 26px;
+    border-radius: 32px 32px 32px 0;
+  }
+
+  .demo-stage .site-wrap {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .demo-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+    margin-top: 20px;
+  }
+
+  .demo-phone {
+    width: 100%;
+    max-width: 460px;
+    height: 560px;
+    margin: 0 auto;
+    padding: 8px;
+    border-radius: 36px 36px 36px 0;
+  }
+
+  .demo-sheet,
+  .demo-note {
+    padding: 0 8px;
+  }
+
+  .demo-sheet h2 {
+    font-size: 32px;
+    line-height: 36px;
+  }
+}

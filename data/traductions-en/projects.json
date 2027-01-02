@@ -1,0 +1,144 @@
+{
+  "projects": {
+    "automatisation-des-demandes-clients-et-chatbot-ia-pour-un-centre-automobile": {
+      "name": "Autocare Connect",
+      "title": "An AI assistant for an automotive centre",
+      "sector": "Automotive centre",
+      "duration": "4 weeks",
+      "summary": "It answers drivers, understands their enquiry and books the right slot.",
+      "card_text": "A garage that answers, sorts and books — even on Sunday evening.",
+      "context_html": "<p>In a garage, the phone rings while hands are full. Opening hours, the price of a service, open slots: the same questions come up every day.</p>",
+      "approach_html": "<p>We sorted the enquiries before writing a single reply.</p>",
+      "approach_points": [
+        "Spot the questions the assistant can handle on its own.",
+        "Connect booking directly to the workshop calendar.",
+        "Plan the handover to a person as soon as a case gets complex."
+      ],
+      "solution": [
+        {
+          "title": "A simple conversation",
+          "text": "The driver writes in their own words. The assistant asks for the model and mileage, then suggests two slots."
+        },
+        {
+          "title": "Follow-up without re-typing",
+          "text": "Every enquiry lands categorised in the dashboard. Confirmation and reminders go out automatically."
+        }
+      ],
+      "contents": [
+        "Round-the-clock answers",
+        "Enquiries sorted by type",
+        "Appointments based on availability",
+        "Confirmations and reminders",
+        "Conversation history",
+        "Handover to an advisor"
+      ],
+      "disclaimer": "Demo prototype designed by our team. The company and figures shown are fictional.",
+      "seo_title": "Autocare Connect — AI assistant for an automotive centre"
+    },
+    "conception-d-une-plateforme-web-premium-pour-un-cabinet-d-architecture": {
+      "name": "Atelier Nova",
+      "title": "A showcase website for an architecture studio",
+      "sector": "Architecture studio",
+      "duration": "5 weeks",
+      "summary": "Seven pages where projects take centre stage, from first glance to first enquiry.",
+      "card_text": "An architect’s website where the projects speak before the words.",
+      "context_html": "<p>An architecture studio is chosen with the eyes first. Its website needs to show the work large and still load fast.</p>",
+      "approach_html": "<p>Few words, large photographs and plenty of breathing room.</p>",
+      "approach_points": [
+        "Open on a single project, full width.",
+        "Organise the catalogue by project type.",
+        "Trim the contact enquiry down to three questions."
+      ],
+      "solution": [
+        {
+          "title": "A catalogue built to browse",
+          "text": "One click switches from homes to refurbishments. Each sheet brings together the images, floor area and materials."
+        },
+        {
+          "title": "A well-prepared enquiry",
+          "text": "The form gathers the essentials. The architect calls back already knowing the project."
+        }
+      ],
+      "contents": [
+        "Seven bespoke pages",
+        "Filtered catalogue",
+        "High-definition galleries",
+        "Consultation request",
+        "Mobile-friendly layout",
+        "Organic SEO foundations"
+      ],
+      "disclaimer": "Demo prototype designed by our team. The company and figures shown are fictional.",
+      "seo_title": "Atelier Nova — Showcase website for an architecture studio"
+    },
+    "developpement-d-une-application-web-de-gestion-pour-restaurants": {
+      "name": "Restopilot",
+      "title": "A management app for restaurants",
+      "sector": "Restaurant",
+      "duration": "6 weeks",
+      "summary": "Dining room, kitchen and stock brought together on one screen, updated live.",
+      "card_text": "Dining room, kitchen and stock on a single screen.",
+      "context_html": "<p>During service, everything happens at once: bookings, dine-in orders, takeaways. Information travels out loud, and sometimes gets lost.</p>",
+      "approach_html": "<p>We started from the team’s real movements, not a list of features.</p>",
+      "approach_points": [
+        "Every routine action takes one tap.",
+        "Each station sees only what matters to it.",
+        "Everything works just as well on tablet as on desktop."
+      ],
+      "solution": [
+        {
+          "title": "Orders and tables",
+          "text": "An order taken on the floor appears instantly in the kitchen. When it is ready, the table changes colour on the floor plan."
+        },
+        {
+          "title": "Stock and sales",
+          "text": "Quantities drop as service runs. An alert warns before anything runs out, and takings update live."
+        }
+      ],
+      "contents": [
+        "Live floor plan",
+        "Dine-in and takeaway orders",
+        "Bookings and availability",
+        "Stock and threshold alerts",
+        "Sales statistics",
+        "Role-based access"
+      ],
+      "disclaimer": "Demo prototype designed by our team. The company and figures shown are fictional.",
+      "seo_title": "Restopilot — Restaurant management web application"
+    },
+    "refonte-ux-ui-d-une-plateforme-de-gestion-pour-cabinets-medicaux": {
+      "name": "Mediflow",
+      "title": "Redesigning software for medical practices",
+      "sector": "Medical practice",
+      "duration": "3 weeks",
+      "summary": "A diary readable at a glance and patient records that put essentials first.",
+      "card_text": "A medical diary redesigned to be read at a glance.",
+      "context_html": "<p>Medical software grows year after year until it becomes hard to read. At reception, every second spent searching is paid for on the phone.</p>",
+      "approach_html": "<p>We kept the features and rethought their order.</p>",
+      "approach_points": [
+        "Show the three diaries side by side.",
+        "Keep the waiting room in the same place at all times.",
+        "Maintain strong contrast and readable text."
+      ],
+      "solution": [
+        {
+          "title": "A clear diary",
+          "text": "One colour per appointment type, one line for the current time. Free slots stand out immediately."
+        },
+        {
+          "title": "Shared components",
+          "text": "Buttons, fields and cards follow the same rules everywhere. Future screens get built faster."
+        }
+      ],
+      "contents": [
+        "Multi-practitioner diary",
+        "Simplified patient records",
+        "Fast appointment booking",
+        "Component library",
+        "High-contrast components",
+        "Desktop and tablet mockups"
+      ],
+      "disclaimer": "Demo prototype designed by our team. The company and figures shown are fictional.",
+      "seo_title": "Mediflow — Software redesign for medical practices"
+    }
+  }
+}

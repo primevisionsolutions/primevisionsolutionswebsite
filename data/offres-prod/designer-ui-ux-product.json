@@ -1,0 +1,110 @@
+{
+    "slug": "designer-ui-ux-product",
+    "reference": "PVS-UX-01",
+    "skills": "Figma, Design System, Prototypage interactif, UX Research, Mobile-First, Accessibilité RGAA/WCAG",
+    "is_featured": true,
+    "published_at": "2026-10-28",
+    "translations": {
+        "fr": {
+            "title": "Designer UI/UX & Product Designer (H/F)",
+            "seo_title": "Designer UI/UX Product (H/F) à Paris 8e | Prime Vision",
+            "department": "Design & Produit",
+            "contract_type": "CDI",
+            "location": "Paris (75008)",
+            "remote_policy": "Télétravail possible (2 à 3 j/sem.)",
+            "work_hours": "35 h",
+            "salary": "Selon l’expérience",
+            "experience": "2 à 5 ans d’expérience",
+            "skills": "Figma, Design System, Prototypage interactif, UX Research, Mobile-First, Accessibilité RGAA/WCAG",
+            "summary": "Imaginez des identités digitales élégantes, des parcours utilisateurs limpides et des Design Systems modulaires sur Figma pour le web et le mobile.",
+            "description_html": "<p>Chez <strong>Prime Vision Solutions</strong>, chaque projet démarre par une expérience utilisateur claire et validée sur maquette avant d’écrire la moindre ligne de code. Nous recrutons un(e) <strong>Designer UI/UX</strong> passionné(e) pour concevoir des sites vitrines haut de gamme, des boutiques e-commerce convertissantes et des interfaces d’applications web &amp; mobiles iOS/Android.</p><p>Vous travaillez main dans la main avec nos développeurs front-end et mobiles pour que le rendu final en production soit fidèle au pixel près à votre vision.</p>",
+            "missions": [
+                "Concevoir les arborescences, parcours utilisateurs (user flows) et wireframes orientés conversion et clarté",
+                "Créer des maquettes haute fidélité et des prototypes cliquables sous Figma (desktop, tablette, mobile)",
+                "Construire et documenter des Design Systems réutilisables (tokens, composants auto-layout, variantes, mode sombre)",
+                "Veiller à l’accessibilité numérique (contrastes WCAG, lisibilité typographique, ergonomie tactile)",
+                "Présenter vos partis pris créatifs aux clients et accompagner les développeurs lors de l’intégration"
+            ],
+            "profile": [
+                "2 à 5 ans d’expérience en UI/UX Design ou Product Design (un portfolio en ligne présentant vos réalisations est apprécié)",
+                "Maîtrise avancée de Figma (composants, variables, auto-layout, prototypage interactif)",
+                "Sens aigu de la typographie, de la hiérarchie visuelle, des micro-interactions et du design responsive",
+                "Bonne compréhension des contraintes d’intégration HTML/CSS moderne et des guidelines iOS / Material Design"
+            ],
+            "benefits": [
+                "Poste en CDI basé à Paris 8e avec télétravail possible (2 à 3 jours par semaine)",
+                "Horaires équilibrés de 35 h / semaine laissant place à la créativité et à la veille",
+                "Rémunération selon profil et expérience",
+                "MacBook Pro + écran 4K calibré et licences logicielles complètes",
+                "Mutuelle santé, titres-restaurant et remboursement transports 50 %"
+            ]
+        },
+        "en": {
+            "title": "UI/UX & Product Designer (M/F)",
+            "seo_title": null,
+            "department": "Design & Product",
+            "contract_type": "Permanent (Full-time)",
+            "location": "Paris (75008), France",
+            "remote_policy": "Remote work available (2–3 days/wk)",
+            "work_hours": "35 h / week",
+            "salary": "Competitive, based on experience",
+            "experience": "2 to 5 years of experience",
+            "skills": "Figma, Design System, Interactive prototyping, UX Research, Mobile-First, WCAG accessibility",
+            "summary": "Craft refined digital identities, intuitive user journeys and modular Figma Design Systems across web and mobile.",
+            "description_html": "<p>At <strong>Prime Vision Solutions</strong>, every build begins with a crystal-clear prototype validated before a single line of code is written. We are hiring a <strong>UI/UX Designer</strong> to shape high-impact websites, e-commerce experiences and custom web &amp; iOS/Android apps.</p><p>You will partner closely with front-end and mobile engineers so shipped products match your craft down to the last micro-interaction.</p>",
+            "missions": [
+                "Map information architecture, user flows and conversion-focused wireframes",
+                "Design high-fidelity interfaces and interactive Figma prototypes across desktop and mobile",
+                "Build and document scalable Design Systems (design tokens, auto-layout components, dark mode)",
+                "Champion digital accessibility (WCAG contrast, typography, touch ergonomics)",
+                "Present design rationale to clients and collaborate smoothly on developer handoff"
+            ],
+            "profile": [
+                "2 to 5 years of experience in UI/UX or Product Design with a strong portfolio",
+                "Advanced mastery of Figma (variables, auto-layout, component libraries, prototyping)",
+                "Sharp eye for typography, layout rhythm, motion polish and mobile-first ergonomics",
+                "Solid understanding of modern CSS layout capabilities and iOS / Android guidelines"
+            ],
+            "benefits": [
+                "Paris 8th studio with hybrid remote work (2 to 3 days per week)",
+                "35-hour workweek fostering deep creative focus",
+                "Compensation tailored to your portfolio and experience",
+                "MacBook Pro + color-accurate 4K display and full design tool stack",
+                "Health coverage, meal vouchers and 50 % transit pass reimbursement"
+            ]
+        },
+        "it": {
+            "title": "UI/UX & Product Designer (M/F)",
+            "seo_title": null,
+            "department": "Design & Prodotto",
+            "contract_type": "Tempo indeterminato (CDI)",
+            "location": "Parigi (75008), Francia",
+            "remote_policy": "Smart working possibile (2–3 gg/sett.)",
+            "work_hours": "35 h",
+            "salary": "In base all’esperienza",
+            "experience": "Da 2 a 5 anni di esperienza",
+            "summary": "Progetta identità digitali eleganti, percorsi utente intuitivi e Design System modulari su Figma per il web e il mobile.",
+            "description_html": "<p>In <strong>Prime Vision Solutions</strong> ogni progetto nasce da un prototipo chiaro validato prima di scrivere una sola riga di codice. Cerchiamo un(a) <strong>UI/UX Designer</strong> per disegnare siti aziendali d’eccellenza, e-commerce ad alta conversione e applicazioni web e mobile iOS/Android.</p><p>Collaborerai fianco a fianco con gli sviluppatori front-end e mobile per garantire una resa finale fedele in ogni dettaglio.</p>",
+            "missions": [
+                "Progettare alberature, user flow e wireframe orientati alla chiarezza e alla conversione",
+                "Creare interfacce ad alta fedeltà e prototipi interattivi su Figma (desktop, tablet, smartphone)",
+                "Costruire e documentare Design System scalabili (token, componenti auto-layout, dark mode)",
+                "Curare l’accessibilità digitale (contrasti WCAG, leggibilità tipografica, usabilità touch)",
+                "Presentare le scelte progettuali ai clienti e affiancare il team di sviluppo nell’handoff"
+            ],
+            "profile": [
+                "Da 2 a 5 anni di esperienza in UI/UX o Product Design (gradito link al portfolio)",
+                "Padronanza avanzata di Figma (variabili, auto-layout, librerie di componenti, prototipazione)",
+                "Spiccata sensibilità per tipografia, gerarchia visiva, micro-interazioni e responsive design",
+                "Comprensione concreta dei principi HTML/CSS moderni e delle linee guida iOS / Material Design"
+            ],
+            "benefits": [
+                "Sede a Parigi 8° con smart working ibrido (2–3 giorni a settimana)",
+                "Orario di 35 h / settimana pensato per favorire qualità progettuale e creatività",
+                "Retribuzione commisurata al profilo e all’esperienza",
+                "MacBook Pro + monitor 4K calibrato e licenze professionali complete",
+                "Assicurazione sanitaria, buoni pasto e rimborso trasporti al 50 %"
+            ]
+        }
+    }
+}

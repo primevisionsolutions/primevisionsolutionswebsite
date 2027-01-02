@@ -1,0 +1,574 @@
+{
+    "slug": "audit-seo-performance-site-web-guide",
+    "date": "2026-10-25",
+    "topic": "seo",
+    "service_code": null,
+    "related": [
+        "prix-site-internet-tpe-pme",
+        "agence-web-paris-choisir-son-agence",
+        "creer-boutique-en-ligne-etapes-budget"
+    ],
+    "translations": {
+        "fr": {
+            "title": "Audit SEO, vitesse et sécurité : comment savoir pourquoi votre site web génère trop peu de contacts",
+            "seo_title": "Audit SEO et performance : 12 points qui freinent vos devis",
+            "summary": "Votre site internet attire peu de visiteurs ou convertit mal ? Méthode complète d’audit SEO technique, Core Web Vitals, sécurité HTTPS/RGPD et parcours de conversion.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Un site internet peut paraître irréprochable à l’écran tout en étant pratiquement invisible sur Google ou abandonné par un visiteur mobile sur deux avant même l’affichage complet de la première page. Réaliser un <strong>audit SEO et de performance</strong> permet de remplacer les impressions subjectives par un plan d’action chiffré : faut-il quelques corrections ciblées ou une refonte propre ?"
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Pourquoi auditer votre site avant d’investir en publicité ou en refonte ?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Lancer une campagne Google Ads ou publier des articles sur un site techniquement ralenti revient à verser de l’eau dans un panier percé : vous payez chaque clic au prix fort, mais les freins techniques font fuir le prospect avant le formulaire de contact."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "L’impact direct d’une seconde de chargement sur vos demandes de devis"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Plus de 65 % des recherches B2C et près d’une recherche B2B sur deux s’effectuent désormais sur smartphone, souvent en mobilité. Au-delà de <strong>2,5 secondes d’attente</strong>, le taux de rebond bondit fortement et Google dégrade la visibilité des pages lentes face à des concurrents mieux optimisés à contenu équivalent."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Pilier 1 : Vitesse serveur et Core Web Vitals de Google"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Google évalue l’expérience réelle des visiteurs à travers trois indicateurs techniques majeurs appelés <strong>Core Web Vitals</strong>, complétés par le temps de réponse serveur :"
+                    }
+                },
+                {
+                    "type": "table",
+                    "data": {
+                        "headers": [
+                            "Indicateur",
+                            "Ce qu’il mesure concrètement",
+                            "Seuil recommandé",
+                            "Cause fréquente d’échec"
+                        ],
+                        "rows": [
+                            [
+                                "TTFB (Time to First Byte)",
+                                "Réactivité initiale de votre hébergement et de votre code serveur",
+                                "< 0,4 s",
+                                "Hébergement saturé, absence de cache ou surcharge de plugins"
+                            ],
+                            [
+                                "LCP (Largest Contentful Paint)",
+                                "Affichage de l’élément principal visible en haut de page",
+                                "< 2,5 s",
+                                "Image d’en-tête non convertie en WebP/AVIF ou chargée en différé par erreur"
+                            ],
+                            [
+                                "INP (Interaction to Next Paint)",
+                                "Fluidité immédiate lors d’un clic sur un menu ou un bouton",
+                                "< 200 ms",
+                                "Scripts tiers lourds (trackers multiples, widgets mal intégrés) bloquant le navigateur"
+                            ],
+                            [
+                                "CLS (Cumulative Layout Shift)",
+                                "Stabilité visuelle de la page pendant son chargement",
+                                "< 0,10",
+                                "Images ou bannières sans dimensions width/height réservées"
+                            ]
+                        ]
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Les 3 gains de vitesse les plus rapides à obtenir"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Convertir automatiquement vos visuels aux formats modernes <strong>WebP</strong> et dimensionner chaque photo à sa taille réelle d’affichage.",
+                            "Précharger uniquement la police principale et l’image de couverture (fetchpriority=&quot;high&quot;), tout en différant (defer / loading=&quot;lazy&quot;) le reste de la page.",
+                            "Supprimer les extensions inutilisées qui injectent dix feuilles CSS et quinze scripts JavaScript dès la page d’accueil."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Pilier 2 : Référencement naturel (SEO technique et sémantique)"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Pour positionner votre entreprise sur des requêtes commerciales qualifiées, Google doit comprendre en une fraction de seconde la structure et la légitimité de chaque page."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Indexation, balises canoniques et données structurées Schema.org"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Un bon diagnostic vérifie systématiquement la présence d’un fichier sitemap.xml propre, d’une balise &lt;link rel=&quot;canonical&quot;&gt; unique par URL (et cohérente avec les balises hreflang si votre site est multilingue), d’une hiérarchie stricte des titres H1 → H2 → H3 ainsi que du balisage JSON-LD <strong>Schema.org</strong> (Organization, Service, FAQPage, BreadcrumbList) exploité à la fois par Google et par les moteurs de réponse IA."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Une page dédiée par service métier"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "L’erreur SEO la plus courante chez les TPE et PME consiste à regrouper cinq prestations différentes sur une seule page « Nos activités ». Créer une page dédiée, structurée et chiffrée par offre — accompagnée d’un maillage interne clair vers vos réalisations et vos tarifs — multiplie vos portes d’entrée organiques."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Pilier 3 : Sécurité HTTPS, en-têtes serveur et conformité RGPD"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Un cadenas HTTPS actif ne suffit plus à garantir un site sain. Lors d’un audit technique, nous contrôlons également :"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Les en-têtes de sécurité HTTP (Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options, Referrer-Policy) qui protègent vos visiteurs contre le détournement de page.",
+                            "L’absence de traceurs publicitaires déposés sans consentement préalable et la présence d’une case d’acceptation explicite sur chaque formulaire de contact.",
+                            "La politique de sauvegardes externalisées et de mises à jour de sécurité (couverte dès [prix:maint.equilibre] HT/mois dans notre forfait <a href=\"/maintenance-site-web\">maintenance Équilibre</a>)."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Pilier 4 : Clarté de l’offre et parcours de conversion"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Attirer du trafic ne sert à rien si le visiteur repart sans vous écrire. En moins de cinq secondes sur votre page d’accueil, votre prospect doit comprendre <strong>ce que vous faites, pour qui, dans quelle zone géographique et à quel ordre de prix</strong>. Des appels à l’action visibles au pouce sur mobile, des preuves concrètes et un formulaire court augmentent souvent les demandes de devis de 30 à 80 % sans dépenser un euro de plus en acquisition."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Faut-il optimiser l’existant ou repartir sur des bases saines ?"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Score global supérieur à 65 / 100</strong> : une intervention ciblée (compression média, nettoyage des balises SEO, ajustement UX — audit accompagné dès [prix:ux.audit] HT, voir l’ensemble de nos <a href=\"/tarifs\">tarifs d’intervention web et UX</a>) produit un retour sur investissement très rapide.",
+                            "<strong>Socle obsolète, lent et non évolutif</strong> : repartir sur une <a href=\"/creation-site-web\">création de site internet professionnel</a> moderne et légère (à partir de [prix:web.professionnel] HT en formule Professionnel) coûte souvent moins cher que d’empiler des correctifs sur un thème vieillissant. Vous pouvez même prévisualiser votre future direction artistique sur notre <a href=\"/configurateur-style\">configurateur de style web</a>."
+                        ]
+                    }
+                }
+            ]
+        },
+        "en": {
+            "title": "SEO, Speed & Security Audit: Why Your Website Generates Too Few Enquiries",
+            "seo_title": "SEO & Web Performance Audit: 12 Bottlenecks Blocking Your Leads | Prime Vision",
+            "summary": "Is your website attracting too little traffic or failing to convert visitors? Complete guide to technical SEO audits, Core Web Vitals, HTTPS/GDPR security and conversion optimization.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "A business website can look polished on a desktop monitor while remaining practically invisible on Google — or losing half its mobile visitors before the hero section finishes loading. Running a structured <strong>SEO, speed and security audit</strong> replaces guesswork with a prioritized, ROI-driven action plan: targeted fixes or a clean rebuild?"
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Why audit your website before spending on ads or a redesign?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Sending paid Google Ads traffic or publishing blog posts on a technically sluggish website is like pouring water into a leaky bucket: you pay full price for every click while technical friction drives prospects away before they ever reach your contact form."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "How every extra second of load time hurts quote requests"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Over 65% of B2C searches and nearly half of B2B research now happen on smartphones, often on cellular connections. Beyond <strong>2.5 seconds of load time</strong>, bounce rates spike sharply and Google demotes slower pages behind faster competitors offering similar content."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Pillar 1: Server speed & Google Core Web Vitals"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Google evaluates real-world visitor experience using three core technical metrics known as <strong>Core Web Vitals</strong>, alongside initial server response time:"
+                    }
+                },
+                {
+                    "type": "table",
+                    "data": {
+                        "headers": [
+                            "Metric",
+                            "What It Measures",
+                            "Healthy Target",
+                            "Common Root Cause"
+                        ],
+                        "rows": [
+                            [
+                                "TTFB (Time to First Byte)",
+                                "Initial responsiveness of your hosting server and backend code",
+                                "< 0.4 s",
+                                "Overloaded shared hosting, missing caching or bloated plugins"
+                            ],
+                            [
+                                "LCP (Largest Contentful Paint)",
+                                "Time until the main above-the-fold visual is rendered",
+                                "< 2.5 s",
+                                "Uncompressed JPEG/PNG hero image instead of WebP/AVIF, or accidental lazy-loading"
+                            ],
+                            [
+                                "INP (Interaction to Next Paint)",
+                                "Instant responsiveness when tapping a menu, filter or button",
+                                "< 200 ms",
+                                "Heavy third-party scripts (trackers, bloated widgets) blocking the main thread"
+                            ],
+                            [
+                                "CLS (Cumulative Layout Shift)",
+                                "Visual layout stability as fonts and images load",
+                                "< 0.10",
+                                "Images or banners missing explicit width and height attributes"
+                            ]
+                        ]
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "3 quick wins for immediate speed gains"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Serve all visuals in modern <strong>WebP</strong> format sized accurately to their display container.",
+                            "Preload only your primary font and hero visual (fetchpriority=&quot;high&quot;) while deferring (defer / loading=&quot;lazy&quot;) below-the-fold assets.",
+                            "Remove unused plugins that inject dozens of render-blocking CSS and JavaScript files on every page."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Pillar 2: Technical & semantic SEO foundations"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "To rank your company on high-intent commercial searches, search engines must understand the structure, topic and authority of every URL effortlessly."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Indexing, canonical URLs & Schema.org structured data"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "A thorough audit checks for a clean sitemap.xml, a unique self-referencing &lt;link rel=&quot;canonical&quot;&gt; per URL (paired with hreflang alternates on multilingual sites), a strict H1 → H2 → H3 heading hierarchy, and rich <strong>Schema.org</strong> JSON-LD markup (Organization, Service, FAQPage, BreadcrumbList) read by both Google and AI search engines."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "One dedicated page per core service"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "The most common SEO mistake among SMBs is cramming five distinct services onto a single generic “What We Do” page. Creating one dedicated, persuasive page per service — cross-linked to relevant case studies and transparent pricing — multiplies your organic entry points."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Pillar 3: HTTPS security headers & GDPR compliance"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "A green HTTPS padlock alone is no longer enough. A complete technical audit also verifies:"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "HTTP security headers (Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options, Referrer-Policy) protecting visitors against clickjacking and script injection.",
+                            "Zero non-consented advertising trackers, plus explicit consent checkboxes and anti-spam protection on every form.",
+                            "Automated off-site backups and regular security patching (covered from [prix:maint.equilibre] excl. VAT/month in our <a href=\"/maintenance-site-web\">Balanced maintenance plan</a>)."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Pillar 4: Value proposition clarity & conversion flow"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Traffic means nothing if visitors leave without getting in touch. Within five seconds on your homepage, a prospect should grasp <strong>what you do, who you serve, where you operate and your ballpark pricing</strong>. Thumb-friendly mobile CTAs, concrete proof points and a concise quote form routinely lift conversion rates by 30% to 80% without spending an extra euro on ads."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Should you optimize your current site or rebuild cleanly?"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Overall score above 65 / 100:</strong> targeted improvements (media compression, SEO tag cleanup, UX refinements — expert UX audit from [prix:ux.audit] excl. VAT) deliver fast ROI.",
+                            "<strong>Outdated, slow or rigid legacy foundation:</strong> launching a modern, lightweight <a href=\"/creation-site-web\">professional showcase website</a> (starting from [prix:web.professionnel] excl. VAT in our Professional package) often costs less than patching an aging theme. You can even preview visual directions live in our <a href=\"/configurateur-style\">Web Style Configurator</a>."
+                        ]
+                    }
+                }
+            ]
+        },
+        "it": {
+            "title": "Audit SEO, Velocità e Sicurezza: Perché il Tuo Sito Genera Troppe Poche Richieste",
+            "seo_title": "Audit SEO e Performance Web: i 12 Freni che Bloccano i Tuoi Contatti | Prime Vision",
+            "summary": "Il tuo sito attira poco traffico o non converte i visitatori? Guida completa all’audit tecnico SEO, Core Web Vitals, sicurezza HTTPS/GDPR e ottimizzazione conversioni.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Un sito aziendale può apparire curato sullo schermo dell’ufficio ed essere al tempo stesso quasi invisibile su Google — oppure perdere metà dei visitatori da smartphone prima ancora che si carichi l’intestazione. Eseguire un <strong>audit strutturato di SEO, velocità e sicurezza</strong> permette di sostituire le ipotesi con un piano d’azione ordinato per ritorno sull’investimento: interventi mirati o rifacimento pulito?"
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Perché fare un audit prima di investire in pubblicità o restyling?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Inviare traffico a pagamento Google Ads o pubblicare articoli su un sito tecnicamente lento equivale a versare acqua in un secchio bucato: paghi ogni clic a prezzo pieno mentre gli attriti tecnici fanno abbandonare i potenziali clienti prima che arrivino al modulo contatti."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Come ogni secondo di attesa riduce le richieste di preventivo"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Oltre il 65% delle ricerche B2C e quasi la metà delle ricerche B2B avvengono oggi da smartphone, spesso sotto rete mobile. Oltre i <strong>2,5 secondi di caricamento</strong> il tasso di abbandono cresce bruscamente e Google penalizza le pagine lente a favore di concorrenti più rapidi a parità di contenuto."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Pilastro 1: Velocità del server e Core Web Vitals di Google"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Google misura l’esperienza reale di navigazione attraverso tre indicatori tecnici fondamentali chiamati <strong>Core Web Vitals</strong>, affiancati dal tempo di risposta iniziale del server:"
+                    }
+                },
+                {
+                    "type": "table",
+                    "data": {
+                        "headers": [
+                            "Indicatore",
+                            "Cosa Misura",
+                            "Obiettivo Sano",
+                            "Causa Frequente"
+                        ],
+                        "rows": [
+                            [
+                                "TTFB (Time to First Byte)",
+                                "Reattività iniziale del server di hosting e del codice backend",
+                                "< 0,4 s",
+                                "Hosting condiviso saturo, assenza di cache o eccesso di plugin pesanti"
+                            ],
+                            [
+                                "LCP (Largest Contentful Paint)",
+                                "Tempo di visualizzazione dell’elemento principale sopra la piega",
+                                "< 2,5 s",
+                                "Immagine hero JPEG/PNG non compressa anziché WebP/AVIF o lazy-loading errato"
+                            ],
+                            [
+                                "INP (Interaction to Next Paint)",
+                                "Reattività immediata al tocco di un menu, filtro o pulsante",
+                                "< 200 ms",
+                                "Script di terze parti pesanti (tracker, widget esterni) che bloccano il thread principale"
+                            ],
+                            [
+                                "CLS (Cumulative Layout Shift)",
+                                "Stabilità visiva dell’impaginazione durante il caricamento",
+                                "< 0,10",
+                                "Immagini o banner privi degli attributi espliciti width e height"
+                            ]
+                        ]
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "3 interventi rapidi per guadagnare subito velocità"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Servire tutte le immagini in formato moderno <strong>WebP</strong> dimensionate esattamente per il contenitore reale.",
+                            "Precaricare solo il font principale e l’immagine hero (fetchpriority=&quot;high&quot;) differendo (defer / loading=&quot;lazy&quot;) le risorse secondarie.",
+                            "Eliminare i plugin inutilizzati che iniettano decine di file CSS e JavaScript bloccanti su ogni pagina."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Pilastro 2: Fondamenta SEO tecniche e semantiche"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Per posizionare la tua impresa sulle ricerche ad alta intenzione commerciale, i motori di ricerca devono comprendere struttura, argomento e autorevolezza di ogni URL senza ostacoli."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Indicizzazione, URL canonici e dati strutturati Schema.org"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Un audit rigoroso verifica la presenza di una sitemap.xml pulita, un tag &lt;link rel=&quot;canonical&quot;&gt; univoco per pagina (affiancato dai tag hreflang sui siti multilingua), una gerarchia rigorosa dei titoli H1 → H2 → H3 e dati strutturati JSON-LD <strong>Schema.org</strong> (Organization, Service, FAQPage, BreadcrumbList) letti sia da Google sia dai motori basati su IA."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Una pagina dedicata per ciascun servizio principale"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "L’errore SEO più diffuso tra le PMI è concentrare cinque servizi distinti in un’unica pagina generica “I nostri servizi”. Creare una pagina dedicata e approfondita per ogni competenza — collegata a casi studio e prezzi trasparenti — moltiplica i punti di ingresso organici."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Pilastro 3: Header di sicurezza HTTPS e conformità GDPR"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Il solo lucchetto HTTPS non basta più. Una diagnosi tecnica completa controlla anche:"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Gli header di sicurezza HTTP (Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options, Referrer-Policy) che proteggono i visitatori da clickjacking e iniezioni di script.",
+                            "L’assenza di tracker pubblicitari attivati senza consenso, oltre a consenso esplicito e protezione anti-spam su ogni modulo.",
+                            "Backup automatici esternalizzati e aggiornamenti regolari (inclusi da [prix:maint.equilibre] IVA escl./mese nel nostro <a href=\"/maintenance-site-web\">piano di manutenzione Equilibrio</a>)."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Pilastro 4: Chiarezza dell’offerta e percorso di conversione"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Il traffico serve a poco se i visitatori escono senza contattarti. Nei primi cinque secondi sulla home page un potenziale cliente deve capire <strong>cosa fai, per chi lavori, dove operi e con quale ordine di budget</strong>. Pulsanti d’azione ben visibili su smartphone, prove concrete e un modulo preventivo snello aumentano spesso le conversioni dal 30% all’80% a parità di visite."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Conviene ottimizzare il sito attuale o rifarlo su basi pulite?"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Punteggio complessivo superiore a 65 / 100:</strong> ottimizzazioni mirate (compressione media, pulizia tag SEO, ritocchi ergonomici — audit UX esperto da [prix:ux.audit] IVA escl.) offrono un ritorno rapido.",
+                            "<strong>Base tecnica obsoleta, lenta o rigida:</strong> realizzare un <a href=\"/creation-site-web\">sito vetrina professionale</a> moderno e leggero (a partire da [prix:web.professionnel] IVA escl. nel pacchetto Professionale) costa spesso meno che rattoppare un vecchio tema. Puoi anche esplorare subito lo stile visivo nel nostro <a href=\"/configurateur-style\">Configuratore di Stile Web</a>."
+                        ]
+                    }
+                }
+            ]
+        }
+    }
+}

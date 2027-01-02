@@ -1,0 +1,502 @@
+{
+    "slug": "agence-web-paris-choisir-son-agence",
+    "date": "2026-10-23",
+    "topic": "web",
+    "service_code": "web",
+    "related": [
+        "prix-site-internet-tpe-pme",
+        "audit-seo-performance-site-web-guide",
+        "application-sur-mesure-entreprise"
+    ],
+    "translations": {
+        "fr": {
+            "title": "Agence web à Paris : comment choisir le bon partenaire pour votre site ?",
+            "seo_title": "Agence web à Paris : comment bien choisir ? | Prime Vision",
+            "summary": "Agence web à Paris ou ailleurs en France : 7 critères pour choisir vos solutions web, comparer les devis et éviter les mauvaises surprises.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "<strong>En bref :</strong> pour bien choisir une agence web à Paris, ou n’importe où en France, vérifiez cinq choses : ce que le devis inclut, qui vous répond, à qui appartiennent le code et les contenus, comment le site sera trouvé sur Google et qui s’en occupe après la mise en ligne. Le prix compte, mais il dit très peu de la qualité du travail."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Vous cherchez une agence web pour créer ou refaire votre site ? Entre freelances, plateformes, grandes agences et petites structures, l’offre est vaste. Voici une méthode simple pour comparer des solutions web sans vous laisser guider uniquement par le prix ou par le discours commercial."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Agence web, freelance ou constructeur en ligne ?"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Le constructeur en ligne</strong> convient à un site très simple et à un budget serré, à condition d’avoir le temps de tout faire vous-même.",
+                            "<strong>Le freelance</strong> offre souvent un bon rapport qualité-prix, mais dépend d’une seule personne : disponibilité, congés, continuité du suivi.",
+                            "<strong>Une agence web de taille humaine</strong> réunit plusieurs compétences (conception, développement, rédaction, référencement, maintenance) avec un interlocuteur unique. C’est un bon compromis pour une TPE ou une PME qui veut un site qui travaille pour elle.",
+                            "<strong>Une grande agence</strong> convient aux projets complexes et aux budgets importants, avec des délais et des coûts en conséquence."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Les 7 critères pour choisir son agence web"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Un périmètre écrit.</strong> Nombre de pages, fonctionnalités, nombre de corrections prévues : tout doit figurer dans le devis.",
+                            "<strong>Un interlocuteur unique.</strong> Savoir qui vous répond évite de répéter vos explications à chaque étape.",
+                            "<strong>Des prix lisibles.</strong> Une agence qui publie ses tarifs de départ montre qu’elle n’a rien à cacher. Le devis fixe ensuite le prix exact.",
+                            "<strong>La propriété du code, des contenus et des accès.</strong> Ils doivent vous être remis à la livraison, pour ne jamais être bloqué si vous changez de prestataire.",
+                            "<strong>Un référencement de base inclus.</strong> Titres et descriptions uniques, structure des pages, vitesse, version mobile, plan du site.",
+                            "<strong>Un design pensé pour le mobile.</strong> La majorité des visites se fait aujourd’hui sur téléphone : le site doit y être rapide et lisible.",
+                            "<strong>Un suivi après la mise en ligne.</strong> Mises à jour, sauvegardes, modifications : demandez comment cela se passe et combien cela coûte."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Agence web à Paris ou ailleurs : la localisation compte-t-elle ?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Pour un projet de site, la ville de l’agence compte moins que la qualité de l’échange. Une agence web à Paris est pratique si vous aimez rencontrer votre prestataire en personne et si votre clientèle est parisienne : elle connaît le contexte local. Mais un site se conçoit, se valide et se livre très bien à distance, et un bon prestataire peut accompagner des entreprises partout en France."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Le vrai critère est la réactivité : un prestataire qui répond vite et clairement avant la signature le fera aussi après."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Les questions à poser avant de signer"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Qu’est-ce qui est inclus dans le prix, et qu’est-ce qui est en supplément ?",
+                            "Combien de temps dure le projet, et que doit-on vous fournir (textes, photos) pour tenir ce délai ?",
+                            "Pouvez-vous me montrer des réalisations vérifiables ?",
+                            "À qui appartiennent le site, le code et le nom de domaine ?",
+                            "Que se passe-t-il si je veux changer de prestataire ?"
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Les signaux d’alerte"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Un prix très inférieur aux autres devis, sans explication.",
+                            "La promesse d’être « premier sur Google » : personne ne peut garantir une position.",
+                            "Un devis flou, sans liste de pages ni de fonctionnalités.",
+                            "Un nom de domaine ou un hébergement enregistré au nom du prestataire plutôt qu’au vôtre.",
+                            "Aucune réponse claire sur la maintenance et les sauvegardes."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Notre approche chez Prime Vision Solutions"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Prime Vision Solutions est une agence web à Paris qui accompagne les TPE et PME dans toute la France : sites web, boutiques en ligne, applications sur mesure, assistants IA et automatisation. Nous publions nos tarifs de départ (hors taxes) et nous remettons le code, les contenus et les accès à la livraison."
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Essentiel</strong> : à partir de <strong>[prix:web.essentiel] HT</strong>, délai indicatif de 1 à 2 semaines. site d’une page, adapté au mobile, formulaire de contact, mise en ligne et nom de domaine.",
+                            "<strong>Professionnel</strong> : à partir de <strong>[prix:web.professionnel] HT</strong>, délai indicatif de 3 à 4 semaines. jusqu’à 6 pages sur mesure, rédaction accompagnée et SEO de base, statistiques de visites.",
+                            "<strong>Sur mesure</strong> : à partir de <strong>[prix:web.sur-mesure] HT</strong>, délai indicatif de 5 à 8 semaines. fonctionnalités spécifiques, blog ou espace client, optimisation avancée des performances."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Pour le détail, consultez notre page création de site web, notre accompagnement en maintenance de site web et notre article sur le prix d’un site internet pour une TPE ou une PME."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Questions fréquentes"
+                    }
+                },
+                {
+                    "type": "faq",
+                    "data": {
+                        "items": [
+                            {
+                                "question": "Faut-il choisir une agence web située près de chez moi ?",
+                                "answer": "Ce n’est pas indispensable. Une rencontre en personne peut rassurer, mais l’essentiel du travail (cadrage, validation de maquettes, livraison) se fait très bien à distance. Privilégiez la qualité des échanges et la clarté du devis."
+                            },
+                            {
+                                "question": "Combien de temps faut-il pour créer un site avec une agence web ?",
+                                "answer": "De une à deux semaines pour un site d’une page, et de trois à huit semaines pour un site de plusieurs pages ou sur mesure. Le délai dépend aussi de la rapidité de vos retours."
+                            },
+                            {
+                                "question": "Une agence web peut-elle garantir ma première place sur Google ?",
+                                "answer": "Non. Une agence sérieuse soigne les bases du référencement et vous aide à publier des contenus utiles, mais le classement dépend de la concurrence et du temps."
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "en": {
+            "title": "Web Agency in Paris: How to Choose the Right Partner for Your Website?",
+            "seo_title": "Web Agency in Paris: How to Choose the Right Partner? | Prime Vision",
+            "summary": "Web agency in Paris or anywhere in Europe: 7 practical criteria to evaluate digital agencies, compare website quotes and avoid costly surprises.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "<strong>In short:</strong> to choose the right web agency in Paris — or anywhere else — verify five essentials: what the written quote actually includes, who your day-to-day contact is, who owns the source code and content, how your website will be found on Google, and who maintains it after launch. Price matters, cleanly written commitments matter far more."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Looking for a web agency to design or rebuild your business website? Between solo freelancers, DIY site builders, large agencies and boutique engineering studios, options are everywhere. Here is a straightforward method to compare web partners without relying solely on price tags or sales pitches."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Web agency, freelancer or DIY website builder?"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>An online DIY builder</strong> suits a very simple project on a tight budget, provided you have the time to design, write and configure everything yourself.",
+                            "<strong>A solo freelancer</strong> often delivers great value, yet depends on a single person for availability, leave and long-term continuity.",
+                            "<strong>A human-sized web agency</strong> brings together complementary disciplines (UX design, engineering, copywriting, SEO, maintenance) behind a single dedicated point of contact — an ideal balance for SMBs wanting a website that generates real business.",
+                            "<strong>A large corporate agency</strong> fits multi-country enterprise programmes with matching timelines and budgets."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "7 criteria to choose the right web agency"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>A written functional scope.</strong> Page count, features, revision rounds: everything must be spelled out in the quote.",
+                            "<strong>A single dedicated lead.</strong> Knowing exactly who answers you prevents repeating your requirements at every milestone.",
+                            "<strong>Transparent starting prices.</strong> An agency that publishes its starting rates openly has nothing to hide; your written quote then locks in the exact fixed price.",
+                            "<strong>Full ownership of code, content and credentials.</strong> Everything must be handed over at delivery so you are never locked into a vendor.",
+                            "<strong>Technical SEO included from day one.</strong> Unique titles and meta descriptions, semantic heading hierarchy, fast loading speed, mobile readiness and XML sitemap.",
+                            "<strong>Genuine mobile-first design.</strong> Most prospects browse on their phone first — your site must feel effortless and fast on mobile screens.",
+                            "<strong>Clear post-launch support.</strong> Security updates, off-site backups, content tweaks: ask upfront how ongoing care works and what it costs."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Paris web agency or remote collaboration: does location matter?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "For a modern web project, communication quality matters far more than street distance. Working with a Paris-based web agency is convenient when you enjoy in-person workshops or target clients in Greater Paris. At the same time, scoping, interactive mockup reviews and deployment work seamlessly remotely across France and internationally."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "The real indicator is responsiveness: a partner who replies clearly and promptly before you sign will do the same after launch."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Questions to ask before signing a website quote"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "What is included in the quoted price, and what counts as an paid add-on?",
+                            "How long will the build take, and what inputs (texts, photos, approvals) do you need from us to stay on schedule?",
+                            "Can you show live, verifiable client projects?",
+                            "Who legally owns the website, source code and domain name?",
+                            "What happens if we ever switch technical providers in the future?"
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Red flags to watch out for"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "A quote dramatically cheaper than every other proposal with no clear explanation.",
+                            "Guaranteed “#1 on Google” promises — no honest agency can guarantee search rankings.",
+                            "A vague quote with no list of pages, deliverables or ownership clauses.",
+                            "A domain name or hosting account registered under the agency’s name instead of yours.",
+                            "Evasive answers regarding backups, security updates and ongoing maintenance."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Our approach at Prime Vision Solutions"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Prime Vision Solutions is a Paris-based digital agency supporting SMBs across France and Europe: showcase websites, online stores, custom web &amp; mobile applications, AI assistants and workflow automation. We publish our starting prices openly (excl. VAT) and hand over 100% of your code, content and credentials upon delivery."
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Essential</strong>: starting from <strong>[prix:web.essentiel] excl. VAT</strong>, indicative timeline: 1 to 2 weeks. Single-page mobile-ready website, Qualified contact form, Deployment &amp; domain setup.",
+                            "<strong>Professional</strong>: starting from <strong>[prix:web.professionnel] excl. VAT</strong>, indicative timeline: 3 to 4 weeks. Up to 6 custom pages, Guided copywriting &amp; foundational SEO, Visitor analytics.",
+                            "<strong>Bespoke</strong>: starting from <strong>[prix:web.sur-mesure] excl. VAT</strong>, indicative timeline: 5 to 8 weeks. Custom interactive features, Blog or client portal, Advanced performance optimization."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Explore our <a href=\"/creation-site-web\">business website design</a> service, our <a href=\"/maintenance-site-web\">website maintenance &amp; DevOps</a> plans, and our guide on <a href=\"/blog/prix-site-internet-tpe-pme\">how much a business website costs in 2026</a>."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Frequently asked questions"
+                    }
+                },
+                {
+                    "type": "faq",
+                    "data": {
+                        "items": [
+                            {
+                                "question": "Do I need to pick a web agency located in my city?",
+                                "answer": "Not necessarily. While meeting in person can be reassuring, scoping, clickable mockup validation and launch run smoothly via video calls. Prioritize clarity, responsiveness and transparent contracts."
+                            },
+                            {
+                                "question": "How long does it take to build a website with an agency?",
+                                "answer": "Allow 1 to 2 weeks for a focused single-page site, and 3 to 8 weeks for a multi-page or bespoke website — depending on scope and how quickly feedback is shared."
+                            },
+                            {
+                                "question": "Can a web agency guarantee the #1 spot on Google?",
+                                "answer": "No. A reputable agency builds rock-solid technical SEO foundations and helps structure helpful content, while rankings depend on competition and consistent publishing over time."
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "it": {
+            "title": "Agenzia Web a Parigi: Come Scegliere il Partner Giusto per il Tuo Sito?",
+            "seo_title": "Agenzia Web a Parigi: Come Scegliere il Partner Giusto? | Prime Vision",
+            "summary": "Agenzia web a Parigi o in Europa: 7 criteri concreti per valutare un’agenzia digitale, confrontare preventivi e realizzare un sito aziendale senza sorprese.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "<strong>In sintesi:</strong> per scegliere la giusta agenzia web a Parigi — o ovunque in Europa — verifica cinque elementi essenziali: cosa include davvero il preventivo scritto, chi sarà il tuo referente operativo, a chi appartengono codice sorgente e contenuti, come il sito sarà trovato su Google e chi curerà la manutenzione dopo il lancio. Il prezzo conta, ma gli impegni scritti contano molto di più."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Cerchi un’agenzia web per creare o rinnovare il sito della tua azienda? Tra freelance singoli, piattaforme fai-da-te, grandi gruppi e studi digitali indipendenti, le opzioni non mancano. Ecco un metodo semplice e concreto per confrontare le proposte senza basarsi solo sul prezzo finale o sulle promesse commerciali."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Agenzia web, freelance o piattaforma fai-da-te?"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Una piattaforma fai-da-te online</strong> è adatta a un progetto molto semplice con budget ridotto, a patto di avere il tempo necessario per curare grafica, testi e configurazione in autonomia.",
+                            "<strong>Un freelance singolo</strong> offre spesso un ottimo rapporto qualità-prezzo, ma dipende interamente dalla disponibilità e continuità di una sola persona.",
+                            "<strong>Un’agenzia web a misura d’uomo</strong> riunisce competenze complementari (design UX/UI, sviluppo, copywriting, SEO, manutenzione) dietro un unico referente dedicato — l’equilibrio ideale per una PMI che desidera uno strumento capace di generare contatti reali.",
+                            "<strong>Una grande agenzia strutturata</strong> risponde a programmi multinazionali complessi, con tempistiche e budget proporzionati."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "7 criteri per scegliere l’agenzia web giusta"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Un perimetro funzionale scritto.</strong> Numero di pagine, funzionalità, cicli di revisione: tutto deve essere esplicitato chiaramente nel preventivo.",
+                            "<strong>Un unico referente dedicato.</strong> Sapere esattamente con chi parli evita di dover rispiegare le tue esigenze a ogni passaggio.",
+                            "<strong>Prezzi di partenza trasparenti.</strong> Un’agenzia che pubblica apertamente il proprio listino di base non ha nulla da nascondere; il preventivo scritto fissa poi l’importo esatto.",
+                            "<strong>Piena proprietà di codice, contenuti e accessi.</strong> Tutto deve essere intestato e consegnato alla tua azienda a fine progetto, senza vincoli.",
+                            "<strong>SEO tecnico incluso fin dal primo giorno.</strong> Titoli e meta description unici, struttura gerarchica pulita, velocità di caricamento, usabilità mobile e sitemap XML.",
+                            "<strong>Vero approccio mobile-first.</strong> La maggior parte dei potenziali clienti visita il sito prima da smartphone: la navigazione deve essere immediata e leggera.",
+                            "<strong>Supporto post-lancio chiaro.</strong> Aggiornamenti di sicurezza, backup esterni, piccole modifiche: chiedi subito come funziona l’assistenza nel tempo e quanto costa."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Agenzia a Parigi o collaborazione a distanza: conta davvero la sede?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "In un progetto digitale moderno la qualità del metodo conta molto più della distanza geografica. Collaborare con un’agenzia con sede a Parigi è comodo se apprezzi incontri di persona, ma l’intero ciclo di lavoro — analisi iniziale, validazione dei prototipi interattivi e messa online — funziona con estrema fluidità anche in videochiamata in tutta Europa."
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Il vero indicatore di affidabilità è la reattività: un partner che risponde con chiarezza e precisione prima della firma farà lo stesso anche dopo la messa online."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Domande da porre prima di firmare un preventivo"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Cosa è compreso nel prezzo indicato e cosa viene invece conteggiato a parte?",
+                            "Quali sono i tempi di consegna e quali materiali (testi, foto, validazioni) dobbiamo fornire per rispettarli?",
+                            "Potete mostrare progetti reali online e verificabili?",
+                            "Chi è il titolare legale di sito, codice sorgente e nome a dominio?",
+                            "Cosa succede se in futuro decidessimo di affidare il sito a un altro fornitore tecnico?"
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Campanelli d’allarme da evitare"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Un preventivo nettamente inferiore a tutti gli altri senza una spiegazione chiara del perimetro.",
+                            "La promessa garantita del “primo posto su Google” — nessuna agenzia seria può garantire per contratto il posizionamento organico.",
+                            "Un documento vago privo dell’elenco pagine, dei deliverable o delle clausole di proprietà.",
+                            "Un dominio o un hosting registrati a nome dell’agenzia anziché della tua società.",
+                            "Risposte evasive su backup, aggiornamenti di sicurezza e manutenzione continua."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Il nostro approccio in Prime Vision Solutions"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Prime Vision Solutions è un’agenzia digitale con sede a Parigi che affianca PMI in Francia e in Europa: siti vetrina, e-commerce, applicazioni web e mobile su misura, assistenti IA e automazione dei processi. Pubblichiamo apertamente i nostri prezzi di partenza (IVA escl.) e consegniamo il 100% di codice, contenuti e credenziali alla consegna."
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Essenziale</strong>: a partire da <strong>[prix:web.essentiel] IVA escl.</strong>, tempistica indicativa: 1 – 2 settimane. Sito monopagina ottimizzato mobile, Modulo di contatto qualificato, Messa online e configurazione dominio.",
+                            "<strong>Professionale</strong>: a partire da <strong>[prix:web.professionnel] IVA escl.</strong>, tempistica indicativa: 3 – 4 settimane. Fino a 6 pagine su misura, Supporto ai testi e basi SEO tecniche, Statistiche di visita conformi GDPR.",
+                            "<strong>Su misura</strong>: a partire da <strong>[prix:web.sur-mesure] IVA escl.</strong>, tempistica indicativa: 5 – 8 settimane. Funzionalità interattive dedicate, Blog aziendale o area clienti, Ottimizzazione avanzata delle prestazioni."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Scopri il nostro servizio di <a href=\"/creation-site-web\">realizzazione siti web aziendali</a>, i piani di <a href=\"/maintenance-site-web\">manutenzione siti web &amp; DevOps</a> e la guida pratica su <a href=\"/blog/prix-site-internet-tpe-pme\">quanto costa un sito web aziendale nel 2026</a>."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Domande frequenti"
+                    }
+                },
+                {
+                    "type": "faq",
+                    "data": {
+                        "items": [
+                            {
+                                "question": "Devo scegliere per forza un’agenzia nella mia città?",
+                                "answer": "Non necessariamente. Se incontrarsi di persona può fare piacere, definizione funzionale, validazione su prototipo cliccabile e lancio avvengono in modo rapidissimo anche a distanza. Dai priorità a trasparenza, metodo e impegni scritti."
+                            },
+                            {
+                                "question": "Quanto tempo serve per realizzare un sito con un’agenzia?",
+                                "answer": "Considera 1–2 settimane per un sito monopagina mirato e da 3 a 8 settimane per un sito multipagina o su misura, in base all’ampiezza del progetto e alla rapidità dei feedback."
+                            },
+                            {
+                                "question": "Un’agenzia web può garantire il primo posto su Google?",
+                                "answer": "No. Un’agenzia seria costruisce fondamenta SEO tecniche impeccabili e ti aiuta a strutturare contenuti utili, mentre il posizionamento dipende dalla concorrenza del settore e dalla costanza editoriale nel tempo."
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,673 @@
+/*
+ * Styles propres à la page Réalisations, repris de reference/maquettes/14-realisations/propre.css.
+ * Les blocs communs (.hg, .g16, .f-fq, .u16, .li10b, .av16) viennent de service.css.
+ * Les règles des écrans dessinés (.projects-screen*, .demo-*) sont dans project-demos.css.
+ * .rs29 -> .projects-hero, .hd26 -> .projects-head, .fi29 -> .projects-filters,
+ * .sv26 -> .projects-tabs, .d6on -> .is-active, .ou29 -> .projects-tools,
+ * .vh26 -> .projects-hidden-label, .nb29 -> .projects-count, .li29 -> .projects-list,
+ * .pj29 -> .projects-card, .p0 -> .projects-card--0, .p1 -> .projects-card--1,
+ * .p2 -> .projects-card--2, .p3 -> .projects-card--3, .tx29 -> .projects-card-text,
+ * .ty29 -> .projects-card-service, .ph29 -> .projects-card-phrase, .vi29 -> .projects-empty,
+ * .pz26 -> .projects-note, .d9no -> .projects-hidden, .ec29 -> .projects-screen,
+ * .ur29 -> .projects-screen-bar, .in29 -> .projects-screen-body, .au29 -> .demo-garage,
+ * .ch29 -> .demo-garage-chat, .tc29 -> .demo-garage-head, .wr29 -> .demo-garage-typing,
+ * .bd29 -> .demo-garage-board, .kp29 -> .demo-garage-figures, .tb29 -> .demo-garage-table,
+ * .no29 -> .demo-archi, .n0 -> .demo-archi-photo, .nh -> .demo-archi-menu,
+ * .nt -> .demo-archi-title, .ng -> .demo-archi-projects, .gi -> .demo-archi-thumb,
+ * .re29 -> .demo-resto, .nv29 -> .demo-resto-menu, .sa29 -> .demo-resto-room,
+ * .pl29 -> .demo-resto-tables, .tk29 -> .demo-resto-kitchen, .st29 -> .demo-resto-status,
+ * .me29 -> .demo-agenda, .mb29 -> .demo-agenda-side, .ma29 -> .demo-agenda-main,
+ * .mt29 -> .demo-agenda-top, .gr29 -> .demo-agenda-grid, .hr -> .demo-agenda-hours,
+ * .co -> .demo-agenda-doctor, .nw -> .demo-agenda-now, .sl29 -> .demo-agenda-waiting,
+ * .h25 -> .projects-why, .h26 -> .projects-why, .ph23 -> .projects-why-photo,
+ * .et5b -> .projects-steps, .tu26 -> .projects-configurator
+ */
+
+.projects-why-photo {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2/1;
+  margin-top: 52px;
+  border-radius: 44px 44px 44px 0;
+  background: #061230;
+}
+
+.projects-why-photo:has(> img) {
+  background: none;
+  aspect-ratio: auto;
+}
+
+.projects-why-photo > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .projects-why-photo > img {
+    animation: zoom20 16s ease-in-out infinite alternate;
+    animation-play-state: var(--jeu, running);
+  }
+}
+
+@media (max-width: 900px) {
+  .projects-why-photo {
+    margin-top: 34px;
+    border-radius: 32px 32px 32px 0;
+  }
+}
+
+/* Pourquoi des prototypes */
+.projects-why {
+  scroll-margin-top: 60px;
+}
+
+.projects-steps {
+  list-style: none;
+  margin: 36px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+}
+
+.projects-steps .service-drop {
+  width: 20px;
+  height: 20px;
+}
+
+.projects-steps h3 {
+  font-size: 27px;
+  line-height: 34px;
+  margin: 14px 0 6px;
+}
+
+.projects-steps p {
+  margin: 0;
+  color: #465069;
+  max-width: 340px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes pu25 {
+    50% { transform: scale(1.09); }
+  }
+}
+
+@media (max-width: 900px) {
+  .projects-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+}
+
+/* Ouverture, recherche et filtres */
+.projects-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+  margin-top: 22px;
+}
+
+.projects-head h1 {
+  font-size: 76px;
+  line-height: 78px;
+  font-weight: 400;
+  letter-spacing: -.045em;
+}
+
+.projects-head p {
+  margin: 0 0 10px;
+  max-width: 360px;
+  font: 400 19px/28px Outfit, sans-serif;
+  color: #465069;
+}
+
+.projects-tabs {
+  display: flex;
+  gap: 6px 30px;
+  margin: 34px 0 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-margin-top: 90px;
+}
+
+.projects-tabs button {
+  position: relative;
+  flex: none;
+  min-height: 44px;
+  padding: 0 0 0 22px;
+  border: 0;
+  background: none;
+  color: #465069;
+  font: 500 19px/28px Outfit, sans-serif;
+  cursor: pointer;
+  transition: color .3s;
+}
+
+.projects-tabs button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  margin-top: -6px;
+  border-radius: 50% 50% 50% 0;
+  background: #B9C7E4;
+  transition: background-color .3s, scale .3s;
+}
+
+.projects-tabs button:hover,
+.projects-tabs .is-active {
+  color: #061230;
+}
+
+.projects-tabs .is-active::before {
+  background: #F7931E;
+  scale: 1.25;
+}
+
+.projects-hidden-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.projects-why {
+  padding-top: 136px;
+}
+
+/* Carte du configurateur et bloc de demande */
+.projects-configurator > a {
+  position: relative;
+  display: block;
+  padding: 40px 44px;
+  border-radius: 44px 44px 44px 0;
+  background: #061230;
+  color: #fff;
+}
+
+.projects-configurator h2 {
+  font-size: 44px;
+  line-height: 50px;
+  font-weight: 400;
+}
+
+.projects-configurator a p {
+  margin: 10px 0 0;
+  color: #C3CCE0;
+}
+
+.projects-configurator > a > i {
+  position: absolute;
+  right: 40px;
+  top: 50%;
+  margin-top: -30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50% 50% 50% 0;
+  background: #F7931E;
+  color: #061230;
+}
+
+#devis {
+  scroll-margin-top: 80px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .projects-tabs .is-active::before,
+  .projects-configurator > a > i {
+    animation: pu25 3s ease-in-out infinite;
+    animation-play-state: var(--jeu, running);
+  }
+}
+
+@media (max-width: 1240px) {
+  .projects-head h1 {
+    font-size: 62px;
+    line-height: 66px;
+  }
+}
+
+@media (max-width: 1020px) {
+  .projects-head {
+    display: block;
+  }
+
+  .projects-head p {
+    margin-top: 14px;
+  }
+}
+
+@media (max-width: 700px) {
+  .projects-head h1 {
+    font-size: 46px;
+    line-height: 48px;
+  }
+
+  .projects-tabs {
+    margin: 22px -20px 12px;
+    padding: 0 20px;
+    gap: 22px;
+  }
+
+  .projects-why {
+    padding-top: 92px;
+  }
+
+  .projects-configurator > a {
+    padding: 28px 90px 28px 24px;
+    border-radius: 32px 32px 32px 0;
+  }
+
+  .projects-configurator h2 {
+    font-size: 29px;
+    line-height: 34px;
+  }
+
+  .projects-configurator > a > i {
+    right: 20px;
+    width: 52px;
+    height: 52px;
+  }
+}
+
+.projects-note {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+/* États */
+.projects-hidden {
+  display: none !important;
+}
+
+.projects-hero {
+  padding: 18px 0 0;
+}
+
+.projects-hero .projects-head p {
+  max-width: 380px;
+}
+
+.projects-filters {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px 40px;
+  margin-top: 34px;
+  padding: 12px 14px 12px 24px;
+  border-radius: 32px 32px 32px 0;
+  background: #E8EDF7;
+}
+
+.projects-filters .projects-tabs {
+  margin: 0;
+}
+
+.projects-tools {
+  display: flex;
+  gap: 10px;
+}
+
+.projects-tools .site-input {
+  width: 100%;
+  min-height: 48px;
+  background-color: #fff;
+}
+
+.projects-tools > div {
+  width: 200px;
+}
+
+.projects-tools > div:nth-child(2) {
+  width: 232px;
+}
+
+.projects-count {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-height: 48px;
+  margin: 14px 0 6px;
+  color: #465069;
+}
+
+.projects-count .site-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #061230;
+  cursor: pointer;
+}
+
+/* Cartes des projets */
+.projects-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+}
+
+.projects-card {
+  position: sticky;
+  top: 92px;
+}
+
+.projects-card > a {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 44px;
+  align-items: center;
+  min-height: 620px;
+  padding: 40px 40px 40px 48px;
+  border-radius: 44px 44px 44px 0;
+  background: var(--f);
+  color: var(--c);
+  box-shadow: 0 -14px 40px rgba(6, 18, 48, .12);
+}
+
+.projects-card--0 {
+  --f: #061230;
+  --c: #fff;
+  --g: #C3CCE0;
+  --l: rgba(255,255,255,.18);
+}
+
+.projects-card--1 {
+  --f: #E8EDF7;
+  --c: #061230;
+  --g: #465069;
+  --l: #C3D0EA;
+}
+
+.projects-card--2 {
+  --f: #2F56A6;
+  --c: #fff;
+  --g: #E1E9F8;
+  --l: rgba(255,255,255,.28);
+}
+
+.projects-card--3 {
+  --f: #FFD9A8;
+  --c: #061230;
+  --g: #4A4130;
+  --l: rgba(6,18,48,.2);
+}
+
+.projects-card-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 100%;
+}
+
+.projects-card-text p {
+  margin: 0;
+}
+
+.projects-card-service {
+  color: var(--g);
+}
+
+.projects-card-text h2 {
+  margin: 6px 0 14px;
+  font-size: 54px;
+  line-height: 56px;
+  font-weight: 400;
+  letter-spacing: -.04em;
+}
+
+.projects-card-phrase {
+  font-size: 20px;
+  line-height: 30px;
+  color: var(--g);
+}
+
+.projects-card-text dl {
+  width: 100%;
+  margin: auto 0 24px;
+  padding-top: 24px;
+}
+
+.projects-card-text dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--l);
+}
+
+.projects-card-text dt {
+  color: var(--g);
+}
+
+.projects-card-text dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.projects-card .projects-btn-dark {
+  background: #061230;
+  color: #fff;
+}
+
+.projects-card a:hover .projects-screen {
+  transform: translateY(-8px);
+}
+
+.projects-empty {
+  padding: 70px 40px;
+  border-radius: 44px 44px 44px 0;
+  background: #E8EDF7;
+}
+
+.projects-empty p {
+  margin: 0;
+  color: #465069;
+}
+
+.projects-empty .site-title {
+  font-size: 36px;
+  line-height: 44px;
+  color: #061230;
+}
+
+.projects-hero .projects-note {
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  color: #465069;
+  margin-top: 14px;
+}
+
+.projects-hero .projects-note p {
+  margin: 0;
+}
+
+@media (max-width: 1240px) {
+  .projects-filters {
+    flex-wrap: wrap;
+  }
+
+  .projects-tools {
+    flex: 1 1 100%;
+  }
+
+  .projects-tools > div,
+  .projects-tools > div:nth-child(2) {
+    flex: 1;
+    width: auto;
+  }
+
+  .projects-card > a {
+    gap: 30px;
+    padding: 30px;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  }
+
+  .projects-card-text h2 {
+    font-size: 44px;
+    line-height: 46px;
+  }
+}
+
+@media (max-width: 1020px) {
+  .projects-card {
+    position: static;
+  }
+
+  .projects-card > a {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .projects-card-text dl {
+    margin-top: 4px;
+  }
+}
+
+@media (max-width: 700px) {
+  .projects-filters {
+    padding: 8px 14px 14px;
+    border-radius: 26px 26px 26px 0;
+    margin-top: 22px;
+  }
+
+  .projects-filters .projects-tabs {
+    max-width: 100%;
+  }
+
+  .projects-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .projects-tools > div {
+    min-width: 0;
+  }
+
+  .projects-list {
+    gap: 12px;
+  }
+
+  .projects-card > a {
+    padding: 24px 14px 14px;
+    border-radius: 30px 30px 30px 0;
+    gap: 22px;
+  }
+
+  .projects-card-text {
+    padding: 0 8px;
+  }
+
+  .projects-card-text {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .projects-card-text h2 {
+    font-size: 40px;
+    line-height: 43px;
+  }
+
+  .projects-card-phrase {
+    font-size: 18px;
+    line-height: 27px;
+  }
+
+  .projects-empty {
+    padding: 40px 22px;
+    border-radius: 30px 30px 30px 0;
+  }
+
+  .projects-empty .site-title {
+    font-size: 28px;
+    line-height: 34px;
+  }
+
+  .projects-hero .projects-note {
+    flex-wrap: wrap;
+    gap: 0 20px;
+  }
+}
+
+.projects-tools > div {
+  width: 162px;
+}
+
+.projects-tools > div:nth-child(2) {
+  width: 176px;
+}
+
+.projects-tools > div:nth-child(3) {
+  width: 192px;
+}
+
+.projects-card {
+  top: calc(74px + var(--o, 1)*10px);
+}
+
+.projects-card > a {
+  box-shadow: 0 -6px 22px rgba(6, 18, 48, .07);
+}
+
+.projects-filters {
+  padding-left: 18px;
+  gap: 16px;
+}
+
+.projects-filters .projects-tabs {
+  gap: 18px;
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.projects-tools {
+  gap: 8px;
+}
+
+@media (max-width: 700px) {
+  .projects-filters .projects-tabs {
+    gap: 0 18px;
+  }
+
+  .projects-filters .projects-tabs {
+    margin: 0;
+    padding: 0 0 8px;
+  }
+
+  .projects-tools {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .projects-tools > div,
+  .projects-tools > div:nth-child(n) {
+    width: auto;
+  }
+
+  .projects-tools > div:first-child {
+    grid-column: 1/-1;
+  }
+
+  .projects-tools .site-input {
+    padding-left: 12px;
+    padding-right: 8px;
+  }
+}
+
+/* Valeurs posées en ligne dans la maquette */
+.projects-step--0 { --i: 0; }
+.projects-step--1 { --i: 1; }
+.projects-step--2 { --i: 2; }

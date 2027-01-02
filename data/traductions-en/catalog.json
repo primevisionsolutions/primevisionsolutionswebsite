@@ -1,0 +1,260 @@
+{
+  "services": {
+    "web": {
+      "essentiel": {
+        "name": "Essential",
+        "tagline": "One page that says it all",
+        "delay": "1 to 2 weeks",
+        "features": [
+          "A mobile-friendly page",
+          "A contact form",
+          "Domain name and launch"
+        ]
+      },
+      "professionnel": {
+        "name": "Professional",
+        "tagline": "A complete website",
+        "delay": "3 to 4 weeks",
+        "features": [
+          "Up to 6 bespoke pages",
+          "Copy written with you",
+          "Organic SEO foundations"
+        ]
+      },
+      "sur-mesure": {
+        "name": "Bespoke",
+        "tagline": "A site built around your features",
+        "delay": "5 to 8 weeks",
+        "features": [
+          "Features tailored to your business",
+          "A blog or client portal",
+          "Advanced speed optimisation"
+        ]
+      }
+    },
+    "shop": {
+      "demarrage": {
+        "name": "Starter",
+        "tagline": "To test selling online",
+        "delay": "3 to 4 weeks",
+        "features": [
+          "Up to 50 products",
+          "Secure online payment",
+          "Order management"
+        ]
+      },
+      "complete": {
+        "name": "Complete",
+        "tagline": "To build a real sales channel",
+        "delay": "5 to 7 weeks",
+        "features": [
+          "An unlimited catalogue",
+          "Shipping and promo codes",
+          "Order confirmation emails"
+        ]
+      },
+      "avancee": {
+        "name": "Advanced",
+        "tagline": "To connect the whole business",
+        "delay": "8 to 12 weeks",
+        "features": [
+          "Integration with your management software",
+          "A bespoke checkout flow",
+          "Performance tracking"
+        ]
+      }
+    },
+    "app": {
+      "prototype": {
+        "name": "Prototype",
+        "tagline": "To validate the idea",
+        "delay": "3 to 5 weeks",
+        "features": [
+          "Clickable mockups",
+          "A first working module",
+          "Source code delivered"
+        ]
+      },
+      "application": {
+        "name": "Application",
+        "tagline": "For an entire team",
+        "delay": "2 to 4 months",
+        "features": [
+          "A complete web application",
+          "Accounts and permissions",
+          "A management dashboard"
+        ]
+      },
+      "plateforme": {
+        "name": "Platform",
+        "tagline": "To connect the whole business",
+        "delay": "4 to 6 months",
+        "features": [
+          "Multiple modules, ready to grow",
+          "Integration with your tools",
+          "Training for your teams"
+        ]
+      }
+    },
+    "mobile": {
+      "premiere-version": {
+        "name": "First version",
+        "tagline": "To launch the idea",
+        "delay": "4 to 6 weeks",
+        "features": [
+          "iPhone and Android",
+          "Up to 8 screens, with accounts",
+          "Publishing to the app stores"
+        ]
+      },
+      "application-complete": {
+        "name": "Full app",
+        "tagline": "For your customers or teams",
+        "delay": "2 to 3 months",
+        "features": [
+          "Notifications and offline mode",
+          "Your management portal",
+          "Camera, location, barcode or payment"
+        ]
+      },
+      "application-avancee": {
+        "name": "Advanced app",
+        "tagline": "For demanding requirements",
+        "delay": "3 to 5 months",
+        "features": [
+          "Connected live to your software",
+          "Connected devices or AI",
+          "Automated tests and launch monitoring"
+        ]
+      }
+    },
+    "ai": {
+      "chatbot": {
+        "name": "Chatbot",
+        "tagline": "For frequently asked questions",
+        "delay": "1 to 2 weeks",
+        "features": [
+          "Answers from your knowledge sheet",
+          "Embedded on your website",
+          "Conversation history"
+        ]
+      },
+      "assistant-connecte": {
+        "name": "Connected assistant",
+        "tagline": "To answer and take action",
+        "delay": "3 to 5 weeks",
+        "features": [
+          "Connected to your documents and tools",
+          "Bookings and quote requests",
+          "Handover to your team"
+        ]
+      },
+      "automatisation": {
+        "name": "Automation",
+        "tagline": "For internal tasks",
+        "delay": "2 to 6 weeks",
+        "features": [
+          "Repetitive tasks automated",
+          "Connections between your tools",
+          "Monitoring and alerts"
+        ]
+      }
+    },
+    "data": {
+      "audit-data-bi": {
+        "name": "Data & BI Audit",
+        "tagline": "To see things clearly",
+        "delay": "2 to 3 weeks",
+        "features": [
+          "Audit and cleansing of your data",
+          "One to three sources connected",
+          "A first interactive dashboard"
+        ]
+      },
+      "ingenierie-etl": {
+        "name": "Engineering & ETL",
+        "tagline": "To stop exporting manually",
+        "delay": "4 to 6 weeks",
+        "features": [
+          "Automated collection from your software",
+          "A central, clean, secure database",
+          "Checks and alerts on anomalies"
+        ]
+      },
+      "data-science-ia": {
+        "name": "Data Science & AI",
+        "tagline": "To forecast ahead",
+        "delay": "6 to 10 weeks",
+        "features": [
+          "Sales and stock forecasts",
+          "Connected to your everyday tools",
+          "Documentation and training"
+        ]
+      }
+    },
+    "ux": {
+      "audit": {
+        "name": "Audit",
+        "tagline": "To improve what exists",
+        "delay": "1 week",
+        "features": [
+          "Your website or app reviewed",
+          "Improvements ranked by priority",
+          "A walkthrough session together"
+        ]
+      },
+      "maquettes": {
+        "name": "Mockups",
+        "tagline": "For a new project",
+        "delay": "2 to 4 weeks",
+        "features": [
+          "User journeys on mobile and desktop",
+          "A clickable prototype to try",
+          "A core visual style guide"
+        ]
+      },
+      "design-system": {
+        "name": "Design system",
+        "tagline": "To scale without clutter",
+        "delay": "4 to 6 weeks",
+        "features": [
+          "A component library",
+          "Documentation for developers",
+          "Support during implementation"
+        ]
+      }
+    },
+    "maint": {
+      "essentiel": {
+        "name": "Essential",
+        "tagline": "Your site stays secure",
+        "delay": "per month",
+        "features": [
+          "Security updates",
+          "Backups",
+          "Uptime monitoring"
+        ]
+      },
+      "equilibre": {
+        "name": "Balance",
+        "tagline": "It evolves with you",
+        "delay": "per month",
+        "features": [
+          "Everything in the Essential plan",
+          "2 hours of updates per month",
+          "Monthly report"
+        ]
+      },
+      "premium": {
+        "name": "Premium",
+        "tagline": "You move to the front",
+        "delay": "per month",
+        "features": [
+          "Everything in the Balance plan",
+          "5 hours of updates per month",
+          "Priority response"
+        ]
+      }
+    }
+  }
+}
