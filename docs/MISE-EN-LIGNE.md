@@ -81,7 +81,11 @@ Par SSH, depuis la racine du projet :
    ```
 2. Lancer la reprise des données si prévue (prompt 31), d'abord à blanc puis avec `--execute`.
 3. Lancer les commandes de peuplement nécessaires (`app:seed:*`) si la base est vierge.
-4. Créer **au moins deux comptes administrateur** (si le seul administrateur perd son téléphone, personne ne peut réinitialiser sa double authentification) et activer la double authentification.
+4. Reprendre les dix articles en ligne de la production (à lancer après `app:seed:articles`, idempotent, sans écraser un article modifié depuis le dashboard) :
+   ```bash
+   php bin/console app:import:articles
+   ```
+5. Créer **au moins deux comptes administrateur** (si le seul administrateur perd son téléphone, personne ne peut réinitialiser sa double authentification) et activer la double authentification.
 
 ## 5. Essai sur une adresse de préparation
 

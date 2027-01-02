@@ -1,0 +1,661 @@
+{
+    "slug": "application-mobile-pme-cout-etapes",
+    "date": "2026-10-24",
+    "topic": "mobile",
+    "service_code": "mobile",
+    "related": [
+        "application-sur-mesure-entreprise",
+        "prix-site-internet-tpe-pme",
+        "chatbot-ia-automatisation-pme"
+    ],
+    "translations": {
+        "fr": {
+            "title": "Créer une application mobile pour votre PME : quel budget et quelle technologie choisir ?",
+            "seo_title": "Application mobile PME : coût, technologies et étapes",
+            "summary": "Combien coûte une application mobile iOS et Android pour une PME ? Comparatif PWA, Flutter / React Native et natif, délais, publication sur les stores et erreurs à éviter.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Longtemps réservée aux grands groupes, <strong>l’application mobile sur mesure</strong> est devenue un levier direct de productivité et de fidélisation pour les TPE et PME : techniciens sur le terrain sans réseau, clients qui commandent en deux gestes ou notifications push qui remplacent des relances manuelles. Encore faut-il choisir la bonne architecture dès le départ pour ne pas payer deux fois le même développement."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Pourquoi une PME gagne-t-elle à lancer son application mobile ?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Un site web responsive suffit largement pour présenter votre entreprise et capter des prospects sur Google. En revanche, dès qu’un usage devient <strong>récurrent</strong> ou <strong>opérationnel</strong>, le navigateur montre vite ses limites. Une application installée sur l’écran d’accueil de l’iPhone ou du smartphone Android offre trois avantages décisifs."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Des usages terrain impossibles sur un simple site web"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Vos équipes commerciales, logistiques ou d’intervention ont souvent besoin de travailler dans un entrepôt, un sous-sol ou sur un chantier à faible couverture 4G/5G. Une application mobile bien conçue stocke les données localement (<strong>mode hors-ligne</strong>), permet de scanner un code-barres ou un QR code, de prendre des photos horodatées, de recueillir une signature client sur l’écran et de synchroniser automatiquement le rapport dès le retour du réseau."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "La fidélisation client par les notifications push"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Là où un e-mail promotionnel dépasse rarement 20 à 25 % d’ouverture, une notification push utile — confirmation de rendez-vous, suivi de livraison, réassort d’un produit récurrent — est lue en quelques minutes. Pour un commerce spécialisé, un réseau d’agences ou un service B2B à commandes fréquentes, l’application réduit la dépendance aux campagnes publicitaires payantes."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "PWA, cross-plateforme ou natif : quelle technologie choisir ?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Le choix technique représente jusqu’à 40 % d’écart sur votre devis initial et sur vos coûts de maintenance futurs. Voici comment trancher objectivement selon votre besoin métier."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Le cross-plateforme (Flutter ou React Native) : le meilleur ratio pour 85 % des PME"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Autrefois, publier sur iPhone et sur Android obligeait à financer deux équipes distinctes (Swift côté Apple, Kotlin côté Google). Aujourd’hui, les frameworks modernes comme <strong>Flutter</strong> et <strong>React Native</strong> permettent d’écrire un socle de code unique compilé nativement pour iOS et Android : fluidité à 60 ou 120 images par seconde, accès complet à la caméra, au GPS, à Face ID / Touch ID et aux notifications push, tout en divisant les coûts d’évolution par près de deux."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Quand privilégier une PWA ou du 100 % natif (Swift / Kotlin) ?"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>La Progressive Web App (PWA)</strong> convient si vous souhaitez un outil interne rapide à déployer sans passer par la validation d’Apple et de Google, et sans besoin matériel poussé (Bluetooth industriel, arrière-plan permanent).",
+                            "<strong>Le développement natif Swift / Kotlin</strong> s’impose lorsque l’application exploite intensivement des capteurs matériels spécifiques (objets connectés Bluetooth Low Energy, réalité augmentée, traitement audio/vidéo temps réel ou calcul IA embarqué sur la puce du téléphone)."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Combien coûte le développement d’une application mobile ?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Le budget dépend du nombre d’écrans, de l’existence d’une API ou d’un logiciel métier à connecter (ERP, CRM, boutique en ligne) et du back-office d’administration. Chez Prime Vision Solutions, nos prix de départ hors taxes pour le <a href=\"/developpement-application-mobile-ios-android\">développement d’applications mobiles iOS et Android</a> sont publiés en toute transparence :"
+                    }
+                },
+                {
+                    "type": "table",
+                    "data": {
+                        "headers": [
+                            "Formule",
+                            "Périmètre type",
+                            "Délai indicatif",
+                            "Tarif de départ HT"
+                        ],
+                        "rows": [
+                            [
+                                "MVP Cross-plateforme",
+                                "Socle unique iOS & Android (Flutter / React Native), jusqu’à 8 écrans clés, authentification sécurisée et publication sur les stores",
+                                "4 à 6 semaines",
+                                "À partir de [prix:mobile.premiere-version]"
+                            ],
+                            [
+                                "Application Complète",
+                                "Parcours complet, notifications push, mode hors-ligne, caméra/GPS/QR code, API sécurisée et back-office web",
+                                "2 à 3 mois",
+                                "À partir de [prix:mobile.application-complete]"
+                            ],
+                            [
+                                "Écosystème Natif / Avancé",
+                                "Haute performance Swift/Kotlin ou hybride, synchronisation temps réel ERP/CRM, IoT ou IA embarquée, tests automatisés",
+                                "3 à 5 mois",
+                                "À partir de [prix:mobile.application-avancee]"
+                            ]
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Vous souhaitez visualiser l’impact de chaque brique (authentification, mode hors-ligne, paiement Apple Pay / Google Pay, chat intégré) sur votre budget ? Testez notre <a href=\"/simulateur-mobile\">simulateur d’application mobile en direct</a> ou consultez nos <a href=\"/tarifs#mobile\">tarifs de développement mobile</a> pour préparer votre chiffrage."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Les 5 étapes d’un lancement réussi sur l’App Store et Google Play"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Beaucoup de projets mobiles prennent du retard au dernier kilomètre faute d’anticipation des exigences d’Apple et de Google. Notre méthode sécurise chaque jalon avant de passer au suivant :"
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "1. Cadrage fonctionnel et prototype cliquable"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Avant d’écrire une ligne de code, nous dessinons chaque écran et validons les parcours utilisateurs sur une maquette interactive (voir notre accompagnement <a href=\"/design-ui-ux\">design UI/UX</a>, dès [prix:ux.maquettes] HT lorsqu’il est mené seul). Vos équipes testent l’application sur leur propre téléphone et ajustent l’ergonomie immédiatement."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "2. Architecture API, sécurité et conformité RGPD"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Une application mobile ne vit jamais seule : elle dialogue avec un serveur sécurisé (API REST) et une base de données hébergée en Europe. Nous mettons en place le chiffrement des jetons d’accès, la gestion fine des rôles et l’obligation Apple/Google de suppression de compte directement depuis l’application."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "3. Ouverture des comptes développeurs et publication sur les stores"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Attention aux frais tiers officiels à prévoir dès le lancement (hors prestation agence) :"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Apple Developer Program</strong> : 99 $ par an (nécessite un numéro D-U-N-S gratuit pour publier au nom de votre société).",
+                            "<strong>Google Play Console</strong> : 25 $ en paiement unique à l’ouverture du compte éditeur."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Nous préparons les captures d’écran réglementaires, les fiches stores optimisées (ASO), les règles de confidentialité et pilotons les phases de test fermé (TestFlight sur iOS, piste interne Android) jusqu’à la validation publique."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Les 3 erreurs qui font exploser le budget d’une première app"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Vouloir tout intégrer dès la version 1.0</strong> : lancez d’abord un MVP centré sur les 20 % de fonctionnalités qui apportent 80 % de la valeur, puis enrichissez l’application grâce aux retours réels du terrain.",
+                            "<strong>Négliger le back-office d’administration</strong> : vos équipes doivent pouvoir modifier un tarif, envoyer une notification ou gérer un compte client depuis leur navigateur sans solliciter un développeur.",
+                            "<strong>Oublier les mises à jour annuelles d’iOS et d’Android</strong> : chaque automne, Apple et Google font évoluer leurs règles de sécurité et leurs SDK. Un suivi régulier (<a href=\"/maintenance-site-web\">maintenance applicative</a> dès [prix:maint.equilibre] HT/mois en formule Équilibre) garantit que votre application reste disponible et rapide année après année."
+                        ]
+                    }
+                }
+            ]
+        },
+        "en": {
+            "title": "Building a Mobile App for Your SMB: What Budget & Technology Should You Choose?",
+            "seo_title": "Mobile App for SMBs: Real Cost, Tech Stack & Key Steps | Prime Vision",
+            "summary": "How much does an iOS and Android mobile app cost for an SMB? Comparing PWA, Flutter / React Native and native Swift/Kotlin, timelines, store launch and pitfalls to avoid.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Once reserved for large corporations, <strong>custom mobile applications</strong> have become a direct driver of field productivity and customer retention for SMBs: technicians working offline on job sites, customers reordering in two taps, or targeted push notifications replacing manual follow-ups. Choosing the right technical architecture from day one avoids paying twice for the same build."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Why do SMBs launch a dedicated mobile application?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "A responsive website is ideal for presenting your business and capturing Google search traffic. However, as soon as usage becomes <strong>frequent</strong> or <strong>operational</strong>, mobile browsers hit real limits. An app installed on an iPhone or Android home screen unlocks three decisive advantages."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Field workflows a standard website cannot handle"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Sales reps, logistics drivers and field technicians regularly work in warehouses, basements or job sites with patchy 4G/5G reception. A well-engineered mobile app stores data locally (<strong>encrypted offline mode</strong>), scans barcodes or QR codes, captures timestamped photos, records on-screen client signatures and syncs reports automatically as soon as connectivity returns."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Customer retention through targeted push notifications"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Where promotional emails rarely exceed a 20–25% open rate, a helpful push notification — booking confirmation, live delivery status, restock alert — is read within minutes. For specialty retailers, service networks or repeat B2B ordering, a mobile app reduces reliance on paid ad campaigns."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "PWA, Cross-Platform or Pure Native: which stack fits best?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Your technology choice accounts for up to 40% of your initial build budget and ongoing maintenance costs. Here is how to decide objectively based on your business case."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Cross-platform (Flutter or React Native): the sweet spot for 85% of SMBs"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Publishing on both iPhone and Android used to require funding two separate engineering teams (Swift for Apple, Kotlin for Google). Modern frameworks like <strong>Flutter</strong> and <strong>React Native</strong> compile a single shared codebase natively for both iOS and Android: smooth 60/120 fps animations, full access to camera, GPS, Face ID / Touch ID and push notifications, while cutting ongoing feature costs nearly in half."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "When to choose a PWA or 100% Pure Native (Swift / Kotlin)"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Progressive Web App (PWA):</strong> ideal for lightweight internal tools deployed instantly without App Store / Google Play review, when deep hardware sensors (background Bluetooth, NFC) are not required.",
+                            "<strong>Pure Native (Swift / Kotlin):</strong> best suited when your app relies heavily on low-level hardware APIs (industrial Bluetooth Low Energy devices, ARKit/ARCore augmented reality, real-time audio/video processing or on-device ML)."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "How much does mobile app development cost?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Your budget depends on screen count, external software integrations (ERP, CRM, e-commerce) and web admin back-office scope. At Prime Vision Solutions, our starting prices (excl. VAT) for <a href=\"/developpement-application-mobile-ios-android\">iOS &amp; Android mobile app development</a> are published transparently:"
+                    }
+                },
+                {
+                    "type": "table",
+                    "data": {
+                        "headers": [
+                            "Package",
+                            "Typical Scope",
+                            "Indicative Timeline",
+                            "Starting Price (excl. VAT)"
+                        ],
+                        "rows": [
+                            [
+                                "Cross-Platform MVP",
+                                "Shared iOS & Android codebase (Flutter / React Native), up to 8 core screens, secure auth & store launch",
+                                "4 to 6 weeks",
+                                "From [prix:mobile.premiere-version]"
+                            ],
+                            [
+                                "Complete Mobile App",
+                                "Full user journeys, push notifications, offline sync, camera/GPS/QR, secure API & web admin portal",
+                                "2 to 3 months",
+                                "From [prix:mobile.application-complete]"
+                            ],
+                            [
+                                "Native / Advanced Ecosystem",
+                                "High-performance Swift/Kotlin or hybrid, real-time ERP/CRM sync, IoT or on-device AI, automated QA",
+                                "3 to 5 months",
+                                "From [prix:mobile.application-avancee]"
+                            ]
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Want to see how each module (authentication, offline mode, Apple Pay / Google Pay, live chat) affects your budget? Try our <a href=\"/simulateur-mobile\">interactive Mobile App Simulator</a> for an instant live estimate."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "5 steps to a smooth App Store & Google Play launch"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Many mobile projects stall at the finish line because Apple and Google review guidelines were not anticipated early enough. Our process secures each milestone before moving to the next:"
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "1. Functional scoping & clickable mobile prototype"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Before writing code, we design every screen and validate user flows on an interactive prototype (see our <a href=\"/design-ui-ux\">UX/UI design service</a>, from [prix:ux.maquettes] excl. VAT standalone). Your team tests the flow right on their phone and refines usability early."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "2. Secure API architecture & GDPR compliance"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "A mobile app relies on a secure backend API and a database hosted in Europe. We implement encrypted token authentication, granular role permissions and mandatory Apple/Google in-app account deletion compliance."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "3. Official Apple & Google developer accounts"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Plan for official store registration fees paid directly to Apple and Google:"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Apple Developer Program:</strong> $99/year (requires a free D-U-N-S number to publish under your company name).",
+                            "<strong>Google Play Console:</strong> $25 one-time registration fee."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "We prepare store screenshots, App Store Optimization (ASO) listings, privacy declarations, and manage closed beta testing (TestFlight on iOS, Internal Track on Android) all the way to public approval."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "3 mistakes that blow up a first mobile app budget"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Cramming everything into Version 1.0:</strong> launch a focused MVP around the 20% of features delivering 80% of business value, then iterate from real user feedback.",
+                            "<strong>Forgetting the web admin back-office:</strong> your team must be able to update pricing, send push notifications or manage user accounts from a browser without calling a developer.",
+                            "<strong>Ignoring annual iOS &amp; Android OS updates:</strong> every autumn, Apple and Google update SDK requirements and security rules. Proactive <a href=\"/maintenance-site-web\">application maintenance</a> (from [prix:maint.equilibre] excl. VAT/month on our Balanced plan) keeps your app fast and compliant year after year."
+                        ]
+                    }
+                }
+            ]
+        },
+        "it": {
+            "title": "Creare un’App Mobile per la Tua PMI: Quale Budget e Quale Tecnologia Scegliere?",
+            "seo_title": "App Mobile per PMI: Costo Reale, Tecnologie e Fasi Chiave | Prime Vision",
+            "summary": "Quanto costa un’applicazione mobile iOS e Android per una PMI? Confronto tra PWA, Flutter / React Native e nativo Swift/Kotlin, tempi, pubblicazione sugli store ed errori da evitare.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Un tempo riservate ai grandi gruppi, le <strong>applicazioni mobile su misura</strong> sono oggi una leva concreta di produttività sul campo e fidelizzazione clienti per le PMI: tecnici che compilano rapportini offline in cantiere, clienti che riordinano in due tocchi o notifiche push mirate al posto dei solleciti manuali. Scegliere l’architettura giusta fin dal primo giorno evita di pagare due volte lo stesso sviluppo."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Perché una PMI lancia un’applicazione mobile dedicata?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Un sito responsive è perfetto per presentare l’azienda e intercettare chi cerca su Google. Tuttavia, appena l’utilizzo diventa <strong>ricorrente</strong> oppure <strong>operativo</strong>, il browser mobile mostra i suoi limiti. Un’app installata sulla schermata home di iPhone e Android offre tre vantaggi decisivi."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Operatività sul campo impossibile per un semplice sito web"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Commerciali, autisti e tecnici manutentori lavorano spesso in magazzini, locali interrati o cantieri con copertura 4G/5G instabile. Un’app mobile ben progettata salva i dati localmente (<strong>modalità offline cifrata</strong>), legge codici a barre o QR, scatta foto certificate, raccoglie la firma del cliente sullo schermo e sincronizza tutto automaticamente appena torna il segnale."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Fidelizzazione grazie alle notifiche push mirate"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Mentre le email promozionali superano raramente il 20–25% di apertura, una notifica push utile — conferma appuntamento, stato consegna in tempo reale, ritorno disponibile di un articolo — viene letta in pochi minuti. Per retail specializzato, reti di assistenza o riordini B2B ricorrenti, l’app riduce la dipendenza dalle campagne pubblicitarie a pagamento."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "PWA, Cross-Platform o Nativo Puro: quale tecnologia scegliere?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "La scelta tecnologica incide fino al 40% sul budget iniziale e sui costi di manutenzione futuri. Ecco come orientarsi in modo oggettivo."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Cross-platform (Flutter o React Native): la scelta ideale per l’85% delle PMI"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Pubblicare sia su iPhone sia su Android significava in passato finanziare due sviluppi separati (Swift per Apple, Kotlin per Google). Framework moderni come <strong>Flutter</strong> e <strong>React Native</strong> compilano un’unica base codice condivisa in modo nativo per iOS e Android: animazioni fluide a 60/120 fps, pieno accesso a fotocamera, GPS, Face ID / Touch ID e notifiche push, dimezzando i costi delle evoluzioni future."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Quando preferire una PWA o il 100% Nativo (Swift / Kotlin)"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Progressive Web App (PWA):</strong> indicata per strumenti interni leggeri distribuibili subito senza validazione App Store / Google Play, quando non servono sensori hardware profondi (Bluetooth in background, NFC).",
+                            "<strong>Nativo puro (Swift / Kotlin):</strong> consigliato quando l’app sfrutta intensivamente API hardware a basso livello (dispositivi industriali Bluetooth Low Energy, realtà aumentata ARKit/ARCore, elaborazione audio/video live o modelli ML sul dispositivo)."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Quanto costa sviluppare un’applicazione mobile?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Il budget dipende dal numero di schermate, dalle integrazioni con i tuoi gestionali (ERP, CRM, e-commerce) e dall’ampiezza del pannello admin web. In Prime Vision Solutions i prezzi di partenza (IVA escl.) per lo <a href=\"/developpement-application-mobile-ios-android\">sviluppo di app mobile iOS &amp; Android</a> sono pubblici e trasparenti:"
+                    }
+                },
+                {
+                    "type": "table",
+                    "data": {
+                        "headers": [
+                            "Pacchetto",
+                            "Perimetro Tipico",
+                            "Tempistica Indicativa",
+                            "Prezzo di Partenza (IVA escl.)"
+                        ],
+                        "rows": [
+                            [
+                                "MVP Cross-Platform",
+                                "Base codice unica iOS & Android (Flutter / React Native), fino a 8 schermate chiave, autenticazione sicura e pubblicazione store",
+                                "4 – 6 settimane",
+                                "Da [prix:mobile.premiere-version]"
+                            ],
+                            [
+                                "App Mobile Completa",
+                                "Percorsi completi, notifiche push, sincronizzazione offline, fotocamera/GPS/QR, API sicura e pannello admin web",
+                                "2 – 3 mesi",
+                                "Da [prix:mobile.application-complete]"
+                            ],
+                            [
+                                "Nativa / Ecosistema Avanzato",
+                                "Swift/Kotlin ad alte prestazioni o architettura ibrida, sync ERP/CRM live, IoT o IA integrata, test automatizzati",
+                                "3 – 5 mesi",
+                                "Da [prix:mobile.application-avancee]"
+                            ]
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Vuoi verificare subito come ogni modulo (autenticazione, modalità offline, Apple Pay / Google Pay, chat integrata) influisce sul budget? Prova il nostro <a href=\"/simulateur-mobile\">Simulatore interattivo di App Mobile</a> per una stima immediata in tempo reale."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "5 tappe per pubblicare senza intoppi su App Store e Google Play"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Molti progetti mobile rallentano sul traguardo perché le linee guida di revisione Apple e Google non sono state anticipate fin dall’inizio. Il nostro metodo mette in sicurezza ogni fase:"
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "1. Analisi funzionale e prototipo mobile cliccabile"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Prima di scrivere codice disegniamo tutte le schermate e validiamo i flussi su un prototipo interattivo (vedi il servizio <a href=\"/design-ui-ux\">Design UX/UI</a>, da [prix:ux.maquettes] IVA escl. come servizio singolo). Il tuo team prova l’esperienza direttamente sul telefono e perfeziona subito l’usabilità."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "2. Architettura API sicura e conformità GDPR"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Un’app mobile poggia su un’API backend protetta e un database ospitato in Europa. Implementiamo autenticazione cifrata a token, permessi granulari per ruolo e la funzione obbligatoria di cancellazione account in-app richiesta da Apple e Google."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "3. Account sviluppatore ufficiali Apple e Google"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Prevedi i costi ufficiali di iscrizione agli store versati direttamente ad Apple e Google:"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Apple Developer Program:</strong> 99 $/anno (richiede il numero gratuito D-U-N-S per pubblicare a nome della tua società).",
+                            "<strong>Google Play Console:</strong> 25 $ una tantum alla registrazione."
+                        ]
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Prepariamo screenshot ufficiali, testi ASO (App Store Optimization), dichiarazioni privacy e seguiamo i beta test chiusi (TestFlight su iOS, Internal Track su Android) fino all’approvazione pubblica."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "3 errori che fanno lievitare il budget di una prima app mobile"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Voler inserire tutto nella Versione 1.0:</strong> lancia un MVP focalizzato sul 20% di funzioni che genera l’80% del valore operativo, poi evolvi sui feedback reali degli utenti.",
+                            "<strong>Dimenticare il back-office web di amministrazione:</strong> il tuo team deve poter aggiornare listini, inviare notifiche push o gestire gli utenti dal browser senza chiamare uno sviluppatore.",
+                            "<strong>Trascurare gli aggiornamenti annuali di iOS e Android:</strong> ogni autunno Apple e Google aggiornano SDK e requisiti di sicurezza. Una <a href=\"/maintenance-site-web\">manutenzione applicativa</a> proattiva (da [prix:maint.equilibre] IVA escl./mese nel piano Equilibrio) mantiene la tua app veloce e conforme anno dopo anno."
+                        ]
+                    }
+                }
+            ]
+        }
+    }
+}

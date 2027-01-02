@@ -72,6 +72,14 @@ final class ArticleTranslationRepository
         );
     }
 
+    public function hasRevisions(int $articleId): bool
+    {
+        return $this->database->fetchOne(
+            'SELECT 1 FROM article_revision WHERE article_id = :article_id LIMIT 1',
+            ['article_id' => $articleId],
+        ) !== null;
+    }
+
     public function insertRevision(
         int $articleId,
         string $locale,

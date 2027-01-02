@@ -1,0 +1,601 @@
+{
+    "slug": "tableaux-de-bord-bi-pme-piloter-activite",
+    "date": "2026-10-25",
+    "topic": "data",
+    "service_code": "data",
+    "related": [
+        "application-sur-mesure-entreprise",
+        "chatbot-ia-automatisation-pme",
+        "creer-boutique-en-ligne-etapes-budget"
+    ],
+    "translations": {
+        "fr": {
+            "title": "Tableaux de bord BI en PME : comment piloter votre marge et votre trésorerie sans ressaisie Excel",
+            "seo_title": "Tableaux de bord BI pour PME : sortir d’Excel | Prime Vision",
+            "summary": "Pourquoi et comment remplacer vos fichiers Excel dispersés par un tableau de bord Business Intelligence connecté à votre CRM, facturation et e-commerce : étapes, KPI et budget.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Dans la majorité des PME, les données existent déjà : devis dans le CRM, factures dans le logiciel comptable, commandes sur la boutique en ligne, heures passées dans un outil de planning. Pourtant, chaque fin de mois, un dirigeant ou un responsable administratif perd encore une demi-journée à <strong>copier-coller des exports CSV dans Excel</strong> — avec le risque qu’une formule cassée fausse toute une décision. Voici comment passer à un pilotage en temps réel, fiable et pragmatique."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Pourquoi les tableurs manuels finissent par freiner votre croissance"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Excel reste un excellent outil d’analyse ponctuelle, mais il devient fragile dès qu’il sert de base de données centrale partagée entre plusieurs services."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Trois signaux d’alerte fréquents en PME"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Des chiffres contradictoires en réunion</strong> : la direction commerciale annonce un chiffre d’affaires signé qui ne correspond ni au facturé comptable ni aux encaissements réels.",
+                            "<strong>Une vision toujours en retard de 30 jours</strong> : attendre la clôture mensuelle empêche de corriger à temps une dérive de marge sur un chantier, une hausse du coût d’acquisition ou une rupture de stock.",
+                            "<strong>La dépendance à une seule personne</strong> : un fichier macro complexe construit il y a trois ans que plus personne n’ose modifier."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Ce que change concrètement la Business Intelligence (BI)"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Un <strong>tableau de bord décisionnel (BI)</strong> se connecte directement à vos logiciels métiers via leurs interfaces sécurisées (API ou bases SQL). Chaque nuit — ou toutes les quinze minutes selon vos besoins — vos données sont récupérées, nettoyées, réconciliées et affichées sous forme d’indicateurs clairs accessibles sur ordinateur comme sur smartphone, avec des droits d’accès adaptés à chaque responsable."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Quels indicateurs (KPI) suivre sur un tableau de bord de direction ?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Un bon dashboard exécutif ne noie pas le lecteur sous cinquante graphiques : il répond en moins de 30 secondes à la question <em>« Où devons-nous agir cette semaine ? »</em>."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Finance, trésorerie et rentabilité nette"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Chiffre d’affaires signé, facturé et encaissé en parallèle du budget prévisionnel.",
+                            "Marge brute et marge nette par gamme de produits, par client ou par affaire.",
+                            "Encours clients (DSO), factures échues à relancer en priorité et prévision d’atterrissage de trésorerie à 30, 60 et 90 jours."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Activité commerciale et acquisition digitale"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Volume de demandes entrantes par canal (référencement Google, campagnes, recommandation), taux de transformation des devis et cycle moyen de signature.",
+                            "Panier moyen, taux de réachat (fidélité client) et valeur vie client (LTV) si vous exploitez une <a href=\"/creation-boutique-en-ligne\">boutique e-commerce</a>."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Opérations, stocks et production"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Taux d’occupation des équipes, écart entre temps vendu au devis et temps réellement passé.",
+                            "Rotation des stocks, références dormantes qui immobilisent de la trésorerie et alertes automatiques de réapprovisionnement."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Architecture Data adaptée aux PME : du premier dashboard au prédictif"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Inutile de bâtir une usine à gaz réservée au CAC 40. Notre pôle <a href=\"/analyse-ingenierie-donnees-data-science\">Data Science &amp; Ingénierie des données</a> déploie des architectures progressives, hébergées en Europe et conformes au RGPD :"
+                    }
+                },
+                {
+                    "type": "table",
+                    "data": {
+                        "headers": [
+                            "Palier",
+                            "À qui cela s’adresse",
+                            "Livrables concrets",
+                            "Tarif de départ HT"
+                        ],
+                        "rows": [
+                            [
+                                "Audit Data & BI",
+                                "TPE / PME voulant un premier cockpit de direction fiable",
+                                "Nettoyage des données, connexion de 1 à 3 sources (CRM, facturation, site) et tableau de bord KPI interactif",
+                                "À partir de [prix:data.audit-data-bi]"
+                            ],
+                            [
+                                "Ingénierie & Pipelines ETL",
+                                "PME multi-outils ou multi-établissements avec volumes croissants",
+                                "Flux ETL automatisés, entrepôt centralisé (Data Warehouse SQL/Cloud), contrôles qualité et alertes d’anomalies",
+                                "À partir de [prix:data.ingenierie-etl]"
+                            ],
+                            [
+                                "Data Science & IA prédictive",
+                                "Entreprises souhaitant anticiper ventes, stocks ou attrition client",
+                                "Modèles de prévision ou de scoring sur mesure, API connectée à vos outils métiers et formation des équipes",
+                                "À partir de [prix:data.data-science-ia]"
+                            ]
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Comment réussir votre projet BI en 4 semaines sans mobiliser vos équipes"
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Étape 1 : Partir des décisions métiers, jamais de l’outil"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Nous commençons par lister les 8 à 12 indicateurs qui déclenchent une action concrète chez vous, en fixant une définition unique et écrite pour chacun (par exemple : comment calcule-t-on exactement la marge nette après remises et frais de port ?)."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Étape 2 : Nettoyer et automatiser les flux (ETL)"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "C’est l’étape invisible mais vitale : dédoublonner les fiches clients présentes sous deux orthographes différentes entre le CRM et la comptabilité, harmoniser les formats de dates et historiser vos données dans un entrepôt propre dont vous restez propriétaire à 100 %."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Étape 3 : Restitution claire et alertes proactives"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "En complément du tableau de bord web (ou intégré directement dans votre <a href=\"/application-sur-mesure\">application métier sur mesure</a>, dès [prix:app.prototype] HT pour un premier module), nous pouvons configurer un récapitulatif hebdomadaire automatique ou une alerte immédiate dès qu’un seuil critique est franchi. Consultez l’ensemble de nos <a href=\"/tarifs#data\">tarifs Data &amp; tableaux de bord BI</a> pour comparer les trois paliers."
+                    }
+                }
+            ]
+        },
+        "en": {
+            "title": "Business Intelligence Dashboards for SMBs: Track Margin & Cash Flow Without Manual Spreadsheets",
+            "seo_title": "BI Dashboards for SMBs: Automate Your KPIs & Move Beyond Excel | Prime Vision",
+            "summary": "How to replace scattered Excel exports with a live Business Intelligence dashboard connected to your CRM, invoicing and e-commerce tools: KPIs, ETL pipelines and budget.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "In most SMBs, the numbers already exist: quotes in the CRM, invoices in accounting software, orders in the online shop, billable hours in scheduling tools. Yet every month-end, executives or finance leads still lose half a day <strong>copy-pasting CSV exports into Excel</strong> — where one broken formula can skew a major decision. Here is how to move to reliable, automated real-time visibility."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Why manual spreadsheets eventually hold back growth"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Spreadsheets remain great for ad-hoc scratchpad calculations, but quickly break down once used as a company’s central multi-team database."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "3 warning signs inside growing SMBs"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Conflicting numbers in Monday meetings:</strong> sales revenue reported in the CRM never quite matches accounting invoices or actual cash collected.",
+                            "<strong>Looking in the rear-view mirror 30 days late:</strong> waiting for monthly close prevents catching margin slippage on a project, rising acquisition costs or impending stockouts in time.",
+                            "<strong>Single-person spreadsheet risk:</strong> a fragile 15-tab macro workbook built three years ago that nobody dares touch."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "What Business Intelligence (BI) changes in practice"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "A <strong>live BI dashboard</strong> connects directly to your existing business software via secure APIs or SQL connectors. Overnight — or every 15 minutes when operations require it — data is extracted, cleaned, reconciled and displayed as crystal-clear KPIs on desktop and mobile, with role-based permissions for each manager."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Which KPIs belong on an executive SMB dashboard?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "An effective executive cockpit never drowns readers under fifty charts — it answers <em>“Where do we need to act this week?”</em> in under 30 seconds."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Finance, cash flow & net profitability"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Signed, invoiced and collected revenue tracked side by side against forecast.",
+                            "Gross and net margin broken down by product line, client segment or job site.",
+                            "Accounts receivable aging (DSO), overdue invoices to chase first and 30/60/90-day cash-flow runway."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Sales pipeline & digital acquisition"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Inbound lead volume by channel (organic Google SEO, campaigns, referrals), quote win rate and average sales cycle.",
+                            "Average order value, repeat purchase rate and customer lifetime value (LTV) if you run an <a href=\"/creation-boutique-en-ligne\">e-commerce store</a>."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Operations, utilization & inventory"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Team billable utilization and variance between quoted hours and actual hours logged.",
+                            "Inventory turnover, slow-moving stock tying up working capital and automated reorder alerts."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Pragmatic Data Architecture for SMBs: from first KPI cockpit to predictive AI"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "You do not need Fortune-500 enterprise bloatware to run clean data. Our <a href=\"/analyse-ingenierie-donnees-data-science\">Data Analytics, Engineering &amp; BI</a> practice deploys right-sized, GDPR-compliant architectures hosted in Europe:"
+                    }
+                },
+                {
+                    "type": "table",
+                    "data": {
+                        "headers": [
+                            "Tier",
+                            "Who It Fits",
+                            "Concrete Deliverables",
+                            "Starting Price (excl. VAT)"
+                        ],
+                        "rows": [
+                            [
+                                "Data Audit & BI",
+                                "SMBs wanting a reliable first executive KPI cockpit",
+                                "Data cleaning, 1 to 3 source connectors (CRM, invoicing, web) & interactive live KPI dashboard",
+                                "From [prix:data.audit-data-bi]"
+                            ],
+                            [
+                                "Data Engineering & ETL",
+                                "Multi-tool or multi-site SMBs with growing data volumes",
+                                "Automated ETL pipelines, centralized SQL/Cloud Data Warehouse, data quality checks & anomaly alerts",
+                                "From [prix:data.ingenierie-etl]"
+                            ],
+                            [
+                                "Data Science & Predictive AI",
+                                "Companies forecasting demand, inventory or customer churn",
+                                "Custom ML forecasting/scoring models, REST API integrated into your tools & team onboarding",
+                                "From [prix:data.data-science-ia]"
+                            ]
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "How to launch your BI dashboard in 4 weeks without overloading your team"
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Step 1: Start from business decisions, never from charts"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "We begin by locking in the 8 to 12 metrics that trigger real operational action, writing down one shared mathematical definition per KPI (for instance, exact net margin after discounts and shipping)."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Step 2: Clean & automate ETL data pipelines"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "The invisible foundation that makes everything trustworthy: deduplicating client records spelled slightly differently across CRM and accounting, normalizing dates/currencies and storing clean historical series in a warehouse you own 100%."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Step 3: Actionable views & proactive threshold alerts"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Alongside your live web dashboard (or embedded straight inside your <a href=\"/application-sur-mesure\">custom business web application</a>, from [prix:app.prototype] excl. VAT for a first module), we can configure automated weekly executive digests and instant alerts whenever a critical threshold is crossed."
+                    }
+                }
+            ]
+        },
+        "it": {
+            "title": "Dashboard di Business Intelligence per PMI: Controlla Margini e Cassa Senza Fogli Excel Manuali",
+            "seo_title": "Dashboard BI per PMI: Automatizza i KPI e Supera i Limiti di Excel | Prime Vision",
+            "summary": "Come sostituire esportazioni Excel sparse con una dashboard di Business Intelligence live collegata a CRM, fatturazione ed e-commerce: KPI chiave, pipeline ETL e budget.",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Nella maggior parte delle PMI i numeri esistono già: i preventivi sono nel CRM, le fatture nel programma contabile, gli ordini nell’e-commerce, le ore lavorate nei fogli presenze. Eppure a fine mese direzione o amministrazione perdono ancora mezza giornata a <strong>copiare e incollare file CSV dentro Excel</strong> — dove basta una formula rotta per falsare una decisione importante. Ecco come passare a una visibilità affidabile e automatizzata in tempo reale."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Perché i fogli di calcolo manuali finiscono per frenare la crescita"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Il foglio di calcolo resta ottimo per simulazioni estemporanee, ma mostra limiti seri appena viene usato come banca dati centrale condivisa tra più reparti."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "3 segnali d’allarme frequenti nelle PMI in crescita"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "<strong>Numeri discordanti nelle riunioni del lunedì:</strong> il fatturato indicato dal CRM non coincide mai del tutto con il fatturato emesso in contabilità o con gli incassi reali.",
+                            "<strong>Guidare guardando nello specchietto retrovisore con 30 giorni di ritardo:</strong> attendere la chiusura mensile impedisce di accorgersi subito dell’erosione del margine su una commessa, dell’aumento dei costi di acquisizione o di una rottura di stock imminente.",
+                            "<strong>Dipendenza da un unico file fragile:</strong> una cartella Excel di 15 fogli e macro scritta anni fa che nessuno osa modificare."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Cosa cambia concretamente con la Business Intelligence (BI)"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Una <strong>dashboard BI connessa</strong> si collega direttamente ai tuoi software tramite API sicure o connettori SQL. Ogni notte — o ogni 15 minuti se l’operatività lo richiede — i dati vengono estratti, ripuliti, riconciliati e mostrati sotto forma di indicatori chiari su computer e smartphone, con accessi profilati per ciascun responsabile."
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Quali KPI inserire in un cruscotto direzionale per PMI?"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Un cruscotto efficace non sommerge mai chi legge sotto cinquanta grafici: risponde in meno di 30 secondi alla domanda <em>“Dove dobbiamo intervenire questa settimana?”</em>."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Finanza, tesoreria e redditività netta"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Fatturato firmato, fatturato emesso e incassato messi a confronto con il budget previsionale.",
+                            "Margine lordo e netto spaccato per linea di prodotto, tipologia di cliente o cantiere/commessa.",
+                            "Scadenzario crediti clienti (DSO), insoluti prioritari da sollecitare e proiezione di cassa a 30/60/90 giorni."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Pipeline commerciale e acquisizione digitale"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Volume di richieste per canale (SEO organico su Google, campagne, passaparola), tasso di trasformazione dei preventivi e ciclo medio di vendita.",
+                            "Scontrino medio, tasso di riacquisto e valore nel tempo del cliente (LTV) se gestisci un <a href=\"/creation-boutique-en-ligne\">negozio e-commerce</a>."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Operatività, saturazione team e magazzino"
+                    }
+                },
+                {
+                    "type": "list",
+                    "data": {
+                        "items": [
+                            "Tasso di occupazione fatturabile delle squadre e scostamento tra ore preventivate e ore consuntivate.",
+                            "Rotazione delle scorte, articoli fermi che immobilizzano liquidità e avvisi automatici di riordino."
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Architettura Dati pragmatica per PMI: dal primo cruscotto KPI all’IA predittiva"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Non servono infrastrutture faraoniche da multinazionale per governare bene i propri numeri. Il nostro servizio <a href=\"/analyse-ingenierie-donnees-data-science\">Data Analytics, Engineering &amp; BI</a> implementa architetture calibrate, conformi al GDPR e ospitate in Europa:"
+                    }
+                },
+                {
+                    "type": "table",
+                    "data": {
+                        "headers": [
+                            "Livello",
+                            "A Chi Si Rivolge",
+                            "Deliverable Concreti",
+                            "Prezzo di Partenza (IVA escl.)"
+                        ],
+                        "rows": [
+                            [
+                                "Audit Dati & BI",
+                                "PMI che desiderano un primo cruscotto direzionale affidabile",
+                                "Pulizia dati, da 1 a 3 fonti connesse (CRM, fatturazione, web) e dashboard KPI interattiva live",
+                                "Da [prix:data.audit-data-bi]"
+                            ],
+                            [
+                                "Data Engineering & ETL",
+                                "PMI multi-software o multi-sede con volumi crescenti",
+                                "Pipeline ETL automatizzate, Data Warehouse SQL/Cloud centralizzato, controlli qualità e alert anomalie",
+                                "Da [prix:data.ingenierie-etl]"
+                            ],
+                            [
+                                "Data Science & IA Predittiva",
+                                "Aziende che vogliono prevedere domanda, scorte o rischio abbandono",
+                                "Modelli ML su misura di previsione/scoring, API REST integrata nei gestionali e formazione del team",
+                                "Da [prix:data.data-science-ia]"
+                            ]
+                        ]
+                    }
+                },
+                {
+                    "type": "heading2",
+                    "data": {
+                        "text": "Come attivare la tua dashboard BI in 4 settimane senza appesantire il team"
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Fase 1: Partire dalle decisioni operative, mai dai grafici"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Iniziamo fissando gli 8–12 indicatori che guidano azioni reali in azienda, scrivendo una definizione matematica condivisa per ciascun KPI (ad esempio il margine netto esatto al netto di sconti e trasporti)."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Fase 2: Ripulire e automatizzare le pipeline dati ETL"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "È la base invisibile che rende affidabili i numeri: deduplica di anagrafiche scritte in modo leggermente diverso tra CRM e contabilità, normalizzazione di date e valute e storicizzazione pulita in un archivio di tua proprietà al 100%."
+                    }
+                },
+                {
+                    "type": "heading3",
+                    "data": {
+                        "text": "Fase 3: Viste azionabili e avvisi automatici sulle soglie critiche"
+                    }
+                },
+                {
+                    "type": "paragraph",
+                    "data": {
+                        "html": "Accanto alla dashboard web consultabile in tempo reale (o integrata direttamente nella tua <a href=\"/application-sur-mesure\">applicazione web aziendale su misura</a>, da [prix:app.prototype] IVA escl. per un primo modulo), possiamo attivare riepiloghi settimanali automatici via email e avvisi istantanei quando un indicatore supera una soglia di attenzione."
+                    }
+                }
+            ]
+        }
+    }
+}
