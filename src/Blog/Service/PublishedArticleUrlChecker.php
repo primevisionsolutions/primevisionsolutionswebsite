@@ -61,6 +61,6 @@ final class PublishedArticleUrlChecker implements PublishedArticleUrlCheckerInte
 
         $decoded = rawurldecode($slug);
 
-        return ($decoded !== '' && !str_contains($decoded, '/')) ? $decoded : null;
+        return !str_contains($decoded, '/') ? $decoded : null;
     }
 }

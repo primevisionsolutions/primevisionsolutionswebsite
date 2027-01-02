@@ -23,7 +23,8 @@ $showArticles = $v->site_setting_bool('links.related_articles');
       <p class="service-muted"><?= $v->txt($contentPage . '.suite.introduction') ?></p>
     </div>
     <div class="service-next-grid">
-      <a class="service-next-card" href="<?= $v->attr((string) ($styleLink['url'] ?? '/configurateur-style')) ?>">
+      <?php if (($styleLink['url'] ?? '') !== ''): ?>
+      <a class="service-next-card" href="<?= $v->attr((string) $styleLink['url']) ?>">
         <?php if ($toolPreviewPartial !== ''): ?>
         <?= $v->partial($toolPreviewPartial, ['contentPage' => $contentPage]) ?>
         <?php endif; ?>
@@ -31,8 +32,9 @@ $showArticles = $v->site_setting_bool('links.related_articles');
         <p><?= $v->txt($contentPage . '.suite.carte_style_texte') ?></p>
         <i aria-hidden="true"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i>
       </a>
-      <?php if ($showProjects): ?>
-      <a class="service-next-card service-next-card--photo" href="<?= $v->attr((string) ($prototypeLink['url'] ?? '/realisations')) ?>">
+      <?php endif; ?>
+      <?php if ($showProjects && ($prototypeLink['url'] ?? '') !== ''): ?>
+      <a class="service-next-card service-next-card--photo" href="<?= $v->attr((string) $prototypeLink['url']) ?>">
         <?= $v->site_image($contentPage . '.suite.carte_prototype_image') ?>
         <h3 class="site-title"><?= $v->txt($contentPage . '.suite.carte_prototype_titre') ?></h3>
         <p><?= $v->txt($contentPage . '.suite.carte_prototype_texte') ?></p>
@@ -43,10 +45,12 @@ $showArticles = $v->site_setting_bool('links.related_articles');
       <div class="service-next-articles">
         <h3 class="site-title"><?= $v->txt($contentPage . '.suite.articles_titre') ?></h3>
         <?php foreach ($articles as $article): ?>
-        <a href="<?= $v->attr((string) ($article['url'] ?? '/blog')) ?>">
-          <span><?= $v->typo((string) ($article['label'] ?? '')) ?></span>
+        <?php if (($article['url'] ?? '') !== '' && ($article['label'] ?? '') !== ''): ?>
+        <a href="<?= $v->attr((string) $article['url']) ?>">
+          <span><?= $v->typo((string) $article['label']) ?></span>
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
         </a>
+        <?php endif; ?>
         <?php endforeach; ?>
       </div>
       <?php endif; ?>
@@ -55,7 +59,9 @@ $showArticles = $v->site_setting_bool('links.related_articles');
     <div class="service-pills">
       <span class="service-pills-label"><?= $v->txt($contentPage . '.suite.services_label') ?></span>
       <?php foreach ($relatedServices as $serviceLink): ?>
-      <a href="<?= $v->attr((string) ($serviceLink['url'] ?? '/services')) ?>"><?= $v->typo((string) ($serviceLink['label'] ?? '')) ?></a>
+      <?php if (($serviceLink['url'] ?? '') !== '' && ($serviceLink['label'] ?? '') !== ''): ?>
+      <a href="<?= $v->attr((string) $serviceLink['url']) ?>"><?= $v->typo((string) $serviceLink['label']) ?></a>
+      <?php endif; ?>
       <?php endforeach; ?>
     </div>
     <?php endif; ?>

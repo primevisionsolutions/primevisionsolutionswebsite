@@ -82,7 +82,7 @@ final class ServiceController
             $links[$key] = $this->extractLink($data[$field] ?? null, $fallbackUrl, $fallbackLabel);
         }
         foreach ($linkDefinitions['groups'] as $key => [$section, $prefix, $defaults]) {
-            $links[$key] = $this->loadLinkGroup($loadSection($section), $prefix, $defaults);
+            $links[$key] = $this->loadLinkGroup($loadSection($section), $prefix, $defaults, $key !== 'articles');
         }
 
         return $links;
@@ -93,11 +93,11 @@ final class ServiceController
      * @param array<int, array{0: string, 1: string}> $defaults
      * @return list<array{label: string, url: string}>
      */
-    private function loadLinkGroup(array $section, string $prefix, array $defaults): array
+    private function loadLinkGroup(array $section, string $prefix, array $defaults, bool $fallbackWhenHidden = true): array
     {
         $items = [];
         foreach ($defaults as $index => [$url, $label]) {
-            $link = $this->extractLink($section[$prefix . $index] ?? null, $url, $label);
+            $link = $this->extractLink($section[$prefix . $index] ?? null, $url, $label, $fallbackWhenHidden);
             if ($link['url'] !== '' && $link['label'] !== '') {
                 $items[] = $link;
             }
@@ -129,26 +129,25 @@ final class ServiceController
     /**
      * @return array{label: string, url: string}
      */
-    private function extractLink(mixed $raw, string $fallbackUrl, string $fallbackLabel): array
+    private function extractLink(mixed $raw, string $fallbackUrl, string $fallbackLabel, bool $fallbackWhenHidden = true): array
     {
-        if (!is_array($raw)) {
-            return $this->articleUrls->isAccessibleUrl($fallbackUrl)
-                ? ['label' => $fallbackLabel, 'url' => $fallbackUrl]
-                : ['label' => '', 'url' => ''];
+        $rawUrl = is_array($raw) && is_string($raw['url'] ?? null) ? trim($raw['url']) : '';
+        $rawLabel = is_array($raw) ? trim((string) ($raw['label'] ?? '')) : '';
+        if ($rawUrl !== '') {
+            $candidateUrl = SafeUrl::sanitize($rawUrl, allowAnchor: true) ?? '';
+            if ($candidateUrl !== '' && $this->articleUrls->isAccessibleUrl($candidateUrl)) {
+                return [
+                    'label' => $rawLabel !== '' ? $rawLabel : $fallbackLabel,
+                    'url' => $candidateUrl,
+                ];
+            }
         }
-        $rawUrl = is_string($raw['url'] ?? null) ? trim($raw['url']) : '';
-        if ($rawUrl === '') {
-            return ['label' => '', 'url' => ''];
-        }
-        $label = trim((string) ($raw['label'] ?? ''));
-        $url = SafeUrl::sanitize($rawUrl, allowAnchor: true) ?? $fallbackUrl;
-        if (!$this->articleUrls->isAccessibleUrl($url)) {
+        if (!$fallbackWhenHidden && is_array($raw)) {
             return ['label' => '', 'url' => ''];
         }
 
-        return [
-            'label' => $label !== '' ? $label : $fallbackLabel,
-            'url' => $url,
-        ];
+        return $this->articleUrls->isAccessibleUrl($fallbackUrl)
+            ? ['label' => $fallbackLabel, 'url' => $fallbackUrl]
+            : ['label' => '', 'url' => ''];
     }
 }

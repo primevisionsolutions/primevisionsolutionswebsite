@@ -26,7 +26,8 @@ $hasReadingList = ($showArticles && $articles !== []) || $hasAllProjects;
       <p class="service-muted"><?= $v->txt($contentPage . '.suite.introduction') ?></p>
     </div>
     <div class="service-next-grid">
-      <a class="service-next-card" href="<?= $v->attr((string) ($cardAudit['url'] ?? '/audit-gratuit')) ?>">
+      <?php if (($cardAudit['url'] ?? '') !== ''): ?>
+      <a class="service-next-card" href="<?= $v->attr((string) $cardAudit['url']) ?>">
         <div class="maint-preview maint-preview--lines maint-preview--audit" aria-hidden="true">
           <?php for ($a = 1; $a <= 3; $a++): ?>
           <p><span><?= $v->txt($contentPage . '.suite.audit_' . $a) ?></span><em><i></i></em></p>
@@ -36,8 +37,9 @@ $hasReadingList = ($showArticles && $articles !== []) || $hasAllProjects;
         <p><?= $v->txt($contentPage . '.suite.carte_audit_texte') ?></p>
         <i aria-hidden="true"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i>
       </a>
-      <?php if ($showProjects): ?>
-      <a class="service-next-card" href="<?= $v->attr((string) ($cardSite['url'] ?? '/realisations')) ?>">
+      <?php endif; ?>
+      <?php if ($showProjects && ($cardSite['url'] ?? '') !== ''): ?>
+      <a class="service-next-card" href="<?= $v->attr((string) $cardSite['url']) ?>">
         <div class="maint-preview maint-preview--lines" aria-hidden="true">
           <?php for ($b = 1; $b <= 2; $b++): ?>
           <p><span><?= $v->txt($contentPage . '.suite.site_' . $b . '_nom') ?></span><b><?= $v->txt($contentPage . '.suite.site_' . $b . '_valeur') ?></b></p>
@@ -53,10 +55,12 @@ $hasReadingList = ($showArticles && $articles !== []) || $hasAllProjects;
         <h3 class="site-title"><?= $v->txt($contentPage . '.suite.articles_titre') ?></h3>
         <?php if ($showArticles): ?>
         <?php foreach ($articles as $article): ?>
-        <a href="<?= $v->attr((string) ($article['url'] ?? '/blog')) ?>">
-          <span><?= $v->typo((string) ($article['label'] ?? '')) ?></span>
+        <?php if (($article['url'] ?? '') !== '' && ($article['label'] ?? '') !== ''): ?>
+        <a href="<?= $v->attr((string) $article['url']) ?>">
+          <span><?= $v->typo((string) $article['label']) ?></span>
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
         </a>
+        <?php endif; ?>
         <?php endforeach; ?>
         <?php endif; ?>
         <?php if ($hasAllProjects): ?>
@@ -72,7 +76,9 @@ $hasReadingList = ($showArticles && $articles !== []) || $hasAllProjects;
     <div class="service-pills">
       <span class="service-pills-label"><?= $v->txt($contentPage . '.suite.services_label') ?></span>
       <?php foreach ($relatedServices as $serviceLink): ?>
-      <a href="<?= $v->attr((string) ($serviceLink['url'] ?? '/services')) ?>"><?= $v->typo((string) ($serviceLink['label'] ?? '')) ?></a>
+      <?php if (($serviceLink['url'] ?? '') !== '' && ($serviceLink['label'] ?? '') !== ''): ?>
+      <a href="<?= $v->attr((string) $serviceLink['url']) ?>"><?= $v->typo((string) $serviceLink['label']) ?></a>
+      <?php endif; ?>
       <?php endforeach; ?>
     </div>
     <?php endif; ?>

@@ -69,8 +69,12 @@ $followupPlans = [
         <?php endforeach; ?>
       </div>
       <p class="service-plans-note">
-        <a class="site-link" href="<?= $v->attr((string) ($maintenanceLink['url'] ?? '/maintenance-site-web')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($maintenanceLink['label'] ?? '')) ?></span></a>
-        <a class="site-link" href="<?= $v->attr((string) ($compareLink['url'] ?? '/tarifs#maint')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($compareLink['label'] ?? '')) ?></span></a>
+        <?php if (($maintenanceLink['url'] ?? '') !== '' && ($maintenanceLink['label'] ?? '') !== ''): ?>
+        <a class="site-link" href="<?= $v->attr((string) $maintenanceLink['url']) ?>"><span class="site-link-underline"><?= $v->typo((string) $maintenanceLink['label']) ?></span></a>
+        <?php endif; ?>
+        <?php if (($compareLink['url'] ?? '') !== '' && ($compareLink['label'] ?? '') !== ''): ?>
+        <a class="site-link" href="<?= $v->attr((string) $compareLink['url']) ?>"><span class="site-link-underline"><?= $v->typo((string) $compareLink['label']) ?></span></a>
+        <?php endif; ?>
       </p>
     </div>
     <div class="shop-plan-detail site-dark" aria-live="polite">
