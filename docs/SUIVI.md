@@ -39,3 +39,4 @@
 | 32 | Chatbot IA | à relire | `73f8b32` | lots 1 à 3 fusionnés dans `develop` le 2027-01-02, pas encore validés ni mis en service ; créer `AI_ENCRYPTION_KEY` (64 caractères hexadécimaux) dans `.env.local` puis en production |
 | 33 | Corrections avant la mise en ligne | validé | `aca8f11` | 448 tests, PHPStan sans erreur, 9 redirections 301 vérifiées |
 | 34 | Chatbot : une vraie conversation | validé | `31d8144` | Conversation naturelle et suivie, mots ignorés, détail des totaux et boutons |
+| 35 | Reprendre les articles en ligne de la production | validé | `9f06315` | 10 articles (FR/EN/IT), commande `app:import:articles` (usage unique à la 1re mise en ligne) ; 457 tests, PHPStan sans erreur |
