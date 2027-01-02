@@ -25,8 +25,8 @@ Vérifier aussi l'accès SSH et le jeu de caractères (`utf8mb4` / `utf8mb4_unic
 ### Application
 
 - `APP_ENV` : valeur `production` (indispensable ; le défaut de secours est `production`).
-- `APP_URL` : adresse canonique en `https` (sans barre finale ni `www`), indispensable pour les redirections, le plan du site et les liens d'e-mails.
-- `APP_RELEASE` : identifiant court de version (commit déployé), utilisé pour le cache des fichiers statiques.
+- `APP_URL` : **obligatoire** — adresse canonique en `https` (sans barre finale ni `www`, ex. `https://primevisionsolutions.fr`), indispensable pour les redirections, le plan du site, les images de partage et les liens d'e-mails. En production, une valeur en `http` ou sur `localhost` écrit un avertissement dans `var/log/`.
+- `APP_RELEASE` : **obligatoire** — identifiant court de version (commit déployé), utilisé pour le cache long (1 an `immutable`) des fichiers statiques versionnés (`/assets/v…/`).
 
 ### Clés secrètes (chacune différente du poste local)
 
@@ -90,9 +90,10 @@ Par SSH, depuis la racine du projet :
    ```bash
    php bin/console app:import:job-offers
    ```
-6. Importer les traductions anglaises des formules, réalisations et médias (idempotente, n'écrase aucune modification du dashboard ; lit `data/traductions-en/`) puis reconstruire l'index du chatbot :
+6. Importer les traductions anglaises des formules, réalisations et médias (idempotente, n'écrase aucune modification du dashboard ; lit `data/traductions-en/`), synchroniser les défauts SEO non personnalisés puis reconstruire l'index du chatbot :
    ```bash
    php bin/console app:import:english-data
+   php bin/console app:seo:sync-content
    php bin/console app:chatbot:index
    ```
 7. Créer **au moins deux comptes administrateur** (si le seul administrateur perd son téléphone, personne ne peut réinitialiser sa double authentification) et activer la double authentification.
@@ -124,6 +125,10 @@ Basculer le domaine sur `public/`, puis contrôler immédiatement :
   - `/blog/wordpress-ou-site-sur-mesure-pme` → `/creation-site-web`
 - [ ] Aucune de ces neuf adresses ne figure dans `/sitemap.xml`.
 - [ ] Les pages principales, `/sitemap.xml`, `/robots.txt` et `/.well-known/security.txt` répondent **200**.
+- [ ] Le plan du site `/sitemap.xml` est soumis dans **Google Search Console** (et les positions avant bascule sont archivées).
+- [ ] La compression HTTP (`Content-Encoding: gzip` ou `br`) est active sur HTML, CSS, JS, JSON et SVG.
+- [ ] Les en-têtes `Cache-Control` sont présents : `max-age=31536000, immutable` sur `/media/` et `/assets/v…/`, `max-age=604800` sur `/assets/` servi sans version.
+- [ ] `/assets/img/og-image.png` et `/assets/img/logo-full.png` redirigent en **301** vers `/assets/images/partage/og-defaut.png` et `/assets/images/logo/logo-couleur.png`.
 - [ ] Un envoi du formulaire de contact aboutit et l'e-mail est bien reçu (vérification Turnstile active).
 - [ ] La connexion au dashboard fonctionne (Turnstile + mot de passe + code 2FA).
 - [ ] Le chatbot reste **désactivé** tant qu'aucun fournisseur IA n'a été configuré et essayé.
