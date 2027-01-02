@@ -40,6 +40,22 @@ final class ContentValueRepository
         return $grouped;
     }
 
+    public function findOne(string $contentKey, string $locale): ?ContentValue
+    {
+        $row = $this->database->fetchOne(
+            'SELECT id, content_key, locale, value, updated_by, created_at, updated_at
+             FROM content_value
+             WHERE content_key = :content_key AND locale = :locale
+             LIMIT 1',
+            [
+                'content_key' => $contentKey,
+                'locale' => strtolower(trim($locale)),
+            ],
+        );
+
+        return $row !== null ? $this->hydrate($row) : null;
+    }
+
     public function upsert(string $contentKey, string $locale, mixed $value, ?int $updatedBy = null): void
     {
         $encoded = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);

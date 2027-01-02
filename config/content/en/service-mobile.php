@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'A place in their pocket — Prime Vision Solutions',
-        'description' => 'Your iPhone and Android app, from the first mockup to launch on both app stores.',
+        'titre' => 'iOS and Android mobile app development',
+        'description' => 'iOS and Android mobile app development, from the first mockup to launch on both app stores. Request your free written quote today.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',

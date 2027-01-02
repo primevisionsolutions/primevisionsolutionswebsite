@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'Keep selling after closing time — Prime Vision Solutions',
-        'description' => 'A turnkey online store, easy for your customers to use and simple for you to run.',
+        'titre' => 'E-commerce website and online store creation',
+        'description' => 'E-commerce website and turnkey online store creation: catalogue, payments and order tracking. Easy to manage. Request your free quote.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',

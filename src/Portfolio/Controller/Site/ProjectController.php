@@ -39,7 +39,7 @@ final class ProjectController
         $project = $this->factory->create($slug, $locale);
         $title = ($project->seoTitle !== null && trim($project->seoTitle) !== '')
             ? $project->seoTitle
-            : $project->title . ' – Prime Vision Solutions';
+            : $project->title . ' | Prime Vision';
 
         $html = $this->views->create($request)->render('site/pages/project/show', [
             'currentPath' => $project->url,

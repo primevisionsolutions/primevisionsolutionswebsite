@@ -10,8 +10,8 @@ return [
         'referencement' => [
             'label' => 'Référencement Google',
             'fields' => [
-                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'L’agence web des petites entreprises – Prime Vision Solutions'],
-                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'À Paris, nous créons les sites, les boutiques et les applications des TPE et des PME. Nous restons à leurs côtés une fois en ligne.'],
+                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'À propos : agence web à Paris | Prime Vision'],
+                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'À propos de notre agence web à Paris : nous créons les sites, boutiques et applications des TPE et PME, et restons à leurs côtés. Devis gratuit.'],
             ],
         ],
         'ouverture' => [

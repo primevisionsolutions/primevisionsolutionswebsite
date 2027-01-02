@@ -14,13 +14,13 @@ return [
                     'type' => 'text',
                     'label' => 'Titre de la page (balise title)',
                     'max' => 120,
-                    'default' => 'Audit gratuit de site web – Prime Vision Solutions',
+                    'default' => 'Audit de site internet gratuit en ligne',
                 ],
                 'description' => [
                     'type' => 'textarea',
                     'label' => 'Description Google',
                     'max' => 240,
-                    'default' => 'Vitesse, Google, sécurité, téléphone, contacts : 24 points contrôlés en quelques secondes.',
+                    'default' => 'Audit de site internet gratuit en ligne : vitesse, Google, sécurité, téléphone et contacts. 24 points contrôlés en quelques secondes, sans inscription.',
                 ],
                 'fil_accueil' => [
                     'type' => 'text',

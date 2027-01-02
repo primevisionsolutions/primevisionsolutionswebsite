@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'Tell us about your project – Prime Vision Solutions',
-        'description' => 'A few lines are enough. We will come back to you with the right questions, followed by a written quote with no obligation.',
+        'titre' => 'Quote for website, app or AI chatbot',
+        'description' => 'Quote for a website, app or AI chatbot: share a few lines and receive our questions, followed by a free written quote with no obligation.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',

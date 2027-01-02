@@ -10,8 +10,8 @@ return [
         'referencement' => [
             'label' => 'Référencement Google',
             'fields' => [
-                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'Voyez notre travail – Prime Vision Solutions'],
-                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'Quatre prototypes imaginés et conçus par notre équipe, écran par écran.'],
+                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'Réalisations : sites web, applications et IA'],
+                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'Réalisations : sites web, applications sur mesure et chatbot IA. Découvrez quatre prototypes conçus par notre équipe, écran par écran. Devis gratuit.'],
             ],
         ],
         'ouverture' => [

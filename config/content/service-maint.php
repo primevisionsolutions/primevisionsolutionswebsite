@@ -10,8 +10,8 @@ return [
         'referencement' => [
             'label' => 'Référencement Google',
             'fields' => [
-                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'Votre site, toujours en forme – Prime Vision Solutions'],
-                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => "Mises à jour, sauvegardes, surveillance\u{00A0}: nous entretenons votre site pendant que vous travaillez."],
+                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'Maintenance de site internet et sécurité'],
+                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'Maintenance de site internet et sécurité : mises à jour, sauvegardes et surveillance pendant que vous travaillez. Demandez votre devis gratuit.'],
             ],
         ],
         'ouverture' => [

@@ -48,6 +48,42 @@ final class ProjectTranslationRepository
     }
 
     /**
+     * Liste les titres SEO des réalisations pour la synchronisation rejouable.
+     *
+     * @return list<array{project_id: int, slug: string, locale: string, seo_title: string|null}>
+     */
+    public function listSeoTitles(): array
+    {
+        $rows = $this->database->fetchAll(
+            'SELECT t.project_id, p.slug, t.locale, t.seo_title
+             FROM project_translation t
+             INNER JOIN project p ON p.id = t.project_id
+             ORDER BY t.project_id ASC, t.locale ASC',
+        );
+
+        return array_map(static fn (array $row): array => [
+            'project_id' => (int) $row['project_id'],
+            'slug' => (string) $row['slug'],
+            'locale' => (string) $row['locale'],
+            'seo_title' => $row['seo_title'] !== null ? (string) $row['seo_title'] : null,
+        ], $rows);
+    }
+
+    public function updateSeoTitle(int $projectId, string $locale, string $seoTitle): void
+    {
+        $this->database->execute(
+            'UPDATE project_translation
+             SET seo_title = :seo_title, updated_at = UTC_TIMESTAMP()
+             WHERE project_id = :project_id AND locale = :locale',
+            [
+                'project_id' => $projectId,
+                'locale' => strtolower(trim($locale)),
+                'seo_title' => $seoTitle,
+            ],
+        );
+    }
+
+    /**
      * @param array<string, mixed> $data
      */
     public function upsertTranslation(int $projectId, string $locale, array $data): void

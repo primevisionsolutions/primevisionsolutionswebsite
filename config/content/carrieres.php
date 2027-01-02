@@ -10,8 +10,8 @@ return [
         'referencement' => [
             'label' => 'Référencement Google',
             'fields' => [
-                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'Votre prochain bureau est à Paris – Prime Vision Solutions'],
-                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'Prime Vision Solutions recrute des personnes curieuses, qui aiment le travail bien fait et les projets concrets.'],
+                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'Carrières et offres d’emploi à Paris | Prime Vision'],
+                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'Carrières et offres d’emploi à Paris chez Prime Vision Solutions : nous recrutons des profils curieux pour des projets concrets. Postulez en ligne.'],
             ],
         ],
         'ouverture' => [

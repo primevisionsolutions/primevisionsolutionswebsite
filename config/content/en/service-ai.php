@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'It answers, even while you sleep — Prime Vision Solutions',
-        'description' => 'An AI assistant answers your customers using your own information. Repetitive tasks run themselves.',
+        'titre' => 'AI chatbot for business and automation',
+        'description' => 'AI chatbot for business and automation: an assistant answers customers using your own info while repetitive tasks run themselves. Free quote.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',

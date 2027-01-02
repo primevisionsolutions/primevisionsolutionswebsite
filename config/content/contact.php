@@ -10,8 +10,8 @@ return [
         'referencement' => [
             'label' => 'Référencement Google',
             'fields' => [
-                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'Racontez-nous votre projet – Prime Vision Solutions'],
-                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'Quelques lignes suffisent. Nous revenons vers vous avec les bonnes questions, puis un devis écrit, sans engagement.'],
+                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'Devis site web, application ou chatbot IA'],
+                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'Devis site web, application ou chatbot IA : quelques lignes suffisent pour recevoir nos questions puis un devis gratuit écrit, sans engagement.'],
             ],
         ],
         'ouverture' => [

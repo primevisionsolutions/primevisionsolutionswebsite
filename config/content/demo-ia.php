@@ -10,8 +10,8 @@ return [
         'referencement' => [
             'label' => 'Référencement Google',
             'fields' => [
-                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'Essayez un assistant pour votre site – Prime Vision Solutions'],
-                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'Choisissez un métier, répondez à l’assistant et voyez la fiche que l’entreprise reçoit. Une démonstration gratuite, sans inscription.'],
+                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'Démo chatbot IA : essayez un assistant métier'],
+                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'Démo chatbot IA : choisissez un métier, échangez avec un assistant métier et découvrez la fiche reçue par l’entreprise. Essai gratuit sans inscription.'],
             ],
         ],
         'ouverture' => [

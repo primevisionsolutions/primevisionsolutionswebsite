@@ -10,8 +10,8 @@ return [
         'referencement' => [
             'label' => 'Référencement Google',
             'fields' => [
-                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => "Combien ça coûte\u{00A0}? – Prime Vision Solutions"],
-                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'Un prix de départ pour chaque formule, hors taxes. Votre devis écrit fixe le montant exact.'],
+                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'Tarifs création site internet et application'],
+                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'Tarifs création site internet, boutique, application et maintenance : prix de départ HT pour chaque formule. Votre devis gratuit fixe le montant exact.'],
             ],
         ],
         'ouverture' => [

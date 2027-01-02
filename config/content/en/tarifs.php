@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'How much does it cost? – Prime Vision Solutions',
-        'description' => 'A starting price for each plan, excl. VAT. Your written quote confirms the exact amount.',
+        'titre' => 'Website and mobile app pricing | Prime Vision',
+        'description' => 'Website, online store, app and maintenance pricing: starting prices excl. VAT for each plan. Your free written quote confirms the exact cost.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',

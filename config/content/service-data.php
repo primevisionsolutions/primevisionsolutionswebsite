@@ -10,8 +10,8 @@ return [
         'referencement' => [
             'label' => 'Référencement Google',
             'fields' => [
-                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'Vos chiffres, enfin d’accord – Prime Vision Solutions'],
-                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'Ventes, stocks, factures : nous réunissons vos données dans un tableau clair, à jour chaque matin.'],
+                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'Tableaux de bord BI et data pour PME'],
+                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'Tableaux de bord BI et data pour PME : ventes, stocks et factures réunis dans un suivi clair, à jour chaque matin. Demandez votre devis gratuit.'],
             ],
         ],
         'ouverture' => [

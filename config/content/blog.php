@@ -10,8 +10,8 @@ return [
         'referencement' => [
             'label' => 'Référencement Google',
             'fields' => [
-                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'À lire avant de se lancer – Prime Vision Solutions'],
-                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'Des articles courts et sans jargon, pour choisir, chiffrer et suivre votre projet web.'],
+                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 90, 'default' => 'Blog web, e-commerce et IA pour TPE et PME'],
+                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 220, 'default' => 'Blog web, e-commerce et IA pour TPE et PME : des articles courts et sans jargon pour choisir, chiffrer et suivre votre projet. Devis gratuit.'],
             ],
         ],
         'ouverture' => [

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'seo' => [
-        'titre' => 'Free website audit – Prime Vision Solutions',
-        'description' => 'Speed, Google, security, mobile, contacts: 24 checks run in seconds.',
+        'titre' => 'Free online website audit tool | Prime Vision',
+        'description' => 'Free online website audit tool: speed, Google, security, mobile and contacts. 24 points checked in seconds with no sign-up required.',
         'fil_accueil' => 'Home',
         'fil_ariane' => 'Free audit',
         'app_nom' => 'Free website audit',

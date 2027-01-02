@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'Your figures, finally aligned — Prime Vision Solutions',
-        'description' => 'Sales, stock, invoices: we bring your data together in one clear dashboard, updated every morning.',
+        'titre' => 'BI dashboards and data analytics for SMBs',
+        'description' => 'BI dashboards and data analytics for SMBs: sales, stock and invoices in one clear dashboard, updated every morning. Request a free quote.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',

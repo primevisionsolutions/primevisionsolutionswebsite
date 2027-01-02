@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'See our work – Prime Vision Solutions',
-        'description' => 'Four prototypes imagined and designed by our team, screen by screen.',
+        'titre' => 'Portfolio: websites, custom apps and AI',
+        'description' => 'Portfolio of websites, custom apps and AI chatbots: explore four demo prototypes built by our team, screen by screen. Request a free quote.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',

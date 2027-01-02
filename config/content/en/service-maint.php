@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'Your website, always in shape — Prime Vision Solutions',
-        'description' => 'Updates, backups, monitoring: we look after your website while you get on with your work.',
+        'titre' => 'Website maintenance and security services',
+        'description' => 'Website maintenance and security: updates, backups and monitoring while you focus on your business. Request your free written quote.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',

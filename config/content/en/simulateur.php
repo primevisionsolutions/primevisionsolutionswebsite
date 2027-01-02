@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'Build your project, watch the price follow – Prime Vision Solutions',
-        'description' => 'Tap the project to add what you need. Your estimate updates right beside it.',
+        'titre' => 'Website budget estimator | Prime Vision',
+        'description' => 'Website budget estimator: tap the project to add what you need and see the estimate update live, before requesting a free written quote.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',

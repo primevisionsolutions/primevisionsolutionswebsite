@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'Your vision comes to life on the web — Prime Vision Solutions',
-        'description' => 'You have the ideas; we have the expertise to help them grow online.',
+        'titre' => 'Web agency in Paris for SMBs | Prime Vision',
+        'description' => 'Web agency in Paris for small businesses and SMBs: websites, online stores, custom apps, data and AI chatbots. Request your free written quote.',
     ],
     'ouverture' => [
         'titre_ligne_1' => 'Your vision',

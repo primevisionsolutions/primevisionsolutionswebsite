@@ -10,8 +10,8 @@ return [
         'referencement' => [
             'label' => 'Référencement',
             'fields' => [
-                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 120, 'default' => "Quel site vous ressemble\u{00A0}? – Prime Vision Solutions"],
-                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 260, 'default' => 'Répondez à six questions en images. Votre site apparaît à la fin.'],
+                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 120, 'default' => 'Configurateur de style de site web'],
+                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 260, 'default' => 'Configurateur de style de site web : répondez à six questions en images pour visualiser votre futur site, puis demandez un devis gratuit écrit.'],
             ],
         ],
         'ouverture' => [

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'Good to look at, simple to use — Prime Vision Solutions',
-        'description' => 'We design the screens for your website or app. You try them out before anything gets built.',
+        'titre' => 'UX/UI design agency: audit, mockups, prototype',
+        'description' => 'UX/UI design agency: audit, mockups and prototypes for your website or app. Test screens before development. Request your free quote.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',

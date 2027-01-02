@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'The website that makes people choose you — Prime Vision Solutions',
-        'description' => 'Brochure websites, corporate websites and full redesigns, in Paris and across France.',
+        'titre' => 'Professional website creation | Prime Vision',
+        'description' => 'Professional website creation, brochure sites and full redesigns in Paris and across France. Clear, fast pages. Request your free quote.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',

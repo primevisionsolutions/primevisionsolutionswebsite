@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'Software that works the way you do — Prime Vision Solutions',
-        'description' => 'A turnkey application built for your team, so you can move beyond spreadsheets.',
+        'titre' => 'Custom web application and business software',
+        'description' => 'Custom web application and business software built for your team and delivered turnkey, moving beyond spreadsheets. Request a free quote.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',

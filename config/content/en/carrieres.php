@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'Your next office is in Paris – Prime Vision Solutions',
-        'description' => 'Prime Vision Solutions is hiring curious people who care about well-crafted work and real-world projects.',
+        'titre' => 'Careers and jobs in Paris | Prime Vision',
+        'description' => 'Careers and jobs in Paris at Prime Vision Solutions: we hire curious people who care about well-crafted work and concrete projects. Apply now.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',
