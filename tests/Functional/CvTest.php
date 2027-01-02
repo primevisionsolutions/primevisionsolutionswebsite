@@ -32,6 +32,13 @@ final class CvTest extends FunctionalTestCase
     protected function tearDown(): void
     {
         $this->server->stop();
+        $rows = $this->db->fetchAll("SELECT cv_stored_name FROM job_application WHERE email LIKE 'cv_test_%@example.invalid'");
+        foreach ($rows as $row) {
+            $name = (string) ($row['cv_stored_name'] ?? '');
+            if ($name !== '' && !in_array($name, $this->storedCvNames, true)) {
+                $this->storedCvNames[] = $name;
+            }
+        }
         foreach ($this->storedCvNames as $name) {
             $path = dirname(__DIR__, 2) . '/var/storage/cv/' . $name;
             if (is_file($path)) {
@@ -45,6 +52,10 @@ final class CvTest extends FunctionalTestCase
         foreach ($this->tempFiles as $file) {
             if (is_file($file)) {
                 @unlink($file);
+            }
+            $dir = dirname($file);
+            if (is_dir($dir)) {
+                @rmdir($dir);
             }
         }
         $this->clearRateLimits();
