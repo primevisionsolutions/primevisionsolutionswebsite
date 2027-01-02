@@ -139,12 +139,8 @@ final class ImageProcessor
             default => false,
         };
 
-        if (!$image instanceof GdImage) {
-            throw new RuntimeException('Impossible de décoder l\'image avec GD.');
-        }
-
-        if (!imageistruecolor($image) && !imagepalettetotruecolor($image)) {
-            throw new RuntimeException('Impossible de convertir l\'image en couleurs vraies.');
+        if (!$image instanceof GdImage || (!imageistruecolor($image) && !imagepalettetotruecolor($image))) {
+            throw new RuntimeException('Impossible de décoder l\'image avec GD en couleurs vraies.');
         }
 
         imagealphablending($image, true);

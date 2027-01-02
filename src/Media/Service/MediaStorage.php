@@ -68,12 +68,7 @@ final class MediaStorage implements MediaStorageInterface
             if (trim($alt) !== '') {
                 $this->repository->upsertTranslation($mediaId, $locale, trim($alt));
             }
-            $media = $this->repository->findById($mediaId);
-            if ($media === null) {
-                throw new RuntimeException('Image enregistrée introuvable.');
-            }
-
-            return $media;
+            return $this->repository->findById($mediaId) ?? throw new RuntimeException('Image enregistrée introuvable.');
         } catch (Throwable $exception) {
             $this->removeFiles($relativePath);
             throw $exception;
