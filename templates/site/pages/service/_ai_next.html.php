@@ -12,6 +12,9 @@ $relatedServices = is_array($relatedServices ?? null) ? $relatedServices : [];
 $nextTitle = html_entity_decode($v->txt($contentPage . '.suite.titre'), ENT_QUOTES, 'UTF-8');
 $showProjects = $v->site_setting_bool('links.related_projects');
 $showArticles = $v->site_setting_bool('links.related_articles');
+$hasSimuLink = ($simuLink['url'] ?? '') !== '' && ($simuLink['label'] ?? '') !== '';
+$hasAllProjects = $showProjects && ($allProjectsLink['url'] ?? '') !== '' && ($allProjectsLink['label'] ?? '') !== '';
+$hasReadingList = ($showArticles && $articles !== []) || $hasSimuLink || $hasAllProjects;
 ?>
 <section class="service-next">
   <div class="site-wrap">
@@ -24,7 +27,8 @@ $showArticles = $v->site_setting_bool('links.related_articles');
       <p class="service-muted"><?= $v->txt($contentPage . '.suite.introduction') ?></p>
     </div>
     <div class="service-next-grid">
-      <a class="service-next-card" href="<?= $v->attr((string) ($cardDemo['url'] ?? '/demo-ia')) ?>">
+      <?php if (($cardDemo['url'] ?? '') !== ''): ?>
+      <a class="service-next-card" href="<?= $v->attr((string) $cardDemo['url']) ?>">
         <div class="ai-preview ai-preview--demo" aria-hidden="true">
           <div class="ai-chat">
             <p class="is-visitor"><?= $v->txt($contentPage . '.suite.demo_question') ?></p>
@@ -35,8 +39,9 @@ $showArticles = $v->site_setting_bool('links.related_articles');
         <p><?= $v->txt($contentPage . '.suite.carte_demo_texte') ?></p>
         <i aria-hidden="true"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i>
       </a>
-      <?php if ($showProjects): ?>
-      <a class="service-next-card" href="<?= $v->attr((string) ($cardGarage['url'] ?? '/realisations')) ?>">
+      <?php endif; ?>
+      <?php if ($showProjects && ($cardGarage['url'] ?? '') !== ''): ?>
+      <a class="service-next-card" href="<?= $v->attr((string) $cardGarage['url']) ?>">
         <div class="ai-preview ai-preview--garage" aria-hidden="true">
           <?php for ($g = 1; $g <= 4; $g++): ?>
           <p<?php if ($g === 3): ?> class="is-on"<?php endif; ?>><?= $v->txt($contentPage . '.suite.garage_' . $g) ?></p>
@@ -48,33 +53,41 @@ $showArticles = $v->site_setting_bool('links.related_articles');
         <i aria-hidden="true"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i>
       </a>
       <?php endif; ?>
+      <?php if ($hasReadingList): ?>
       <div class="service-next-articles">
         <h3 class="site-title"><?= $v->txt($contentPage . '.suite.articles_titre') ?></h3>
         <?php if ($showArticles): ?>
         <?php foreach ($articles as $article): ?>
-        <a href="<?= $v->attr((string) ($article['url'] ?? '/blog')) ?>">
-          <span><?= $v->typo((string) ($article['label'] ?? '')) ?></span>
+        <?php if (($article['url'] ?? '') !== '' && ($article['label'] ?? '') !== ''): ?>
+        <a href="<?= $v->attr((string) $article['url']) ?>">
+          <span><?= $v->typo((string) $article['label']) ?></span>
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
         </a>
+        <?php endif; ?>
         <?php endforeach; ?>
         <?php endif; ?>
-        <a href="<?= $v->attr((string) ($simuLink['url'] ?? '/simulateur')) ?>">
-          <span><?= $v->typo((string) ($simuLink['label'] ?? '')) ?></span>
+        <?php if ($hasSimuLink): ?>
+        <a href="<?= $v->attr((string) $simuLink['url']) ?>">
+          <span><?= $v->typo((string) $simuLink['label']) ?></span>
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
         </a>
-        <?php if ($showProjects): ?>
-        <a href="<?= $v->attr((string) ($allProjectsLink['url'] ?? '/realisations')) ?>">
-          <span><?= $v->typo((string) ($allProjectsLink['label'] ?? '')) ?></span>
+        <?php endif; ?>
+        <?php if ($hasAllProjects): ?>
+        <a href="<?= $v->attr((string) $allProjectsLink['url']) ?>">
+          <span><?= $v->typo((string) $allProjectsLink['label']) ?></span>
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
         </a>
         <?php endif; ?>
       </div>
+      <?php endif; ?>
     </div>
     <?php if ($relatedServices !== []): ?>
     <div class="service-pills">
       <span class="service-pills-label"><?= $v->txt($contentPage . '.suite.services_label') ?></span>
       <?php foreach ($relatedServices as $serviceLink): ?>
-      <a href="<?= $v->attr((string) ($serviceLink['url'] ?? '/services')) ?>"><?= $v->typo((string) ($serviceLink['label'] ?? '')) ?></a>
+      <?php if (($serviceLink['url'] ?? '') !== '' && ($serviceLink['label'] ?? '') !== ''): ?>
+      <a href="<?= $v->attr((string) $serviceLink['url']) ?>"><?= $v->typo((string) $serviceLink['label']) ?></a>
+      <?php endif; ?>
       <?php endforeach; ?>
     </div>
     <?php endif; ?>

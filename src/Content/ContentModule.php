@@ -6,6 +6,7 @@ namespace App\Content;
 
 use App\Account\Contract\CurrentAccountInterface;
 use App\Activity\Contract\ActivityLoggerInterface;
+use App\Blog\Contract\PublishedArticleUrlCheckerInterface;
 use App\Catalog\Contract\PriceProviderInterface;
 use App\Chatbot\Contract\KnowledgeSourceInterface;
 use App\Content\Contract\ContentReaderInterface;
@@ -91,6 +92,7 @@ final class ContentModule implements ModuleInterface
                 locales: $c->get(LocaleProviderInterface::class), tokens: $c->get(TokenReplacer::class),
                 sanitizer: $c->get(HtmlSanitizer::class), logger: $c->get(Logger::class),
                 env: $config->string('env', 'production'),
+                articleUrls: $c->get(PublishedArticleUrlCheckerInterface::class),
             );
         });
     }

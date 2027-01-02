@@ -92,6 +92,7 @@ class Response
     public function send(): void
     {
         if (!headers_sent()) {
+            header_remove('X-Powered-By');
             http_response_code($this->statusCode);
             foreach ($this->headers as $name => $value) {
                 header(sprintf('%s: %s', $name, $value), true);

@@ -28,6 +28,7 @@ final class ArticleKnowledgeRepository
              INNER JOIN article_translation fr ON fr.article_id = a.id AND fr.locale = 'fr'
              LEFT JOIN article_translation tl ON tl.article_id = a.id AND tl.locale = :locale
              WHERE a.status = 'published' AND a.published_at IS NOT NULL
+               AND TRIM(COALESCE(NULLIF(TRIM(tl.title), ''), fr.title)) <> ''
              ORDER BY a.id",
             ['locale' => $locale],
         );

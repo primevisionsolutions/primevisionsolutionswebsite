@@ -12,6 +12,9 @@ $relatedServices = is_array($relatedServices ?? null) ? $relatedServices : [];
 $nextTitle = html_entity_decode($v->txt($contentPage . '.suite.titre'), ENT_QUOTES, 'UTF-8');
 $showProjects = $v->site_setting_bool('links.related_projects');
 $showArticles = $v->site_setting_bool('links.related_articles');
+$hasProtoArchi = $showProjects && ($protoArchi['url'] ?? '') !== '' && ($protoArchi['label'] ?? '') !== '';
+$hasAllProjects = $showProjects && ($allProjectsLink['url'] ?? '') !== '' && ($allProjectsLink['label'] ?? '') !== '';
+$hasReadingList = ($showArticles && $articles !== []) || $hasProtoArchi || $hasAllProjects;
 ?>
 <section class="service-next">
   <div class="site-wrap">
@@ -24,7 +27,8 @@ $showArticles = $v->site_setting_bool('links.related_articles');
       <p class="service-muted"><?= $v->txt($contentPage . '.suite.introduction') ?></p>
     </div>
     <div class="service-next-grid">
-      <a class="service-next-card" href="<?= $v->attr((string) ($cardStyle['url'] ?? '/configurateur-style')) ?>">
+      <?php if (($cardStyle['url'] ?? '') !== ''): ?>
+      <a class="service-next-card" href="<?= $v->attr((string) $cardStyle['url']) ?>">
         <div class="ux-preview ux-preview--style" aria-hidden="true">
           <p class="ux-headline"><?= $v->txt($contentPage . '.suite.style_preview_titre') ?></p>
           <u><?= $v->txt($contentPage . '.suite.style_preview_btn') ?></u>
@@ -34,8 +38,9 @@ $showArticles = $v->site_setting_bool('links.related_articles');
         <p><?= $v->txt($contentPage . '.suite.carte_style_texte') ?></p>
         <i aria-hidden="true"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i>
       </a>
-      <?php if ($showProjects): ?>
-      <a class="service-next-card" href="<?= $v->attr((string) ($cardAgenda['url'] ?? '/realisations')) ?>">
+      <?php endif; ?>
+      <?php if ($showProjects && ($cardAgenda['url'] ?? '') !== ''): ?>
+      <a class="service-next-card" href="<?= $v->attr((string) $cardAgenda['url']) ?>">
         <div class="ux-preview ux-preview--agenda" aria-hidden="true">
           <p><small><?= $v->txt($contentPage . '.suite.agenda_c1') ?></small><b><?= $v->txt($contentPage . '.suite.agenda_h1') ?></b></p>
           <p class="is-on"><small><?= $v->txt($contentPage . '.suite.agenda_c2') ?></small><b><?= $v->txt($contentPage . '.suite.agenda_h2') ?></b></p>
@@ -46,33 +51,41 @@ $showArticles = $v->site_setting_bool('links.related_articles');
         <i aria-hidden="true"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i>
       </a>
       <?php endif; ?>
+      <?php if ($hasReadingList): ?>
       <div class="service-next-articles">
         <h3 class="site-title"><?= $v->txt($contentPage . '.suite.articles_titre') ?></h3>
         <?php if ($showArticles): ?>
         <?php foreach ($articles as $article): ?>
-        <a href="<?= $v->attr((string) ($article['url'] ?? '/blog')) ?>">
-          <span><?= $v->typo((string) ($article['label'] ?? '')) ?></span>
+        <?php if (($article['url'] ?? '') !== '' && ($article['label'] ?? '') !== ''): ?>
+        <a href="<?= $v->attr((string) $article['url']) ?>">
+          <span><?= $v->typo((string) $article['label']) ?></span>
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
         </a>
+        <?php endif; ?>
         <?php endforeach; ?>
         <?php endif; ?>
-        <?php if ($showProjects): ?>
-        <a href="<?= $v->attr((string) ($protoArchi['url'] ?? '/realisations')) ?>">
-          <span><?= $v->typo((string) ($protoArchi['label'] ?? '')) ?></span>
+        <?php if ($hasProtoArchi): ?>
+        <a href="<?= $v->attr((string) $protoArchi['url']) ?>">
+          <span><?= $v->typo((string) $protoArchi['label']) ?></span>
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
         </a>
-        <a href="<?= $v->attr((string) ($allProjectsLink['url'] ?? '/realisations')) ?>">
-          <span><?= $v->typo((string) ($allProjectsLink['label'] ?? '')) ?></span>
+        <?php endif; ?>
+        <?php if ($hasAllProjects): ?>
+        <a href="<?= $v->attr((string) $allProjectsLink['url']) ?>">
+          <span><?= $v->typo((string) $allProjectsLink['label']) ?></span>
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M2 11L11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
         </a>
         <?php endif; ?>
       </div>
+      <?php endif; ?>
     </div>
     <?php if ($relatedServices !== []): ?>
     <div class="service-pills">
       <span class="service-pills-label"><?= $v->txt($contentPage . '.suite.services_label') ?></span>
       <?php foreach ($relatedServices as $serviceLink): ?>
-      <a href="<?= $v->attr((string) ($serviceLink['url'] ?? '/services')) ?>"><?= $v->typo((string) ($serviceLink['label'] ?? '')) ?></a>
+      <?php if (($serviceLink['url'] ?? '') !== '' && ($serviceLink['label'] ?? '') !== ''): ?>
+      <a href="<?= $v->attr((string) $serviceLink['url']) ?>"><?= $v->typo((string) $serviceLink['label']) ?></a>
+      <?php endif; ?>
       <?php endforeach; ?>
     </div>
     <?php endif; ?>

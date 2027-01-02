@@ -27,13 +27,17 @@ $breadcrumbItems = [
       <div class="service-hero-desc">
         <p><?= $v->txt($contentPage . '.ouverture.introduction') ?></p>
         <div class="service-hero-actions">
+          <?php if (($ctaDevis['url'] ?? '') !== '' && ($ctaDevis['label'] ?? '') !== ''): ?>
           <?= $v->partial('site/components/button', [
-              'href' => (string) ($ctaDevis['url'] ?? '/contact'),
-              'label' => (string) ($ctaDevis['label'] ?? ''),
+              'href' => (string) $ctaDevis['url'],
+              'label' => (string) $ctaDevis['label'],
               'variant' => 'amber',
               'arrow' => true,
           ]) ?>
-          <a class="service-btn-outline" href="<?= $v->attr((string) ($ctaTarifs['url'] ?? '#tarifs')) ?>"><?= $v->typo((string) ($ctaTarifs['label'] ?? '')) ?></a>
+          <?php endif; ?>
+          <?php if (($ctaTarifs['url'] ?? '') !== '' && ($ctaTarifs['label'] ?? '') !== ''): ?>
+          <a class="service-btn-outline" href="<?= $v->attr((string) $ctaTarifs['url']) ?>"><?= $v->typo((string) $ctaTarifs['label']) ?></a>
+          <?php endif; ?>
         </div>
       </div>
     </div>

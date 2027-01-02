@@ -33,8 +33,8 @@ final class ReplyBuilder
     {
         $links = [$this->quoteButton($locale)];
         $services = $this->content->section('chatbot', 'boutons', $locale)['services'] ?? null;
-        if (is_array($services)) {
-            $links[] = ['label' => (string) ($services['label'] ?? ''), 'url' => (string) ($services['url'] ?? '')];
+        if (is_array($services) && trim((string) ($services['label'] ?? '')) !== '' && trim((string) ($services['url'] ?? '')) !== '') {
+            $links[] = ['label' => (string) $services['label'], 'url' => (string) $services['url']];
         }
 
         return new ChatReply($this->content->text('chatbot.messages.' . $message, $locale), links: $links, form: $form);

@@ -70,10 +70,12 @@ $ctaLabel = html_entity_decode($v->txt($contentPage . '.tarifs.cta_devis'), ENT_
     <?php endif; ?>
     <p class="service-plans-note">
       <?= $v->txt($contentPage . '.tarifs.aide_texte') ?>
-      <?php if ((string) ($simulateurLink['label'] ?? '') !== ''): ?>
-      <a class="site-link" href="<?= $v->attr((string) ($simulateurLink['url'] ?? '/simulateur')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($simulateurLink['label'] ?? '')) ?></span></a>
+      <?php if (($simulateurLink['url'] ?? '') !== '' && ($simulateurLink['label'] ?? '') !== ''): ?>
+      <a class="site-link" href="<?= $v->attr((string) $simulateurLink['url']) ?>"><span class="site-link-underline"><?= $v->typo((string) $simulateurLink['label']) ?></span></a>
       <?php endif; ?>
-      <a class="site-link" href="<?= $v->attr((string) ($tousTarifsLink['url'] ?? '/tarifs')) ?>"><span class="site-link-underline"><?= $v->typo((string) ($tousTarifsLink['label'] ?? '')) ?></span></a>
+      <?php if (($tousTarifsLink['url'] ?? '') !== '' && ($tousTarifsLink['label'] ?? '') !== ''): ?>
+      <a class="site-link" href="<?= $v->attr((string) $tousTarifsLink['url']) ?>"><span class="site-link-underline"><?= $v->typo((string) $tousTarifsLink['label']) ?></span></a>
+      <?php endif; ?>
     </p>
   </div>
 </section>

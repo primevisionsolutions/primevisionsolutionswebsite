@@ -75,12 +75,14 @@ $ariaLabel = html_entity_decode($v->txt($r . 'curseur_aria'), ENT_QUOTES, 'UTF-8
         <li><b class="service-drop" aria-hidden="true"></b><?= $v->txt($r . 'point_2') ?></li>
         <li><b class="service-drop" aria-hidden="true"></b><?= $v->txt($r . 'point_3') ?></li>
       </ul>
+      <?php if (($ctaAudit['url'] ?? '') !== '' && ($ctaAudit['label'] ?? '') !== ''): ?>
       <?= $v->partial('site/components/button', [
-          'href' => (string) ($ctaAudit['url'] ?? '/audit-gratuit'),
-          'label' => (string) ($ctaAudit['label'] ?? ''),
+          'href' => (string) $ctaAudit['url'],
+          'label' => (string) $ctaAudit['label'],
           'variant' => 'amber',
           'arrow' => true,
       ]) ?>
+      <?php endif; ?>
     </div>
   </div>
 </section>

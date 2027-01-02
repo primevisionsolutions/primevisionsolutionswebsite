@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Content\Service;
 
+use App\Blog\Contract\PublishedArticleUrlCheckerInterface;
 use App\Content\Contract\ContentReaderInterface;
+use App\Content\Enum\FieldType;
 use App\Content\Repository\ContentValueRepository;
 use App\Content\Schema\FieldDefinition;
 use App\Content\Schema\SchemaLoader;
@@ -29,6 +31,7 @@ final class ContentReader implements ContentReaderInterface
         private readonly HtmlSanitizer $sanitizer,
         private readonly Logger $logger,
         private readonly string $env,
+        private readonly ?PublishedArticleUrlCheckerInterface $articleUrls = null,
     ) {
     }
 
@@ -54,14 +57,20 @@ final class ContentReader implements ContentReaderInterface
      */
     public function items(string $key, ?string $locale = null): array
     {
-        $value = $this->rawValue($key, $locale);
+        $field = $this->schemas->findField($key);
+        if ($field === null) {
+            $this->handleUnknownKey($key);
+
+            return [];
+        }
+        $value = $this->resolveFieldValue($field, $locale);
         if (!is_array($value)) {
             return [];
         }
 
         $items = [];
         foreach ($value as $item) {
-            if (is_array($item)) {
+            if (is_array($item) && !$this->hasInaccessibleLink($field, $item, $locale)) {
                 $items[] = $this->replaceItemTokens($item);
             }
         }
@@ -90,7 +99,7 @@ final class ContentReader implements ContentReaderInterface
         $result = [];
         foreach ($sectionDefinition->fields as $fieldCode => $field) {
             $raw = $this->resolveFieldValue($field, $locale);
-            $result[$fieldCode] = $this->formatForSection($raw);
+            $result[$fieldCode] = $this->formatFieldForSection($field, $raw, $locale);
         }
 
         return $result;
@@ -143,6 +152,52 @@ final class ContentReader implements ContentReaderInterface
         }
 
         return $result;
+    }
+
+    private function formatFieldForSection(FieldDefinition $field, mixed $raw, ?string $locale): mixed
+    {
+        if ($field->type === FieldType::Link && is_array($raw)) {
+            return $this->isLinkAccessible($raw, $locale) ? $this->formatForSection($raw) : ['label' => '', 'url' => ''];
+        }
+        if ($field->type === FieldType::List && is_array($raw)) {
+            $items = [];
+            foreach ($raw as $item) {
+                if (is_array($item) && !$this->hasInaccessibleLink($field, $item, $locale)) {
+                    $items[] = $this->formatForSection($item);
+                }
+            }
+
+            return $items;
+        }
+
+        return $this->formatForSection($raw);
+    }
+
+    /**
+     * @param array<mixed> $item
+     */
+    private function hasInaccessibleLink(FieldDefinition $field, array $item, ?string $locale): bool
+    {
+        if ($this->articleUrls === null) {
+            return false;
+        }
+        foreach ($field->itemFields as $subKey => $subField) {
+            if ($subField->type === FieldType::Link && is_array($item[$subKey] ?? null) && !$this->isLinkAccessible($item[$subKey], $locale)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param array<mixed> $link
+     */
+    private function isLinkAccessible(array $link, ?string $locale): bool
+    {
+        $url = $link['url'] ?? null;
+
+        return $this->articleUrls === null || !is_string($url) || $this->articleUrls->isAccessibleUrl($url, $locale);
     }
 
     private function formatForSection(mixed $value): mixed

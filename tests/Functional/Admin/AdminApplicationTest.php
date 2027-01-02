@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Admin;
 
+use App\Career\Contract\CvStorageInterface;
 use App\Career\Controller\Admin\JobApplicationController;
 use App\Career\Repository\JobApplicationRepository;
-use App\Core\Config\Config;
+use App\Career\Service\CvStorage;
 use App\Core\Http\HttpException;
+use App\Core\Log\Logger;
 use App\Core\Security\AccountRole;
 use App\Tests\Functional\AdminFunctionalTestCase;
+use ReflectionProperty;
 
 /**
  * Vérifie le dashboard des candidatures (liste, fiche, statut, notes, CV, export CSV, droits de suppression et CSRF).
@@ -19,10 +22,18 @@ final class AdminApplicationTest extends AdminFunctionalTestCase
     /** @var list<string> */
     private array $emailsToClean = [];
     private ?string $cvFilePath = null;
+    private string $tempCvDir = '';
 
     protected function setUp(): void
     {
         $this->setUpAdmin();
+        $this->tempCvDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'pv_test_cv_' . bin2hex(random_bytes(6));
+        mkdir($this->tempCvDir, 0777, true);
+        $property = new ReflectionProperty($this->container, 'instances');
+        /** @var array<string, object> $instances */
+        $instances = $property->getValue($this->container);
+        $instances[CvStorageInterface::class] = new CvStorage($this->tempCvDir, $this->container->get(Logger::class));
+        $property->setValue($this->container, $instances);
     }
 
     protected function tearDown(): void
@@ -35,6 +46,18 @@ final class AdminApplicationTest extends AdminFunctionalTestCase
             @unlink($this->cvFilePath);
         }
         $this->cvFilePath = null;
+        if ($this->tempCvDir !== '' && is_dir($this->tempCvDir)) {
+            $entries = glob($this->tempCvDir . DIRECTORY_SEPARATOR . '*');
+            if (is_array($entries)) {
+                foreach ($entries as $entry) {
+                    if (is_file($entry)) {
+                        @unlink($entry);
+                    }
+                }
+            }
+            @rmdir($this->tempCvDir);
+            $this->tempCvDir = '';
+        }
         $this->tearDownAdmin();
     }
 
@@ -126,8 +149,6 @@ final class AdminApplicationTest extends AdminFunctionalTestCase
 
     private function resolveCvDir(): string
     {
-        $paths = $this->container->get(Config::class)->array('paths');
-
-        return dirname(__DIR__, 3) . '/' . ltrim((string) ($paths['cv_storage'] ?? 'var/storage/cv'), '/\\');
+        return $this->tempCvDir;
     }
 }

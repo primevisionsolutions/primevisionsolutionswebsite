@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Page\Controller\Site;
 
+use App\Blog\Contract\PublishedArticleUrlCheckerInterface;
 use App\Catalog\Contract\ServicePageInterface;
 use App\Content\Contract\ContentReaderInterface;
 use App\Core\Http\Request;
@@ -24,6 +25,7 @@ final class ServiceController
         private readonly ViewFactory $views,
         private readonly PageSchemasInterface $pageSchemas,
         private readonly ContentSchemasInterface $contentSchemas,
+        private readonly PublishedArticleUrlCheckerInterface $articleUrls,
     ) {
     }
 
@@ -80,7 +82,7 @@ final class ServiceController
             $links[$key] = $this->extractLink($data[$field] ?? null, $fallbackUrl, $fallbackLabel);
         }
         foreach ($linkDefinitions['groups'] as $key => [$section, $prefix, $defaults]) {
-            $links[$key] = $this->loadLinkGroup($loadSection($section), $prefix, $defaults);
+            $links[$key] = $this->loadLinkGroup($loadSection($section), $prefix, $defaults, $key !== 'articles');
         }
 
         return $links;
@@ -91,11 +93,14 @@ final class ServiceController
      * @param array<int, array{0: string, 1: string}> $defaults
      * @return list<array{label: string, url: string}>
      */
-    private function loadLinkGroup(array $section, string $prefix, array $defaults): array
+    private function loadLinkGroup(array $section, string $prefix, array $defaults, bool $fallbackWhenHidden = true): array
     {
         $items = [];
         foreach ($defaults as $index => [$url, $label]) {
-            $items[] = $this->extractLink($section[$prefix . $index] ?? null, $url, $label);
+            $link = $this->extractLink($section[$prefix . $index] ?? null, $url, $label, $fallbackWhenHidden);
+            if ($link['url'] !== '' && $link['label'] !== '') {
+                $items[] = $link;
+            }
         }
 
         return $items;
@@ -124,16 +129,25 @@ final class ServiceController
     /**
      * @return array{label: string, url: string}
      */
-    private function extractLink(mixed $raw, string $fallbackUrl, string $fallbackLabel): array
+    private function extractLink(mixed $raw, string $fallbackUrl, string $fallbackLabel, bool $fallbackWhenHidden = true): array
     {
-        if (!is_array($raw)) {
-            return ['label' => $fallbackLabel, 'url' => $fallbackUrl];
+        $rawUrl = is_array($raw) && is_string($raw['url'] ?? null) ? trim($raw['url']) : '';
+        $rawLabel = is_array($raw) ? trim((string) ($raw['label'] ?? '')) : '';
+        if ($rawUrl !== '') {
+            $candidateUrl = SafeUrl::sanitize($rawUrl, allowAnchor: true) ?? '';
+            if ($candidateUrl !== '' && $this->articleUrls->isAccessibleUrl($candidateUrl)) {
+                return [
+                    'label' => $rawLabel !== '' ? $rawLabel : $fallbackLabel,
+                    'url' => $candidateUrl,
+                ];
+            }
         }
-        $label = trim((string) ($raw['label'] ?? ''));
+        if (!$fallbackWhenHidden && is_array($raw)) {
+            return ['label' => '', 'url' => ''];
+        }
 
-        return [
-            'label' => $label !== '' ? $label : $fallbackLabel,
-            'url' => SafeUrl::sanitize(is_string($raw['url'] ?? null) ? $raw['url'] : null, allowAnchor: true) ?? $fallbackUrl,
-        ];
+        return $this->articleUrls->isAccessibleUrl($fallbackUrl)
+            ? ['label' => $fallbackLabel, 'url' => $fallbackUrl]
+            : ['label' => '', 'url' => ''];
     }
 }

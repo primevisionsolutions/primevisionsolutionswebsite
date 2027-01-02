@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Career;
 
+use App\Career\Contract\CvStorageInterface;
 use App\Career\Repository\JobOfferRepository;
+use App\Career\Service\CvStorage;
 use App\Core\Http\Request;
 use App\Core\Http\UploadedFile;
+use App\Core\Log\Logger;
 use App\Tests\Functional\AdminFunctionalTestCase;
 use App\Tests\Support\Fakes;
+use ReflectionProperty;
 
 /**
  * Socle carrières : offres temporaires, CV temporaires et nettoyage.
@@ -21,18 +25,35 @@ abstract class CareerTestCase extends AdminFunctionalTestCase
     /** @var list<string> */
     private array $files = [];
 
+    private string $tempCvDir = '';
+
     protected function setUp(): void
     {
         $this->setUpAdmin();
+        $this->tempCvDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'pv_test_cv_' . bin2hex(random_bytes(6));
+        mkdir($this->tempCvDir, 0777, true);
+        $property = new ReflectionProperty($this->container, 'instances');
+        /** @var array<string, object> $instances */
+        $instances = $property->getValue($this->container);
+        $instances[CvStorageInterface::class] = new CvStorage($this->tempCvDir, $this->container->get(Logger::class));
+        $property->setValue($this->container, $instances);
         Fakes::acceptUploads();
     }
 
     protected function tearDown(): void
     {
         Fakes::reset();
-        $root = dirname(__DIR__, 3) . '/var/storage/cv/';
-        foreach ($this->db->fetchAll("SELECT cv_stored_name FROM job_application WHERE email LIKE '%@career.invalid'") as $row) {
-            @unlink($root . $row['cv_stored_name']);
+        if ($this->tempCvDir !== '' && is_dir($this->tempCvDir)) {
+            $entries = glob($this->tempCvDir . DIRECTORY_SEPARATOR . '*');
+            if (is_array($entries)) {
+                foreach ($entries as $entry) {
+                    if (is_file($entry)) {
+                        @unlink($entry);
+                    }
+                }
+            }
+            @rmdir($this->tempCvDir);
+            $this->tempCvDir = '';
         }
         $this->db->execute("DELETE FROM job_application WHERE email LIKE '%@career.invalid'");
         foreach ($this->offerIds as $id) {
