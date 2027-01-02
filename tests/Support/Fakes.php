@@ -18,6 +18,8 @@ final class Fakes
     private const array INTERCEPTED = [
         'App\\Core\\Http' => ['is_uploaded_file', 'curl_init', 'curl_setopt_array', 'curl_exec', 'curl_errno', 'curl_getinfo'],
         'App\\Core\\Config' => ['file'],
+        'App\\Shared\\Security' => ['gethostbynamel', 'dns_get_record'],
+        'App\\SiteAudit\\Http' => ['function_exists', 'curl_init', 'curl_setopt_array', 'curl_setopt', 'curl_exec', 'curl_errno', 'curl_getinfo'],
         'App\\Career\\Service' => ['move_uploaded_file', 'finfo_open', 'fopen', 'fread', 'mkdir', 'unlink', 'file_exists', 'class_exists'],
     ];
 

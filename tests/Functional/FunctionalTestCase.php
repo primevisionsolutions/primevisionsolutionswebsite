@@ -14,6 +14,8 @@ use App\Core\Mail\MailerInterface;
 use App\Core\Security\CsrfTokens;
 use App\Core\Session\Session;
 use PHPUnit\Framework\TestCase;
+use App\Core\Security\RateLimiter;
+use App\Shared\Security\ClientKey;
 use ReflectionProperty;
 
 /**
@@ -154,6 +156,27 @@ abstract class FunctionalTestCase extends TestCase
     protected function clearRateLimits(): void
     {
         $this->db->execute('DELETE FROM rate_limit_hit');
+    }
+
+    protected function exhaustRateLimit(string $bucket, string $action, int $max): void
+    {
+        $sessionId = $this->container->get(Session::class)->id();
+        $key = $this->container->get(ClientKey::class)->fromSession($sessionId, $action);
+        $limiter = $this->container->get(RateLimiter::class);
+
+        for ($i = 0; $i < $max; $i++) {
+            $limiter->consume($bucket, $key);
+        }
+    }
+
+    protected function exhaustIpRateLimit(string $bucket, string $action, string $ip, int $max): void
+    {
+        $key = $this->container->get(ClientKey::class)->fromIp($ip, $action);
+        $limiter = $this->container->get(RateLimiter::class);
+
+        for ($i = 0; $i < $max; $i++) {
+            $limiter->consume($bucket, $key);
+        }
     }
 
     protected function resetSession(): void

@@ -21,7 +21,6 @@ use App\Shared\Security\HumanVerifierInterface;
 use App\SiteAudit\Dto\AuditLeadInput;
 use App\SiteAudit\Dto\AuditReport;
 use App\SiteAudit\Form\AuditLeadForm;
-use App\SiteAudit\Http\AuditFetchException;
 use App\SiteAudit\Http\UrlNormalizer;
 use App\SiteAudit\Service\ReportSigner;
 use DateTimeImmutable;
@@ -96,16 +95,10 @@ final class AuditLeadController
             return false;
         }
 
-        try {
-            $normalized = $this->normalizer->normalize($input->url);
-            if ($normalized['host'] !== strtolower($report->host)) {
-                return null;
-            }
-        } catch (AuditFetchException) {
-            return null;
-        }
+        // Le formulaire a déjà validé l'adresse : un rapport d'un autre site est simplement ignoré.
+        $normalized = $this->normalizer->normalize($input->url);
 
-        return $report;
+        return $normalized['host'] === strtolower($report->host) ? $report : null;
     }
 
     private function buildLeadInput(AuditLeadInput $input, ?AuditReport $report, string $locale): LeadInput

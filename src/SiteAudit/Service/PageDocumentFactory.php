@@ -71,10 +71,9 @@ final class PageDocumentFactory
 
     private function findLinkHref(DOMXPath $xpath, string $relMatch, bool $partial = false): string
     {
-        foreach ($xpath->query('//link[@rel and @href]') ?: [] as $node) {
-            if (!$node instanceof DOMElement) {
-                continue;
-            }
+        /** @var iterable<DOMElement> $nodes La requête ne vise que des éléments. */
+        $nodes = $xpath->query('//link[@rel and @href]') ?: [];
+        foreach ($nodes as $node) {
             $rel = strtolower(trim($node->getAttribute('rel')));
             $matched = $partial ? str_contains($rel, $relMatch) : in_array($relMatch, preg_split('/\s+/', $rel) ?: [], true);
             $href = trim($node->getAttribute('href'));

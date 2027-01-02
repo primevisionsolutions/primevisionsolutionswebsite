@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
-use App\Core\Security\RateLimiter;
 use App\Core\Session\Session;
-use App\Shared\Security\ClientKey;
 use App\SiteAudit\Dto\AuditedCheck;
 use App\SiteAudit\Dto\AuditReport;
 use App\SiteAudit\Service\ReportSigner;
@@ -162,26 +160,5 @@ final class PdfEndpointsTest extends FunctionalTestCase
         );
 
         return $this->container->get(ReportSigner::class)->sign($report);
-    }
-
-    private function exhaustRateLimit(string $bucket, string $action, int $max): void
-    {
-        $sessionId = $this->container->get(Session::class)->id();
-        $key = $this->container->get(ClientKey::class)->fromSession($sessionId, $action);
-        $limiter = $this->container->get(RateLimiter::class);
-
-        for ($i = 0; $i < $max; $i++) {
-            $limiter->consume($bucket, $key);
-        }
-    }
-
-    private function exhaustIpRateLimit(string $bucket, string $action, string $ip, int $max): void
-    {
-        $key = $this->container->get(ClientKey::class)->fromIp($ip, $action);
-        $limiter = $this->container->get(RateLimiter::class);
-
-        for ($i = 0; $i < $max; $i++) {
-            $limiter->consume($bucket, $key);
-        }
     }
 }

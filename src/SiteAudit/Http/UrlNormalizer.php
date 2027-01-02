@@ -37,10 +37,6 @@ final class UrlNormalizer
         }
 
         $scheme = strtolower((string) ($parts['scheme'] ?? 'https'));
-        if (!in_array($scheme, ['http', 'https'], true)) {
-            throw new AuditFetchException('url_invalide');
-        }
-
         if (isset($parts['user']) || isset($parts['pass'])) {
             throw new AuditFetchException('url_invalide');
         }
