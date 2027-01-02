@@ -8,11 +8,12 @@ use App\Chatbot\Contract\ChatbotInterface;
 use App\Chatbot\Contract\ChatMessage;
 use App\Chatbot\Contract\ChatReply;
 use App\Chatbot\Repository\ChatConversationRepository;
+use App\Core\Log\Logger;
 use App\Settings\Contract\SettingsInterface;
 use App\Settings\Enum\SettingKey;
 
 /**
- * Répond à un visiteur : réponse écrite, sinon extraits du site soumis au relais des fournisseurs puis contrôlés.
+ * Répond à un visiteur : réponse écrite, sinon fiche des prix et extraits soumis au relais puis contrôlés.
  */
 final class ChatAssistant implements ChatbotInterface
 {
@@ -28,6 +29,7 @@ final class ChatAssistant implements ChatbotInterface
         private readonly ProviderRelay $relay,
         private readonly AnswerGuard $guard,
         private readonly ReplyBuilder $replies,
+        private readonly Logger $logger,
     ) {
     }
 
@@ -60,17 +62,10 @@ final class ChatAssistant implements ChatbotInterface
     private function fromSite(ChatMessage $message, int $conversationId, array $history): ChatReply
     {
         $locale = $message->locale;
+        $previous = $this->previousVisitorQuestions($history);
         $terms = $this->search->terms($message->text);
-        // Une relance sans mot porteur (« et alors ? ») reprend les mots de la question précédente.
-        if ($terms === []) {
-            $previous = array_filter($history, static fn (array $entry): bool => $entry['role'] === 'visitor');
-            $terms = $previous === [] ? [] : $this->search->terms($previous[array_key_last($previous)]['body']);
-        }
-        $passages = $this->search->find($locale, $terms);
-        if ($passages === []) {
-            return $this->record($conversationId, $this->replies->fallback('introuvable', $locale));
-        }
-
+        $direct = $this->search->find($locale, $terms);
+        $passages = $this->search->completeWithContext($locale, $direct, $previous);
         $sheet = $this->replies->priceSheet($locale);
         $answer = $this->relay->ask($this->prompts->build($locale, $sheet, $passages, $history, $message->text));
         if ($answer === null) {
@@ -80,12 +75,38 @@ final class ChatAssistant implements ChatbotInterface
         $result = $answer->result;
         $text = $this->guard->plain($result->text);
         $sources = $sheet . "\n" . implode("\n", array_column($passages, 'body'));
-        $reply = $this->guard->accepts($text, $sources)
-            ? $this->replies->answer($text, $locale, $passages, $this->search->asksPrice($message->text))
-            : $this->replies->fallback('introuvable', $locale);
+        $rejection = $this->guard->rejection($text, $sources, $sheet);
+        if ($rejection !== null) {
+            $this->logger->warning('Réponse du chatbot rejetée.', [
+                'reason' => $rejection['reason'],
+                'amounts' => implode(', ', $rejection['amounts']),
+            ]);
+            $reply = $this->replies->fallback('introuvable', $locale);
+        } else {
+            $asksPrice = $this->search->asksPrice($message->text, $previous);
+            $linkPassages = ($terms === [] || ($direct === [] && !$asksPrice)) ? [] : $passages;
+            $withPrices = $asksPrice && !$this->guard->hasTotal($text, $sheet);
+            $reply = $this->replies->answer($text, $locale, $linkPassages, $withPrices);
+        }
         $this->repository->addMessage($conversationId, 'assistant', $reply->text, $answer->providerId, $result->tokensSent, $result->tokensReceived);
 
         return $reply;
+    }
+
+    /**
+     * @param list<array{role: string, body: string}> $history
+     * @return list<string>
+     */
+    private function previousVisitorQuestions(array $history): array
+    {
+        $questions = [];
+        foreach ($history as $entry) {
+            if ($entry['role'] === 'visitor') {
+                $questions[] = $entry['body'];
+            }
+        }
+
+        return $questions;
     }
 
     private function record(int $conversationId, ChatReply $reply): ChatReply
