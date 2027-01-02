@@ -62,9 +62,10 @@ $isDefaultLocale = !empty($isDefaultLocale);
           $hasStored = array_key_exists($locale, $storedByLocale);
           $storedValue = $hasStored ? $storedByLocale[$locale] : null;
           $frenchValue = array_key_exists($defaultLocale, $storedByLocale) ? $storedByLocale[$defaultLocale] : $field->default;
+          $packValue = ($localePack ?? [])[$field->key] ?? null;
           $fieldValue = ($isErrorSection && array_key_exists($fieldCode, $submittedValues))
               ? $submittedValues[$fieldCode]
-              : $mapper->valueForForm($field, $storedValue, $isDefaultLocale, $frenchValue);
+              : $mapper->valueForForm($field, $storedValue, $isDefaultLocale, $frenchValue, $packValue);
           $resetFormId = 'reset-' . $section->code . '-' . $fieldCode;
           if ($hasStored) {
               $resetForms[] = ['id' => $resetFormId, 'fieldCode' => $fieldCode];

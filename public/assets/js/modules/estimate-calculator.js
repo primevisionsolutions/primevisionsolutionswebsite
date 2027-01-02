@@ -13,6 +13,10 @@ export function toTtc(amountHt) {
 }
 
 export function formatEuro(amount) {
+  const isEn = (document.documentElement.lang || 'fr').toLowerCase().startsWith('en');
+  if (isEn) {
+    return '€' + String(amount).replace(/\B(?=(\d{3})+$)/g, ',');
+  }
   return String(amount).replace(/\B(?=(\d{3})+$)/g, '\u00A0') + '\u00A0€';
 }
 

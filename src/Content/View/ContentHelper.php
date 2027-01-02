@@ -6,6 +6,7 @@ namespace App\Content\View;
 
 use App\Content\Service\ContentReader;
 use App\Core\View\ViewHelperInterface;
+use App\Localization\Contract\LocaleProviderInterface;
 use App\Media\Contract\MediaStorageInterface;
 use App\Settings\Contract\SettingsInterface;
 use App\Settings\Enum\SettingKey;
@@ -25,6 +26,7 @@ final class ContentHelper implements ViewHelperInterface
         private readonly string $assetsImagesRoot,
         private readonly string $env = 'production',
         private readonly string $release = '',
+        private readonly ?LocaleProviderInterface $locales = null,
     ) {
     }
 
@@ -35,7 +37,7 @@ final class ContentHelper implements ViewHelperInterface
     {
         return [
             'txt' => fn (string $key, ?string $locale = null): string => $this->escape(
-                $this->typography->apply($this->reader->text($key, $locale)),
+                $this->typography->applyForLocale($this->reader->text($key, $locale), $locale ?? $this->locales?->current() ?? 'fr'),
             ),
             'txt_html' => fn (string $key, ?string $locale = null): string => $this->reader->html($key, $locale),
             'txt_items' => fn (string $key, ?string $locale = null): array => $this->reader->items($key, $locale),

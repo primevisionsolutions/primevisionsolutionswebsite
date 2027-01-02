@@ -9,6 +9,7 @@ use App\Content\Contract\ContentReaderInterface;
 use App\Content\Enum\FieldType;
 use App\Content\Repository\ContentValueRepository;
 use App\Content\Schema\FieldDefinition;
+use App\Content\Schema\LocalePackLoader;
 use App\Content\Schema\SchemaLoader;
 use App\Core\Log\Logger;
 use App\Core\Security\HtmlSanitizer;
@@ -32,6 +33,7 @@ final class ContentReader implements ContentReaderInterface
         private readonly Logger $logger,
         private readonly string $env,
         private readonly ?PublishedArticleUrlCheckerInterface $articleUrls = null,
+        private readonly ?LocalePackLoader $localePacks = null,
     ) {
     }
 
@@ -132,6 +134,9 @@ final class ContentReader implements ContentReaderInterface
         $values = $this->pageCache[$pageCode][$field->key] ?? [];
         if (array_key_exists($targetLocale, $values)) {
             return $values[$targetLocale];
+        }
+        if ($targetLocale !== 'fr' && $this->localePacks !== null && $this->localePacks->has($targetLocale, $field->key)) {
+            return $this->localePacks->get($targetLocale, $field->key);
         }
         if (array_key_exists('fr', $values)) {
             return $values['fr'];

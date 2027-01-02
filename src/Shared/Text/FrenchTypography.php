@@ -11,6 +11,11 @@ final class FrenchTypography
 {
     private const string NBSP = "\u{00A0}";
 
+    public function applyForLocale(string $text, string $locale): string
+    {
+        return strtolower(trim($locale)) === 'fr' ? $this->apply($text) : $text;
+    }
+
     public function apply(string $text): string
     {
         if ($text === '') {

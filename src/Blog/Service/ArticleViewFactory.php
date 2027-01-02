@@ -25,6 +25,7 @@ use App\Content\Contract\ContentReaderInterface;
 use App\Content\Contract\TokenReplacerInterface;
 use App\Core\Config\Config;
 use App\Core\Http\HttpException;
+use App\Shared\Text\MoneyFormatter;
 use App\Shared\Text\ParisDate;
 use App\Team\Contract\TeamMemberProviderInterface;
 
@@ -33,8 +34,6 @@ use App\Team\Contract\TeamMemberProviderInterface;
  */
 final class ArticleViewFactory
 {
-    private const string NBSP = "\u{00A0}";
-
     public function __construct(
         private readonly PublishedArticleRepository $published,
         private readonly ArticleRepository $allArticles,
@@ -83,7 +82,7 @@ final class ArticleViewFactory
             isIndexable: $article->isIndexable,
             isPreview: $isPreview,
             publishedAtIso: $publishedIso,
-            publishedAtFrench: $this->dates->toFrenchDate($article->publishedAt ?? $article->updatedAt),
+            publishedAtFrench: $this->dates->toLocalizedDate($article->publishedAt ?? $article->updatedAt, $locale),
             modifiedAtIso: $modifiedIso !== '' ? $modifiedIso : $publishedIso,
             readingMinutes: $article->readingMinutes,
             coverUrl: $cover['src'],
@@ -198,7 +197,7 @@ final class ArticleViewFactory
             'code' => $serviceCode,
             'name' => $this->content->text('tarifs.services.' . $serviceCode . '_nom', $locale),
             'phrase' => $this->content->text('tarifs.services.' . $serviceCode . '_phrase', $locale),
-            'formattedPrice' => number_format($price, 0, ',', self::NBSP) . self::NBSP . '€',
+            'formattedPrice' => MoneyFormatter::euro($price, $locale),
             'isMonthly' => $serviceCode === 'maint',
             'serviceUrl' => '/' . ltrim($page['slug'], '/'),
             'contactUrl' => '/contact?service=' . rawurlencode($serviceCode),

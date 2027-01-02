@@ -53,11 +53,11 @@ final class ApplicationMailer
         }
     }
 
-    public function sendCandidateConfirmation(JobApplication $application): bool
+    public function sendCandidateConfirmation(JobApplication $application, string $locale = 'fr'): bool
     {
         $replyTo = trim((string) $this->settings->get(SettingKey::ContactEmail));
         try {
-            return $this->mailer->send($this->buildCandidateMail($application, $replyTo));
+            return $this->mailer->send($this->buildCandidateMail($application, $replyTo, $locale));
         } catch (Throwable $exception) {
             $this->logger->error('Échec d’envoi de confirmation de candidature.', [
                 'application_id' => $application->id,
@@ -98,17 +98,19 @@ final class ApplicationMailer
         );
     }
 
-    private function buildCandidateMail(JobApplication $application, string $replyTo): Mail
+    private function buildCandidateMail(JobApplication $application, string $replyTo, string $locale = 'fr'): Mail
     {
-        $subject = $this->sanitizeHeader(str_replace('{reference}', $application->reference, $this->content->text('emails.candidature_candidat.objet', 'fr')));
+        $lang = strtolower(trim($locale)) !== '' ? strtolower(trim($locale)) : 'fr';
+        $subject = $this->sanitizeHeader(str_replace('{reference}', $application->reference, $this->content->text('emails.candidature_candidat.objet', $lang)));
         $body = str_replace(
             ['{prenom}', '{poste}', '{reference}'],
             [$application->firstName, $application->offerTitle, $application->reference],
-            $this->content->text('emails.candidature_candidat.corps', 'fr'),
+            $this->content->text('emails.candidature_candidat.corps', $lang),
         );
-        $footer = $this->content->text('emails.candidature_candidat.pied', 'fr');
+        $footer = $this->content->text('emails.candidature_candidat.pied', $lang);
 
         $htmlBody = $this->views->create(new Request('GET', '/'))->render('email/application_candidate', [
+            'lang' => $lang,
             'subject' => $subject,
             'body' => $body,
             'footer' => $footer,

@@ -20,6 +20,9 @@ final class ParisDate
     private const array MONTHS_LONG = [1 => 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
     /** @var array<int, string> */
+    private const array MONTHS_LONG_EN = [1 => 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    /** @var array<int, string> */
     private const array WEEKDAYS = [1 => 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 
     public function toDateTime(?string $utcDate): string
@@ -95,6 +98,19 @@ final class ParisDate
         } catch (Throwable) {
             return null;
         }
+    }
+
+    public function toLocalizedDate(?string $utcDate, string $locale = 'fr'): string
+    {
+        if (strtolower(trim($locale)) !== 'en') {
+            return $this->toFrenchDate($utcDate);
+        }
+        $date = $this->parseUtc($utcDate);
+        if ($date === null) {
+            return '';
+        }
+
+        return (int) $date->format('j') . ' ' . self::MONTHS_LONG_EN[(int) $date->format('n')] . ' ' . $date->format('Y');
     }
 
     /**

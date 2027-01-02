@@ -11,6 +11,7 @@ use App\Core\Http\Response;
 use App\Core\Security\RateLimiter;
 use App\Core\Security\SafeUrl;
 use App\Core\Session\Session;
+use App\Localization\Contract\LocaleProviderInterface;
 use App\Newsletter\Service\SubscriptionService;
 use App\Shared\Http\JsonResult;
 use App\Shared\Security\ClientKey;
@@ -28,6 +29,7 @@ final class SubscribeController
         private readonly ClientKey $clientKey,
         private readonly ContentReaderInterface $content,
         private readonly Session $session,
+        private readonly ?LocaleProviderInterface $locales = null,
     ) {
     }
 
@@ -49,7 +51,7 @@ final class SubscribeController
             return $this->respondError($request, $this->content->text('formulaires.erreurs.email'), 'email', 422);
         }
 
-        $this->subscriptionService->subscribe($email, 'pied-de-page');
+        $this->subscriptionService->subscribe($email, 'pied-de-page', $this->locales?->current() ?? 'fr');
 
         return $this->respondOk($request, $confirmation);
     }

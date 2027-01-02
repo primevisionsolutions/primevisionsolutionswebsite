@@ -27,15 +27,20 @@ final class NewsletterMailer
     ) {
     }
 
-    public function sendConfirmation(int $subscriberId, string $email, string $rawToken): bool
+    public function sendConfirmation(int $subscriberId, string $email, string $rawToken, string $locale = 'fr'): bool
     {
+        $lang = strtolower(trim($locale)) !== '' ? strtolower(trim($locale)) : 'fr';
         $link = rtrim($this->appUrl, '/') . '/newsletter?a=confirm&t=' . rawurlencode($rawToken);
-        $subject = $this->content->text('emails.newsletter.objet', 'fr');
-        $bodyTemplate = $this->content->text('emails.newsletter.corps', 'fr');
+        if ($lang !== 'fr') {
+            $link .= '&lang=' . rawurlencode($lang);
+        }
+        $subject = $this->content->text('emails.newsletter.objet', $lang);
+        $bodyTemplate = $this->content->text('emails.newsletter.corps', $lang);
         $body = str_replace('{lien}', $link, $bodyTemplate);
 
         try {
             $htmlBody = $this->views->create(new Request('GET', '/'))->render('email/newsletter_confirm', [
+                'lang' => $lang,
                 'subject' => $subject,
                 'body' => $body,
             ]);

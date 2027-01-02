@@ -28,7 +28,8 @@ const sortProjects = (projects, mode) => {
     ranked.reverse();
   }
   if (mode === 'z') {
-    ranked.sort((first, second) => first.name.localeCompare(second.name, 'fr'));
+    const lang = (document.documentElement.lang || 'fr').toLowerCase().startsWith('en') ? 'en' : 'fr';
+    ranked.sort((first, second) => first.name.localeCompare(second.name, lang));
   }
   return ranked;
 };

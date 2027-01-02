@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Estimate\Service;
 
 use App\Content\Contract\ContentReaderInterface;
+use App\Shared\Text\MoneyFormatter;
 use App\Estimate\Dto\EstimateInput;
 use App\Estimate\Dto\EstimateLine;
 use App\Estimate\Dto\EstimateResult;
@@ -88,9 +89,9 @@ final class EstimateCalculator
         return intdiv($amount + 5, 10) * 10;
     }
 
-    public static function formatEuro(int $amount): string
+    public static function formatEuro(int $amount, string $locale = 'fr'): string
     {
-        return number_format($amount, 0, ',', "\u{00A0}") . "\u{00A0}€";
+        return MoneyFormatter::euro($amount, $locale);
     }
 
     public function formatDelay(int $minWeeks, int $maxWeeks, string $locale = 'fr'): string

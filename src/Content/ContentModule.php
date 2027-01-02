@@ -15,6 +15,7 @@ use App\Content\Contract\TokenReplacerInterface;
 use App\Content\Contract\TokenValidatorInterface;
 use App\Content\Controller\Admin\ContentController;
 use App\Content\Repository\ContentValueRepository;
+use App\Content\Schema\LocalePackLoader;
 use App\Content\Schema\SchemaLoader;
 use App\Content\Service\ContentKnowledgeSource;
 use App\Content\Service\ContentReader;
@@ -48,7 +49,7 @@ final class ContentModule implements ModuleInterface
             /** @var array<string, array<int|string, string|list<string>>> $sources */
             $sources = require dirname(__DIR__, 2) . '/config/chatbot_sources.php';
 
-            return new ContentKnowledgeSource($c->get(SchemaLoader::class), $c->get(ContentValueRepository::class), $c->get(TokenReplacer::class), $sources);
+            return new ContentKnowledgeSource($c->get(SchemaLoader::class), $c->get(ContentValueRepository::class), $c->get(TokenReplacer::class), $sources, $c->get(LocalePackLoader::class));
         });
         $container->tag(KnowledgeSourceInterface::class, ContentKnowledgeSource::class);
         $container->factory(SchemaLoader::class, static function (Container $c): SchemaLoader {
@@ -58,11 +59,18 @@ final class ContentModule implements ModuleInterface
 
             return new SchemaLoader(dirname(__DIR__, 2) . '/' . trim($configDir, '/\\') . '/content');
         });
+        $container->factory(LocalePackLoader::class, static function (Container $c): LocalePackLoader {
+            /** @var Config $config */
+            $config = $c->get(Config::class);
+            $configDir = (string) ($config->array('paths')['config'] ?? 'config');
+
+            return new LocalePackLoader(dirname(__DIR__, 2) . '/' . trim($configDir, '/\\') . '/content');
+        });
         $container->factory(TokenReplacer::class, static function (Container $c): TokenReplacer {
             /** @var Config $config */
             $config = $c->get(Config::class);
 
-            return new TokenReplacer($c->get(PriceProviderInterface::class), $c->get(SettingsInterface::class), $c->get(Logger::class), $config->string('env', 'production'));
+            return new TokenReplacer($c->get(PriceProviderInterface::class), $c->get(SettingsInterface::class), $c->get(Logger::class), $config->string('env', 'production'), $c->get(LocaleProviderInterface::class));
         });
         $this->registerReader($container);
         $this->registerHelper($container);
@@ -93,6 +101,7 @@ final class ContentModule implements ModuleInterface
                 sanitizer: $c->get(HtmlSanitizer::class), logger: $c->get(Logger::class),
                 env: $config->string('env', 'production'),
                 articleUrls: $c->get(PublishedArticleUrlCheckerInterface::class),
+                localePacks: $c->get(LocalePackLoader::class),
             );
         });
     }
@@ -109,6 +118,7 @@ final class ContentModule implements ModuleInterface
                 media: $c->get(MediaStorageInterface::class), typography: $c->get(FrenchTypography::class),
                 assetsImagesRoot: dirname(__DIR__, 2) . '/' . trim($publicDir, '/\\') . '/assets/images',
                 env: $config->string('env', 'production'), release: $config->string('release', ''),
+                locales: $c->get(LocaleProviderInterface::class),
             );
         });
     }
@@ -134,6 +144,7 @@ final class ContentModule implements ModuleInterface
             repository: $c->get(ContentValueRepository::class), locales: $c->get(LocaleProviderInterface::class),
             validator: $c->get(ContentValueValidator::class),
             activity: $c->get(ActivityLoggerInterface::class), currentAccount: $c->get(CurrentAccountInterface::class),
+            localePacks: $c->get(LocalePackLoader::class),
         ));
     }
 }

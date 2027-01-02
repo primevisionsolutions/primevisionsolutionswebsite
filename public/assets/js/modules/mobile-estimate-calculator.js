@@ -6,7 +6,12 @@ const ROUNDING = 50;
 const MIN_WEEKS = 3;
 
 export function formatEuro(amount) {
-  return `${String(Math.round(amount)).replace(/\B(?=(\d{3})+$)/g, '\u00a0')}\u00a0€`;
+  const isEn = (document.documentElement.lang || 'fr').toLowerCase().startsWith('en');
+  const rounded = String(Math.round(amount));
+  if (isEn) {
+    return `€${rounded.replace(/\B(?=(\d{3})+$)/g, ',')}`;
+  }
+  return `${rounded.replace(/\B(?=(\d{3})+$)/g, '\u00a0')}\u00a0€`;
 }
 
 export function toTtc(amount) {

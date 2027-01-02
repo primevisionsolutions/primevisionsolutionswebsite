@@ -147,7 +147,7 @@ final class JobOfferDirectory
         if ($remote === '') {
             return '';
         }
-        if (mb_stripos($remote, 'télétravail') !== false) {
+        if (mb_stripos($remote, 'télétravail') !== false || mb_stripos($remote, 'remote') !== false || ($prefix !== '' && mb_stripos($remote, $prefix) !== false)) {
             return $remote;
         }
         $lowered = mb_strtolower(mb_substr($remote, 0, 1)) . mb_substr($remote, 1);
@@ -178,7 +178,7 @@ final class JobOfferDirectory
      */
     public function formatLocationParts(string $location): array
     {
-        if (preg_match('/^(.*\d)(e)$/u', trim($location), $matches) === 1) {
+        if (preg_match('/^(.*\d)(e|st|nd|rd|th)$/u', trim($location), $matches) === 1) {
             return ['main' => $matches[1], 'sup' => $matches[2]];
         }
 
@@ -191,7 +191,8 @@ final class JobOfferDirectory
     private function sortFrench(array &$values): void
     {
         if (class_exists(Collator::class)) {
-            $collator = new Collator('fr_FR');
+            $collatorLocale = strtolower($this->locales->current()) === 'en' ? 'en_GB' : 'fr_FR';
+            $collator = new Collator($collatorLocale);
             $collator->setStrength(Collator::PRIMARY);
             $collator->sort($values);
 

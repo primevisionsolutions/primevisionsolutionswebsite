@@ -9,6 +9,7 @@ use App\Activity\Contract\ActivityLoggerInterface;
 use App\Content\Enum\FieldType;
 use App\Content\Repository\ContentValueRepository;
 use App\Content\Schema\FieldDefinition;
+use App\Content\Schema\LocalePackLoader;
 use App\Content\Schema\SchemaLoader;
 use App\Core\Database\Database;
 use App\Localization\Contract\LocaleProviderInterface;
@@ -27,6 +28,7 @@ final class ContentWriter
         private readonly ContentValueValidator $validator,
         private readonly ActivityLoggerInterface $activity,
         private readonly CurrentAccountInterface $currentAccount,
+        private readonly ?LocalePackLoader $localePacks = null,
     ) {
     }
 
@@ -41,7 +43,7 @@ final class ContentWriter
         $existing = $this->repository->findByPage(explode('.', $key, 2)[0]);
         $changed = $this->commitPrepared([$key => ['field' => $field, 'value' => $clean]], $existing, $loc);
         if ($changed !== []) {
-            $action = ($clean === null || ($loc === $this->defaultLocale() && $this->matchesBaseline($field, $loc, $clean, $existing)))
+            $action = ($clean === null || $this->matchesBaseline($field, $loc, $clean, $existing))
                 ? 'content.reset'
                 : 'content.update';
             $this->activity->log($action, $key, ['locale' => $loc]);
@@ -141,8 +143,14 @@ final class ContentWriter
         if ($this->validator->isEmpty($field, $value)) {
             return true;
         }
+        if ($locale === $defaultLocale) {
+            return $this->validator->equals($field, $value, $field->default);
+        }
+        if ($this->localePacks !== null && $this->localePacks->has($locale, $field->key)) {
+            return $this->validator->equals($field, $value, $this->localePacks->get($locale, $field->key));
+        }
 
-        return $locale === $defaultLocale && $this->validator->equals($field, $value, $field->default);
+        return false;
     }
 
     private function assertLocale(string $locale): string

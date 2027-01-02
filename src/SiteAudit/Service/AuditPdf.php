@@ -37,8 +37,9 @@ final class AuditPdf
         $bytes = $this->renderer->render(
             template: 'pdf/audit',
             data: [
+                'lang' => $locale,
                 'report' => $report,
-                'dateLabel' => $this->dates->toFrenchDate($report->auditedAt),
+                'dateLabel' => $this->dates->toLocalizedDate($report->auditedAt, $locale),
                 'titleSheet' => $this->content->text('audit.apercu.fe_titre', $locale),
                 'outOfLabel' => $this->content->text('audit.hero.goutte_sur', $locale),
                 'prioritiesTitle' => $this->content->text('audit.apercu.fe_priorites', $locale),

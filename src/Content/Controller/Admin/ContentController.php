@@ -7,6 +7,7 @@ namespace App\Content\Controller\Admin;
 use App\Content\Form\ContentSectionForm;
 use App\Content\Form\FieldFormMapper;
 use App\Content\Repository\ContentValueRepository;
+use App\Content\Schema\LocalePackLoader;
 use App\Content\Schema\PageDefinition;
 use App\Content\Schema\SchemaLoader;
 use App\Content\Service\ContentWriter;
@@ -35,6 +36,7 @@ final class ContentController
         private readonly RequestInput $requestInput,
         private readonly AdminTranslations $translations,
         private readonly ViewFactory $views,
+        private readonly ?LocalePackLoader $localePacks = null,
     ) {
     }
 
@@ -147,6 +149,7 @@ final class ContentController
             'isDefaultLocale' => $locale === $defaultLocale,
             'locales' => $this->locales->all(),
             'stored' => $this->repository->findByPage($page->page),
+            'localePack' => $this->localePacks !== null ? $this->localePacks->loadPage($locale, $page->page) : [],
             'mapper' => $this->mapper,
             'errors' => $errors,
             'errorSection' => $errorSection,

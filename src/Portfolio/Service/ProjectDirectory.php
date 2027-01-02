@@ -97,12 +97,17 @@ final class ProjectDirectory
             return null;
         }
 
+        $alt = $this->media->findAlt($media->id, $locale);
+        if ($alt === null || trim($alt) === '') {
+            $alt = $this->media->findAlt($media->id, 'fr') ?? '';
+        }
+
         return [
             'src' => '/media/' . ltrim($media->path, '/'),
             'srcset' => $this->media->srcset($media->path, $media->width),
             'width' => $media->width,
             'height' => $media->height,
-            'alt' => $this->media->findAlt($media->id, $locale) ?? '',
+            'alt' => trim($alt),
         ];
     }
 }

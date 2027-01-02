@@ -9,7 +9,7 @@ use App\Core\Console\ConsoleOutput;
 use App\Localization\Repository\LocaleRepository;
 
 /**
- * Insère ou met à jour les trois langues initiales (fr active/indexable, en et it inactives).
+ * Insère les trois langues initiales (fr active/indexable, en active hors indexation, it inactive).
  */
 final class SeedLocalesCommand implements CommandInterface
 {
@@ -25,7 +25,7 @@ final class SeedLocalesCommand implements CommandInterface
 
     public function description(): string
     {
-        return 'Initialise les langues de départ (français actif, anglais et italien inactifs).';
+        return 'Initialise les langues de départ (français et anglais actifs, italien inactif).';
     }
 
     /**
@@ -35,7 +35,7 @@ final class SeedLocalesCommand implements CommandInterface
     {
         $locales = [
             ['code' => 'fr', 'label' => 'Français', 'default' => true, 'active' => true, 'indexable' => true, 'position' => 1],
-            ['code' => 'en', 'label' => 'English', 'default' => false, 'active' => false, 'indexable' => false, 'position' => 2],
+            ['code' => 'en', 'label' => 'English', 'default' => false, 'active' => true, 'indexable' => false, 'position' => 2],
             ['code' => 'it', 'label' => 'Italiano', 'default' => false, 'active' => false, 'indexable' => false, 'position' => 3],
         ];
 

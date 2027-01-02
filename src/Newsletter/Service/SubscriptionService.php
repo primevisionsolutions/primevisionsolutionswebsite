@@ -21,7 +21,7 @@ final class SubscriptionService
     ) {
     }
 
-    public function subscribe(string $rawEmail, string $source = 'pied-de-page'): void
+    public function subscribe(string $rawEmail, string $source = 'pied-de-page', string $locale = 'fr'): void
     {
         $this->repository->purgeExpiredPending();
 
@@ -29,7 +29,7 @@ final class SubscriptionService
         $existing = $this->repository->findByEmail($email);
 
         if ($existing !== null) {
-            $this->resubscribeExisting($existing->id, $existing->status, $existing->lastSentAt, $email);
+            $this->resubscribeExisting($existing->id, $existing->status, $existing->lastSentAt, $email, $locale);
 
             return;
         }
@@ -45,16 +45,16 @@ final class SubscriptionService
             }
             $concurrent = $this->repository->findByEmail($email);
             if ($concurrent !== null) {
-                $this->resubscribeExisting($concurrent->id, $concurrent->status, $concurrent->lastSentAt, $email);
+                $this->resubscribeExisting($concurrent->id, $concurrent->status, $concurrent->lastSentAt, $email, $locale);
             }
 
             return;
         }
 
-        $this->sendAndTrack($subscriberId, $email, $rawToken);
+        $this->sendAndTrack($subscriberId, $email, $rawToken, $locale);
     }
 
-    private function resubscribeExisting(int $id, SubscriberStatus $status, ?string $lastSentAt, string $email): void
+    private function resubscribeExisting(int $id, SubscriberStatus $status, ?string $lastSentAt, string $email, string $locale = 'fr'): void
     {
         if ($status === SubscriberStatus::Confirmed || $this->isInCooldown($lastSentAt)) {
             return;
@@ -62,12 +62,12 @@ final class SubscriptionService
 
         $rawToken = bin2hex(random_bytes(24));
         $this->repository->markPendingResubscribe($id, hash('sha256', $rawToken));
-        $this->sendAndTrack($id, $email, $rawToken);
+        $this->sendAndTrack($id, $email, $rawToken, $locale);
     }
 
-    private function sendAndTrack(int $subscriberId, string $email, string $rawToken): void
+    private function sendAndTrack(int $subscriberId, string $email, string $rawToken, string $locale = 'fr'): void
     {
-        if ($this->mailer->sendConfirmation($subscriberId, $email, $rawToken)) {
+        if ($this->mailer->sendConfirmation($subscriberId, $email, $rawToken, $locale)) {
             $this->repository->markSentNow($subscriberId);
         } else {
             $this->repository->clearLastSent($subscriberId);
