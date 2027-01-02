@@ -27,6 +27,8 @@ use App\Media\Contract\MediaStorageInterface;
 use App\Settings\Contract\SettingsInterface;
 use App\Shared\Text\AdminTranslations;
 use App\Shared\Text\FrenchTypography;
+use App\Shared\Http\RequestInput;
+use App\Core\View\ViewFactory;
 use Throwable;
 
 /**
@@ -339,5 +341,40 @@ final class ContentEdgesTest extends AdminFunctionalTestCase
                 self::assertSame(400, $exception->statusCode());
             }
         }
+    }
+
+    public function testARefusalAtSaveTimeIsShownOnTheForm(): void
+    {
+        // L'enregistrement ne reconnaît aucune langue : son refus doit revenir sur le formulaire.
+        $noLocale = $this->createStub(LocaleProviderInterface::class);
+        $noLocale->method('exists')->willReturn(false);
+        $writer = new ContentWriter(
+            $this->db,
+            $this->container->get(SchemaLoader::class),
+            $this->container->get(ContentValueRepository::class),
+            $noLocale,
+            $this->container->get(ContentValueValidator::class),
+            $this->container->get(ActivityLoggerInterface::class),
+            $this->container->get(CurrentAccountInterface::class),
+        );
+        $controller = new ContentController(
+            $this->container->get(SchemaLoader::class),
+            $this->container->get(ContentValueRepository::class),
+            $writer,
+            $this->container->get(ContentSectionForm::class),
+            $this->container->get(FieldFormMapper::class),
+            $this->container->get(LocaleProviderInterface::class),
+            $this->container->get(RequestInput::class),
+            $this->container->get(AdminTranslations::class),
+            $this->container->get(ViewFactory::class),
+        );
+
+        $response = $controller->update($this->makeRequest('POST', '/admin/textes/contact', [], [
+            'locale' => 'fr',
+            'section' => 'ouverture',
+            'fields' => ['titre' => 'Un titre'],
+        ]), ['page' => 'contact']);
+
+        self::assertSame(422, $response->statusCode());
     }
 }
