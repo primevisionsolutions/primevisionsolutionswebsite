@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Portfolio\Repository;
 
 use App\Core\Database\Database;
+use App\Portfolio\Contract\ProjectSeoTitleSyncInterface;
 use App\Portfolio\Entity\ProjectTranslation;
 
 /**
  * Accède aux traductions multilingues des réalisations en base de données.
  */
-final class ProjectTranslationRepository
+final class ProjectTranslationRepository implements ProjectSeoTitleSyncInterface
 {
     public function __construct(
         private readonly Database $database,

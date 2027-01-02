@@ -12,11 +12,13 @@ use App\Core\Routing\RouteCollector;
 use App\Core\Security\AccountRole;
 use App\Localization\Contract\EnglishDataImporterInterface;
 use App\Portfolio\Command\SeedProjectsCommand;
+use App\Portfolio\Contract\ProjectSeoTitleSyncInterface;
 use App\Portfolio\Contract\ProjectStatsInterface;
 use App\Portfolio\Controller\Admin\ProjectController;
 use App\Portfolio\Controller\Site\ProjectController as SiteProjectController;
 use App\Portfolio\Controller\Site\ProjectListController;
 use App\Portfolio\Repository\ProjectStatsRepository;
+use App\Portfolio\Repository\ProjectTranslationRepository;
 use App\Portfolio\Service\PortfolioSitemapProvider;
 use App\Portfolio\Service\ProjectEnglishImporter;
 use App\Portfolio\Service\ProjectKnowledgeSource;
@@ -31,6 +33,7 @@ final class PortfolioModule implements ModuleInterface
     {
         $container->tag(KnowledgeSourceInterface::class, ProjectKnowledgeSource::class);
         $container->bind(ProjectStatsInterface::class, ProjectStatsRepository::class);
+        $container->bind(ProjectSeoTitleSyncInterface::class, ProjectTranslationRepository::class);
         $container->tag(CommandInterface::class, SeedProjectsCommand::class);
         $container->tag(SitemapProviderInterface::class, PortfolioSitemapProvider::class);
         $container->tag(EnglishDataImporterInterface::class, ProjectEnglishImporter::class);

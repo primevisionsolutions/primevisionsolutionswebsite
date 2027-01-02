@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Seo\Service;
 
-use App\Content\Service\ContentReader;
+use App\Content\Contract\RawContentReaderInterface;
 use App\Localization\Contract\LocaleProviderInterface;
 use App\Media\Contract\MediaStorageInterface;
 use App\Settings\Contract\SettingsInterface;
@@ -40,7 +40,7 @@ final class ShareImageResolver
     ];
 
     public function __construct(
-        private readonly ContentReader $content,
+        private readonly RawContentReaderInterface $content,
         private readonly SettingsInterface $settings,
         private readonly MediaStorageInterface $media,
         private readonly LocaleProviderInterface $locales,

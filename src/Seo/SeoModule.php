@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Seo;
 
-use App\Content\Service\ContentReader;
+use App\Content\Contract\RawContentReaderInterface;
 use App\Core\Config\Config;
 use App\Core\Container;
 use App\Core\ModuleInterface;
@@ -71,7 +71,7 @@ final class SeoModule implements ModuleInterface
         $publicDir = trim((string) ($config->array('paths')['public'] ?? 'public'), '/\\');
 
         return new ShareImageResolver(
-            content: $c->get(ContentReader::class),
+            content: $c->get(RawContentReaderInterface::class),
             settings: $c->get(SettingsInterface::class),
             media: $c->get(MediaStorageInterface::class),
             locales: $c->get(LocaleProviderInterface::class),

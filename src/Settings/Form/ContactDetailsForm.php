@@ -36,7 +36,7 @@ final class ContactDetailsForm
         $instagram = trim($this->input->postString($request, 'instagram'));
         $linkedin = trim($this->input->postString($request, 'linkedin'));
         $localAddress = $this->input->postString($request, 'seo_local_address') === '1';
-        $shareImagePosted = array_key_exists('cover_media_id', $request->post());
+        $shareImagePosted = $request->post('cover_media_id') !== null;
         $shareImage = trim($this->input->postString($request, 'cover_media_id'));
         $shareAlt = trim($this->input->postString($request, 'cover_alt'));
 

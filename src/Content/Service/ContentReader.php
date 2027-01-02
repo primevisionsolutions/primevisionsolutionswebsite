@@ -6,6 +6,7 @@ namespace App\Content\Service;
 
 use App\Blog\Contract\PublishedArticleUrlCheckerInterface;
 use App\Content\Contract\ContentReaderInterface;
+use App\Content\Contract\RawContentReaderInterface;
 use App\Content\Enum\FieldType;
 use App\Content\Repository\ContentValueRepository;
 use App\Content\Schema\FieldDefinition;
@@ -19,7 +20,7 @@ use InvalidArgumentException;
 /**
  * Lit les contenus modifiables avec repli : langue demandée, français, puis schéma.
  */
-final class ContentReader implements ContentReaderInterface
+final class ContentReader implements ContentReaderInterface, RawContentReaderInterface
 {
     /** @var array<string, array<string, array<string, mixed>>> */
     private array $pageCache = [];

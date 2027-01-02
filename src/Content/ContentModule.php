@@ -12,6 +12,7 @@ use App\Chatbot\Contract\KnowledgeSourceInterface;
 use App\Content\Command\SyncSeoContentCommand;
 use App\Content\Contract\ContentReaderInterface;
 use App\Content\Contract\ContentSchemaProviderInterface;
+use App\Content\Contract\RawContentReaderInterface;
 use App\Content\Contract\TokenReplacerInterface;
 use App\Content\Contract\TokenValidatorInterface;
 use App\Content\Controller\Admin\ContentController;
@@ -36,7 +37,7 @@ use App\Core\Security\HtmlSanitizer;
 use App\Core\View\ViewHelperInterface;
 use App\Localization\Contract\LocaleProviderInterface;
 use App\Media\Contract\MediaStorageInterface;
-use App\Portfolio\Repository\ProjectTranslationRepository;
+use App\Portfolio\Contract\ProjectSeoTitleSyncInterface;
 use App\Settings\Contract\SettingsInterface;
 use App\Shared\Text\AdminTranslations;
 use App\Shared\Text\FrenchTypography;
@@ -79,6 +80,7 @@ final class ContentModule implements ModuleInterface
         $this->registerHelper($container);
         $this->registerWriter($container);
         $container->bind(ContentReaderInterface::class, ContentReader::class);
+        $container->bind(RawContentReaderInterface::class, ContentReader::class);
         $container->bind(ContentSchemaProviderInterface::class, SchemaLoader::class);
         $container->bind(TokenReplacerInterface::class, TokenReplacer::class);
         $container->bind(TokenValidatorInterface::class, TokenReplacer::class);
@@ -89,7 +91,7 @@ final class ContentModule implements ModuleInterface
 
             return new SyncSeoContentCommand(
                 $c->get(ContentValueRepository::class),
-                $c->get(ProjectTranslationRepository::class),
+                $c->get(ProjectSeoTitleSyncInterface::class),
                 $migrations['content'],
                 $migrations['project_seo_titles'],
             );

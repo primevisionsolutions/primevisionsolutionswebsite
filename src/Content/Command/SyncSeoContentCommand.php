@@ -7,7 +7,7 @@ namespace App\Content\Command;
 use App\Content\Repository\ContentValueRepository;
 use App\Core\Console\CommandInterface;
 use App\Core\Console\ConsoleOutput;
-use App\Portfolio\Repository\ProjectTranslationRepository;
+use App\Portfolio\Contract\ProjectSeoTitleSyncInterface;
 
 /**
  * Met à jour en base les textes SEO restés identiques à l'ancien défaut et signale ceux personnalisés.
@@ -23,7 +23,7 @@ final class SyncSeoContentCommand implements CommandInterface
      */
     public function __construct(
         private readonly ContentValueRepository $contents,
-        private readonly ProjectTranslationRepository $projects,
+        private readonly ProjectSeoTitleSyncInterface $projects,
         private readonly array $contentMappings,
         private readonly array $projectSeoTitles,
     ) {
