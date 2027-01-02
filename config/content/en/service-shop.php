@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'Keep selling after closing time — Prime Vision Solutions',
-        'description' => 'A turnkey online store, easy for your customers to use and simple for you to run.',
+        'titre' => 'E-commerce website and online store creation',
+        'description' => 'E-commerce website and turnkey online store creation: catalogue, payments and order tracking. Easy to manage. Request your free quote.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',
         'fil_services' => 'Services',
         'fil_courant' => 'Online store',
         'titre' => 'Keep selling after closing time',
-        'introduction' => 'A turnkey online store, easy for your customers to use and simple for you to run.',
+        'introduction' => 'Your turnkey e-commerce website and online store, easy for your customers to use and simple for you to run.',
         'cta_devis' => ['label' => 'Request a quote', 'url' => '/contact?service=shop'],
         'cta_tarifs' => ['label' => 'View pricing', 'url' => '#tarifs'],
         'photo' => ['file' => 'services/shop/sv36.webp', 'alt' => 'Two team members review an online store dashboard on a laptop'],
@@ -141,7 +141,7 @@ return [
     ],
     'espace' => [
         'titre' => 'You run the shop, not the computer',
-        'introduction' => 'One place to manage everything, with a proper handover session.',
+        'introduction' => 'One place to manage your online store and orders, after a proper handover session.',
         'onglet_1_libelle' => 'Orders',
         'onglet_1_titre' => 'Your whole day fits on one screen.',
         'onglet_1_texte' => 'See what needs packing, what’s ready and what’s already gone out.',
@@ -241,7 +241,7 @@ return [
     ],
     'prete' => [
         'titre' => 'Ready to sell from day one',
-        'introduction' => 'Everything we set up before launch, so you don’t have to worry about it.',
+        'introduction' => 'Everything we set up before launching your e-commerce website, so you don’t have to worry about it.',
         'point_1_titre' => 'A tidy catalogue',
         'point_1_texte' => 'Categories, filters, sizes and colours. We import your first products for you.',
         'point_2_titre' => 'Ready for Google',

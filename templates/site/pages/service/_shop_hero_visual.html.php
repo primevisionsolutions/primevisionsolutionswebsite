@@ -26,7 +26,7 @@ $products = [
             <em><?= $v->txt($contentPage . '.ouverture.demo_panier') ?><i><?= $v->txt($contentPage . '.ouverture.demo_panier_nb') ?></i></em>
           </p>
           <div class="shop-store-hero">
-            <?= $v->site_image($contentPage . '.ouverture.demo_hero_image') ?>
+            <?= $v->site_image($contentPage . '.ouverture.demo_hero_image', ['eager' => true, 'priority' => false]) ?>
             <div>
               <h6><?= $v->txt($contentPage . '.ouverture.demo_hero_titre') ?></h6>
               <p><?= $v->txt($contentPage . '.ouverture.demo_hero_texte') ?></p>
@@ -42,7 +42,7 @@ $products = [
           <div class="shop-store-grid">
             <?php foreach ($products as $prod): ?>
             <div>
-              <?= $v->site_image($contentPage . '.ouverture.demo_prod_' . $prod['n'] . '_image') ?>
+              <?= $v->site_image($contentPage . '.ouverture.demo_prod_' . $prod['n'] . '_image', ['eager' => $prod['n'] <= 2, 'priority' => false]) ?>
               <b><?= $v->txt($contentPage . '.ouverture.demo_prod_' . $prod['n'] . '_nom') ?></b>
               <small><?= $v->txt($contentPage . '.ouverture.demo_prod_' . $prod['n'] . '_matiere') ?></small>
               <p><b><?= $v->txt($contentPage . '.ouverture.demo_prod_' . $prod['n'] . '_prix') ?></b><span><?= $v->txt($contentPage . '.ouverture.demo_ajouter') ?></span></p>

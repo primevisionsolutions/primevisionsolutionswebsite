@@ -44,10 +44,11 @@ final class CoreServices
 
     public function register(Container $container): void
     {
-        $this->assertProductionConfig();
+        $logger = new Logger($this->path('logs', 'var/log'));
+        $this->assertProductionConfig($logger);
 
         $container->factory(Config::class, fn (): Config => $this->appConfig);
-        $container->factory(Logger::class, fn (): Logger => new Logger($this->path('logs', 'var/log')));
+        $container->factory(Logger::class, static fn (): Logger => $logger);
         $container->factory(FileCache::class, fn (): FileCache => new FileCache($this->path('cache', 'var/cache')));
         $container->factory(Session::class, fn (): Session => new Session($this->path('sessions', 'var/sessions')));
 
@@ -96,16 +97,17 @@ final class CoreServices
         });
     }
 
-    private function assertProductionConfig(): void
+    private function assertProductionConfig(Logger $logger): void
     {
         if ($this->appConfig->string('env', 'production') !== 'production') {
             return;
         }
 
         $db = $this->appConfig->array('db');
+        $appUrl = $this->appConfig->string('url', '');
         $required = new Config([
             'APP_SECRET' => $this->appConfig->string('secret', ''),
-            'APP_URL' => $this->appConfig->string('url', ''),
+            'APP_URL' => $appUrl,
             'DB_NAME' => (string) ($db['name'] ?? ''),
             'DB_USER' => (string) ($db['user'] ?? ''),
         ]);
@@ -114,6 +116,15 @@ final class CoreServices
         $required->string('APP_URL', required: true);
         $required->string('DB_NAME', required: true);
         $required->string('DB_USER', required: true);
+
+        $scheme = strtolower((string) parse_url($appUrl, PHP_URL_SCHEME));
+        $host = strtolower((string) parse_url($appUrl, PHP_URL_HOST));
+        if ($scheme === 'http' || in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
+            $logger->warning('Configuration APP_URL non sécurisée ou locale en production.', [
+                'scheme' => $scheme,
+                'host' => $host,
+            ]);
+        }
     }
 
     private function registerDatabaseAndSecurity(Container $container): void

@@ -17,17 +17,21 @@ final readonly class ServiceSchema implements SchemaInterface
         private string $name,
         private string $description,
         private array $plans,
+        private ?string $organizationId = null,
     ) {
     }
 
     public function toArray(): array
     {
+        $provider = $this->organizationId !== null && $this->organizationId !== ''
+            ? ['@id' => $this->organizationId]
+            : ['@type' => 'Organization', 'name' => OrganizationSchema::NAME];
         $service = [
             '@type' => 'Service',
             '@id' => $this->pageUrl . '#service',
             'name' => $this->name,
             'description' => $this->description,
-            'provider' => ['@type' => 'Organization', 'name' => OrganizationSchema::NAME],
+            'provider' => $provider,
             'url' => $this->pageUrl,
         ];
         if ($this->plans === []) {

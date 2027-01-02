@@ -79,6 +79,14 @@ $localAddress = (bool) ($values[SettingKey::SeoLocalAddress->value] ?? false);
           </label>
         </noscript>
       </div>
+      <?= $v->partial('admin/publish/_media_picker', [
+          'locale' => 'fr',
+          'coverMediaId' => $shareMediaId ?? null,
+          'coverUrl' => (string) ($shareMediaUrl ?? ''),
+          'coverAlt' => (string) ($shareMediaAlt ?? ''),
+          'labelKey' => 'admin.contact.field.seo_share_image',
+          'fileAriaKey' => 'admin.contact.field.seo_share_image_aria',
+      ]) ?>
     </div>
   </form>
 </section>

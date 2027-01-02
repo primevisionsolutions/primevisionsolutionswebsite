@@ -17,6 +17,7 @@ enum SettingKey: string
     case SocialInstagram = 'social.instagram';
     case SocialLinkedin = 'social.linkedin';
     case SeoLocalAddress = 'seo.local_address';
+    case SeoShareImage = 'seo.share_image';
     case LinksRelatedArticles = 'links.related_articles';
     case LinksRelatedProjects = 'links.related_projects';
     case LinksTrustBanner = 'links.trust_banner';
@@ -36,6 +37,7 @@ enum SettingKey: string
             self::SocialInstagram => 'https://instagram.com/prime_vision_solutions',
             self::SocialLinkedin => 'https://linkedin.com/company/prime-vision-solutions-france',
             self::SeoLocalAddress => true,
+            self::SeoShareImage => '',
             self::LinksRelatedArticles => true,
             self::LinksRelatedProjects => true,
             self::LinksTrustBanner => true,

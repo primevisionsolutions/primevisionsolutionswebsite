@@ -45,7 +45,7 @@ Le client répond dans la colonne « Réponse ».
 | C9 | Valeur de `memory_limit` chez IONOS, pour le traitement des grandes images. Viser 256 Mo : à 128 Mo, une photo de téléphone de 12 millions de pixels prise en portrait est refusée |
 | C10 | Créer au moins deux comptes administrateur : si le seul administrateur perd son téléphone, personne ne peut réinitialiser sa double authentification |
 | C11 | Audit gratuit en production (IONOS) : créer la clé `AUDIT_SIGNING_KEY` (64 caractères hexadécimaux), vérifier l’autorisation des connexions sortantes sur les ports 80 et 443, et vérifier une durée maximale d’exécution PHP (`max_execution_time`) d’au moins 30 s |
-| C12 | Image de partage par défaut (réseaux sociaux) pour les pages sans image propre : absente des sources. En attendant, ces pages sont partagées sans image |
+| C12 | Image de partage par défaut (réseaux sociaux) pour les pages sans image propre : absente des sources. En attendant, ces pages sont partagées sans image | **Résolu le 2027-01-02** (prompt 38, lot 3) : `public/assets/images/partage/og-defaut.png` (1200 × 630, fond `#061230` et logo officiel) + réglage remplaçable dans `/admin/coordonnees` (`seo.share_image`). Les pages avec photo d’ouverture l’utilisent en priorité |
 | C13 | Date d’expiration de `security.txt` : 1er novembre 2027, reprise du site actuel, à confirmer |
 | C14 | Icônes : réglé le 2027-01-01. Nouvelle icône « p dans la goutte » choisie par l'utilisateur, en SVG, 32, 180, 192, 512 px et `favicon.ico` |
 | C15 | Confidentialité : durées de conservation à confirmer, dont deux ans pour les candidatures. Aucune suppression automatique n’existe, elle se fait depuis le dashboard |

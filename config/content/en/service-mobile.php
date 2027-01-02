@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'A place in their pocket — Prime Vision Solutions',
-        'description' => 'Your iPhone and Android app, from the first mockup to launch on both app stores.',
+        'titre' => 'iOS and Android mobile app development',
+        'description' => 'iOS and Android mobile app development, from the first mockup to launch on both app stores. Request your free written quote today.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',
         'fil_services' => 'Services',
         'fil_courant' => 'Mobile app',
         'titre' => 'A place in their pocket',
-        'introduction' => 'Your iPhone and Android app, from the first mockup to launch on both app stores.',
+        'introduction' => 'Your iOS and Android mobile app, from the first mockup to launch on both app stores.',
         'cta_devis' => ['label' => 'Request a quote', 'url' => '/contact?service=mobile'],
         'cta_tarifs' => ['label' => 'Try the simulator', 'url' => '/simulateur-mobile'],
         'photo' => ['file' => 'services/mobile/sv41.webp', 'alt' => 'Two agency team members show a booking app on a phone, one giving a thumbs-up'],
@@ -147,7 +147,7 @@ return [
     ],
     'compris' => [
         'titre' => 'Delivered ready to download',
-        'introduction' => 'Everything needed behind the screens so your app runs smoothly.',
+        'introduction' => 'Everything needed behind the screens so your iOS and Android mobile app runs smoothly.',
         'point_1_titre' => 'iPhone and Android together',
         'point_1_texte' => 'One shared codebase for both — one project to pay for and evolve.',
         'point_2_titre' => 'One dashboard to manage it',
@@ -260,6 +260,6 @@ return [
     ],
     'contact' => [
         'titre' => 'Let’s talk about your app.',
-        'introduction' => 'Tell us who will use it and when in their day. You’ll receive a written quote, with no obligation.',
+        'introduction' => 'Planning a mobile app? Tell us who will use it and receive a written, no-obligation quote.',
     ],
 ];

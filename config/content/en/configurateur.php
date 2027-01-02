@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'Which website looks like you? – Prime Vision Solutions',
-        'description' => 'Answer six visual questions. Your website appears at the end.',
+        'titre' => 'Website style configurator | Prime Vision',
+        'description' => 'Website style configurator: answer six visual questions to preview your future website, then request a free written quote with no obligation.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',

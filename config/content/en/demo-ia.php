@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'Try an assistant for your website – Prime Vision Solutions',
-        'description' => 'Choose a sector, reply to the assistant and see the summary the business receives. A free demo, no sign-up required.',
+        'titre' => 'AI chatbot demo: try a business assistant',
+        'description' => 'AI chatbot demo: choose a sector, reply to the assistant and see the summary the business receives. Free interactive demo, no sign-up.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',

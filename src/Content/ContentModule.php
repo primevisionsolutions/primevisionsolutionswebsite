@@ -9,8 +9,10 @@ use App\Activity\Contract\ActivityLoggerInterface;
 use App\Blog\Contract\PublishedArticleUrlCheckerInterface;
 use App\Catalog\Contract\PriceProviderInterface;
 use App\Chatbot\Contract\KnowledgeSourceInterface;
+use App\Content\Command\SyncSeoContentCommand;
 use App\Content\Contract\ContentReaderInterface;
 use App\Content\Contract\ContentSchemaProviderInterface;
+use App\Content\Contract\RawContentReaderInterface;
 use App\Content\Contract\TokenReplacerInterface;
 use App\Content\Contract\TokenValidatorInterface;
 use App\Content\Controller\Admin\ContentController;
@@ -24,6 +26,7 @@ use App\Content\Service\ContentWriter;
 use App\Content\Service\TokenReplacer;
 use App\Content\View\ContentHelper;
 use App\Core\Config\Config;
+use App\Core\Console\CommandInterface;
 use App\Core\Container;
 use App\Core\Database\Database;
 use App\Core\Log\Logger;
@@ -34,6 +37,7 @@ use App\Core\Security\HtmlSanitizer;
 use App\Core\View\ViewHelperInterface;
 use App\Localization\Contract\LocaleProviderInterface;
 use App\Media\Contract\MediaStorageInterface;
+use App\Portfolio\Contract\ProjectSeoTitleSyncInterface;
 use App\Settings\Contract\SettingsInterface;
 use App\Shared\Text\AdminTranslations;
 use App\Shared\Text\FrenchTypography;
@@ -76,10 +80,23 @@ final class ContentModule implements ModuleInterface
         $this->registerHelper($container);
         $this->registerWriter($container);
         $container->bind(ContentReaderInterface::class, ContentReader::class);
+        $container->bind(RawContentReaderInterface::class, ContentReader::class);
         $container->bind(ContentSchemaProviderInterface::class, SchemaLoader::class);
         $container->bind(TokenReplacerInterface::class, TokenReplacer::class);
         $container->bind(TokenValidatorInterface::class, TokenReplacer::class);
         $container->tag(ViewHelperInterface::class, ContentHelper::class);
+        $container->factory(SyncSeoContentCommand::class, static function (Container $c): SyncSeoContentCommand {
+            /** @var array{content: list<array{key: string, locale: string, old: string, new: string}>, project_seo_titles: array<string, array<string, string>>} $migrations */
+            $migrations = require dirname(__DIR__, 2) . '/config/seo_content_migrations.php';
+
+            return new SyncSeoContentCommand(
+                $c->get(ContentValueRepository::class),
+                $c->get(ProjectSeoTitleSyncInterface::class),
+                $migrations['content'],
+                $migrations['project_seo_titles'],
+            );
+        });
+        $container->tag(CommandInterface::class, SyncSeoContentCommand::class);
     }
 
     public function routes(RouteCollector $routes): void

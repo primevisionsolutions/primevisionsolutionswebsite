@@ -22,6 +22,12 @@ final class SeedProjectsCommand implements CommandInterface
 {
     private const int YEAR = 2026;
     private const string DISCLAIMER = 'Projet de démonstration conçu par notre équipe. L’entreprise et les chiffres affichés sont fictifs.';
+    /** @var array<string, string> */
+    private const array SEO_TITLES = [
+        'conception-d-une-plateforme-web-premium-pour-un-cabinet-d-architecture' => 'Site vitrine pour cabinet d’architecture | Prime Vision',
+        'developpement-d-une-application-web-de-gestion-pour-restaurants' => 'Application de gestion pour restaurants | Prime Vision',
+        'refonte-ux-ui-d-une-plateforme-de-gestion-pour-cabinets-medicaux' => 'Refonte logiciel pour cabinets médicaux | Prime Vision',
+    ];
     /** @var array<string, list<string>> */
     private const array ARTICLE_LINKS = [
         'developpement-d-une-application-web-de-gestion-pour-restaurants' => ['application-sur-mesure-entreprise', 'maintenance-site-web-pourquoi-combien', 'design-ui-ux-site-application'],
@@ -80,7 +86,7 @@ final class SeedProjectsCommand implements CommandInterface
             'solution_json' => $this->encode($prototype['solution']),
             'contents_json' => $this->encode($prototype['contents']),
             'disclaimer' => self::DISCLAIMER,
-            'seo_title' => null,
+            'seo_title' => self::SEO_TITLES[$prototype['slug']] ?? null,
         ]);
 
         return $projectId;

@@ -2,9 +2,10 @@
 $currentPath = is_string($currentPath ?? null) ? $currentPath : '/';
 $title = is_string($title ?? null) ? $title : '';
 $description = is_string($description ?? null) ? $description : '';
-$isIndexable = (bool) ($isIndexable ?? true) && $v->seo_locale_is_indexable();
-$structuredData = is_array($structuredData ?? null) ? $structuredData : [];
-$shareImage = is_array($shareImage ?? null) ? $shareImage : null;
+$pageIsIndexable = (bool) ($isIndexable ?? true);
+$isIndexable = $pageIsIndexable && $v->seo_locale_is_indexable();
+$structuredData = $v->seo_structured_data(is_array($structuredData ?? null) ? $structuredData : [], $pageIsIndexable);
+$shareImage = $v->seo_share_image($currentPath, is_array($shareImage ?? null) ? $shareImage : null);
 $articleDates = is_array($articleDates ?? null) ? $articleDates : null;
 $openGraphLocale = $v->seo_og_locale();
 ?>

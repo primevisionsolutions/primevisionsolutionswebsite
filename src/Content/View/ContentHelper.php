@@ -66,6 +66,7 @@ final class ContentHelper implements ViewHelperInterface
         [$width, $height] = $this->resolveDimensions($raw, $file, $isMedia);
         $attrs = [sprintf('src="%s"', $this->escape($src)), sprintf('alt="%s"', $alt)];
 
+        $srcset = '';
         if ($width > 0) {
             $attrs[] = sprintf('width="%d"', $width);
             $srcset = $isMedia ? $this->media->srcset($file, $width) : $this->assetSrcset($file, $width);
@@ -78,8 +79,16 @@ final class ContentHelper implements ViewHelperInterface
         }
         if (is_string($options['sizes'] ?? null) && $options['sizes'] !== '') {
             $attrs[] = sprintf('sizes="%s"', $this->escape($options['sizes']));
+        } elseif ($srcset !== '') {
+            $attrs[] = 'sizes="100vw"';
         }
-        $attrs[] = !empty($options['eager']) ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+        if (!empty($options['eager'])) {
+            $attrs[] = (!isset($options['priority']) || !empty($options['priority']))
+                ? 'loading="eager" fetchpriority="high"'
+                : 'loading="eager"';
+        } else {
+            $attrs[] = 'loading="lazy"';
+        }
 
         return '<img ' . implode(' ', $attrs) . '>';
     }

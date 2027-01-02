@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'Good to look at, simple to use — Prime Vision Solutions',
-        'description' => 'We design the screens for your website or app. You try them out before anything gets built.',
+        'titre' => 'UX/UI design agency: audit, mockups, prototype',
+        'description' => 'UX/UI design agency: audit, mockups and prototypes for your website or app. Test screens before development. Request your free quote.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',
         'fil_services' => 'Services',
         'fil_courant' => 'UI & UX design',
         'titre' => 'Good to look at, simple to use',
-        'introduction' => 'We design the screens for your website or app. You try them out before anything gets built.',
+        'introduction' => 'With UX/UI design, we craft the mockups of your website or app so you can try them out before anything gets built.',
         'cta_devis' => ['label' => 'Request a quote', 'url' => '/contact?service=ux'],
         'cta_tarifs' => ['label' => 'Build a style', 'url' => '/configurateur-style'],
         'photo' => ['file' => 'services/ux/sv44.webp', 'alt' => 'Two designers from the agency working on application screens'],
@@ -99,7 +99,7 @@ return [
     ],
     'etapes' => [
         'titre' => 'The same screen, step by step',
-        'introduction' => 'Follow a ticket booking, from flow chart to clickable prototype.',
+        'introduction' => 'Follow a ticket booking through UX/UI design, from user flow to clickable mockups.',
         'etape_1_surtitre' => 'The journey',
         'etape_1_titre' => 'Fewer steps, fewer drop-offs.',
         'etape_1_texte' => 'We trace your customer’s path and remove anything that slows them down.',
@@ -184,7 +184,7 @@ return [
     ],
     'compris' => [
         'titre' => 'Included in your mockups',
-        'introduction' => 'The details nobody notices, yet they make every screen feel obvious.',
+        'introduction' => 'The quiet care inside our mockups that makes every screen feel obvious at first glance.',
         'point_1_titre' => 'Mobile first',
         'point_1_texte' => 'We start on the small screen, then adapt to tablet and desktop.',
         'point_2_titre' => 'Every state covered',

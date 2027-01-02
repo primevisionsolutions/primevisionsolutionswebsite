@@ -39,6 +39,11 @@ interface PageSchemasInterface
     /**
      * @return array<string, mixed>
      */
+    public function webSite(): array;
+
+    /**
+     * @return array<string, mixed>
+     */
     public function contactPage(string $path, string $name, string $description): array;
 
     /**

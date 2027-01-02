@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'Your app takes shape – Prime Vision Solutions',
-        'description' => 'Give it a name, a colour and features. The budget updates at the bottom of the screen.',
+        'titre' => 'Mobile app cost simulator | Prime Vision',
+        'description' => 'Mobile app cost simulator: choose a name, colour and features to estimate your budget live before requesting a free written quote.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',

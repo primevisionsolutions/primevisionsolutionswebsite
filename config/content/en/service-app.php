@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'Software that works the way you do — Prime Vision Solutions',
-        'description' => 'A turnkey application built for your team, so you can move beyond spreadsheets.',
+        'titre' => 'Custom web application and business software',
+        'description' => 'Custom web application and business software built for your team and delivered turnkey, moving beyond spreadsheets. Request a free quote.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',
         'fil_services' => 'Services',
         'fil_courant' => 'Custom web application',
         'titre' => 'Software that works the way you do',
-        'introduction' => 'A turnkey application built for your team, so you can move beyond spreadsheets.',
+        'introduction' => 'A custom web application and business software, delivered turnkey so your team can move beyond spreadsheets.',
         'cta_devis' => ['label' => 'Request a quote', 'url' => '/contact?service=app'],
         'cta_tarifs' => ['label' => 'View pricing', 'url' => '#tarifs'],
         'photo' => ['file' => 'services/app/sv39.webp', 'alt' => 'Two team members sketch out screens for a business application'],
@@ -182,7 +182,7 @@ return [
     ],
     'outils' => [
         'titre' => 'It talks to your other tools',
-        'introduction' => 'Keep what already works. The application passes information from one tool to the next.',
+        'introduction' => 'Keep what already works. Your custom web application passes information from one tool to the next.',
         'outil_1_titre' => 'Your accounts',
         'outil_1_texte' => 'Invoices arrive without being retyped.',
         'outil_2_titre' => 'Your calendar',
@@ -316,6 +316,6 @@ return [
     ],
     'contact' => [
         'titre' => 'Let’s talk about your tool.',
-        'introduction' => 'Tell us what you do and which spreadsheet you’ve had enough of. You’ll receive a written quote, with no obligation.',
+        'introduction' => 'Tell us about your business software needs and spreadsheets. You’ll receive a written, no-obligation quote.',
     ],
 ];

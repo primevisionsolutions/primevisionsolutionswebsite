@@ -1075,6 +1075,14 @@ body .home-btn-outline:hover{background:#061230;
   transform:none!important;
   clip-path:none!important;}
 .home-hero-title span{display:block;}
+.home-hero-title .home-hero-eyebrow{display:block;
+  margin-bottom:12px;
+  font:500 16px/24px 'Public Sans',sans-serif;
+  letter-spacing:.01em;
+  color:var(--ardoise);}
+@media(max-width:900px){.home-hero-title .home-hero-eyebrow{margin-bottom:8px;
+    font-size:14px;
+    line-height:20px;}}
 .home-hero .home-hero-title .site-dot{animation:none!important;
   transform:none!important;
   translate:none!important;

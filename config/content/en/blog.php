@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'Worth reading before you start – Prime Vision Solutions',
-        'description' => 'Short, jargon-free articles to help you choose, budget and follow your web project.',
+        'titre' => 'Web, e-commerce and AI blog for SMBs',
+        'description' => 'Web, e-commerce and AI blog for SMBs: short, jargon-free articles to help you choose, budget and manage your project. Free quote available.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',

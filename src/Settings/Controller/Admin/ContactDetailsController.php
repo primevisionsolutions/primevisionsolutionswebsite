@@ -10,6 +10,7 @@ use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Session\Session;
 use App\Core\View\ViewFactory;
+use App\Media\Contract\MediaStorageInterface;
 use App\Settings\Contract\SettingsInterface;
 use App\Settings\Enum\SettingKey;
 use App\Settings\Form\ContactDetailsForm;
@@ -39,6 +40,7 @@ final class ContactDetailsController
         private readonly ViewFactory $views,
         private readonly Session $session,
         private readonly AdminTranslations $translations,
+        private readonly MediaStorageInterface $media,
     ) {
     }
 
@@ -48,6 +50,7 @@ final class ContactDetailsController
         foreach (self::KEYS as $key) {
             $values[$key->value] = $this->settings->get($key);
         }
+        $values[SettingKey::SeoShareImage->value] = $this->settings->get(SettingKey::SeoShareImage);
 
         return $this->render($request, $values, [], $this->consumeToast());
     }
@@ -69,6 +72,10 @@ final class ContactDetailsController
             }
         }
 
+        if (array_key_exists(SettingKey::SeoShareImage->value, $parsed['values'])) {
+            $changed = $this->saveShareImage($parsed['values']) || $changed;
+        }
+
         if ($changed) {
             $this->activityLogger->log('settings.contact.updated', 'contact');
         }
@@ -79,15 +86,45 @@ final class ContactDetailsController
 
     /**
      * @param array<string, string|bool> $values
+     */
+    private function saveShareImage(array $values): bool
+    {
+        $next = (string) ($values[SettingKey::SeoShareImage->value] ?? '');
+        $current = (string) $this->settings->get(SettingKey::SeoShareImage);
+        $changed = false;
+        if ($current !== $next) {
+            $this->settings->set(SettingKey::SeoShareImage, $next);
+            $changed = true;
+        }
+        if ($next !== '' && ctype_digit($next) && isset($values['seo_share_image_alt'])) {
+            $alt = trim((string) $values['seo_share_image_alt']);
+            if ($alt !== '') {
+                $this->media->saveAlt((int) $next, 'fr', $alt);
+                $changed = true;
+            }
+        }
+
+        return $changed;
+    }
+
+    /**
+     * @param array<string, string|bool> $values
      * @param list<string> $errors
      */
     private function render(Request $request, array $values, array $errors, string $toast, int $status = 200): Response
     {
+        $shareMediaIdRaw = (string) ($values[SettingKey::SeoShareImage->value] ?? '');
+        $shareMedia = ($shareMediaIdRaw !== '' && ctype_digit($shareMediaIdRaw)) ? $this->media->find((int) $shareMediaIdRaw) : null;
+        $shareAlt = $shareMedia !== null ? ($this->media->findAlt($shareMedia->id, 'fr') ?? '') : '';
+
         $html = $this->views->create($request)->render('admin/settings/contact', [
             'values' => $values,
             'errors' => $errors,
             'activeRoute' => 'admin_settings_contact',
             'toast' => $toast,
+            'shareMediaId' => $shareMedia?->id,
+            'shareMediaUrl' => $shareMedia !== null ? '/media/' . ltrim($shareMedia->path, '/') : '',
+            'shareMediaAlt' => $shareAlt,
         ]);
 
         return Response::html($html, $status);

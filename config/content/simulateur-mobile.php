@@ -10,8 +10,8 @@ return [
         'referencement' => [
             'label' => 'Référencement',
             'fields' => [
-                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 120, 'default' => 'Votre application prend forme – Prime Vision Solutions'],
-                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 260, 'default' => 'Donnez-lui un nom, une couleur et des fonctions. Le budget se met à jour en bas de l’écran.'],
+                'titre' => ['type' => 'text', 'label' => 'Titre Google', 'max' => 120, 'default' => 'Simulateur de prix d’application mobile'],
+                'description' => ['type' => 'textarea', 'label' => 'Description Google', 'max' => 260, 'default' => 'Simulateur de prix d’application mobile : choisissez un nom, une couleur et vos fonctions pour estimer votre budget avant un devis gratuit écrit.'],
             ],
         ],
         'ouverture' => [

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 return [
     'referencement' => [
-        'titre' => 'One team for all your digital needs — Prime Vision Solutions',
-        'description' => 'Websites, applications, data and artificial intelligence for small businesses and SMBs.',
+        'titre' => 'Web, mobile, data and AI services for SMBs | Prime Vision',
+        'description' => 'Web, mobile, data and AI services for SMBs in Paris: website creation, online stores, custom apps and maintenance. Request your free quote.',
     ],
     'ouverture' => [
         'fil_accueil' => 'Home',
