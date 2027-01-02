@@ -90,14 +90,33 @@ final class ChatbotTest extends FunctionalTestCase
         self::assertTrue($this->ask(['suggestion' => 'humain'])['form']);
     }
 
-    public function testQuestionWithoutAnyPassageNeverCallsTheAi(): void
+    public function testGreetingWithoutPassageStillCallsTheAi(): void
     {
         $this->addProvider();
+        $this->poster->body = self::completion('Bonjour ! Que recherchez-vous ?');
 
-        $reply = $this->ask(['question' => 'Quelle météo demain à Reykjavík ?']);
+        $reply = $this->ask(['question' => 'bonjour']);
 
-        self::assertStringContainsString('Je ne trouve pas cela', $reply['message']);
-        self::assertSame([], $this->poster->calls);
+        self::assertSame('Bonjour ! Que recherchez-vous ?', $reply['message']);
+        self::assertCount(1, $this->poster->calls);
+        self::assertStringContainsString('FICHE DES PRIX', $this->poster->calls[0]['payload']['messages'][0]['content']);
+    }
+
+    public function testFollowUpReusesPassagesFromPreviousQuestionAndAcceptsValidSum(): void
+    {
+        $this->addProvider();
+        $this->poster->body = self::completion('Comptez 790 € HT pour le site Essentiel et 990 € HT pour le chatbot, soit 1 780 € HT, le devis fixe le prix.');
+
+        $first = $this->ask(['question' => 'Combien coûte un chatbot IA et un site web ?']);
+        $followUp = $this->ask([
+            'question' => 'du coup le minimum sera quoi ?',
+            'conversation' => $first['conversation'],
+        ]);
+
+        self::assertStringContainsString('1 780 € HT', $followUp['message']);
+        $system = $this->poster->calls[1]['payload']['messages'][0]['content'];
+        self::assertStringNotContainsString('Aucun extrait pour cette question.', $system);
+        self::assertStringContainsString('chatbot', mb_strtolower($system));
     }
 
     public function testAnswerIsBuiltFromTheSiteAndKeptWithItsTokens(): void
@@ -129,6 +148,17 @@ final class ChatbotTest extends FunctionalTestCase
         $reply = $this->ask(['question' => self::QUESTION]);
 
         self::assertStringNotContainsString('5 €', $reply['message']);
+        self::assertStringContainsString('Je ne trouve pas cela', $reply['message']);
+    }
+
+    public function testMonthlyAndOneTimeSumIsRefused(): void
+    {
+        $this->addProvider();
+        $this->poster->body = self::completion('Comptez 839 € HT.');
+
+        $reply = $this->ask(['question' => self::QUESTION]);
+
+        self::assertStringNotContainsString('839 €', $reply['message']);
         self::assertStringContainsString('Je ne trouve pas cela', $reply['message']);
     }
 

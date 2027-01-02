@@ -28,9 +28,41 @@ final class PassageSearch
         return array_values(array_unique(array_diff($matches[0], $this->words['stopwords'])));
     }
 
-    public function asksPrice(string $question): bool
+    /** @param list<string> $previousQuestions */
+    public function asksPrice(string $question, array $previousQuestions = []): bool
     {
-        return array_intersect($this->terms($question), $this->words['price_words']) !== [];
+        if ($this->hasPriceWord($question)) {
+            return true;
+        }
+        if ($this->terms($question) === []) {
+            return false;
+        }
+        foreach (array_slice($previousQuestions, -2) as $previous) {
+            if ($this->hasPriceWord($previous)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param list<string> $previousQuestions
+     * @return list<array{title: string, url: string, body: string}>
+     */
+    public function findWithContext(string $locale, string $question, array $previousQuestions = []): array
+    {
+        $direct = $this->find($locale, $this->terms($question));
+        if (count($direct) >= self::LIMIT || $previousQuestions === []) {
+            return $direct;
+        }
+        $contextTerms = [];
+        foreach (array_slice($previousQuestions, -2) as $previous) {
+            array_push($contextTerms, ...$this->terms($previous));
+        }
+        $context = $this->find($locale, array_values(array_unique($contextTerms)));
+
+        return $this->mergePassages($direct, $context);
     }
 
     /**
@@ -50,5 +82,34 @@ final class PassageSearch
         }, array_slice($terms, 0, 20)));
 
         return $this->passages->search($locale, $query, self::LIMIT);
+    }
+
+    private function hasPriceWord(string $text): bool
+    {
+        return array_intersect($this->terms($text), $this->words['price_words']) !== [];
+    }
+
+    /**
+     * @param list<array{title: string, url: string, body: string}> $primary
+     * @param list<array{title: string, url: string, body: string}> $secondary
+     * @return list<array{title: string, url: string, body: string}>
+     */
+    private function mergePassages(array $primary, array $secondary): array
+    {
+        $merged = [];
+        $seen = [];
+        foreach ([...$primary, ...$secondary] as $passage) {
+            $key = $passage['url'] . "\0" . $passage['body'];
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $merged[] = $passage;
+            if (count($merged) >= self::LIMIT) {
+                break;
+            }
+        }
+
+        return $merged;
     }
 }
