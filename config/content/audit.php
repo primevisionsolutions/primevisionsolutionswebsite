@@ -20,7 +20,7 @@ return [
                     'type' => 'textarea',
                     'label' => 'Description Google',
                     'max' => 240,
-                    'default' => 'Audit de site internet gratuit en ligne : vitesse, Google, sécurité, téléphone et contacts. 24 points contrôlés en quelques secondes, sans inscription.',
+                    'default' => 'Audit de site web gratuit en ligne : performance, référencement, sécurité, téléphone et contacts. 24 points contrôlés en quelques secondes, sans inscription.',
                 ],
                 'fil_accueil' => [
                     'type' => 'text',
@@ -55,7 +55,7 @@ return [
                     'type' => 'textarea',
                     'label' => 'Texte d’introduction',
                     'max' => 240,
-                    'default' => 'Lancez votre audit de site internet et audit SEO gratuit : vitesse, Google, sécurité, téléphone et contacts en 24 points.',
+                    'default' => 'Lancez votre audit de site web gratuit : performance, audit SEO, sécurité, téléphone et contacts en 24 points.',
                 ],
                 'label_url' => [
                     'type' => 'text',

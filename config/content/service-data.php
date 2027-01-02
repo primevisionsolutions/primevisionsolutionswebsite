@@ -21,7 +21,7 @@ return [
                 'fil_services' => ['type' => 'text', 'label' => 'Fil d’Ariane : services', 'max' => 30, 'default' => 'Services'],
                 'fil_courant' => ['type' => 'text', 'label' => 'Fil d’Ariane : page courante', 'max' => 50, 'default' => 'Analyse de données'],
                 'titre' => ['type' => 'text', 'label' => 'Titre principal', 'max' => 90, 'default' => 'Vos chiffres, enfin d’accord'],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Ventes, stocks, factures : la business intelligence réunit vos données dans un tableau de bord clair, à jour chaque matin.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Ventes, stocks, factures : la business intelligence pour PME réunit vos données dans un tableau de bord clair, à jour chaque matin.'],
                 'cta_devis' => ['type' => 'link', 'label' => 'Bouton principal', 'max' => 40, 'default' => ['label' => 'Demander un devis', 'url' => '/contact?service=data']],
                 'cta_tarifs' => ['type' => 'link', 'label' => 'Second bouton', 'max' => 40, 'default' => ['label' => 'Simuler mon budget', 'url' => '/simulateur?service=data']],
                 'photo' => ['type' => 'image', 'label' => 'Photo', 'default' => ['file' => 'services/data/sv48.webp', 'alt' => 'Une analyste et un développeur de l’agence relisent un tableau de bord']],
