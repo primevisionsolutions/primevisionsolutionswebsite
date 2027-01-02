@@ -1,0 +1,136 @@
+name: Deploy Prime Vision Solutions
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: refonte_primevision_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.5
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: curl, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, zip
+          coverage: none
+
+      - name: Install dependencies for test suite
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Run static analysis and tests
+        env:
+          APP_ENV: local
+          APP_URL: http://localhost
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_NAME: refonte_primevision_test
+          DB_USER: root
+          DB_PASSWORD: root
+        run: |
+          vendor/bin/phpstan analyse --no-progress
+          vendor/bin/phpunit
+
+      - name: Build production vendor without dev packages
+        run: |
+          rm -rf .phpunit.cache
+          composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+
+      - name: Set APP_RELEASE to commit identifier
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          php -r '
+            $sha = trim((string) ($argv[1] ?? ""));
+            if (preg_match("/^[0-9a-f]{7,40}$/i", $sha) !== 1) {
+                fwrite(STDERR, "Identifiant de commit invalide.\n");
+                exit(1);
+            }
+            $file = "config/app.php";
+            $source = (string) file_get_contents($file);
+            $updated = str_replace(
+                "\x27release\x27 => \$_SERVER[\x27APP_RELEASE\x27] ?? \x27dev\x27,",
+                "\x27release\x27 => (\$_SERVER[\x27APP_RELEASE\x27] ?? \x27\x27) !== \x27\x27 ? (string) \$_SERVER[\x27APP_RELEASE\x27] : \x27" . $sha . "\x27,",
+                $source,
+                $count
+            );
+            if ($count !== 1) {
+                fwrite(STDERR, "Impossible de fixer APP_RELEASE dans config/app.php.\n");
+                exit(1);
+            }
+            file_put_contents($file, $updated);
+          ' "$COMMIT_SHA"
+          php -l config/app.php
+
+      - name: Install lftp
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lftp
+
+      - name: Configure SSH host verification
+        env:
+          KNOWN_HOSTS: ${{ secrets.IONOS_KNOWN_HOSTS }}
+        run: |
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "$KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+          test -s "$HOME/.ssh/known_hosts"
+
+      - name: Deploy over SFTP into dedicated directory
+        env:
+          HOST: ${{ secrets.IONOS_HOST }}
+          PORT: ${{ secrets.IONOS_PORT }}
+          USER: ${{ secrets.IONOS_USER }}
+          PASSWORD: ${{ secrets.IONOS_PASSWORD }}
+          REMOTE_DIR: ${{ secrets.IONOS_REMOTE_DIR }}
+        run: |
+          set -eu
+          HOST=$(printf %s "$HOST" | tr -d '[:space:]')
+          PORT=$(printf %s "$PORT" | tr -d '[:space:]')
+          USER=$(printf %s "$USER" | tr -d '\r\n')
+          PASSWORD=$(printf %s "$PASSWORD" | tr -d '\r\n')
+          REMOTE_DIR=$(printf %s "$REMOTE_DIR" | tr -d '\r\n')
+          test -n "$HOST"
+          test -n "$PORT"
+          test -n "$USER"
+          test -n "$PASSWORD"
+          test -n "$REMOTE_DIR"
+          test "$REMOTE_DIR" != "/"
+          test "$REMOTE_DIR" != "."
+
+          cat > "$RUNNER_TEMP/deploy.lftp" <<LFTP
+          set cmd:fail-exit yes
+          set sftp:connect-program "ssh -a -x -p $PORT -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+          cd "$REMOTE_DIR"
+          pwd
+          mirror --reverse --verbose --exclude-glob .git/ --exclude-glob .github/ --exclude-glob .gitignore --exclude-glob .claude/ --exclude-glob .phpunit.cache/ --exclude-glob .env --exclude-glob .env.local --exclude-glob .env.*.local --exclude-glob AGENTS.md --exclude-glob CLAUDE.md --exclude-glob README.md --exclude-glob phpstan.neon --exclude-glob phpunit.xml --exclude-glob phpunit.xml.dist --exclude-glob var/ --exclude-glob public/media/ --exclude-glob docs/ --exclude-glob reference/ --exclude-glob design-elements/ --exclude-glob images-ia/ --exclude-glob tests/ ./ .
+          bye
+          LFTP
+
+          lftp -u "$USER","$PASSWORD" -e "source $RUNNER_TEMP/deploy.lftp" "sftp://$HOST:$PORT"
