@@ -5,7 +5,8 @@
 $contentPage = is_string($contentPage ?? null) ? $contentPage : 'service-data';
 $raw = static fn (string $key) => html_entity_decode($v->txt($contentPage . '.mois.' . $key), ENT_QUOTES, 'UTF-8');
 $number = static fn (string $key) => (float) str_replace(',', '.', $raw($key));
-$format = static fn (float $value) => number_format($value, 1, ',', '');
+$decSep = $v->site_locale() === 'en' ? '.' : ',';
+$format = static fn (float $value) => number_format($value, 1, $decSep, '');
 $fill = static fn (string $key, string $value) => str_replace('{n}', $value, $raw($key));
 $title = $raw('titre');
 
