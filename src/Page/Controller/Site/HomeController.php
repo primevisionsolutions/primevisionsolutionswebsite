@@ -106,7 +106,11 @@ final class HomeController
      */
     private function buildStructuredData(array $faqItems): array
     {
-        return $this->pageSchemas->graph($this->pageSchemas->organization(), $this->pageSchemas->faq('/', $faqItems));
+        return $this->pageSchemas->graph(
+            $this->pageSchemas->organization(),
+            $this->pageSchemas->webSite(),
+            $this->pageSchemas->faq('/', $faqItems),
+        );
     }
 
     /** @return array<string, array{label: string, url: string}> */

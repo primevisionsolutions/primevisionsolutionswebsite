@@ -6,6 +6,7 @@ namespace App\Seo\View;
 
 use App\Core\View\ViewHelperInterface;
 use App\Localization\Contract\LocaleProviderInterface;
+use App\Seo\Contract\PageSchemasInterface;
 use App\Seo\Service\CanonicalUrl;
 use App\Seo\Service\HreflangBuilder;
 use App\Seo\Service\ShareImageResolver;
@@ -24,6 +25,7 @@ final class SeoHelper implements ViewHelperInterface
         private readonly CanonicalUrl $canonicalUrl,
         private readonly HreflangBuilder $hreflang,
         private readonly ShareImageResolver $shareImages,
+        private readonly PageSchemasInterface $pageSchemas,
     ) {
     }
 
@@ -39,8 +41,36 @@ final class SeoHelper implements ViewHelperInterface
             'seo_locale_is_indexable' => fn (): bool => in_array($this->locales->current(), $this->hreflang->indexableCodes(), true),
             'seo_og_locale' => fn (): string => self::OPEN_GRAPH_LOCALES[$this->locales->current()] ?? '',
             'seo_share_image' => fn (string $path, ?array $provided = null): array => $this->shareImages->resolve($path, $provided),
+            'seo_structured_data' => fn (array $data, bool $pageIsIndexable): array => $this->ensureOrganization($data, $pageIsIndexable),
             'seo_json_ld' => fn (array $data): string => $this->encodeJsonLd($data),
         ];
+    }
+
+    /**
+     * Garanti que le graphe JSON-LD d'une page publique inclut toujours l'organisation, sans doublon.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    private function ensureOrganization(array $data, bool $pageIsIndexable): array
+    {
+        if (!$pageIsIndexable && $data === []) {
+            return [];
+        }
+        if ($data === []) {
+            return $this->pageSchemas->graph($this->pageSchemas->organization());
+        }
+        if (!isset($data['@graph']) || !is_array($data['@graph'])) {
+            return $data;
+        }
+        foreach ($data['@graph'] as $node) {
+            if (is_array($node) && is_string($node['@id'] ?? null) && str_ends_with($node['@id'], '#organization')) {
+                return $data;
+            }
+        }
+        $data['@graph'][] = $this->pageSchemas->organization();
+
+        return $data;
     }
 
     /**

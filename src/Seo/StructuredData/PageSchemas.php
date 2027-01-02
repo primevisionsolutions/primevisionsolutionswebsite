@@ -8,6 +8,7 @@ use App\Core\Security\SafeUrl;
 use App\Localization\Contract\LocaleProviderInterface;
 use App\Seo\Contract\PageSchemasInterface;
 use App\Seo\Service\CanonicalUrl;
+use App\Seo\Service\ShareImageResolver;
 use App\Settings\Contract\SettingsInterface;
 use App\Settings\Enum\SettingKey;
 
@@ -20,6 +21,7 @@ final class PageSchemas implements PageSchemasInterface
         private readonly CanonicalUrl $canonicalUrl,
         private readonly LocaleProviderInterface $locales,
         private readonly SettingsInterface $settings,
+        private readonly ShareImageResolver $shareImages,
     ) {
     }
 
@@ -63,12 +65,25 @@ final class PageSchemas implements PageSchemasInterface
             ? new PostalAddressSchema($this->setting(SettingKey::ContactStreet), $this->setting(SettingKey::ContactCity))
             : null;
 
+        $homeUrl = $this->canonicalUrl->absolute('/');
+        $shareImage = $this->shareImages->resolve('/');
+
         return (new OrganizationSchema(
-            homeUrl: $this->canonicalUrl->absolute('/'),
+            homeUrl: $homeUrl,
             phone: $this->setting(SettingKey::ContactPhone),
             email: $this->setting(SettingKey::ContactEmail),
             socialUrls: $socialUrls,
             address: $address,
+            logoUrl: $this->canonicalUrl->absolute(OrganizationSchema::LOGO_PATH),
+            imageUrl: $this->canonicalUrl->absolute($shareImage['src']),
+        ))->toArray();
+    }
+
+    public function webSite(): array
+    {
+        return (new WebSiteSchema(
+            homeUrl: $this->canonicalUrl->absolute('/'),
+            locale: $this->locales->current(),
         ))->toArray();
     }
 

@@ -123,7 +123,7 @@ final class ContactDetailsController
             'activeRoute' => 'admin_settings_contact',
             'toast' => $toast,
             'shareMediaId' => $shareMedia?->id,
-            'shareMediaUrl' => $shareMedia !== null ? '/media/' . ltrim($shareMedia->relativePath, '/') : '',
+            'shareMediaUrl' => $shareMedia !== null ? '/media/' . ltrim($shareMedia->path, '/') : '',
             'shareMediaAlt' => $shareAlt,
         ]);
 

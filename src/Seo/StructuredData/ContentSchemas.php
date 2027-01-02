@@ -24,7 +24,9 @@ final class ContentSchemas implements ContentSchemasInterface
 
     public function service(string $path, string $name, string $description, array $plans): array
     {
-        return (new ServiceSchema($this->canonicalUrl->forPath($path), $name, $description, $plans))->toArray();
+        $organizationId = $this->canonicalUrl->absolute('/') . '#organization';
+
+        return (new ServiceSchema($this->canonicalUrl->forPath($path), $name, $description, $plans, $organizationId))->toArray();
     }
 
     public function offerCatalog(string $path, string $name, array $services): array

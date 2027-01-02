@@ -167,7 +167,7 @@ final class ShareImageResolver
         }
 
         return [
-            'src' => '/media/' . ltrim($media->relativePath, '/'),
+            'src' => '/media/' . ltrim($media->path, '/'),
             'width' => $media->width,
             'height' => $media->height,
             'alt' => $alt !== '' ? $alt : self::DEFAULT_ALT,
