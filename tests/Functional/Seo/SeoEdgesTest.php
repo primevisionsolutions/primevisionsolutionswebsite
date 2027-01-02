@@ -115,6 +115,8 @@ final class SeoEdgesTest extends FunctionalTestCase
 
         $settings = $this->container->get(SettingsInterface::class);
         $before = (bool) $settings->get(SettingKey::SeoLocalAddress);
+        $settings->set(SettingKey::SeoLocalAddress, false);
+        self::assertNotEmpty($this->container->get(PageSchemasInterface::class)->organization());
         $settings->set(SettingKey::SeoLocalAddress, true);
         $facebook = (string) $settings->get(SettingKey::SocialFacebook);
         $settings->set(SettingKey::SocialFacebook, 'https://facebook.com/essai');
