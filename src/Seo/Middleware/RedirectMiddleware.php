@@ -17,8 +17,12 @@ use Closure;
  */
 final class RedirectMiddleware implements MiddlewareInterface
 {
-    /** Redirections permanentes de docs/01-ANALYSE-TECHNIQUE.md. */
-    private const array PERMANENT = ['/carriere' => '/carrieres'];
+    /** Redirections permanentes de docs/01-ANALYSE-TECHNIQUE.md et anciennes images (lot 6). */
+    private const array PERMANENT = [
+        '/carriere' => '/carrieres',
+        '/assets/img/og-image.png' => '/assets/images/partage/og-defaut.png',
+        '/assets/img/logo-full.png' => '/assets/images/logo/logo-couleur.png',
+    ];
 
     /** Dossiers réels : Apache y remet la barre finale, la retirer créerait une boucle. */
     private const array REAL_DIRECTORIES = ['/assets', '/media'];
@@ -68,6 +72,9 @@ final class RedirectMiddleware implements MiddlewareInterface
     {
         if (!$this->isInternal($path)) {
             return false;
+        }
+        if (isset(self::PERMANENT[$path])) {
+            return true;
         }
         foreach (self::REAL_DIRECTORIES as $directory) {
             if ($path === $directory || str_starts_with($path, $directory . '/')) {
