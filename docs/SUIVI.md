@@ -37,4 +37,4 @@
 | 30 | Tests et corrections | à relire | `73f8b32` | tests fusionnés dans `develop` le 2027-01-02 : 448 tests, couverture des lignes PHP de `src/` à 100 % (JavaScript non mesuré) |
 | 31 | Reprise des données et mise en ligne | à faire | |  |
 | 32 | Chatbot IA | à relire | `73f8b32` | lots 1 à 3 fusionnés dans `develop` le 2027-01-02, pas encore validés ni mis en service ; créer `AI_ENCRYPTION_KEY` (64 caractères hexadécimaux) dans `.env.local` puis en production |
-| 33 | Corrections avant la mise en ligne | validé | | 448 tests, PHPStan sans erreur, 9 redirections 301 vérifiées |
+| 33 | Corrections avant la mise en ligne | validé | `aca8f11` | 448 tests, PHPStan sans erreur, 9 redirections 301 vérifiées |
