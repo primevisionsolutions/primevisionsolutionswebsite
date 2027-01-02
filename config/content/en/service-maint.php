@@ -12,7 +12,7 @@ return [
         'fil_services' => 'Services',
         'fil_courant' => 'Website maintenance',
         'titre' => 'Your website, always in shape',
-        'introduction' => 'Updates, backups, monitoring: we look after your website while you get on with your work.',
+        'introduction' => 'Website maintenance: updates, backups and monitoring while you get on with your work.',
         'cta_devis' => ['label' => 'Request a quote', 'url' => '/contact?service=maint'],
         'cta_audit' => ['label' => 'Test my site', 'url' => '/audit-gratuit'],
         'photo' => ['file' => 'services/maint/sv50.webp', 'alt' => 'Two members of the agency checking monitored websites across two screens in the morning'],
@@ -225,7 +225,7 @@ return [
     ],
     'compris' => [
         'titre' => 'Included with ongoing care',
-        'introduction' => 'The quiet work that prevents nasty surprises.',
+        'introduction' => 'The quiet website maintenance work that prevents nasty surprises.',
         'point_1_titre' => 'Checked updates',
         'point_1_texte' => 'Every fix is tested before it reaches your live site.',
         'point_2_titre' => 'Usable backups',
@@ -317,6 +317,6 @@ return [
     ],
     'contact' => [
         'titre' => 'Let’s talk about your site care.',
-        'introduction' => 'Share your website address and what is troubling you right now. You’ll receive a written quote, with no obligation.',
+        'introduction' => 'Need website maintenance? Share your address for a written, no-obligation quote.',
     ],
 ];

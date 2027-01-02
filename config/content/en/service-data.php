@@ -12,7 +12,7 @@ return [
         'fil_services' => 'Services',
         'fil_courant' => 'Data analytics & engineering',
         'titre' => 'Your figures, finally aligned',
-        'introduction' => 'Sales, stock, invoices: we bring your data together in one clear dashboard, updated every morning.',
+        'introduction' => 'Sales, stock, invoices: business intelligence brings your data into one clear dashboard, updated every morning.',
         'cta_devis' => ['label' => 'Request a quote', 'url' => '/contact?service=data'],
         'cta_tarifs' => ['label' => 'Estimate my budget', 'url' => '/simulateur?service=data'],
         'photo' => ['file' => 'services/data/sv48.webp', 'alt' => 'An analyst and a developer from the agency reviewing a dashboard'],
@@ -32,7 +32,7 @@ return [
     ],
     'mois' => [
         'titre' => 'Tap a month, it explains itself',
-        'introduction' => 'A good dashboard doesn’t just show bars. It tells you what happened.',
+        'introduction' => 'A good dashboard doesn’t just show bars: it tells you what happened.',
         'graphique_titre' => 'Sales for the year',
         'graphique_unite' => 'Thousands of euros, excl. VAT',
         'axe_1' => '60',
@@ -233,7 +233,7 @@ return [
     ],
     'compris' => [
         'titre' => 'Included with your dashboard',
-        'introduction' => 'Reliable figures, and a team that knows how to read them.',
+        'introduction' => 'Reliable business intelligence figures, and a dashboard the whole team can read.',
         'point_1_titre' => 'Your software stays put',
         'point_1_texte' => 'Till, online store, invoicing, spreadsheets: we plug into what you already use.',
         'point_2_titre' => 'Cleaned data',

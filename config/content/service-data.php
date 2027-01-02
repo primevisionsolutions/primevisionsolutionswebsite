@@ -21,7 +21,7 @@ return [
                 'fil_services' => ['type' => 'text', 'label' => 'Fil d’Ariane : services', 'max' => 30, 'default' => 'Services'],
                 'fil_courant' => ['type' => 'text', 'label' => 'Fil d’Ariane : page courante', 'max' => 50, 'default' => 'Analyse de données'],
                 'titre' => ['type' => 'text', 'label' => 'Titre principal', 'max' => 90, 'default' => 'Vos chiffres, enfin d’accord'],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Ventes, stocks, factures : nous réunissons vos données dans un tableau clair, à jour chaque matin.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Ventes, stocks, factures : la business intelligence réunit vos données dans un tableau de bord clair, à jour chaque matin.'],
                 'cta_devis' => ['type' => 'link', 'label' => 'Bouton principal', 'max' => 40, 'default' => ['label' => 'Demander un devis', 'url' => '/contact?service=data']],
                 'cta_tarifs' => ['type' => 'link', 'label' => 'Second bouton', 'max' => 40, 'default' => ['label' => 'Simuler mon budget', 'url' => '/simulateur?service=data']],
                 'photo' => ['type' => 'image', 'label' => 'Photo', 'default' => ['file' => 'services/data/sv48.webp', 'alt' => 'Une analyste et un développeur de l’agence relisent un tableau de bord']],
@@ -44,7 +44,7 @@ return [
             'label' => 'Touchez un mois, il s’explique',
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 90, 'default' => 'Touchez un mois, il s’explique'],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 200, 'default' => 'Un bon tableau ne montre pas seulement des barres. Il dit ce qui s’est passé.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 200, 'default' => 'Un bon tableau de bord ne montre pas que des barres : il raconte ce qui s’est passé.'],
                 'graphique_titre' => ['type' => 'text', 'label' => 'Graphique : titre', 'max' => 40, 'default' => 'Ventes de l’année'],
                 'graphique_unite' => ['type' => 'text', 'label' => 'Graphique : unité', 'max' => 50, 'default' => 'Milliers d’euros, hors taxes'],
                 'axe_1' => ['type' => 'text', 'label' => 'Graphique : repère 1', 'max' => 5, 'default' => '60'],
@@ -254,7 +254,7 @@ return [
             'label' => 'Compris avec votre tableau',
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 90, 'default' => 'Compris avec votre tableau'],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 200, 'default' => 'Des chiffres fiables, et une équipe qui sait les lire.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 200, 'default' => 'Des chiffres fiables en business intelligence, et un tableau de bord lisible par toute l’équipe.'],
                 'point_1_titre' => ['type' => 'text', 'label' => 'Point 1 : titre', 'max' => 60, 'default' => 'Vos logiciels restent'],
                 'point_1_texte' => ['type' => 'textarea', 'label' => 'Point 1 : texte', 'max' => 200, 'default' => 'Caisse, boutique en ligne, facturation, tableurs : nous nous branchons sur ce que vous utilisez.'],
                 'point_2_titre' => ['type' => 'text', 'label' => 'Point 2 : titre', 'max' => 60, 'default' => 'Des données nettoyées'],

@@ -31,7 +31,7 @@ return [
                 'fil_services' => ['type' => 'text', 'label' => 'Fil d’Ariane : services', 'max' => 30, 'default' => 'Services'],
                 'fil_courant' => ['type' => 'text', 'label' => 'Fil d’Ariane : page courante', 'max' => 40, 'default' => 'Application sur mesure'],
                 'titre' => ['type' => 'text', 'label' => 'Titre principal', 'max' => 90, 'default' => 'Le logiciel qui travaille comme vous'],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Une application faite pour votre équipe et livrée clés en main, pour sortir des tableurs.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Une application web et un logiciel métier sur mesure, livrés clés en main pour sortir des tableurs.'],
                 'cta_devis' => ['type' => 'link', 'label' => 'Bouton principal', 'max' => 60, 'default' => ['label' => 'Demander un devis', 'url' => '/contact?service=app']],
                 'cta_tarifs' => ['type' => 'link', 'label' => 'Bouton secondaire', 'max' => 60, 'default' => ['label' => 'Voir les prix', 'url' => '#tarifs']],
                 'photo' => ['type' => 'image', 'label' => 'Photo d’ouverture', 'default' => ['file' => 'services/app/sv39.webp', 'alt' => 'Deux membres de l’équipe dessinent les écrans d’une application métier']],
@@ -224,7 +224,7 @@ return [
             'label' => 'Connexions (« Il parle avec vos autres outils »)',
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 90, 'default' => 'Il parle avec vos autres outils'],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 180, 'default' => 'Vous gardez ce qui marche. L’application fait passer les informations de l’un à l’autre.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 180, 'default' => 'Vous gardez ce qui marche. Votre application web sur mesure fait circuler les infos d’un outil à l’autre.'],
                 'outil_1_titre' => ['type' => 'text', 'label' => 'Outil 1 : titre', 'max' => 40, 'default' => 'Votre comptabilité'],
                 'outil_1_texte' => ['type' => 'text', 'label' => 'Outil 1 : texte', 'max' => 90, 'default' => 'La facture y arrive sans être retapée.'],
                 'outil_2_titre' => ['type' => 'text', 'label' => 'Outil 2 : titre', 'max' => 40, 'default' => 'Votre agenda'],
@@ -384,7 +384,7 @@ return [
             'label' => 'Bloc de demande',
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 60, 'default' => "Parlons de\u{00A0}votre outil."],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Dites-nous ce que vous faites, et le fichier que vous ne supportez plus. Vous recevez un devis écrit, sans engagement.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Parlez-nous de votre besoin de logiciel métier sur mesure. Vous recevez un devis écrit, sans engagement.'],
             ],
         ],
     ],

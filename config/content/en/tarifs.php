@@ -11,7 +11,7 @@ return [
         'fil_accueil' => 'Home',
         'fil_courant' => 'Pricing',
         'titre' => 'How much does it cost?',
-        'introduction' => 'A starting price for each plan, excl. VAT. Your written quote confirms the exact amount.',
+        'introduction' => 'A starting price excl. VAT for each plan: website creation, online store, app or maintenance. Exact written quote.',
         'defile_ux' => 'A design audit, from',
         'defile_web' => 'A website, from',
         'defile_ai' => 'A chatbot, from',
@@ -80,7 +80,7 @@ return [
     ],
     'facteurs' => [
         'titre' => 'Why “from”?',
-        'introduction' => 'Because four things affect the price. We review them together before quoting.',
+        'introduction' => 'Four things affect the price of website creation or an app. We review them together before quoting.',
         'photo' => ['file' => 'tarifs/sv64.webp', 'alt' => 'Two agency team members price a project around printed sketches'],
         'facteur_1_titre' => 'Scope',
         'facteur_1_texte' => 'The number of pages, screens or products to prepare.',

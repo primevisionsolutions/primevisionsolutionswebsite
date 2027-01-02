@@ -55,7 +55,7 @@ return [
                     'type' => 'textarea',
                     'label' => 'Texte d’introduction',
                     'max' => 240,
-                    'default' => "Vitesse, Google, sécurité, téléphone, contacts\u{00A0}: 24 points contrôlés en quelques secondes.",
+                    'default' => 'Lancez votre audit de site internet et audit SEO gratuit : vitesse, Google, sécurité, téléphone et contacts en 24 points.',
                 ],
                 'label_url' => [
                     'type' => 'text',
@@ -476,7 +476,7 @@ return [
             'label' => '3. Ce que les autres voient de vous',
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 80, 'default' => 'Ce que les autres voient de vous'],
-                'intro' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 200, 'default' => 'L’audit montre aussi votre image, avant et après les corrections.'],
+                'intro' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 200, 'default' => 'Cet audit de site internet montre aussi votre image sur Google, avant et après les corrections.'],
                 'google_titre' => ['type' => 'text', 'label' => 'Carte Google', 'max' => 60, 'default' => 'Dans Google'],
                 'google_initiale' => ['type' => 'text', 'label' => 'Initiale', 'max' => 2, 'default' => 'P'],
                 'google_url' => ['type' => 'text', 'label' => 'Adresse exemple', 'max' => 80, 'default' => 'https://papeterie-olmet.exemple'],
@@ -522,7 +522,7 @@ return [
             'label' => '4. Ensuite, une personne le relit',
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 80, 'default' => 'Ensuite, une personne le relit'],
-                'intro' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 200, 'default' => 'Une note ne connaît pas votre métier. Nous, on vous pose la question.'],
+                'intro' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 200, 'default' => 'Une note d’audit SEO ne connaît pas votre métier. Nous, on vous pose la question.'],
                 'image' => ['type' => 'image', 'label' => 'Image', 'default' => ['file' => 'audit/sv52.webp', 'alt' => 'Deux personnes de l’agence relisent un rapport d’audit affiché sur un grand écran']],
                 'etapes' => [
                     'type' => 'list',

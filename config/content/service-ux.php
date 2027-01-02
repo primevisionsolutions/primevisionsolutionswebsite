@@ -31,7 +31,7 @@ return [
                 'fil_services' => ['type' => 'text', 'label' => 'Fil d’Ariane : services', 'max' => 30, 'default' => 'Services'],
                 'fil_courant' => ['type' => 'text', 'label' => 'Fil d’Ariane : page courante', 'max' => 40, 'default' => 'Design UI/UX'],
                 'titre' => ['type' => 'text', 'label' => 'Titre principal', 'max' => 90, 'default' => 'Beau à voir, simple à utiliser'],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Nous dessinons les écrans de votre site ou de votre application. Vous les essayez avant de les faire développer.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'En design UX/UI, nous dessinons les maquettes de votre site ou application pour les tester avant le développement.'],
                 'cta_devis' => ['type' => 'link', 'label' => 'Bouton principal', 'max' => 60, 'default' => ['label' => 'Demander un devis', 'url' => '/contact?service=ux']],
                 'cta_tarifs' => ['type' => 'link', 'label' => 'Bouton secondaire', 'max' => 60, 'default' => ['label' => 'Composer un style', 'url' => '/configurateur-style']],
                 'photo' => ['type' => 'image', 'label' => 'Photo d’ouverture', 'default' => ['file' => 'services/ux/sv44.webp', 'alt' => 'Deux designers de l’agence travaillent sur les écrans d’une application']],
@@ -124,7 +124,7 @@ return [
             'label' => 'Le même écran, de plus en plus vrai',
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 90, 'default' => 'Le même écran, de plus en plus vrai'],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 200, 'default' => 'Suivez la réservation d’un billet, du plan au prototype.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 200, 'default' => 'Suivez la réservation d’un billet en design UX/UI, du parcours aux maquettes cliquables.'],
                 'etape_1_surtitre' => ['type' => 'text', 'label' => 'Étape 1 : surtitre', 'max' => 30, 'default' => 'Le parcours'],
                 'etape_1_titre' => ['type' => 'text', 'label' => 'Étape 1 : titre', 'max' => 70, 'default' => 'Moins d’étapes, moins d’abandons.'],
                 'etape_1_texte' => ['type' => 'textarea', 'label' => 'Étape 1 : texte', 'max' => 260, 'default' => 'Nous suivons le chemin de votre client et retirons ce qui le ralentit.'],
@@ -215,7 +215,7 @@ return [
             'label' => 'Compris dans vos maquettes',
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 90, 'default' => 'Compris dans vos maquettes'],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 200, 'default' => 'Le soin que l’on ne remarque pas, et qui rend un écran évident.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 200, 'default' => 'Le soin discret des maquettes qui rend chaque écran évident dès le premier regard.'],
                 'point_1_titre' => ['type' => 'text', 'label' => 'Point 1 : titre', 'max' => 60, 'default' => 'Le téléphone d’abord'],
                 'point_1_texte' => ['type' => 'textarea', 'label' => 'Point 1 : texte', 'max' => 200, 'default' => 'Nous partons du petit écran, puis nous adaptons à la tablette et à l’ordinateur.'],
                 'point_2_titre' => ['type' => 'text', 'label' => 'Point 2 : titre', 'max' => 60, 'default' => 'Tous les cas prévus'],

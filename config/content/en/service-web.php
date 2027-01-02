@@ -12,7 +12,7 @@ return [
         'fil_services' => 'Services',
         'fil_courant' => 'Website creation',
         'titre' => 'The website that makes people choose you',
-        'introduction' => 'Brochure websites, corporate websites and full redesigns, in Paris and across France.',
+        'introduction' => 'Professional website creation, brochure websites and full redesigns, in Paris and across France.',
         'cta_devis' => ['label' => 'Request a quote', 'url' => '/contact?service=web'],
         'cta_tarifs' => ['label' => 'View pricing', 'url' => '#tarifs'],
         'photo' => ['file' => 'services/web/sv26b.webp', 'alt' => 'In the agency, a web designer explains a website layout displayed on a large wall screen to a developer'],
@@ -103,7 +103,7 @@ return [
     ],
     'compris' => [
         'titre' => 'All of this comes with your website',
-        'introduction' => 'No hidden add-ons for the essentials.',
+        'introduction' => 'Everything needed for smooth website creation, with no hidden add-ons.',
         'tuile_1_titre' => 'Easy to find on Google',
         'tuile_1_texte' => 'Titles, page addresses and copy are prepared for search from the very first version.',
         'google_requete' => 'interior architect paris',
@@ -241,6 +241,6 @@ return [
     ],
     'contact' => [
         'titre' => 'Let’s talk about your website',
-        'introduction' => 'Tell us what you do and what the website needs to change. You’ll receive a written quote, with no obligation.',
+        'introduction' => 'Need a brochure website or redesign in Paris? Tell us your goals and receive a written, no-obligation quote.',
     ],
 ];

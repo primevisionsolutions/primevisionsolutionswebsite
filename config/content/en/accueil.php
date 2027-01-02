@@ -8,9 +8,10 @@ return [
         'description' => 'Web agency in Paris for small businesses and SMBs: websites, online stores, custom apps, data and AI chatbots. Request your free written quote.',
     ],
     'ouverture' => [
+        'surtitre' => 'Web agency in Paris',
         'titre_ligne_1' => 'Your vision',
         'titre_ligne_2' => 'comes to life on the web',
-        'sous_titre' => 'You have the ideas; we have the expertise to help them grow online.',
+        'sous_titre' => 'Your web agency in Paris for small businesses and SMBs. You have the ideas; we have the expertise to help them grow online.',
         'cta_devis' => ['label' => 'Request a quote', 'url' => '/contact'],
         'cta_realisations' => ['label' => 'View our portfolio', 'url' => '/realisations'],
         'lames_aria' => 'Our services in pictures',
@@ -98,7 +99,7 @@ return [
     ],
     'services' => [
         'titre' => 'From your first page to your everyday tool',
-        'introduction' => 'Eight areas of expertise under one roof. Choose just one, or entrust us with the whole project.',
+        'introduction' => 'Eight areas of expertise in our web agency in Paris. Choose one, or entrust us with your whole small business or SMB project.',
         'bouton' => 'Explore',
         'item_1_lien' => ['label' => 'Website', 'url' => '/creation-site-web'],
         'item_1_texte' => 'Brochure site, corporate website or full redesign: clear pages that load fast on mobile and are easy for you to update yourself.',
@@ -275,7 +276,7 @@ return [
     ],
     'methode' => [
         'titre' => 'You always know where your project stands',
-        'introduction' => 'At every stage, you receive something concrete to read, test or approve.',
+        'introduction' => 'Built for small businesses and SMBs, our method gives you something concrete to read, test or approve at every stage.',
         'etapes' => [
             [
                 'titre' => 'Scope',

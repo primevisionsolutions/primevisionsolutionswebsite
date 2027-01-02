@@ -31,7 +31,7 @@ return [
                 'fil_services' => ['type' => 'text', 'label' => 'Fil d’Ariane : services', 'max' => 30, 'default' => 'Services'],
                 'fil_courant' => ['type' => 'text', 'label' => 'Fil d’Ariane : page courante', 'max' => 40, 'default' => 'Création de site web'],
                 'titre' => ['type' => 'text', 'label' => 'Titre principal', 'max' => 90, 'default' => 'Le site web qui donne envie de vous choisir'],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Création de site vitrine, de site institutionnel ou refonte complète, à Paris et partout en France.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Création de site internet professionnel, site vitrine ou refonte complète, à Paris et partout en France.'],
                 'cta_devis' => ['type' => 'link', 'label' => 'Bouton principal', 'max' => 60, 'default' => ['label' => 'Demander un devis', 'url' => '/contact?service=web']],
                 'cta_tarifs' => ['type' => 'link', 'label' => 'Bouton secondaire', 'max' => 60, 'default' => ['label' => 'Voir les tarifs', 'url' => '#tarifs']],
                 'photo' => ['type' => 'image', 'label' => 'Photo d’ouverture', 'default' => ['file' => 'services/web/sv26b.webp', 'alt' => 'Dans l’agence, une web designer explique à un développeur la mise en page d’un site affichée sur un grand écran mural']],
@@ -131,7 +131,7 @@ return [
             'label' => 'Inclus (« Tout ça est livré avec votre site »)',
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 90, 'default' => 'Tout ça est livré avec votre site'],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 180, 'default' => 'Pas d’options cachées pour les choses normales.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 180, 'default' => 'Tout ce qu’il faut pour une création de site internet sereine, sans options cachées.'],
                 'tuile_1_titre' => ['type' => 'text', 'label' => 'Tuile 1 : titre', 'max' => 60, 'default' => 'Trouvable sur Google'],
                 'tuile_1_texte' => ['type' => 'textarea', 'label' => 'Tuile 1 : texte', 'max' => 180, 'default' => 'Titres, adresses de pages et contenus sont préparés pour la recherche dès la première version.'],
                 'google_requete' => ['type' => 'text', 'label' => 'Google : recherche', 'max' => 60, 'default' => 'architecte d’intérieur paris'],
@@ -292,7 +292,7 @@ return [
             'label' => 'Bloc de demande',
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 60, 'default' => "Parlons de\u{00A0}votre site"],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 200, 'default' => 'Dites-nous ce que vous faites et ce que le site doit changer. Vous recevez un devis écrit, sans engagement.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 200, 'default' => 'Un site vitrine ou une refonte à Paris ? Dites-nous votre besoin et recevez un devis écrit, sans engagement.'],
             ],
         ],
     ],

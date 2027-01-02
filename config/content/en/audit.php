@@ -12,7 +12,7 @@ return [
     ],
     'hero' => [
         'titre' => 'Your website, scored out of 100',
-        'intro' => 'Speed, Google, security, mobile, contacts: 24 checks run in seconds.',
+        'intro' => 'Run your free website audit and SEO audit: speed, Google, security, mobile and contacts across 24 checks.',
         'label_url' => 'Your website address',
         'placeholder_url' => 'yourwebsite.com',
         'bouton' => 'Start the audit',
@@ -146,7 +146,7 @@ return [
     ],
     'apercu' => [
         'titre' => 'What others see of you',
-        'intro' => 'The audit also shows how you appear, before and after fixes.',
+        'intro' => 'This website audit also shows how you appear on Google, before and after fixes.',
         'google_titre' => 'On Google',
         'google_initiale' => 'P',
         'google_url' => 'https://papeterie-olmet.exemple',
@@ -186,7 +186,7 @@ return [
     ],
     'relecture' => [
         'titre' => 'Then a real person reviews it',
-        'intro' => 'A score does not know your business. We ask you directly.',
+        'intro' => 'An SEO audit score does not know your business. We ask you directly.',
         'image' => [
             'file' => 'audit/sv52.webp',
             'alt' => 'Two team members from the agency review an audit report displayed on a large screen',

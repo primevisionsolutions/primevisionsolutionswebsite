@@ -20,7 +20,7 @@ return [
                 'fil_accueil' => ['type' => 'text', 'label' => 'Fil d’Ariane : accueil', 'max' => 30, 'default' => 'Accueil'],
                 'fil_courant' => ['type' => 'text', 'label' => 'Fil d’Ariane : page courante', 'max' => 30, 'default' => 'Tarifs'],
                 'titre' => ['type' => 'text', 'label' => 'Titre principal', 'max' => 90, 'default' => "Combien ça coûte\u{00A0}?"],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Un prix de départ pour chaque formule, hors taxes. Votre devis écrit fixe le montant exact.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Un prix de départ HT pour chaque formule : création de site internet, boutique, app ou suivi. Devis écrit exact.'],
                 'defile_ux' => ['type' => 'text', 'label' => 'Prix qui défilent : design', 'max' => 50, 'default' => 'Un audit de design, dès'],
                 'defile_web' => ['type' => 'text', 'label' => 'Prix qui défilent : site web', 'max' => 50, 'default' => 'Un site web, dès'],
                 'defile_ai' => ['type' => 'text', 'label' => 'Prix qui défilent : assistant IA', 'max' => 50, 'default' => 'Un chatbot, dès'],
@@ -101,7 +101,7 @@ return [
             'label' => 'Pourquoi « à partir de »',
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 90, 'default' => "Pourquoi «\u{00A0}à partir de\u{00A0}»\u{00A0}?"],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Parce que quatre choses font varier le prix. Nous les regardons ensemble avant de chiffrer.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Quatre choses font varier le prix d’une création de site internet ou d’une application. On les voit ensemble.'],
                 'photo' => ['type' => 'image', 'label' => 'Photo', 'default' => ['file' => 'tarifs/sv64.webp', 'alt' => 'Deux membres de l’agence chiffrent un projet autour de croquis imprimés']],
                 'facteur_1_titre' => ['type' => 'text', 'label' => 'Facteur 1 : titre', 'max' => 40, 'default' => 'L’ampleur'],
                 'facteur_1_texte' => ['type' => 'textarea', 'label' => 'Facteur 1 : texte', 'max' => 160, 'default' => 'Le nombre de pages, d’écrans ou de produits à préparer.'],

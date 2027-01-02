@@ -27,9 +27,10 @@ return [
         'ouverture' => [
             'label' => 'Ouverture',
             'fields' => [
+                'surtitre' => ['type' => 'text', 'label' => 'Surtitre au-dessus du titre', 'max' => 40, 'default' => 'Agence web à Paris'],
                 'titre_ligne_1' => ['type' => 'text', 'label' => 'Titre (ligne 1)', 'max' => 60, 'default' => 'Votre vision'],
                 'titre_ligne_2' => ['type' => 'text', 'label' => 'Titre (ligne 2)', 'max' => 80, 'default' => 'prend vie sur le web'],
-                'sous_titre' => ['type' => 'textarea', 'label' => 'Sous-titre', 'max' => 220, 'default' => 'Vous avez les idées, nous avons le savoir-faire pour les faire grandir en ligne.'],
+                'sous_titre' => ['type' => 'textarea', 'label' => 'Sous-titre', 'max' => 220, 'default' => 'Votre agence web à Paris pour TPE et PME. Vous avez les idées, nous avons le savoir-faire pour les faire grandir en ligne.'],
                 'cta_devis' => ['type' => 'link', 'label' => 'Bouton principal', 'max' => 60, 'default' => ['label' => 'Demander un devis', 'url' => '/contact']],
                 'cta_realisations' => ['type' => 'link', 'label' => 'Lien secondaire', 'max' => 60, 'default' => ['label' => 'Voir nos réalisations', 'url' => '/realisations']],
                 'lames_aria' => ['type' => 'text', 'label' => 'Nom accessible des panneaux', 'max' => 80, 'default' => 'Nos services en photo'],
@@ -134,7 +135,7 @@ return [
             'label' => 'Huit savoir-faire',
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 90, 'default' => 'De la première page à l’outil de tous les jours'],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 240, 'default' => 'Huit savoir-faire réunis dans la même agence. Prenez-en un seul, ou confiez-nous l’ensemble.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 240, 'default' => 'Huit savoir-faire réunis dans notre agence web à Paris. Prenez-en un seul, ou confiez-nous l’ensemble pour votre TPE ou PME.'],
                 'bouton' => ['type' => 'text', 'label' => 'Libellé du bouton', 'max' => 40, 'default' => 'Découvrir'],
                 'item_1_lien' => ['type' => 'link', 'label' => 'Service 1 : lien', 'max' => 50, 'default' => ['label' => 'Site web', 'url' => '/creation-site-web']],
                 'item_1_texte' => ['type' => 'textarea', 'label' => 'Service 1 : texte', 'max' => 260, 'default' => 'Site vitrine, site institutionnel ou refonte complète : des pages claires, rapides sur téléphone, que vous modifiez sans nous appeler.'],
@@ -368,7 +369,7 @@ return [
             'label' => 'Méthode en 4 étapes',
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 90, 'default' => 'Vous savez où en est votre projet'],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'À chaque étape, vous recevez quelque chose à lire, à tester ou à valider.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Pensée pour les TPE et PME, notre méthode livre à chaque étape quelque chose à lire, à tester ou à valider.'],
                 'etapes' => [
                     'type' => 'list',
                     'label' => 'Étapes',

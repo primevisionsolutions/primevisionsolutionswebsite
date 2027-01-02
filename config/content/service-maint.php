@@ -21,7 +21,7 @@ return [
                 'fil_services' => ['type' => 'text', 'label' => 'Fil d’Ariane : services', 'max' => 30, 'default' => 'Services'],
                 'fil_courant' => ['type' => 'text', 'label' => 'Fil d’Ariane : page courante', 'max' => 50, 'default' => 'Maintenance'],
                 'titre' => ['type' => 'text', 'label' => 'Titre principal', 'max' => 90, 'default' => 'Votre site, toujours en forme'],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => "Mises à jour, sauvegardes, surveillance\u{00A0}: nous entretenons votre site pendant que vous travaillez."],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Maintenance de site internet : mises à jour, sauvegardes et surveillance pendant que vous travaillez.'],
                 'cta_devis' => ['type' => 'link', 'label' => 'Bouton principal', 'max' => 40, 'default' => ['label' => 'Demander un devis', 'url' => '/contact?service=maint']],
                 'cta_audit' => ['type' => 'link', 'label' => 'Second bouton', 'max' => 40, 'default' => ['label' => 'Tester mon site', 'url' => '/audit-gratuit']],
                 'photo' => ['type' => 'image', 'label' => 'Photo', 'default' => ['file' => 'services/maint/sv50.webp', 'alt' => 'Deux personnes de l’agence contrôlent les sites suivis devant deux écrans, le matin']],
@@ -249,7 +249,7 @@ return [
             'label' => 'Compris dans le suivi',
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 90, 'default' => 'Compris dans le suivi'],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Le travail discret qui évite les mauvaises surprises.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Le travail discret d’une maintenance de site internet qui évite les mauvaises surprises.'],
                 'point_1_titre' => ['type' => 'text', 'label' => 'Point 1 : titre', 'max' => 60, 'default' => 'Des mises à jour contrôlées'],
                 'point_1_texte' => ['type' => 'textarea', 'label' => 'Point 1 : texte', 'max' => 200, 'default' => 'Chaque correctif est essayé avant d’arriver chez vous.'],
                 'point_2_titre' => ['type' => 'text', 'label' => 'Point 2 : titre', 'max' => 60, 'default' => 'Des sauvegardes utilisables'],
@@ -361,7 +361,7 @@ return [
             'label' => 'Bloc de demande',
             'fields' => [
                 'titre' => ['type' => 'text', 'label' => 'Titre', 'max' => 90, 'default' => 'Parlons de votre suivi.'],
-                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Donnez-nous l’adresse de votre site et ce qui vous gêne aujourd’hui. Vous recevez un devis écrit, sans engagement.'],
+                'introduction' => ['type' => 'textarea', 'label' => 'Introduction', 'max' => 220, 'default' => 'Besoin d’une maintenance de site internet ? Donnez-nous votre adresse pour un devis écrit, sans engagement.'],
             ],
         ],
     ],

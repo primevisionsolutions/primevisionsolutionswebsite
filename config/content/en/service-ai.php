@@ -12,7 +12,7 @@ return [
         'fil_services' => 'Services',
         'fil_courant' => 'AI assistant & automation',
         'titre' => 'It answers, even while you sleep',
-        'introduction' => 'An AI assistant answers your customers using your own information. Repetitive tasks run themselves.',
+        'introduction' => 'An AI chatbot answers customers using your own information, while automation handles repetitive tasks.',
         'cta_devis' => ['label' => 'Request a quote', 'url' => '/contact?service=ai'],
         'cta_tarifs' => ['label' => 'Try the demo', 'url' => '/demo-ia'],
         'photo' => ['file' => 'services/ai/sv46.webp', 'alt' => 'A designer and a developer from the agency testing an assistant on a large screen'],
@@ -145,7 +145,7 @@ return [
     ],
     'relais' => [
         'titre' => 'One request comes in, the rest follows',
-        'introduction' => 'Send this form and watch your tools hand the baton to each other.',
+        'introduction' => 'Send this form and watch automation hand the baton smoothly between your tools.',
         'demande_titre' => 'Hire the room',
         'champ_1_nom' => 'Name',
         'champ_1_valeur' => 'Association Les Voisins',
@@ -174,7 +174,7 @@ return [
     ],
     'compris' => [
         'titre' => 'Included with your assistant',
-        'introduction' => 'Clear rules, so you can entrust your customers to it without worry.',
+        'introduction' => 'Clear rules, so you can entrust your customers to an AI chatbot without worry.',
         'point_1_titre' => 'It speaks like you',
         'point_1_texte' => 'Your tone, your wording and your colours, in a lightweight window that doesn’t slow down your site.',
         'point_2_titre' => 'It doesn’t make things up',
